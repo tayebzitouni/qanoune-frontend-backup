@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="317.543" height="273.526" viewBox="0 0 317.543 273.526">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #100643;
+      }
+
+      .cls-2 {
+        fill: #ffbc96;
+      }
+
+      .cls-3 {
+        fill: #d28572;
+      }
+
+      .cls-4 {
+        fill: #26289c;
+      }
+
+      .cls-5, .cls-9 {
+        fill: #1b1b43;
+      }
+
+      .cls-6 {
+        fill: #fff;
+      }
+
+      .cls-7 {
+        fill: #d1d1ff;
+      }
+
+      .cls-8 {
+        fill: #3335cf;
+      }
+
+      .cls-9 {
+        opacity: 0.3;
+      }
+
+      .cls-10 {
+        fill: #e82499;
+      }
+
+      .cls-11 {
+        fill: #ffa121;
+      }
+
+      .cls-12 {
+        fill: #c5c5ff;
+      }
+
+      .cls-13 {
+        fill: #fe5b52;
+        opacity: 0.2;
+      }
+
+      .cls-14 {
+        fill: #9192ff;
+      }
+
+      .cls-15 {
+        fill: #d2d2d2;
+      }
+
+      .cls-16 {
+        fill: #102048;
+      }
+
+      .cls-17 {
+        fill: #f10161;
+      }
+
+      .cls-18 {
+        fill: #d3dfff;
+      }
+
+      .cls-19 {
+        filter: url(#Tracé_1048-2);
+      }
+
+      .cls-20 {
+        filter: url(#Tracé_1048);
+      }
+    </style>
+    <filter id="Tracé_1048" x="0" y="4.215" width="114.066" height="71.273" filterUnits="userSpaceOnUse">
+      <feOffset dy="3" input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feFlood flood-opacity="0.161"/>
+      <feComposite operator="in" in2="blur"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    <filter id="Tracé_1048-2" x="110.555" y="24.033" width="72.733" height="48.352" filterUnits="userSpaceOnUse">
+      <feOffset dy="3" input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="3" result="blur-2"/>
+      <feFlood flood-opacity="0.161"/>
+      <feComposite operator="in" in2="blur-2"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  </defs>
+  <g id="Groupe_1912" data-name="Groupe 1912" transform="translate(-174.033 -1023.099)">
+    <g id="Groupe_1771" data-name="Groupe 1771" transform="translate(183.033 1023.099)">
+      <g id="Groupe_692" data-name="Groupe 692" transform="translate(93.963 0)">
+        <g id="Groupe_687" data-name="Groupe 687" transform="translate(0 0)">
+          <g id="Groupe_683" data-name="Groupe 683" transform="translate(0.533)">
+            <g id="Groupe_671" data-name="Groupe 671" transform="translate(77.629 48.029)">
+              <path id="Tracé_647" data-name="Tracé 647" class="cls-1" d="M607.066,987.885a33.029,33.029,0,0,1,12.142-17.435l2.353-1.733-2,41.315-15.441-11.945Z" transform="translate(-557.446 -968.717)"/>
+              <path id="Tracé_648" data-name="Tracé 648" class="cls-2" d="M611.287,1113.832l3.43-6.717a6.819,6.819,0,0,1,4.253-3.47l10.093-2.8,25.965-16.578,2.935-10.177L673.4,1086.04l-.14,2.9a15.269,15.269,0,0,1-9.2,13.283L638.85,1113.1l-11.984.267c-3.862,1.331-5.193,4.66-7.59,3.462-.893-.447,2.6-6.192,2.6-6.192l-5.792,6.391Z" transform="translate(-611.287 -1044.725)"/>
+              <rect id="Rectangle_318" data-name="Rectangle 318" class="cls-3" width="5.243" height="0.799" transform="matrix(-0.647, -0.762, 0.762, -0.647, 46.831, 43.801)"/>
+            </g>
+            <g id="Groupe_673" data-name="Groupe 673" transform="translate(60.586 132.122)">
+              <path id="Tracé_649" data-name="Tracé 649" class="cls-4" d="M718.884,1272.187l-18.89-1.668c-12.3-1.085-22.993,8.845-23.593,21.9l-4.269,93.036,26.058.812Z" transform="translate(-656.682 -1270.438)"/>
+              <g id="Groupe_672" data-name="Groupe 672" transform="translate(0 112.376)">
+                <path id="Tracé_650" data-name="Tracé 650" class="cls-5" d="M793.312,1676.167l-.8,25.7H753.9l19.041-15.845,1.2-12.383Z" transform="translate(-753.898 -1673.637)"/>
+                <rect id="Rectangle_319" data-name="Rectangle 319" class="cls-6" width="10.254" height="1.598" transform="translate(26.676 19.274) rotate(-142.388)"/>
+              </g>
+            </g>
+            <g id="Groupe_675" data-name="Groupe 675" transform="translate(69.374 120.931)">
+              <g id="Groupe_674" data-name="Groupe 674" transform="translate(0 123.568)">
+                <path id="Tracé_651" data-name="Tracé 651" class="cls-7" d="M761.78,1676.167l-.8,25.7H722.366l19.041-15.845,1.2-12.383Z" transform="translate(-722.366 -1673.637)"/>
+                <rect id="Rectangle_320" data-name="Rectangle 320" class="cls-6" width="10.254" height="1.598" transform="translate(26.676 19.274) rotate(-142.388)"/>
+              </g>
+              <path id="Tracé_652" data-name="Tracé 652" class="cls-8" d="M403.511,1358.912h31.957l22.777-70.082,3.188-9.811,45.539-.2a12.606,12.606,0,0,0,7.79-3.268,18.541,18.541,0,0,0,6.192-16.77l-3.995-28.5-67.654,8.8a30.382,30.382,0,0,0-25.829,23.936Z" transform="translate(-392.859 -1230.285)"/>
+              <path id="Tracé_653" data-name="Tracé 653" class="cls-5" d="M617.739,1405.141l6.2,9.811,3.188-9.811Z" transform="translate(-558.552 -1356.407)"/>
+            </g>
+            <g id="Groupe_676" data-name="Groupe 676" transform="translate(132.241 45.632)">
+              <path id="Tracé_654" data-name="Tracé 654" class="cls-1" d="M385.172,1030.255q.491,1.978,1.023,3.963l2.4,9.787,31.558-1.311,22.721-.943a9.76,9.76,0,0,0,9.156-11.744l-10.594-50.98A19.352,19.352,0,0,0,424.3,962.785l-25.925-2.668-8.389,2.4c-8.189,4.394-8.2,12.359-8.589,17.576C379.683,1002.924,381.8,1016.753,385.172,1030.255Z" transform="translate(-380.487 -960.117)"/>
+              <path id="Tracé_655" data-name="Tracé 655" class="cls-9" d="M447.494,1115.3c.328,1.318-20.724,4.266-20.373,5.593l2.4,9.787,31.558-1.31c11.025-8.317,15.156-26.413,19.174-49.086Z" transform="translate(-421.414 -1046.79)"/>
+              <path id="Tracé_656" data-name="Tracé 656" class="cls-5" d="M540.759,1013.027a18.977,18.977,0,0,1-4.716,3.739,15.579,15.579,0,0,1-5.635,1.9,9.48,9.48,0,0,1-5.734-.842,5.9,5.9,0,0,1-3.08-4.709l-.312.021a6.446,6.446,0,0,0,.794,3.041,6.055,6.055,0,0,0,2.255,2.255,9.855,9.855,0,0,0,6.178,1.02,15.367,15.367,0,0,0,5.872-2.1,16.581,16.581,0,0,0,4.617-4.122Z" transform="translate(-508.407 -998.28)"/>
+              <path id="Tracé_657" data-name="Tracé 657" class="cls-5" d="M629.314,1048.453l.6-.042c-.574-8.038.008-17.917,1.728-29.362l-.593-.088C629.319,1030.448,628.736,1040.371,629.314,1048.453Z" transform="translate(-629.098 -1002.56)"/>
+            </g>
+            <g id="Groupe_677" data-name="Groupe 677" transform="translate(0 73.262)">
+              <rect id="Rectangle_321" data-name="Rectangle 321" class="cls-5" width="29.694" height="5.859" transform="translate(78.828 46.604)"/>
+              <path id="Tracé_658" data-name="Tracé 658" class="cls-10" d="M827.67,1111.713h59.653l-27.43-52.463H800.24Z" transform="translate(-800.24 -1059.25)"/>
+            </g>
+            <g id="Groupe_680" data-name="Groupe 680" transform="translate(128.88)">
+              <path id="Tracé_659" data-name="Tracé 659" class="cls-5" d="M428.289,800.081c6.991-6.891,20.173-3.995,19.973,7.59,14.381,3.795,15.18,19.574,9.388,27.663l-4.993.4-1.1-5.892-2.9,5.992-13.981.9Z" transform="translate(-399.146 -796.393)"/>
+              <path id="Tracé_660" data-name="Tracé 660" class="cls-2" d="M514.514,902.07v22.01c0,.2.008.392.024.583a7.389,7.389,0,0,0,9.212,6.575A14.859,14.859,0,0,0,534.9,916.73l-.112-14.661Z" transform="translate(-497.057 -872.616)"/>
+              <path id="Tracé_661" data-name="Tracé 661" class="cls-5" d="M536.044,930.711v12.5c0,.2.008.392.024.583,5.888-.967,12.7-7.782,14.357-15.2Z" transform="translate(-518.586 -891.742)"/>
+              <path id="Tracé_662" data-name="Tracé 662" class="cls-2" d="M514.8,857.428a39.687,39.687,0,0,0,1.254,5.241c1.758,5.585,4.913,10.218,10.562,9.411,13.278-1.9,20.668-15.579,20.668-15.579L538.2,846.115l-6.1-8.2-18.272,7.893A68.718,68.718,0,0,0,514.8,857.428Z" transform="translate(-509.252 -826.344)"/>
+              <path id="Tracé_663" data-name="Tracé 663" class="cls-5" d="M529.571,827.471c-5.828-.186-10.335-3.155-12.25-11.585,0,0-13.582,11.718-20.24,5.459-5.575-5.241,3.883-17.3,19.538-18.734a22.181,22.181,0,0,1,15.857,4.838c7.588,6.08,8.313,20.221,1.222,25.115Z" transform="translate(-495.469 -800.813)"/>
+              <path id="Tracé_664" data-name="Tracé 664" class="cls-11" d="M514.2,814.2a6.225,6.225,0,0,0-.518-4.215,9.367,9.367,0,0,0-2.735-3.366,9.632,9.632,0,0,0-3.914-1.83,7.054,7.054,0,0,0-4.218.324,23.338,23.338,0,0,1,3.612,1.461,19.6,19.6,0,0,1,3.052,1.939,17.654,17.654,0,0,1,2.612,2.47A14.64,14.64,0,0,1,514.2,814.2Z" transform="translate(-473.278 -802.319)"/>
+              <g id="Groupe_678" data-name="Groupe 678" transform="translate(29.591 20.805)">
+                <ellipse id="Ellipse_66" data-name="Ellipse 66" class="cls-2" cx="4.544" cy="5.49" rx="4.544" ry="5.49" transform="matrix(-0.928, -0.372, 0.372, -0.928, 8.437, 13.571)"/>
+                <path id="Tracé_665" data-name="Tracé 665" class="cls-5" d="M516.624,892.4a6.509,6.509,0,0,1,.177-2.741,7.46,7.46,0,0,1,1.436-2.352l-.2-.243a3.986,3.986,0,0,0-1.716,5.426Z" transform="translate(-510.365 -882.597)"/>
+              </g>
+            </g>
+            <g id="Groupe_682" data-name="Groupe 682" transform="translate(93.516 64.48)">
+              <g id="Groupe_681" data-name="Groupe 681" transform="translate(0.057 5.585)">
+                <path id="Tracé_673" data-name="Tracé 673" class="cls-1" d="M434.012,1047.784l19.041,9.055-5.972,14.156-19.965-9.207Z" transform="translate(-355.549 -1047.784)"/>
+                <path id="Tracé_674" data-name="Tracé 674" class="cls-12" d="M745.614,1221.82c.528-.264.858-.441.858-.441l-.191-.376s-.352.169-.862.443Z" transform="translate(-737.683 -1172.725)"/>
+                <path id="Tracé_675" data-name="Tracé 675" class="cls-2" d="M448.566,1135.086c.615,1.214,5.329-.935,7.526-2.013-1.7.943-4.634,2.8-3.332,3.811,1.047.807,3.364-.911,10.953-4.059-1.15.543-7.933,3.771-6.224,4.994,1.861,1.326,9.851-1.6,9.851-1.6l6.927,3.723h7.989l28.746.184a20.958,20.958,0,0,0,5.329-.671,23.9,23.9,0,0,0,9.347-4.842,23.476,23.476,0,0,0,4.434-4.977,26.577,26.577,0,0,0,2.373-4.442l7.582-17.96-19.965-9.212-10.418,21.148-34.354,7.462-9.587-2.4c-2.061-.519-4.977.352-6.791,1.462C454.526,1128.407,447.99,1133.928,448.566,1135.086Z" transform="translate(-448.53 -1084.022)"/>
+              </g>
+              <path id="Tracé_676" data-name="Tracé 676" class="cls-13" d="M484.246,1213.274a8.7,8.7,0,0,0,.52,2.972,23.9,23.9,0,0,0,9.347-4.842,23.472,23.472,0,0,0,4.434-4.977,8.79,8.79,0,0,0-14.3,6.847Z" transform="translate(-416.908 -1155.226)"/>
+              <path id="Tracé_677" data-name="Tracé 677" class="cls-3" d="M707.531,1193.549a65.182,65.182,0,0,0-7.259-1.99,25.967,25.967,0,0,0-3.75-.535,11.33,11.33,0,0,0-1.928.051c-.321.064-.64.148-.961.224-.3.107-.6.23-.9.346a30.985,30.985,0,0,0-6.343,4.133c-1.969,1.569-3.827,3.255-5.634,5.012l-.083.081-.018.1a1.513,1.513,0,0,0,.189,1.081,1.287,1.287,0,0,0,.434.383,1.243,1.243,0,0,0,.5.174,4.122,4.122,0,0,0,1.794-.176,17.825,17.825,0,0,0,3.1-1.3c.978-.523,1.942-1.067,2.876-1.653.95-.564,1.853-1.193,2.779-1.792l-.422-.675a49.6,49.6,0,0,0-4.744,3.141,12.715,12.715,0,0,0-2.144,1.969,2.827,2.827,0,0,0-.416.7,1.306,1.306,0,0,0-.1.487.934.934,0,0,0,.205.545,1.461,1.461,0,0,0,.811.453,4.7,4.7,0,0,0,.769.11l.078.008.085-.036,8.672-3.634-.26-.609a30.225,30.225,0,0,0-3.964,2.139,5.4,5.4,0,0,0-1.724,1.606.937.937,0,0,0-.071.764,1.028,1.028,0,0,0,.515.53,2.871,2.871,0,0,0,1.193.268,16.829,16.829,0,0,0,4.463-.687c1.445-.382,2.864-.831,4.268-1.34l-.105-.294c-1.4.469-2.828.883-4.264,1.226a16.494,16.494,0,0,1-4.331.567c-.68-.027-1.49-.326-1.159-.774a5.051,5.051,0,0,1,1.545-1.363,29.666,29.666,0,0,1,3.9-2.035l-.26-.61-8.7,3.557.163-.028a4,4,0,0,1-.625-.091.792.792,0,0,1-.408-.2c-.122-.048.042-.477.315-.8a12.085,12.085,0,0,1,2.015-1.825,49.013,49.013,0,0,1,4.674-3.064l-.422-.675c-.919.588-1.81,1.223-2.746,1.781-.921.583-1.866,1.121-2.819,1.637a17.147,17.147,0,0,1-2.948,1.256,3.482,3.482,0,0,1-1.444.169l-.154-.028a.877.877,0,0,1-.117-.06c-.093-.027-.12-.1-.183-.146a.8.8,0,0,1-.085-.5l-.1.183c1.768-1.743,3.628-3.415,5.547-5a30.43,30.43,0,0,1,6.144-4.121l.843-.335c.288-.069.573-.15.863-.214a10.851,10.851,0,0,1,1.817-.068,26.227,26.227,0,0,1,3.685.446,64.887,64.887,0,0,1,7.252,1.815Z" transform="translate(-680.626 -1145.502)"/>
+              <path id="Tracé_678" data-name="Tracé 678" class="cls-5" d="M468.308,1056.816l.251-.544-19.7-9.089,8.206-19.2-.551-.235-8.434,19.739Z" transform="translate(-376.84 -1027.744)"/>
+            </g>
+          </g>
+          <g id="Groupe_684" data-name="Groupe 684" transform="translate(151.863 169.266)">
+            <rect id="Rectangle_322" data-name="Rectangle 322" class="cls-5" width="1.045" height="90.013" transform="translate(30.835 8.389)"/>
+            <rect id="Rectangle_323" data-name="Rectangle 323" class="cls-7" width="62.716" height="12.383" rx="6.192"/>
+            <path id="Rectangle_324" data-name="Rectangle 324" class="cls-7" d="M10.333,0H32.01A10.333,10.333,0,0,1,42.343,10.333v0a0,0,0,0,1,0,0H0a0,0,0,0,1,0,0v0A10.333,10.333,0,0,1,10.333,0Z" transform="translate(10.186 93.927)"/>
+          </g>
+          <g id="Groupe_686" data-name="Groupe 686" transform="translate(0 125.725)">
+            <g id="Groupe_685" data-name="Groupe 685" transform="translate(33.095 5.498)">
+              <rect id="Rectangle_325" data-name="Rectangle 325" class="cls-5" width="1.045" height="167.201" transform="translate(0.902 141.968) rotate(-147.753)"/>
+              <rect id="Rectangle_326" data-name="Rectangle 326" class="cls-5" width="167.201" height="1.045" transform="matrix(-0.534, -0.846, 0.846, -0.534, 89.249, 141.957)"/>
+            </g>
+            <rect id="Rectangle_327" data-name="Rectangle 327" class="cls-7" width="156.324" height="11.788"/>
+          </g>
+        </g>
+        <g id="Groupe_691" data-name="Groupe 691" transform="translate(78.025 8.09)">
+          <g id="Groupe_690" data-name="Groupe 690" transform="translate(0 0)">
+            <path id="Tracé_681" data-name="Tracé 681" class="cls-6" d="M288.726,685h-18.05a5.259,5.259,0,0,0-5.259,5.259v18.049a5.259,5.259,0,0,0,5.259,5.259h12.881l5.55,7.665v-7.684a5.256,5.256,0,0,0,4.877-5.24V690.259A5.259,5.259,0,0,0,288.726,685Z" transform="translate(-265.068 -684.652)"/>
+            <path id="Tracé_682" data-name="Tracé 682" class="cls-14" d="M288.553,721.406l-6.076-8.391h-12.7a5.614,5.614,0,0,1-5.608-5.608V689.358a5.614,5.614,0,0,1,5.608-5.608h18.05a5.614,5.614,0,0,1,5.607,5.608v18.049a5.625,5.625,0,0,1-4.877,5.555Zm-18.78-36.959a4.916,4.916,0,0,0-4.911,4.911v18.049a4.916,4.916,0,0,0,4.911,4.911h13.059l5.024,6.938v-6.933l.323-.023a4.924,4.924,0,0,0,4.554-4.893V689.358a4.916,4.916,0,0,0-4.911-4.911Z" transform="translate(-264.166 -683.75)"/>
+          </g>
+          <path id="Tracé_683" data-name="Tracé 683" class="cls-14" d="M299.06,722.28l7.225-10.436-1.719-1.19-5.317,7.68L291.241,704l-1.825,1.02Z" transform="translate(-282.379 -698.359)"/>
+        </g>
+      </g>
+      <g id="Groupe_865" data-name="Groupe 865" transform="translate(0 10.215)">
+        <g id="Groupe_861" data-name="Groupe 861" transform="translate(0 0)">
+          <g class="cls-20" transform="matrix(1, 0, 0, 1, -9, -10.22)">
+            <path id="Tracé_1048-3" data-name="Tracé 1048" class="cls-6" d="M85.075,0H10.992A11.1,11.1,0,0,0,4.326,2.251,10.873,10.873,0,0,0,0,10.992v31.29A10.992,10.992,0,0,0,10.992,53.273H85.075A10.992,10.992,0,0,0,96.066,42.282V10.992A10.992,10.992,0,0,0,85.075,0Z" transform="translate(9 10.22)"/>
+          </g>
+        </g>
+        <g id="Groupe_864" data-name="Groupe 864" transform="translate(8.336 16.385)">
+          <g id="Groupe_863" data-name="Groupe 863" transform="translate(0 2.783)">
+            <rect id="Rectangle_418" data-name="Rectangle 418" width="47.285" height="0.685"/>
+            <rect id="Rectangle_419" data-name="Rectangle 419" width="36.057" height="0.685" transform="translate(11.228 7.125)"/>
+            <rect id="Rectangle_420" data-name="Rectangle 420" width="30.443" height="0.685" transform="translate(16.841 14.251)"/>
+          </g>
+          <path id="Tracé_1047" data-name="Tracé 1047" class="cls-15" d="M433.763,1362.827h.1v-2.18a4.834,4.834,0,0,1-1.8-3.834,4.2,4.2,0,1,1,8.349,0,4.834,4.834,0,0,1-1.8,3.836v2.179h.1a7.13,7.13,0,0,1,7.13,7.13v2.692H426.633v-2.692A7.13,7.13,0,0,1,433.763,1362.827Z" transform="translate(-366.45 -1352.147)"/>
+        </g>
+      </g>
+      <g id="Groupe_899" data-name="Groupe 899" transform="translate(110.555 30.033)">
+        <g id="Groupe_861-2" data-name="Groupe 861" transform="translate(0 0)">
+          <g class="cls-19" transform="matrix(1, 0, 0, 1, -119.56, -30.03)">
+            <path id="Tracé_1048-4" data-name="Tracé 1048" class="cls-6" d="M48.471,0H6.262a6.323,6.323,0,0,0-3.8,1.283A6.2,6.2,0,0,0,0,6.262V24.09a6.262,6.262,0,0,0,6.262,6.262H48.471a6.262,6.262,0,0,0,6.262-6.262V6.262A6.262,6.262,0,0,0,48.471,0Z" transform="translate(119.56 30.03)"/>
+          </g>
+        </g>
+        <g id="Groupe_864-2" data-name="Groupe 864" transform="translate(4.749 9.335)">
+          <g id="Groupe_863-2" data-name="Groupe 863" transform="translate(0 1.586)">
+            <rect id="Rectangle_418-2" data-name="Rectangle 418" width="26.94" height="0.39"/>
+            <rect id="Rectangle_419-2" data-name="Rectangle 419" width="20.543" height="0.39" transform="translate(6.397 4.06)"/>
+            <rect id="Rectangle_420-2" data-name="Rectangle 420" width="17.345" height="0.39" transform="translate(9.595 8.119)"/>
+          </g>
+          <path id="Tracé_1047-2" data-name="Tracé 1047" class="cls-15" d="M430.7,1358.232h.057v-1.242a2.754,2.754,0,0,1-1.025-2.184,2.393,2.393,0,1,1,4.757,0,2.754,2.754,0,0,1-1.026,2.185v1.241h.058a4.062,4.062,0,0,1,4.062,4.063v1.534H426.633v-1.534A4.063,4.063,0,0,1,430.7,1358.232Z" transform="translate(-392.344 -1352.147)"/>
+        </g>
+      </g>
+    </g>
+    <g id="Groupe_728" data-name="Groupe 728" transform="translate(299.042 1096.752)">
+      <path id="Tracé_526" data-name="Tracé 526" class="cls-1" d="M967.264,1004.352a6.143,6.143,0,0,1,3.616.131,6.044,6.044,0,0,1,2,1.241l2.449-5.679A7.851,7.851,0,0,1,973,999.27a6.538,6.538,0,0,1-2.524-2.367Z" transform="translate(-925.558 -966.459)"/>
+      <path id="Tracé_527" data-name="Tracé 527" class="cls-1" d="M530.371,1040.63l2.447-5.677,36.059,17.117-1.3,3.023-37.2-14.463,2.447-5.677Z" transform="translate(-483.057 -1001.369)"/>
+      <path id="Tracé_528" data-name="Tracé 528" class="cls-16" d="M995.492,1004.352a6.142,6.142,0,0,1,3.616.131l2.119-5.214A6.538,6.538,0,0,1,998.7,996.9Z" transform="translate(-953.787 -966.459)"/>
+      <circle id="Ellipse_38" data-name="Ellipse 38" class="cls-1" cx="19.263" cy="19.263" r="19.263" transform="translate(27.243 54.485) rotate(-135)"/>
+      <circle id="Ellipse_39" data-name="Ellipse 39" class="cls-6" cx="16.049" cy="16.049" r="16.049" transform="translate(27.243 49.939) rotate(-135)"/>
+      <g id="Groupe_606" data-name="Groupe 606" transform="translate(11.192 20.229)">
+        <path id="Tracé_529" data-name="Tracé 529" class="cls-17" d="M1092.221,873.532h-29.256c.063-.14.127-.281.193-.419h28.863C1092.089,873.252,1092.158,873.391,1092.221,873.532Z" transform="translate(-1061.541 -873.113)"/>
+        <path id="Tracé_530" data-name="Tracé 530" class="cls-17" d="M1063.646,1039.4H1092.8c-.064.14-.127.282-.195.419h-28.755C1063.779,1039.682,1063.711,1039.543,1063.646,1039.4Z" transform="translate(-1062.174 -1025.68)"/>
+        <path id="Tracé_531" data-name="Tracé 531" class="cls-18" d="M1045.768,930.537v-.326a2.4,2.4,0,0,1,2.393-2.393h1.472a15.952,15.952,0,0,1-.015,5.112h-1.457A2.4,2.4,0,0,1,1045.768,930.537Z" transform="translate(-1017.733 -923.304)"/>
+        <path id="Rectangle_290" data-name="Rectangle 290" class="cls-18" d="M2.556,0h10.19A2.556,2.556,0,0,1,15.3,2.556v0a2.556,2.556,0,0,1-2.556,2.556H2.556A2.556,2.556,0,0,1,0,2.556v0A2.556,2.556,0,0,1,2.556,0Z" transform="translate(7.554 4.514)"/>
+        <path id="Tracé_532" data-name="Tracé 532" class="cls-18" d="M1395.1,927.818h.539a2.556,2.556,0,0,1,0,5.112h-.515A15.953,15.953,0,0,1,1395.1,927.818Z" transform="translate(-1394.909 -923.304)"/>
+      </g>
+    </g>
+  </g>
+</svg>
