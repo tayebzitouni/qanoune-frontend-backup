@@ -2,22 +2,18 @@ import {
   FETCH_ACCOUNTS_START,
   FETCH_ACCOUNTS_SUCCESS,
   FETCH_ACCOUNTS_FAILED,
-  
   GET_ACCOUNT_START,
   GET_ACCOUNT_SUCCESS,
   GET_ACCOUNT_FAILED,
-  
   FETCH_SKILLS_START,
   FETCH_SKILLS_SUCCESS,
   FETCH_SKILLS_FAILED,
-
   INCREMENT_PHONE_CLICK_START,
   INCREMENT_PHONE_CLICK_SUCCESS,
   INCREMENT_PHONE_CLICK_FAILED,
-
   INCREMENT_VISIT_START,
   INCREMENT_VISIT_SUCCESS,
-  INCREMENT_VISIT_FAILED,
+  INCREMENT_VISIT_FAILED
 } from './constants';
 
 // Fetch All Accounts
@@ -62,13 +58,13 @@ export function getAccountFailed() {
 // fetch skills list
 export function fetchSkillsStart() {
   return {
-    type: FETCH_SKILLS_START,
+    type: FETCH_SKILLS_START
   };
 }
 export function fetchSkillsSuccess(skills) {
   return {
     type: FETCH_SKILLS_SUCCESS,
-    skills: skills,
+    skills: skills
   };
 }
 export function fetchSkillsFailed() {
@@ -81,12 +77,12 @@ export function fetchSkillsFailed() {
 export function incrementPhoneClickStart(id) {
   return {
     type: INCREMENT_PHONE_CLICK_START,
-    id,
+    id
   };
 }
 export function incrementPhoneClickSuccess() {
   return {
-    type: INCREMENT_PHONE_CLICK_SUCCESS,
+    type: INCREMENT_PHONE_CLICK_SUCCESS
   };
 }
 export function incrementPhoneClickFailed() {
@@ -99,12 +95,12 @@ export function incrementPhoneClickFailed() {
 export function incrementVisitStart(id) {
   return {
     type: INCREMENT_VISIT_START,
-    id,
+    id
   };
 }
 export function incrementVisitSuccess() {
   return {
-    type: INCREMENT_VISIT_SUCCESS,
+    type: INCREMENT_VISIT_SUCCESS
   };
 }
 export function incrementVisitFailed() {

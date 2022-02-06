@@ -13,7 +13,7 @@ import {
   RESET_PASSWORD_FAILED,
   FORGOT_PASSWORD_START,
   FORGOT_PASSWORD_SUCCESS,
-  FORGOT_PASSWORD_FAILED,
+  FORGOT_PASSWORD_FAILED
 } from './constants';
 
 export const initialState = {
@@ -45,7 +45,7 @@ const reducer = (state = initialState, action) => {
     case LOGIN_START:
       return {
         ...state,
-        loading: true,
+        loading: true
       };
     case LOGIN_SUCCESS:
       return {
@@ -65,7 +65,7 @@ const reducer = (state = initialState, action) => {
     case RESET_PASSWORD_START:
       return {
         ...state,
-        loading: true,
+        loading: true
       };
     case RESET_PASSWORD_SUCCESS:
       return {

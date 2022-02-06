@@ -13,7 +13,7 @@ import {
   FORGOT_PASSWORD_FAILED,
   FETCH_PRO_PLANS_START,
   FETCH_PRO_PLANS_SUCCESS,
-  FETCH_PRO_PLANS_FAILED,
+  FETCH_PRO_PLANS_FAILED
 } from './constants';
 
 // Signup
@@ -41,7 +41,7 @@ export function registerFailed() {
 export function loginStart(data) {
   return {
     type: LOGIN_START,
-    data,
+    data
   };
 }
 export function loginSuccess(data) {
@@ -58,7 +58,7 @@ export function loginFailed() {
   };
 }
 
-// reset password 
+// reset password
 export function resetPasswordStart(data) {
   return {
     type: RESET_PASSWORD_START,
@@ -68,16 +68,16 @@ export function resetPasswordStart(data) {
 export function resetPasswordSuccess(data) {
   return {
     type: RESET_PASSWORD_SUCCESS,
-    user: data,
+    user: data
   };
 }
 export function resetPasswordFailed() {
   return {
-    type: RESET_PASSWORD_FAILED,
+    type: RESET_PASSWORD_FAILED
   };
 }
 
-// forgot password 
+// forgot password
 export function forgotPasswordStart(data) {
   return {
     type: FORGOT_PASSWORD_START,
@@ -87,12 +87,12 @@ export function forgotPasswordStart(data) {
 export function forgotPasswordSuccess(data) {
   return {
     type: FORGOT_PASSWORD_SUCCESS,
-    user: data,
+    user: data
   };
 }
 export function forgotPasswordFailed() {
   return {
-    type: FORGOT_PASSWORD_FAILED,
+    type: FORGOT_PASSWORD_FAILED
   };
 }
 

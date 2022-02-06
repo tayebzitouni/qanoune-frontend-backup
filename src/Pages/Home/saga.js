@@ -5,27 +5,19 @@ import {
   fetchSkillsSuccess,
   fetchSkillsFailed,
   sendServiceRequestSuccess,
-  sendServiceRequestFailed,
+  sendServiceRequestFailed
 } from './actions';
 import {
   FETCH_HOME_ARTICLES_START,
   FETCH_SKILLS_START,
   SEND_SERVICE_REQUEST_START
 } from './constants';
-import {
-  fetchHomeArticles,
-  fetchSkills,
-  sendServiceRequest,
-} from './services';
+import { fetchHomeArticles, fetchSkills, sendServiceRequest } from './services';
 
 export function* fetchHomeArticlesSaga(params) {
   try {
     const response = yield fetchHomeArticles();
-    yield put(
-      fetchHomeArticlesSuccess(
-        response.data
-      ),
-    );
+    yield put(fetchHomeArticlesSuccess(response.data));
   } catch (error) {
     yield put(fetchHomeArticlesFailed());
   }
@@ -37,7 +29,7 @@ export function* fetchSkillsSaga() {
     yield put(
       fetchSkillsSuccess(
         response.data.list,
-        response.data.count ? response.data.count : response.data.list.length,
+        response.data.count ? response.data.count : response.data.list.length
       )
     );
   } catch (error) {
@@ -53,8 +45,6 @@ export function* sendServiceRequestSaga(params) {
     yield put(sendServiceRequestFailed());
   }
 }
-
-
 
 export function* watchHome() {
   yield takeEvery(FETCH_HOME_ARTICLES_START, fetchHomeArticlesSaga);

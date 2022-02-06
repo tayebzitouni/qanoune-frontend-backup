@@ -3,10 +3,10 @@ import {
   loginStart,
   fetchProPlansStart,
   resetPasswordStart,
-  forgotPasswordStart,
+  forgotPasswordStart
 } from './actions';
 
-export const mapStateToProps = state => {
+export const mapStateToProps = (state) => {
   return {
     proPlans: state.auth.plans,
     registerStatus: state.auth.registerStatus,
@@ -18,12 +18,12 @@ export const mapStateToProps = state => {
   };
 };
 
-export const mapDispatchToProps = dispatch => {
+export const mapDispatchToProps = (dispatch) => {
   return {
-    onRegister: registerData => dispatch(registerStart(registerData)),
-    onLogin: loginData => dispatch(loginStart(loginData)),
-    onResetPassword: resetData => dispatch(resetPasswordStart(resetData)),
-    onForgotPassword: forgotData => dispatch(forgotPasswordStart(forgotData)),
-    onFetchProPlans: filter => dispatch(fetchProPlansStart(filter))
+    onRegister: (registerData) => dispatch(registerStart(registerData)),
+    onLogin: (loginData) => dispatch(loginStart(loginData)),
+    onResetPassword: (resetData) => dispatch(resetPasswordStart(resetData)),
+    onForgotPassword: (forgotData) => dispatch(forgotPasswordStart(forgotData)),
+    onFetchProPlans: (filter) => dispatch(fetchProPlansStart(filter))
   };
 };

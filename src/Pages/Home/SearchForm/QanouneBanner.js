@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { connect } from 'react-redux';
 import {
   mapStateToProps,
@@ -9,11 +9,10 @@ import { useHistory } from 'react-router-dom';
 import Reveal from 'react-reveal';
 import countries from 'src/utils/countries';
 import professions from 'src/utils/professions';
-import qanouneData from 'src/utils/qanouneData';
 import { Formik } from 'formik';
 import TextLoop from 'react-text-loop';
 
-const QanouneBanner = ({ onFetchSkills, loading }) => {
+const QanouneBanner = () => {
   const countryOptions = countries.getAllCountries();
   const professionOptions = professions.getAllProfessions();
   const [regionsCodes, setRegionsCodes] = React.useState([]);
@@ -21,20 +20,16 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
   const [skills, setSkills] = React.useState([]);
   const [disableSkill, setDisableSkill] = React.useState(true);
 
-  const setRegion = event => {
+  const setRegion = (event) => {
     const regions = countries.getRegionsByCountry(event.target.value);
     setRegionsCodes(regions);
     setDisabledRegion(false);
   };
-  const setSkill = event => {
+  const setSkill = (event) => {
     const skills = professions.getSkillsByProfession(event.target.value);
     setSkills(skills);
     skills.length ? setDisableSkill(false) : setDisableSkill(true);
   };
-
-  // useEffect(() => {
-  //   onFetchSkills();
-  // }, [onFetchSkills]);
 
   const [homeFilter, setHomeFilter] = React.useState({
     countryCode: '',
@@ -45,7 +40,7 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
 
   let history = useHistory();
 
-  const handleSearch = data => {
+  const handleSearch = (data) => {
     setHomeFilter({
       ...homeFilter,
       ...data
@@ -55,8 +50,6 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
       pathname: '/Annuaire',
       state: { homeFilter: data, test: 'hello' }
     });
-
-    // return <Redirect to="/Annuaire" homeFilter={homeFilter} push={true} />;
   };
 
   const searchInitialValue = {
@@ -67,19 +60,19 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
   };
 
   return (
-    <section className="hosting_banner_area">
-      <div className="container">
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="hosting_content">
+    <section className='hosting_banner_area'>
+      <div className='container'>
+        <div className='row'>
+          <div className='col-lg-12'>
+            <div className='hosting_content'>
               <Reveal down>
-                <h1 className="text-white f_500 f_size_50">
+                <h1 className='text-white f_500 f_size_50'>
                   Cabinet Digital{' '}
-                  <span className="pink_header_underline"> Euro-Maghreb </span>
+                  <span className='pink_header_underline'> Euro-Maghreb </span>
                 </h1>
-                <h2 className="wow fadeInUp mb-3" data-wow-delay="0.3s">
+                <h2 className='wow fadeInUp mb-3' data-wow-delay='0.3s'>
                   Trouvez en ligne{' '}
-                  <TextLoop className="text-orange">
+                  <TextLoop className='text-orange'>
                     <span>Avocat</span>
                     <span>Huissier</span>
                     <span>Notaire</span>
@@ -87,25 +80,12 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
                   </TextLoop>{' '}
                   dont vous avez besoin
                 </h2>
-                {/* <h2 className="wow fadeInUp wordCarousel" data-wow-delay="0.3s">
-                  Trouvez en ligne l’avocat{' '}
-                  <div>
-                    <ul className="flip4">
-                      <li>Huissier</li>
-                      <li>Avocat</li>
-                      <li>Notaire</li>
-                      <li>E-Comptable</li>
-                    </ul>
-                  </div>
-                  dont vous avez besoin
-                </h2> */}
               </Reveal>
               <Reveal up>
                 <div>
                   <Formik
                     initialValues={searchInitialValue}
-                    // validationSchema={validationSchema}
-                    onSubmit={values => {
+                    onSubmit={(values) => {
                       handleSearch(values);
                     }}
                   >
@@ -120,25 +100,25 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
                     }) => (
                       <form
                         onSubmit={handleSubmit}
-                        className="search-box mt-4 mb-4"
+                        className='search-box mt-4 mb-4'
                       >
                         <select
-                          type="text"
-                          className="select-css"
-                          id="countryCode"
-                          name="countryCode"
-                          onChange={e => {
+                          type='text'
+                          className='select-css'
+                          id='countryCode'
+                          name='countryCode'
+                          onChange={(e) => {
                             setRegion(e);
                             handleChange(e);
                           }}
                           onBlur={handleBlur}
                           value={values.countryCode}
                         >
-                          <option value="" disabled>
+                          <option value='' disabled>
                             Pays
                           </option>
                           <option disabled />
-                          {countryOptions.map(country => (
+                          {countryOptions.map((country) => (
                             <option
                               key={country.shortCode}
                               value={country.shortCode}
@@ -148,20 +128,20 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
                           ))}
                         </select>
                         <select
-                          type="text"
-                          className="select-css"
-                          id="regionCode"
-                          name="regionCode"
+                          type='text'
+                          className='select-css'
+                          id='regionCode'
+                          name='regionCode'
                           disabled={disabledRegion}
                           onChange={handleChange}
                           onBlur={handleBlur}
                           value={values.regionCode}
                         >
-                          <option value="" disabled>
+                          <option value='' disabled>
                             Ville
                           </option>
                           <option disabled />
-                          {regionsCodes.map(region => (
+                          {regionsCodes.map((region) => (
                             <option
                               key={region.shortCode}
                               value={region.shortCode}
@@ -171,17 +151,17 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
                           ))}
                         </select>
                         <select
-                          className="select-css"
-                          id="profession"
-                          name="profession"
-                          onChange={e => {
+                          className='select-css'
+                          id='profession'
+                          name='profession'
+                          onChange={(e) => {
                             setSkill(e);
                             handleChange(e);
                           }}
                           onBlur={handleBlur}
                           value={values.profession}
                         >
-                          <option disabled value="">
+                          <option disabled value=''>
                             Profession
                           </option>
                           {professionOptions.map((prof, index) => (
@@ -194,16 +174,16 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
                         </select>
 
                         <select
-                          type="text"
-                          className="select-css"
-                          id="skill"
-                          name="skill"
+                          type='text'
+                          className='select-css'
+                          id='skill'
+                          name='skill'
                           disabled={disableSkill}
                           onChange={handleChange}
                           onBlur={handleBlur}
                           value={values.skill}
                         >
-                          <option value="" disabled>
+                          <option value='' disabled>
                             Compétence
                           </option>
                           {skills && skills.length
@@ -215,16 +195,16 @@ const QanouneBanner = ({ onFetchSkills, loading }) => {
                             : ''}
                         </select>
 
-                        <button type="submit" className="btn_search">
-                          <i className="fa fa-search"></i>
+                        <button type='submit' className='btn_search'>
+                          <i className='fa fa-search'></i>
                         </button>
                       </form>
                     )}
                   </Formik>
                 </div>
                 <p
-                  className="wow fadeInUp text-white mt-2 f_300 opacity_50"
-                  data-wow-delay="0.5s"
+                  className='wow fadeInUp text-white mt-2 f_300 opacity_50'
+                  data-wow-delay='0.5s'
                 >
                   * C’est simple, gratuit et sans inscription
                 </p>

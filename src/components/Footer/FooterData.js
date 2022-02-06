@@ -1,12 +1,4 @@
 const FooterData = {
-  CompanyWidget: [
-    {
-      id: 1,
-      title: 'Get In Touch',
-      description:
-        'Don’t miss any updates of our new templates and extensions.!'
-    }
-  ],
   AboutWidget: [
     {
       id: 1,

@@ -1,25 +1,19 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { connect } from 'react-redux';
-import {
-  mapStateToProps,
-  mapDispatchToProps
-} from 'src/Pages/Home/mapToProps';
-import Sectitle from "../Title/Sectitle";
-import BlogItem from "./BlogItem";
+import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Home/mapToProps';
+import BlogItem from './BlogItem';
 import Reveal from 'react-reveal/Reveal';
 
-
-const HomeBlog = ({ onFetchHomeArticles, homeArticles, sclass, loading }) => {
-
+const HomeBlog = ({ onFetchHomeArticles, homeArticles }) => {
   useEffect(() => {
     onFetchHomeArticles();
   }, [onFetchHomeArticles]);
 
   return (
-    <section className="h_blog_area sec_pad">
-      <div className="container">
+    <section className='h_blog_area sec_pad'>
+      <div className='container'>
         <div className={`hosting_title max_width text-center`}>
-          <Reveal effect="fadeInUp" duration={1300}>
+          <Reveal effect='fadeInUp' duration={1300}>
             <h2 className={`f_p f_size_30 l_height50 f_400`}>
               Guides <b>Juridiques</b>
             </h2>
@@ -46,9 +40,9 @@ const HomeBlog = ({ onFetchHomeArticles, homeArticles, sclass, loading }) => {
             </div>
           </Reveal> */}
         </div>
-        <div className="row">
+        <div className='row'>
           {homeArticles && homeArticles.length
-            ? homeArticles.map(article => (
+            ? homeArticles.map((article) => (
                 <BlogItem
                   id={article.slug}
                   key={article.slug}
@@ -56,14 +50,14 @@ const HomeBlog = ({ onFetchHomeArticles, homeArticles, sclass, loading }) => {
                   title={article.title}
                   description={article.subtitle}
                   publishedAt={article.publishedAt}
-                  adminName="Admin"
+                  adminName='Admin'
                   comments={
                     article.comments
                       ? `${article.comments.length} Comments`
                       : '0 Comments'
                   }
                   country={article.country}
-                  className="col-sm-12 col-md-6 col-lg-4"
+                  className='col-sm-12 col-md-6 col-lg-4'
                 />
               ))
             : ''}

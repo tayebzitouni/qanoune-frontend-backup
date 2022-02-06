@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React from 'react';
 import Modal from 'react-responsive-modal';
 
 const CheckboxLabel = ({
@@ -7,20 +7,20 @@ const CheckboxLabel = ({
   handleBlur,
   values,
   errors,
-  name,
+  name
 }) => {
   return (
-    <label className="checkbox">
+    <label className='checkbox'>
       <input
-        type="checkbox"
+        type='checkbox'
         name={name}
-        className="checkmark"
+        className='checkmark'
         onChange={handleChange}
         onBlur={handleBlur}
         checked={values.acceptTerms}
       />
-      <span className="checkmark"></span>
-      <span className="label_text">{text}</span>
+      <span className='checkmark'></span>
+      <span className='label_text'>{text}</span>
     </label>
   );
 };

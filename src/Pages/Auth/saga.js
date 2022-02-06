@@ -1,5 +1,4 @@
 import { put, takeEvery } from 'redux-saga/effects';
-import { displayNotification } from 'src/components/Notification';
 import {
   registerSuccess,
   registerFailed,
@@ -33,12 +32,6 @@ export function* registerSaga(params) {
     yield put(registerSuccess(register));
   } catch (error) {
     yield put(registerFailed());
-    yield put(
-      displayNotification({
-        type: 'error',
-        message: 'Could not register'
-      })
-    );
   }
 }
 
@@ -62,33 +55,24 @@ export function* fetchProPlansSaga(params) {
 
 export function* resetPasswordSaga(params) {
   try {
-    const { password, passwordConfirm, resetToken} = params.data
-    const resetPassword = yield resetPasswordService({password, passwordConfirm}, resetToken);
+    const { password, passwordConfirm, resetToken } = params.data;
+    const resetPassword = yield resetPasswordService(
+      { password, passwordConfirm },
+      resetToken
+    );
     yield put(resetPasswordSuccess(resetPassword));
   } catch (error) {
     yield put(resetPasswordFailed());
-    // yield put(
-    //   displayNotification({
-      //     type: 'error',
-    //     message: 'Could not resetPassword'
-    //   })
-    // );
   }
 }
 
 export function* forgotPasswordSaga(params) {
   try {
-    const { email } = params.data
-    const forgotPassword = yield forgotPasswordService({email});
+    const { email } = params.data;
+    const forgotPassword = yield forgotPasswordService({ email });
     yield put(forgotPasswordSuccess(forgotPassword));
   } catch (error) {
     yield put(forgotPasswordFailed());
-    // yield put(
-    //   displayNotification({
-      //     type: 'error',
-    //     message: 'Could not forgotPassword'
-    //   })
-    // );
   }
 }
 

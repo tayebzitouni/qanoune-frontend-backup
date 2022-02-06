@@ -2,18 +2,18 @@ import React from 'react';
 
 const TermsSection = () => {
   return (
-    <section className="seo_service_area sec_pad">
-      <div className="container">
-        <div className="row">
-          <div className="col-md-10 col-md-offset-1 col-sm-12 col-xs-12">
-            <div className="heading">
+    <section className='seo_service_area sec_pad'>
+      <div className='container'>
+        <div className='row'>
+          <div className='col-md-10 col-md-offset-1 col-sm-12 col-xs-12'>
+            <div className='heading'>
               <h2>
                 CHARTE <span>PROFESSIONNELLE</span> PARTNER
               </h2>
             </div>
             <br />
 
-            <div className="content">
+            <div className='content'>
               <h3>Préambule</h3>
 
               <p>
@@ -331,7 +331,7 @@ const TermsSection = () => {
                 connecter à son Compte en renseignant ses informations
                 Professionnels, via son espace de connexion sur le Site Internet
                 à l’adresse
-                <a href="http://qanoune.com">www.qanoune.com.</a>
+                <a href='http://qanoune.com'>www.qanoune.com.</a>
               </p>
               <h4>5.1. Description du Service</h4>
 
@@ -367,7 +367,7 @@ const TermsSection = () => {
               <p>
                 - L'utilisateur<b> s’interdit de transmettre ou de vendre</b>,
                 de quelque manière que ce soit, des textes contenus dans le site{' '}
-                <a href="http://qanoune.com">
+                <a href='http://qanoune.com'>
                   <u>Qanoune.com</u>
                 </a>{' '}
                 et plus généralement de lui porter atteinte de quelque façon que
@@ -381,7 +381,7 @@ const TermsSection = () => {
                 -Qanoune.com{' '}
                 <b>s’efforce de maintenir le Site accessible à tout moment</b>{' '}
                 pour ainsi permettre son utilisation. Toutefois{' '}
-                <a href="http://qanoune.com">
+                <a href='http://qanoune.com'>
                   <u>Qanoune.com</u>
                 </a>{' '}
                 ne peut le garantir et l'Utilisateur pourrait souffrir

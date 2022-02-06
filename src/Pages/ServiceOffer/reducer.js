@@ -4,7 +4,7 @@ import {
   FETCH_CLIENT_PLANS_FAILED,
   CREATE_CLIENT_START,
   CREATE_CLIENT_SUCCESS,
-  CREATE_CLIENT_FAILED,
+  CREATE_CLIENT_FAILED
 } from './constants';
 
 export const initialState = {

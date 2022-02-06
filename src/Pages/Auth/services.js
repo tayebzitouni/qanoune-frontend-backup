@@ -1,13 +1,13 @@
 import { axiosAPI } from 'src/axios';
 
-export const registerService = async data => {
+export const registerService = async (data) => {
   const response = await axiosAPI().post('/accounts', data, {
     headers: { 'content-type': 'multipart/form-data' }
   });
   return response.data;
 };
 
-export const loginService = async data => {
+export const loginService = async (data) => {
   const response = await axiosAPI().post('/auth/login', data);
   return response.data;
 };
@@ -26,8 +26,8 @@ export const forgotPasswordService = async (data) => {
   return response.data;
 };
 
-export const fetchProPlans = filter => {
+export const fetchProPlans = (filter) => {
   return axiosAPI().post(`/plans/active`, {
-    ...filter,
+    ...filter
   });
 };

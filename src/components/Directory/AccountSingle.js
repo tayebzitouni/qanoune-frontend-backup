@@ -16,8 +16,7 @@ const AccountSingle = ({
   onGetAccount,
   onIncrementPhoneClick,
   onIncrementVisit,
-  account,
-  loading
+  account
 }) => {
   const { id } = useParams();
 
@@ -31,10 +30,10 @@ const AccountSingle = ({
   }, [onGetAccount]);
 
   return account ? (
-    <section className="service_details_area sec_pad">
-      <div className="container">
-        <div className="row">
-          <div className="col-lg-4 pr_30">
+    <section className='service_details_area sec_pad'>
+      <div className='container'>
+        <div className='row'>
+          <div className='col-lg-4 pr_30'>
             <Avatar
               avatar={account.imageUrl}
               fullName={account.lastName + ' ' + account.firstName}
@@ -47,9 +46,9 @@ const AccountSingle = ({
               ''
             )}
           </div>
-          <div className="col-lg-8">
-            <div className="job_info account_info">
-              <div className="sec_title">
+          <div className='col-lg-8'>
+            <div className='job_info account_info'>
+              <div className='sec_title'>
                 <Personal
                   fullName={account.lastName + ' ' + account.firstName}
                   phone={account.phone}

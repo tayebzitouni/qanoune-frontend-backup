@@ -2,17 +2,17 @@ import React from 'react';
 
 const ConditionsSection = () => {
   return (
-    <section className="seo_service_area sec_pad">
-      <div className="container">
-        <div className="row">
-          <div className="col-md-10 col-md-offset-1 col-sm-12 col-xs-12">
-            <div className="heading">
+    <section className='seo_service_area sec_pad'>
+      <div className='container'>
+        <div className='row'>
+          <div className='col-md-10 col-md-offset-1 col-sm-12 col-xs-12'>
+            <div className='heading'>
               <h2>
                 Conditions Générales <span>d'Utilisation</span>{' '}
               </h2>
             </div>
 
-            <div className="content">
+            <div className='content'>
               <h3>Préambule</h3>
 
               <p>
@@ -134,7 +134,7 @@ const ConditionsSection = () => {
               <p>
                 <b>– Site Web</b> : désigne le site internet accessible via
                 l’adresse internet suivante :{' '}
-                <a href="https://qanoune.com">www.Qanoune.com</a>
+                <a href='https://qanoune.com'>www.Qanoune.com</a>
               </p>
               <p>
                 <b>– Professionnels</b> : Avocats, Notaires, Huissiers, Experts
@@ -348,7 +348,7 @@ const ConditionsSection = () => {
                 connecter à son Compte en renseignant ses informations
                 Professionnels, via son espace de connexion sur le Site Internet
                 à l’adresse
-                <a href="http://qanoune.com">www.qanoune.com</a>
+                <a href='http://qanoune.com'>www.qanoune.com</a>
               </p>
               <h4>5.1. Description du Service</h4>
 
@@ -386,7 +386,7 @@ const ConditionsSection = () => {
               <p>
                 - L'utilisateur<b> s’interdit de transmettre ou de vendre</b>,
                 de quelque manière que ce soit, des textes contenus dans le site{' '}
-                <a href="https://qanoune.com">Qanoune.com</a> et plus
+                <a href='https://qanoune.com'>Qanoune.com</a> et plus
                 généralement de lui porter atteinte de quelque façon que ce
                 soit. La violation de ces dispositions impératives est passible
                 des sanctions applicables au délit de contrefaçon ou de

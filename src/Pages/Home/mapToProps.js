@@ -1,10 +1,10 @@
 import {
   fetchHomeArticlesStart,
   fetchSkillsStart,
-  sendServiceRequestStart,
+  sendServiceRequestStart
 } from './actions';
 
-export const mapStateToProps = state => {
+export const mapStateToProps = (state) => {
   return {
     skills: state.home.skills,
     homeArticles: state.home.homeArticles,
@@ -13,10 +13,11 @@ export const mapStateToProps = state => {
   };
 };
 
-export const mapDispatchToProps = dispatch => {
+export const mapDispatchToProps = (dispatch) => {
   return {
     onFetchHomeArticles: () => dispatch(fetchHomeArticlesStart()),
     onFetchSkills: () => dispatch(fetchSkillsStart()),
-    onSendServiceRequest: (serviceRequest) => dispatch(sendServiceRequestStart(serviceRequest))
+    onSendServiceRequest: (serviceRequest) =>
+      dispatch(sendServiceRequestStart(serviceRequest))
   };
 };

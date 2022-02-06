@@ -5,7 +5,8 @@ export const axiosAPI = () => {
 
   return axios.create({
     baseURL: `${baseURL}/public/api/v1`,
-    validateStatus: status => status === 200 || status === 201 || status === 204
+    validateStatus: (status) =>
+      status === 200 || status === 201 || status === 204
   });
 };
 
@@ -14,6 +15,7 @@ export const privateAxiosAPI = () => {
 
   return axios.create({
     baseURL: `${baseURL}/api/v1`,
-    validateStatus: status => status === 200 || status === 201 || status === 204
+    validateStatus: (status) =>
+      status === 200 || status === 201 || status === 204
   });
 };
