@@ -22,7 +22,7 @@ export default Yup.object().shape({
 
   email: Yup.string()
     .email('E-mail invalide')
-    .required('Ce champ est requis'),
+    .required('Ce champ est requis')
 
   // cardPro: Yup.mixed().required('Ce champ est requis'),
   // cardId: Yup.mixed().required('Ce champ est requis')

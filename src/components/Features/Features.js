@@ -1,26 +1,19 @@
-import { faArrowRight } from '@fortawesome/fontawesome-free-solid';
 import React, { Component } from 'react';
 import Featuresitems from './Featuresitems';
 
 class Features extends Component {
   render() {
     return (
-      <section className="service_area">
-        <div className="container">
-          {/* <h2
-            className="f_size_30 f_600 t_color3 l_height40 text-center wow fadeInUp"
-            data-wow-delay="0.3s"
-          >
-            Ce que nous faisons
-          </h2> */}
-          <div className="features_info service_content">            
+      <section className='service_area'>
+        <div className='container'>
+          <div className='features_info service_content'>
             <Featuresitems
-              rowClass="row flex-row-reverse"
-              aClass=""
-              image="service_1.svg"
-              btnTitle="Je e-consult"
-              redirectUrl="/ServiceOffer?plan=e-consultation"
-              title="Vous recherchez une <b>réponse rapide</b> à votre <b>problème ?</b>"
+              rowClass='row flex-row-reverse'
+              aClass=''
+              image='service_1.svg'
+              btnTitle='Je e-consult'
+              redirectUrl='/ServiceOffer?plan=e-consultation'
+              title='Vous recherchez une <b>réponse rapide</b> à votre <b>problème ?</b>'
               descriptions={`Qanoune vous informe et vous accompagne dans vos besoins 
               <span class="orange_underline">juridiques et comptables</span> <br/> Des options au choix :
               <br/>
@@ -32,11 +25,11 @@ class Features extends Component {
               `}
             />
             <Featuresitems
-              rowClass="row agency_featured_item_two"
-              aClass=""
-              image="service_2.svg"
-              btnTitle="E-Orientation"
-              redirectUrl="/ServiceOffer?plan=e-orientation"
+              rowClass='row agency_featured_item_two'
+              aClass=''
+              image='service_2.svg'
+              btnTitle='E-Orientation'
+              redirectUrl='/ServiceOffer?plan=e-orientation'
               title="Le Cabinet Digital Qanoune vous <b class='pink_underline'>oriente</b>"
               descriptions={`
               <ul class="ul_none_decore ul_lineHeight">
@@ -50,12 +43,12 @@ class Features extends Component {
               `}
             />
             <Featuresitems
-              rowClass="row flex-row-reverse"
-              aClass=""
-              image="service_3.svg"
-              btnTitle="Je choisi mon forfait"
-              title="START-UP, PME et PMI"
-              redirectUrl="https://calendly.com/qanoune42/rdv_entretien"
+              rowClass='row flex-row-reverse'
+              aClass=''
+              image='service_3.svg'
+              btnTitle='Je choisi mon forfait'
+              title='START-UP, PME et PMI'
+              redirectUrl='https://calendly.com/qanoune42/rdv_entretien'
               descriptions={`
               <ul class=" ul_lineHeight" style="list-style:none;">
                 <li>

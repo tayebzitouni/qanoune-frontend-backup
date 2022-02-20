@@ -2,28 +2,24 @@ import {
   FETCH_BLOGS_START,
   FETCH_BLOGS_SUCCESS,
   FETCH_BLOGS_FAILED,
-
   GET_BLOG_START,
   GET_BLOG_SUCCESS,
   GET_BLOG_FAILED,
-  
   FETCH_CATEGORIES_START,
   FETCH_CATEGORIES_SUCCESS,
   FETCH_CATEGORIES_FAILED,
-
   FETCH_TAGS_START,
   FETCH_TAGS_SUCCESS,
   FETCH_TAGS_FAILED,
-
   ADD_COMMENT_START,
   ADD_COMMENT_SUCCESS,
-  ADD_COMMENT_FAILED,
+  ADD_COMMENT_FAILED
 } from './constants';
 
 export const initialState = {
   blogs: [],
   totalBlogs: 0,
-  loading: false,
+  loading: false
 };
 
 const reducer = (state = initialState, action) => {

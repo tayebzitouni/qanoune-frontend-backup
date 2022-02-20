@@ -1,7 +1,7 @@
-import React, { Component } from 'react';
+import React from 'react';
 import Modal from 'react-responsive-modal';
 
-const CustomModal = props => {
+const CustomModal = (props) => {
   const { open, onClose, title, content, status } = props;
   return (
     <Modal
@@ -23,18 +23,15 @@ const CustomModal = props => {
       }}
       center
     >
-      <section className="custom_modal_header text-center">
+      <section className='custom_modal_header text-center'>
         <div className={status}>
-          <i className="fa fa-check-circle"></i>
+          <i className='fa fa-check-circle'></i>
         </div>
-        <h2 className="modal_title"> {title} </h2>
+        <h2 className='modal_title'> {title} </h2>
       </section>
-      <section className="custom_modal_body">
+      <section className='custom_modal_body'>
         <p> {content} </p>
       </section>
-      {/* <section className="custom_modal_footer text-right">
-        <button className="btn_get" onClick={onClose}> D'accord </button>
-      </section> */}
     </Modal>
   );
 };

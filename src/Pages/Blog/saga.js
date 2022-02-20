@@ -9,21 +9,21 @@ import {
   fetchTagsSuccess,
   fetchTagsFailed,
   addCommentSuccess,
-  addCommentFailed,
+  addCommentFailed
 } from './actions';
 import {
   FETCH_BLOGS_START,
   GET_BLOG_START,
   FETCH_CATEGORIES_START,
   FETCH_TAGS_START,
-  ADD_COMMENT_START,
+  ADD_COMMENT_START
 } from './constants';
 import {
   fetchBlogs,
   getBlog,
   fetchCategories,
   fetchTags,
-  addComment,
+  addComment
 } from './services';
 // import { displayNotification } from '../../../components/Notification/actions';
 
@@ -33,17 +33,11 @@ export function* fetchBlogsSaga(params) {
     yield put(
       fetchBlogsSuccess(
         response.data.list,
-        response.data.count ? response.data.count : response.data.list.length,
-      ),
+        response.data.count ? response.data.count : response.data.list.length
+      )
     );
   } catch (error) {
     yield put(fetchBlogsFailed());
-    // yield put(
-    //   displayNotification({
-    //     type: 'error',
-    //     message: 'Could not fetch blog',
-    //   }),
-    // );
   }
 }
 
@@ -62,17 +56,11 @@ export function* fetchCategoriesSaga(params) {
     yield put(
       fetchCategoriesSuccess(
         response.data.list,
-        response.data.count ? response.data.count : response.data.list.length,
-      ),
+        response.data.count ? response.data.count : response.data.list.length
+      )
     );
   } catch (error) {
     yield put(fetchCategoriesFailed());
-    // yield put(
-    //   displayNotification({
-    //     type: 'error',
-    //     message: 'Could not fetch Categories',
-    //   }),
-    // );
   }
 }
 
@@ -82,14 +70,13 @@ export function* fetchTagsSaga(params) {
     yield put(
       fetchTagsSuccess(
         response.data.list,
-        response.data.count ? response.data.count : response.data.list.length,
-      ),
+        response.data.count ? response.data.count : response.data.list.length
+      )
     );
   } catch (error) {
     yield put(fetchTagsFailed());
   }
 }
-
 
 export function* addCommentSaga(params) {
   try {
@@ -99,7 +86,6 @@ export function* addCommentSaga(params) {
     yield put(addCommentFailed());
   }
 }
-
 
 export function* watchBlog() {
   yield takeEvery(FETCH_BLOGS_START, fetchBlogsSaga);

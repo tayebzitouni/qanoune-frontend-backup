@@ -4,7 +4,7 @@ import {
   FETCH_CLIENT_PLANS_FAILED,
   CREATE_CLIENT_START,
   CREATE_CLIENT_SUCCESS,
-  CREATE_CLIENT_FAILED,
+  CREATE_CLIENT_FAILED
 } from './constants';
 
 // fetch Client Plans
@@ -25,7 +25,6 @@ export function fetchClientPlansFailed() {
     type: FETCH_CLIENT_PLANS_FAILED
   };
 }
-
 
 // create Client account
 export function createClientStart(data) {

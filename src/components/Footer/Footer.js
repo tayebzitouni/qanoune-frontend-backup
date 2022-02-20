@@ -1,125 +1,45 @@
-import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import LinkWidget from './FooterWidget/LinkWidget';
+import ContactsWidget from './FooterWidget/ContactsWidget';
 import Reveal from 'react-reveal/Reveal';
-const Footer = props => {
-  let { FooterData } = props;
+
+const Footer = (props) => {
+  let { FooterData, fClass } = props;
   return (
-    <footer className="new_footer_area bg_color">
-      <div className="new_footer_top">
-        <div className="container">
-          <div className="row">
-            {FooterData.CompanyWidget.map(widget => {
-              return (
-                <Reveal effect="fadeInLeft" duration={500} key={1}>
-                  <div className="col-lg-3 col-md-6">
-                    <div
-                      className="f_widget company_widget wow fadeInLeft"
-                      data-wow-delay="0.2s"
-                    >
-                      <h3 className="f-title f_600 t_color f_size_18">
-                        {widget.title}
-                      </h3>
-                      <p>{widget.description}</p>
-                      <form
-                        action="#"
-                        className="f_subscribe_two mailchimp"
-                        method="post"
-                      >
-                        <input
-                          type="text"
-                          name="EMAIL"
-                          className="form-control memail"
-                          placeholder="Email"
-                        />
-                        <button
-                          className="btn btn_get btn_get_two"
-                          type="submit"
-                        >
-                          Subscribe
-                        </button>
-                        <p
-                          className="mchimp-errmessage"
-                          style={{ display: 'none' }}
-                        ></p>
-                        <p
-                          className="mchimp-sucmessage"
-                          style={{ display: 'none' }}
-                        ></p>
-                      </form>
-                    </div>
+    <footer className={`footer_area footer_area_four f_bg ${fClass}`}>
+      <div className='footer_top'>
+        <div className='container'>
+          <div className='row'>
+            <Reveal effect='fadeInUp'>
+              <div className='col-lg-3 col-md-3'>
+                <div
+                  className='f_widget company_widget wow fadeInLeft'
+                  data-wow-delay='0.2s'
+                >
+                  <a href='index.html' className='f-logo'>
+                    <img src={require('src/img/logo_qa.svg')} alt='' />
+                  </a>
+                  <div className='widget-wrap'>
+                    <p className='f_500 f_size_15'>
+                      Premier Cabinet Digital Euro-Maghreb, dédié spécifiquement
+                      à l’accompagnement et à la mise en relation des
+                      justiciables avec les professionnels du droit et du
+                      chiffre. Bienvenue dans le droit 2.0.
+                    </p>
                   </div>
-                </Reveal>
-              );
-            })}
-            {FooterData.AboutWidget.map(widget => {
-              return (
-                <Reveal effect="fadeInLeft" duration={500} key={widget.id}>
-                  <div className="col-lg-3 col-md-6">
-                    <div
-                      className="f_widget about-widget pl_70 wow fadeInLeft"
-                      data-wow-delay="0.4s"
-                    >
-                      <h3 className="f-title f_600 t_color f_size_18">
-                        {widget.title}
-                      </h3>
-                      <ul className="list-unstyled f_list">
-                        {widget.menuItems.map(item => {
-                          return (
-                            <li key={item.id}>
-                              <Link to="/">{item.text}</Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-            {FooterData.SocialLinks.map(widget => {
-              return (
-                <Reveal effect="fadeInLeft" duration={500} key={widget.id}>
-                  <div className="col-lg-3 col-md-6">
-                    <div
-                      className="f_widget social-widget pl_70 wow fadeInLeft"
-                      data-wow-delay="0.4s"
-                    >
-                      <h3 className="f-title f_600 t_color f_size_18">
-                        {widget.title}
-                      </h3>
-                      <div className="f_social_icon">
-                        {widget.menuItems.map(item => {
-                          return (
-                            <Link to="/" key={item.id}>
-                              <i className={item.icon}></i>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-        <div className="footer_bg">
-          <div className="footer_bg_one"></div>
-          <div className="footer_bg_two"></div>
-        </div>
-      </div>
-      <div className="footer_bottom">
-        <div className="container">
-          <div className="row align-items-center">
-            <div className="col-lg-6 col-sm-7">
-              <p className="mb-0 f_400">{FooterData.copywrite}</p>
-            </div>
-            <div className="col-lg-6 col-sm-5 text-right">
-              <p>
-                Made with <i className="icon_heart"></i> in{' '}
-                <a href="/#">DroitThemes</a>
-              </p>
-            </div>
+                </div>
+              </div>
+            </Reveal>
+            <LinkWidget
+              ftitle='Liens Utiles '
+              FooterData={FooterData.About}
+              mentionLegal={true}
+            />
+            <LinkWidget
+              ftitle='Nos services'
+              FooterData={FooterData.Services}
+            />
+            <ContactsWidget ftitle='Nous contacter' />
           </div>
         </div>
       </div>

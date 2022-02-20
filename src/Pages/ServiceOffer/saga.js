@@ -1,5 +1,4 @@
 import { put, takeEvery } from 'redux-saga/effects';
-import { displayNotification } from 'src/components/Notification';
 
 import {
   fetchClientPlansFailed,

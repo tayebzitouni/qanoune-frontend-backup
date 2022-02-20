@@ -7,5 +7,3 @@ export default Yup.object().shape({
     'Passwords must match'
   )
 });
-
-

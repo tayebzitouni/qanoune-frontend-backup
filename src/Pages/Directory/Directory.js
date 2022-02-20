@@ -7,9 +7,8 @@ import {
 import CustomNavbar from 'src/components/UI/CustomNavbar';
 import SearchDirectory from 'src/Pages/Directory/SearchForm/SearchDirectory';
 import AccountList from 'src/components/Directory/AccountList';
-import FooterTwo from 'src/components/Footer/FooterTwo';
+import Footer from 'src/components/Footer/Footer';
 import FooterData from 'src/components/Footer/FooterData';
-import DirectoryData from 'src/components/Directory/DirectoryData';
 import { Helmet } from 'react-helmet';
 
 const Directory = ({
@@ -21,13 +20,10 @@ const Directory = ({
   loading,
   ...props
 }) => {
-
-  
   document.title = 'Annuaires Professionnel';
-  
 
-
-  const homeFilter = (props.location.state && props.location.state.homeFilter) || {};
+  const homeFilter =
+    (props.location.state && props.location.state.homeFilter) || {};
   const [filter, setFilter] = React.useState({
     page: 0,
     pageSize: 5,
@@ -45,7 +41,7 @@ const Directory = ({
   const pageCount = totalAccounts / pagination.pageSize;
   const topRef = useRef(null);
 
-  const handlePageClick = data => {
+  const handlePageClick = (data) => {
     let page = data.selected;
     setPagination({
       ...pagination,
@@ -58,21 +54,11 @@ const Directory = ({
     topRef.current.scrollIntoView();
   };
 
-  const handleSearchFilter = data => {
-    
+  const handleSearchFilter = (data) => {
     setFilter({
       ...filter,
       ...data
     });
-    // setPagination({
-    //   ...pagination,
-    //   page
-    // });
-    // setFilter({
-    //   ...filter,
-    //   page
-    // });
-    // topRef.current.scrollIntoView();
   };
 
   useEffect(() => {
@@ -84,19 +70,16 @@ const Directory = ({
   }, [onFetchSkills]);
 
   return (
-    <div className="body_wrapper">
+    <div className='body_wrapper'>
       <Helmet>
         <title>Annuaires Professionnel</title>
-        <meta name="description" content={'Annuaires Professionnel'} />
+        <meta name='description' content={'Annuaires Professionnel'} />
       </Helmet>
       <CustomNavbar
-        mClass="menu_four white_navbar"
-        cClass="custom_container p0"
-        nClass="mr-auto ml-auto"
-        hbtnClass="menu_cus"
-
-        // slogo="sticky_logo"
-        // nClass="w_menu ml-auto mr-auto"
+        mClass='menu_four white_navbar'
+        cClass='custom_container p0'
+        nClass='mr-auto ml-auto'
+        hbtnClass='menu_cus'
       />
       <SearchDirectory
         skills={skills}
@@ -104,15 +87,14 @@ const Directory = ({
         filter={filter}
       />
       <AccountList
-        DirectoryData={DirectoryData}
-        pClasst="pt-10 mb-0"
+        pClass='pt-10 mb-0'
         handlePageClick={handlePageClick}
         accounts={accounts}
         totalAccounts={totalAccounts}
         topRef={topRef}
         pageCount={pageCount}
       />
-      <FooterTwo FooterData={FooterData} />
+      <Footer FooterData={FooterData} />
     </div>
   );
 };

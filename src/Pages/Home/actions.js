@@ -7,7 +7,7 @@ import {
   FETCH_SKILLS_FAILED,
   SEND_SERVICE_REQUEST_START,
   SEND_SERVICE_REQUEST_SUCCESS,
-  SEND_SERVICE_REQUEST_FAILED,
+  SEND_SERVICE_REQUEST_FAILED
 } from './constants';
 
 // Fetch Home Articles
@@ -32,13 +32,13 @@ export function fetchHomeArticlesFailed() {
 // fetch skills list
 export function fetchSkillsStart() {
   return {
-    type: FETCH_SKILLS_START,
+    type: FETCH_SKILLS_START
   };
 }
 export function fetchSkillsSuccess(skills) {
   return {
     type: FETCH_SKILLS_SUCCESS,
-    skills: skills,
+    skills: skills
   };
 }
 export function fetchSkillsFailed() {
@@ -47,7 +47,7 @@ export function fetchSkillsFailed() {
   };
 }
 
-// send serviceRequest 
+// send serviceRequest
 export function sendServiceRequestStart(serviceRequest) {
   return {
     type: SEND_SERVICE_REQUEST_START,

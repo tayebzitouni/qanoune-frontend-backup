@@ -16,7 +16,5 @@ export default Yup.object().shape({
     .min(2),
   message: Yup.string()
     .required('Ce champ est requis')
-    .min(10),
+    .min(10)
 });
-
-

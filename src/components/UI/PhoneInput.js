@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React from 'react';
 
 const PhoneInput = ({
   placeholder,
@@ -6,12 +6,12 @@ const PhoneInput = ({
   handleChange,
   handleBlur,
   value,
-  indicative,
+  indicative
 }) => {
   return (
-    <div className="phone_input">
+    <div className='phone_input'>
       <input
-        type="text"
+        type='text'
         placeholder={placeholder}
         name={name}
         onChange={handleChange}

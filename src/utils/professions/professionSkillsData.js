@@ -10,7 +10,6 @@ export default [
         name: 'droit-commercial',
         displayName: 'Droit commercial'
       },
-
       {
         name: 'droit-civil',
         displayName: 'Droit civil'
@@ -90,7 +89,7 @@ export default [
       {
         name: 'droit-de-nouvelles-technologies-startup',
         displayName: 'Droit et nouvelles technologies/Start-up'
-      },
+      }
     ]
   },
   {

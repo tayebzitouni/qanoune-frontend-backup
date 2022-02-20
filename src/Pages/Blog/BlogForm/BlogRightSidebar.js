@@ -27,29 +27,20 @@ const BlogRightSidebar = ({
     onFetchTags();
   }, [onFetchCategories, onFetchTags]);
 
-  // const topRef = useRef(null);
-  const handleSearchBlog = data => {
+  const handleSearchBlog = (data) => {
     setSearchValue({ ...data });
-    // let page = data.selected;
     handlePageClick({
       selected: 0
     });
     onFetchBlogs({ ...data, ...pagination, page: 0 });
-
-    // setFilter({
-    //   ...filter,
-    //   page
-    // });
-    // topRef.current.scrollIntoView();
   };
 
   return (
-    <div className="blog-sidebar">
-      <div className="widget sidebar_widget widget_search">
+    <div className='blog-sidebar'>
+      <div className='widget sidebar_widget widget_search'>
         <Formik
           initialValues={searchInitialValue}
-          // validationSchema={validationSchema}
-          onSubmit={values => {
+          onSubmit={(values) => {
             handleSearchBlog(values);
           }}
         >
@@ -62,63 +53,63 @@ const BlogRightSidebar = ({
             handleSubmit,
             setFieldValue
           }) => (
-            <form onSubmit={handleSubmit} className="blog_search_form">
-              <div className="widget_title">
-                <h3 className="f_p f_size_20 t_color3">Recherche</h3>
-                <div className="border_bottom"></div>
+            <form onSubmit={handleSubmit} className='blog_search_form'>
+              <div className='widget_title'>
+                <h3 className='f_p f_size_20 t_color3'>Recherche</h3>
+                <div className='border_bottom'></div>
               </div>
-              <div className="form-group search-form input-group">
+              <div className='form-group search-form input-group'>
                 <input
-                  type="text"
-                  className="form-control widget_input"
-                  placeholder="Mot clé"
-                  name="search"
+                  type='text'
+                  className='form-control widget_input'
+                  placeholder='Mot clé'
+                  name='search'
                   onChange={handleChange}
                   onBlur={handleBlur}
                   value={values.search}
                 />
-                <button type="submit">
-                  <i className="ti-search"></i>
+                <button type='submit'>
+                  <i className='ti-search'></i>
                 </button>
               </div>
-              <div className="form-group search-form">
+              <div className='form-group search-form'>
                 <select
-                  type="text"
-                  className="form-control select-css"
-                  id="country"
-                  defaultValue=""
-                  name="country"
+                  type='text'
+                  className='form-control select-css'
+                  id='country'
+                  defaultValue=''
+                  name='country'
                   onChange={handleChange}
                   onBlur={handleBlur}
                   value={values.country}
                 >
-                  <option value="" disabled>
+                  <option value='' disabled>
                     Pays
                   </option>
-                  <option value="all">Tout</option>
+                  <option value='all'>Tout</option>
                   <option disabled />
-                  {countryOptions.map(country => (
+                  {countryOptions.map((country) => (
                     <option key={country.shortCode} value={country.shortCode}>
                       {country.name}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="form-group search-form">
+              <div className='form-group search-form'>
                 <select
-                  className="form-control select-css"
-                  name="category"
-                  defaultValue=""
+                  className='form-control select-css'
+                  name='category'
+                  defaultValue=''
                   onChange={handleChange}
                   onBlur={handleBlur}
                   value={values.category || searchValue.category}
                 >
-                  <option value="" disabled>
+                  <option value='' disabled>
                     Categorie
                   </option>
-                  <option value="all">Toutes</option>
+                  <option value='all'>Toutes</option>
                   {categories && categories.length
-                    ? categories.map(category => (
+                    ? categories.map((category) => (
                         <option value={category.name} key={category.id}>
                           {category.displayName}
                         </option>
@@ -126,12 +117,12 @@ const BlogRightSidebar = ({
                     : ''}
                 </select>
               </div>
-              <div className="form-group ">
+              <div className='form-group '>
                 <button
-                  type="submit"
-                  className="btn_hover btn_four btn_max_width"
+                  type='submit'
+                  className='btn_hover btn_four btn_max_width'
                 >
-                  <i className="fa fa-search"></i>
+                  <i className='fa fa-search'></i>
                   Recherche
                 </button>
               </div>
@@ -139,13 +130,13 @@ const BlogRightSidebar = ({
           )}
         </Formik>
       </div>
-      <div className="widget sidebar_widget widget_recent_post mt_60">
-        <div className="widget_title">
-          <h3 className="f_p f_size_20 t_color3">Article récent</h3>
-          <div className="border_bottom"></div>
+      <div className='widget sidebar_widget widget_recent_post mt_60'>
+        <div className='widget_title'>
+          <h3 className='f_p f_size_20 t_color3'>Article récent</h3>
+          <div className='border_bottom'></div>
         </div>
         {blogs && blogs.length
-          ? blogs.slice(0, 3).map(post => {
+          ? blogs.slice(0, 3).map((post) => {
               const options = {
                 weekday: 'short',
                 year: 'numeric',
@@ -159,21 +150,21 @@ const BlogRightSidebar = ({
               );
 
               return (
-                <div className="media post_item" key={post.id}>
+                <div className='media post_item' key={post.id}>
                   {post.imageUrl ? (
-                    <img src={post.imageUrl} alt={post.title} height="70" />
+                    <img src={post.imageUrl} alt={post.title} height='70' />
                   ) : (
                     <img
-                      src="https://dummyimage.com/640x500/eee/aaa"
+                      src='https://dummyimage.com/640x500/eee/aaa'
                       alt={post.title}
-                      height="70"
+                      height='70'
                     />
                   )}
-                  <div className="media-body">
+                  <div className='media-body'>
                     <Link to={`/guides-juridiques/${post.id}`}>
-                      <h3 className="f_size_16 f_p f_400">{post.title}</h3>
+                      <h3 className='f_size_16 f_p f_400'>{post.title}</h3>
                     </Link>
-                    <div className="entry_post_info">
+                    <div className='entry_post_info'>
                       <span>By Admin | {articleDate}</span>
                     </div>
                   </div>
@@ -182,19 +173,19 @@ const BlogRightSidebar = ({
             })
           : ''}
       </div>
-      <div className="widget sidebar_widget widget_categorie mt_60">
-        <div className="widget_title">
-          <h3 className="f_p f_size_20 t_color3">Catégories</h3>
-          <div className="border_bottom"></div>
+      <div className='widget sidebar_widget widget_categorie mt_60'>
+        <div className='widget_title'>
+          <h3 className='f_p f_size_20 t_color3'>Catégories</h3>
+          <div className='border_bottom'></div>
         </div>
-        <ul className="list-unstyled">
+        <ul className='list-unstyled'>
           {categories && categories.length
             ? categories.map((category, index) => (
                 <li key={index}>
                   <a
-                    className="pointer"
+                    className='pointer'
                     data-category={category.name}
-                    onClick={event => {
+                    onClick={(event) => {
                       setSearchValue({
                         ...pagination,
                         ...searchValue,
@@ -211,19 +202,19 @@ const BlogRightSidebar = ({
             : ''}
         </ul>
       </div>
-      <div className="widget sidebar_widget widget_tag_cloud mt_60">
-        <div className="widget_title">
-          <h3 className="f_p f_size_20 t_color3">Tags</h3>
-          <div className="border_bottom"></div>
+      <div className='widget sidebar_widget widget_tag_cloud mt_60'>
+        <div className='widget_title'>
+          <h3 className='f_p f_size_20 t_color3'>Tags</h3>
+          <div className='border_bottom'></div>
         </div>
-        <div className="post-tags">
+        <div className='post-tags'>
           {tags && tags.length
             ? tags.map((tag, index) => (
-                <Link to="/guides-juridiques" key={index}>
+                <Link to='/guides-juridiques' key={index}>
                   {tag.displayName}
                 </Link>
               ))
-            : ' '}
+            : null}
         </div>
       </div>
     </div>

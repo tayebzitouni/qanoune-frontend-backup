@@ -3,7 +3,7 @@ import { connect } from 'react-redux';
 import { mapStateToProps, mapDispatchToProps } from './mapToProps';
 import { useParams, useHistory } from 'react-router';
 import CustomNavbar from 'src/components/UI/CustomNavbar';
-import FooterTwo from 'src/components/Footer/FooterTwo';
+import Footer from 'src/components/Footer/Footer';
 import FooterData from 'src/components/Footer/FooterData';
 import ResetForm from './ResetPassword/ResetForm';
 import CustomModal from 'src/components/UI/CustomModal';
@@ -29,11 +29,11 @@ const ResetPassword = ({
   };
 
   return (
-    <div className="body_wrapper blue_background">
+    <div className='body_wrapper blue_background'>
       <CustomNavbar
-        slogo="sticky_logo"
-        mClass="menu_four"
-        nClass="w_menu ml-auto mr-auto"
+        slogo='sticky_logo'
+        mClass='menu_four'
+        nClass='w_menu ml-auto mr-auto'
       />
       <ResetForm
         onResetPassword={onResetPassword}
@@ -44,15 +44,15 @@ const ResetPassword = ({
         user={user}
       />
       <CustomModal
-        status="success"
-        title="Mot de passe mis à jour"
+        status='success'
+        title='Mot de passe mis à jour'
         subtitle={``}
         content={` Votre mot de passe a bien été enregistrée. 
         Veuillez vous authentifiez avec vos identifiant.`}
         open={open}
         onClose={onCloseModal}
       />
-      <FooterTwo FooterData={FooterData} />
+      <Footer FooterData={FooterData} />
     </div>
   );
 };

@@ -1,20 +1,15 @@
-import React, { Component } from 'react';
+import React from 'react';
 import { FaCalendarCheck, FaClock } from 'react-icons/fa';
 import { IoPricetag } from 'react-icons/io5';
 import { RiShareFill } from 'react-icons/ri';
 import { openPopupWidget, CalendlyEventListener } from 'react-calendly';
 
-const WebinarItem = props => {
+const WebinarItem = (props) => {
   let {
     id,
-    key,
     image,
     title,
     subtitle,
-    description,
-    publishedAt,
-    authorName,
-    authorAvatar,
     country,
     className,
     setPostId,
@@ -25,13 +20,11 @@ const WebinarItem = props => {
     endAt
   } = props;
 
-  const onEventScheduled = event => {
-    // console.log('========>event', event);
-    // console.log('========>event.data', event.data);
+  const onEventScheduled = (event) => {
     console.log('========>event.data.payload.event', event.data.payload.event);
   };
 
-  const handleCalendlyEvent = async calendlyUrl => {
+  const handleCalendlyEvent = async (calendlyUrl) => {
     openPopupWidget({
       url: calendlyUrl,
       utm: {
@@ -99,75 +92,74 @@ const WebinarItem = props => {
 
   return (
     <div className={className} key={id}>
-      <div className="webinar_item">
-        {country && country != 'ALL' ? (
-          <div className="blog_flag">
+      <div className='webinar_item'>
+        {country && country !== 'ALL' ? (
+          <div className='blog_flag'>
             <img src={require(`src/img/flags/${country}.png`)} alt={country} />
           </div>
         ) : (
           ''
         )}
 
-        <div className="cover">
+        <div className='cover'>
           {image ? (
             <img src={image} alt={title} />
           ) : (
-            <img src="https://dummyimage.com/640x500/eee/aaa" alt={title} />
+            <img src='https://dummyimage.com/640x500/eee/aaa' alt={title} />
           )}
           <h3
-            className="pointer"
+            className='pointer'
             data-id={id}
-            onClick={event => setPostId(event.currentTarget.dataset.id)}
+            onClick={(event) => setPostId(event.currentTarget.dataset.id)}
           >
             {title}
           </h3>
-          <div className="gradient"></div>
+          <div className='gradient'></div>
         </div>
 
-        <div className="h_blog_content">
+        <div className='h_blog_content'>
           {/* <p>{description}</p> */}
           <p dangerouslySetInnerHTML={{ __html: subtitle }} />
 
-          <div className="devider"></div>
+          <div className='devider'></div>
 
-          <div className="content_side">
-            <div className="left_side">
-              <div className="details">
-                <div className="date">
+          <div className='content_side'>
+            <div className='left_side'>
+              <div className='details'>
+                <div className='date'>
                   <FaCalendarCheck />
                   {webinarDate}
                 </div>
-                <div className="heure">
+                <div className='heure'>
                   <FaClock />
-                  {/* 16:00 - 17:00 GMT */}
                   {`${startTime} - ${endTime} GMT`}
                 </div>
-                <div className="heure">
+                <div className='heure'>
                   <IoPricetag />
                   {price > 0 ? `${price} €` : 'Gratuit'}
                 </div>
               </div>
             </div>
-            <div className="right_side">
+            <div className='right_side'>
               <img
                 src={require('../../img/avatar/placeholder_femme.png')}
-                className="avatar"
-                alt="avatar"
-                width="100"
+                className='avatar'
+                alt='avatar'
+                width='100'
               />
-              <div className="name">MAYA</div>
-              <div className="job">Chargée de communication</div>
+              <div className='name'>MAYA</div>
+              <div className='job'>Chargée de communication</div>
             </div>
           </div>
-          <div className="bottom_side">
+          <div className='bottom_side'>
             <button
-              className="btn btn_three pr_50 pl_50"
+              className='btn btn_three pr_50 pl_50'
               onClick={() => handleReservationClick(calendlyEvent, videoUrl)}
             >
               {buttonTitle}
             </button>
             <a
-              className="btn btn_cirlce"
+              className='btn btn_cirlce'
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${window.location.href}`}
             >
               <RiShareFill />
@@ -175,7 +167,7 @@ const WebinarItem = props => {
           </div>
         </div>
       </div>
-      <CalendlyEventListener onEventScheduled={e => onEventScheduled(e)} />
+      <CalendlyEventListener onEventScheduled={(e) => onEventScheduled(e)} />
     </div>
   );
 };

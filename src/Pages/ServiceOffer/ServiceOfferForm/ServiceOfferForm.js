@@ -10,13 +10,10 @@ const ServiceOfferForm = ({
   defaultPlan
 }) => {
   return (
-    <section className="contact_info_area sec_pad">
-      <div className="container">
-        <div className="row justify-content-center">
-          <div className="contact_form col-lg-offset-2 col-lg-8 ">
-            {/* <h2 className="f_p f_size_22 t_color3 f_600 l_height28 mb_40">
-              Paiement
-            </h2> */}
+    <section className='contact_info_area sec_pad'>
+      <div className='container'>
+        <div className='row justify-content-center'>
+          <div className='contact_form col-lg-offset-2 col-lg-8 '>
             <MultiStep
               clientPlans={clientPlans}
               onCreateClient={onCreateClient}

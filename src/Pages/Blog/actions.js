@@ -2,40 +2,36 @@ import {
   FETCH_BLOGS_START,
   FETCH_BLOGS_SUCCESS,
   FETCH_BLOGS_FAILED,
-
   GET_BLOG_START,
   GET_BLOG_SUCCESS,
   GET_BLOG_FAILED,
-
   FETCH_CATEGORIES_START,
   FETCH_CATEGORIES_SUCCESS,
   FETCH_CATEGORIES_FAILED,
-
   FETCH_TAGS_START,
   FETCH_TAGS_SUCCESS,
   FETCH_TAGS_FAILED,
-
   ADD_COMMENT_START,
   ADD_COMMENT_SUCCESS,
-  ADD_COMMENT_FAILED,
+  ADD_COMMENT_FAILED
 } from './constants';
 
 export function fetchBlogsStart(pagination) {
   return {
     type: FETCH_BLOGS_START,
-    pagination,
+    pagination
   };
 }
-export function fetchBlogsSuccess(list,count) {
+export function fetchBlogsSuccess(list, count) {
   return {
     type: FETCH_BLOGS_SUCCESS,
-    blogs:list,
-    totalBlogs:count
+    blogs: list,
+    totalBlogs: count
   };
 }
 export function fetchBlogsFailed() {
   return {
-    type: FETCH_BLOGS_FAILED,
+    type: FETCH_BLOGS_FAILED
   };
 }
 
@@ -61,38 +57,38 @@ export function getBlogFailed() {
 export function fetchCategoriesStart(pagination) {
   return {
     type: FETCH_CATEGORIES_START,
-    pagination,
+    pagination
   };
 }
-export function fetchCategoriesSuccess(list,count) {
+export function fetchCategoriesSuccess(list, count) {
   return {
     type: FETCH_CATEGORIES_SUCCESS,
-    categories:list,
-    totalCategories:count
+    categories: list,
+    totalCategories: count
   };
 }
 export function fetchCategoriesFailed() {
   return {
-    type: FETCH_CATEGORIES_FAILED,
+    type: FETCH_CATEGORIES_FAILED
   };
 }
 
 export function fetchTagsStart(pagination) {
   return {
     type: FETCH_TAGS_START,
-    pagination,
+    pagination
   };
 }
-export function fetchTagsSuccess(list,count) {
+export function fetchTagsSuccess(list, count) {
   return {
     type: FETCH_TAGS_SUCCESS,
-    tags:list,
-    totalTags:count
+    tags: list,
+    totalTags: count
   };
 }
 export function fetchTagsFailed() {
   return {
-    type: FETCH_TAGS_FAILED,
+    type: FETCH_TAGS_FAILED
   };
 }
 
@@ -100,19 +96,17 @@ export function fetchTagsFailed() {
 export function addCommentStart(data) {
   return {
     type: ADD_COMMENT_START,
-    data,
+    data
   };
 }
 export function addCommentSuccess(data) {
   return {
     type: ADD_COMMENT_SUCCESS,
-    comment:data
+    comment: data
   };
 }
 export function addCommentFailed() {
   return {
-    type: ADD_COMMENT_FAILED,
+    type: ADD_COMMENT_FAILED
   };
 }
-
-

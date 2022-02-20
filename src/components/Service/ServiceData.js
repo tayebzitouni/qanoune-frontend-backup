@@ -1,5 +1,4 @@
 const ServiceData = {
-  STitle: 'You Qanoune wherever your business agency',
   MainServices: [
     {
       id: 1,

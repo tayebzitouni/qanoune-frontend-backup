@@ -9,21 +9,21 @@ import {
   incrementPhoneClickFailed,
   incrementPhoneClickSuccess,
   incrementVisitFailed,
-  incrementVisitSuccess,
+  incrementVisitSuccess
 } from './actions';
 import {
   FETCH_ACCOUNTS_START,
   GET_ACCOUNT_START,
   FETCH_SKILLS_START,
   INCREMENT_PHONE_CLICK_START,
-  INCREMENT_VISIT_START,
+  INCREMENT_VISIT_START
 } from './constants';
 import {
   fetchAccounts,
   getAccount,
   fetchSkills,
   incrementPhoneClick,
-  incrementVisit,
+  incrementVisit
 } from './services';
 
 export function* fetchAccountsSaga(params) {
