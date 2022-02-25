@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 env:
-  CI: true 
+  CI: true
 
 jobs:
   build:
@@ -19,9 +19,9 @@ jobs:
       - name: Setup Node version
         uses: actions/setup-node@v2
         with:
-          node-version: 12.x
+          node-version: 14.x
 
       - run: npm install
-      - run: npm run test
-        env:
-          CI: true
+      # - run: npm run test
+      #   env:
+      #     CI: true
