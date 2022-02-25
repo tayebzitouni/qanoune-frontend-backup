@@ -1,10 +1,10 @@
-import React from 'react';
-import LinkWidget from './FooterWidget/LinkWidget';
-import ContactsWidget from './FooterWidget/ContactsWidget';
-import Reveal from 'react-reveal/Reveal';
+import React from 'react'
+import LinkWidget from './FooterWidget/LinkWidget'
+import ContactsWidget from './FooterWidget/ContactsWidget'
+import Reveal from 'react-reveal/Reveal'
 
 const Footer = (props) => {
-  let { FooterData, fClass } = props;
+  let { FooterData, fClass } = props
   return (
     <footer className={`footer_area footer_area_four f_bg ${fClass}`}>
       <div className='footer_top'>
@@ -17,7 +17,7 @@ const Footer = (props) => {
                   data-wow-delay='0.2s'
                 >
                   <a href='index.html' className='f-logo'>
-                    <img src={require('src/img/logo_qa.svg')} alt='' />
+                    <img src={'/img/logo_qa.svg'} alt='' />
                   </a>
                   <div className='widget-wrap'>
                     <p className='f_500 f_size_15'>
@@ -44,6 +44,6 @@ const Footer = (props) => {
         </div>
       </div>
     </footer>
-  );
-};
-export default Footer;
+  )
+}
+export default Footer

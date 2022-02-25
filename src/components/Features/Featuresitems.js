@@ -1,6 +1,6 @@
-import React, { Component } from 'react';
-import Reveal from 'react-reveal/Reveal';
-import { Link } from 'react-router-dom';
+import React, { Component } from 'react'
+import Reveal from 'react-reveal/Reveal'
+import { Link } from 'react-router-dom'
 class Featuresitems extends Component {
   render() {
     var {
@@ -10,14 +10,14 @@ class Featuresitems extends Component {
       descriptions,
       btnTitle,
       aClass,
-      redirectUrl
-    } = this.props;
+      redirectUrl,
+    } = this.props
     return (
       <div className={`agency_featured_item ${rowClass} `}>
         <div className='col-lg-5 text-center align_vert_center'>
           <Reveal effect='fadeInLeft'>
             <div className='agency_featured_img '>
-              <img src={require('src/img/service/' + image)} alt='' />
+              <img src={`/img/service/${image}`} alt='' />
             </div>
           </Reveal>
         </div>
@@ -45,8 +45,8 @@ class Featuresitems extends Component {
           </div>
         </div>
       </div>
-    );
+    )
   }
 }
 
-export default Featuresitems;
+export default Featuresitems

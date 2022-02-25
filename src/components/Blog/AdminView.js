@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 
 const AdminView = ({ account }) => {
   if (account.profession) {
@@ -12,7 +12,7 @@ const AdminView = ({ account }) => {
         description={account.description}
         avatar={account.avatar}
       />
-    );
+    )
   } else {
     return (
       <IsAdmin
@@ -21,16 +21,16 @@ const AdminView = ({ account }) => {
         description={account.description}
         avatar={account.avatar}
       />
-    );
+    )
   }
-};
+}
 
 const IsAdmin = ({ firstName, lastName, description, avatar }) => {
   return (
     <div className='media post_author mt_60'>
       <img
         className='rounded-circle'
-        src={require('src/img/portrait-placeholder.jpg')}
+        src={'/img/portrait-placeholder.jpg'}
         width='75'
         alt='placeholder'
       />
@@ -42,22 +42,22 @@ const IsAdmin = ({ firstName, lastName, description, avatar }) => {
         <p>{description}</p>
       </div>
     </div>
-  );
-};
+  )
+}
 const IsProfessional = ({
   id,
   firstName,
   lastName,
   description,
   profession,
-  avatar
+  avatar,
 }) => {
   return (
     <div className='media post_author mt_60'>
       <Link to={`/Account/${id}`}>
         <img
           className='rounded-circle'
-          src={require('src/img/portrait-placeholder.jpg')}
+          src={'/img/portrait-placeholder.jpg'}
           width='75'
           alt='placeholder'
         />
@@ -71,7 +71,7 @@ const IsProfessional = ({
         </div>
       </Link>
     </div>
-  );
-};
+  )
+}
 
-export default AdminView;
+export default AdminView

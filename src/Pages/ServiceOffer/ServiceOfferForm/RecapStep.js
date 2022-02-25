@@ -17,11 +17,8 @@ const RecapStep = ({
   const [lastButton, setLastButton] = useState('Valider');
 
   useEffect(() => {
-    if (values.price === 0) {
-      console.log('VALUES is ZERO !!!');
-    } else if (values.price > 0) {
+    if (values.price > 0) {
       setLastButton('Continuer');
-      // next();
     }
     if (createClientStatus === true) onOpenModal();
   }, [values, createClientStatus]);

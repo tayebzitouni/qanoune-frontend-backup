@@ -1,11 +1,11 @@
-import React, { Component } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import Sticky from 'react-stickynode';
-import { Navbar, NavDropdown } from 'react-bootstrap';
+import React, { Component } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import Sticky from 'react-stickynode'
+import { Navbar, NavDropdown } from 'react-bootstrap'
 
 class CustomNavbar extends Component {
   render() {
-    var { mClass, nClass, cClass, slogo, hbtnClass } = this.props;
+    var { mClass, nClass, cClass, slogo, hbtnClass } = this.props
     return (
       <Sticky top={0} innerZ={9999} activeClass='navbar_fixed'>
         <header className='header_area'>
@@ -16,11 +16,8 @@ class CustomNavbar extends Component {
           >
             <div className={`container ${cClass}`}>
               <Link className={`navbar-brand ${slogo}`} to='/'>
-                <img
-                  src={require('src/img/logo_qa_white.svg')}
-                  alt='qanoune logo'
-                />
-                <img src={require('src/img/logo_qa.svg')} alt='qanoune logo' />
+                <img src={'/img/logo_qa_white.svg'} alt='qanoune logo' />
+                <img src={'/img/logo_qa.svg'} alt='qanoune logo' />
               </Link>
 
               <Navbar.Toggle>
@@ -102,8 +99,8 @@ class CustomNavbar extends Component {
           </Navbar>
         </header>
       </Sticky>
-    );
+    )
   }
 }
 
-export default CustomNavbar;
+export default CustomNavbar

@@ -10,7 +10,6 @@ import ReactPaginate from 'react-paginate';
 const AccountList = ({
   handlePageClick,
   accounts,
-  totalAccounts,
   topRef,
   pageCount,
   loading
@@ -18,9 +17,7 @@ const AccountList = ({
   return (
     <section className='directory_result' ref={topRef}>
       <div className='container'>
-        <h2 className='f_size_30 f_600 t_color3 l_height45 text-center mb_90 mt_90'>
-          {/* Liste des Professionnels <br /> partenaire Qanoune.com */}
-        </h2>
+        <h2 className='f_size_30 f_600 t_color3 l_height45 text-center mb_90 mt_90'></h2>
         <div className='row p_service_info'>
           {accounts.length ? (
             accounts.map((account) => {

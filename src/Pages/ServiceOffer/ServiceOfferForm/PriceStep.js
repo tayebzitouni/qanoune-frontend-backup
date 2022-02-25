@@ -1,51 +1,51 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react'
 
 const PriceStep = (props) => {
-  const { setPlanFeature, values, errors, next, back } = props;
+  const { setPlanFeature, values, errors, next, back } = props
 
-  const [amount, setAmount] = useState();
-  const [subtitle, setSubtitle] = useState('');
-  const [title, setTitle] = useState('');
+  const [amount, setAmount] = useState()
+  const [subtitle, setSubtitle] = useState('')
+  const [title, setTitle] = useState('')
 
   const nextToRecap = () => {
-    let currentPrice = amount;
-    currentPrice = parseFloat(currentPrice).toFixed(2);
-    values.price = currentPrice;
+    let currentPrice = amount
+    currentPrice = parseFloat(currentPrice).toFixed(2)
+    values.price = currentPrice
 
     if (!amount || !values.price || values.price === 0 || values.price <= 0) {
-      errors.price = 'required';
-      alert('Veuillez choisir le montant');
+      errors.price = 'required'
+      alert('Veuillez choisir le montant')
     } else {
-      delete errors.price;
-      next();
+      delete errors.price
+      next()
     }
-  };
+  }
 
   const backToFirst = () => {
-    delete errors.price;
-    back();
-  };
+    delete errors.price
+    back()
+  }
 
   const onHandleAmountChange = (e) => {
-    let currentAmount = e.target.value;
+    let currentAmount = e.target.value
     if (currentAmount.length === 0 || currentAmount === 0) {
-      setAmount(0);
-      return;
+      setAmount(0)
+      return
     }
     if (!Number(currentAmount)) {
-      return;
+      return
     }
 
-    setAmount(currentAmount);
-  };
+    setAmount(currentAmount)
+  }
 
   useEffect(() => {
     // in case of e-consultation plan than limit the checkbox select to 1
-    setTitle('Plan Suits');
-    setSubtitle(` Veuillez choisir le montant : `);
+    setTitle('Plan Suits')
+    setSubtitle(` Veuillez choisir le montant : `)
 
-    setPlanFeature([]);
-  }, []);
+    setPlanFeature([])
+  }, [setPlanFeature])
 
   return (
     <>
@@ -76,7 +76,7 @@ const PriceStep = (props) => {
         </button>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default PriceStep;
+export default PriceStep

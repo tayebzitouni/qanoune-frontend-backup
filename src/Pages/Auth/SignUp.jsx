@@ -10,7 +10,6 @@ import PriceData from 'src/components/Pricing/PriceData';
 import SectionMedia from 'src/components/Section/SectionMedia';
 import ProPriceSection from 'src/components/Pricing/ProPriceSection';
 import CustomModal from 'src/components/UI/CustomModal';
-import Reveal from 'react-reveal/Reveal/';
 import queryString from 'query-string';
 
 const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
@@ -44,15 +43,6 @@ const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
         mClass='menu_four'
         nClass='w_menu ml-auto mr-auto'
       />
-      <section className={`breadcrumb_area signup_area big_area`}>
-        <div className='container'>
-          <div className='breadcrumb_content text-left'>
-            <Reveal effect='fadeInUp'>
-              <h1 className='f_p f_400 f_size_50 w_color l_height50 mb_20'></h1>
-            </Reveal>
-          </div>
-        </div>
-      </section>
 
       <SignupForm
         onRegister={onRegister}

@@ -1,55 +1,55 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Home/mapToProps';
-import { Formik } from 'formik';
-import countries from 'src/utils/countries';
-import professions from 'src/utils/professions';
+import React, { useEffect } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Home/mapToProps'
+import { Formik } from 'formik'
+import countries from 'src/utils/countries'
+import professions from 'src/utils/professions'
 
 const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
-  const countryOptions = countries.getAllCountries();
-  const professionOptions = professions.getAllProfessions();
-  const [regionsCodes, setRegionsCodes] = React.useState([]);
-  const [disabledRegion, setDisabledRegion] = React.useState(true);
-  const [skills, setSkills] = React.useState([]);
-  const [disableSkill, setDisableSkill] = React.useState(true);
+  const countryOptions = countries.getAllCountries()
+  const professionOptions = professions.getAllProfessions()
+  const [regionsCodes, setRegionsCodes] = React.useState([])
+  const [disabledRegion, setDisabledRegion] = React.useState(true)
+  const [skills, setSkills] = React.useState([])
+  const [disableSkill, setDisableSkill] = React.useState(true)
 
   const handleSetRegion = (code) => {
     if (code && code !== 'all') {
-      const regions = countries.getRegionsByCountry(code);
-      setRegionsCodes(regions);
-      setDisabledRegion(false);
+      const regions = countries.getRegionsByCountry(code)
+      setRegionsCodes(regions)
+      setDisabledRegion(false)
     } else {
-      setRegionsCodes([]);
-      setDisabledRegion(true);
+      setRegionsCodes([])
+      setDisabledRegion(true)
     }
-  };
+  }
   const handleSetSkill = (skillName) => {
     if (skillName && skillName !== 'all') {
-      const skills = professions.getSkillsByProfession(skillName);
-      setSkills(skills);
-      skills.length ? setDisableSkill(false) : setDisableSkill(true);
+      const skills = professions.getSkillsByProfession(skillName)
+      setSkills(skills)
+      skills.length ? setDisableSkill(false) : setDisableSkill(true)
     } else {
-      setSkills([]);
-      setDisableSkill(true);
+      setSkills([])
+      setDisableSkill(true)
     }
-  };
+  }
 
   useEffect(() => {
     if (filter.countryCode) {
-      handleSetRegion(filter.countryCode);
+      handleSetRegion(filter.countryCode)
     }
     if (filter.profession) {
-      handleSetSkill(filter.profession);
+      handleSetSkill(filter.profession)
     }
-  }, [filter]);
+  }, [filter])
 
   const searchInitialValue = {
     country: '',
     region: '',
     profession: '',
     skill: '',
-    ...filter
-  };
+    ...filter,
+  }
 
   return (
     <section className='directory_area'>
@@ -58,18 +58,10 @@ const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
           <Formik
             initialValues={searchInitialValue}
             onSubmit={(values) => {
-              handleSearchFilter(values);
+              handleSearchFilter(values)
             }}
           >
-            {({
-              values,
-              errors,
-              touched,
-              handleChange,
-              handleBlur,
-              handleSubmit,
-              setFieldValue
-            }) => (
+            {({ values, handleChange, handleBlur, handleSubmit }) => (
               <form
                 onSubmit={handleSubmit}
                 className='row search_form text-center'
@@ -82,8 +74,8 @@ const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
                     name='profession'
                     defaultValue=''
                     onChange={(e) => {
-                      handleSetSkill(e.target.value);
-                      handleChange(e);
+                      handleSetSkill(e.target.value)
+                      handleChange(e)
                     }}
                     onBlur={handleBlur}
                     value={values.profession}
@@ -134,8 +126,8 @@ const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
                     defaultValue=''
                     name='countryCode'
                     onChange={(e) => {
-                      handleSetRegion(e.target.value);
-                      handleChange(e);
+                      handleSetRegion(e.target.value)
+                      handleChange(e)
                     }}
                     onBlur={handleBlur}
                     value={values.countryCode}
@@ -190,7 +182,7 @@ const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(SearchDirectory);
+export default connect(mapStateToProps, mapDispatchToProps)(SearchDirectory)

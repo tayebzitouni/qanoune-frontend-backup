@@ -1,12 +1,12 @@
-import React from 'react';
+import React from 'react'
 
 const Comment = ({ comment }) => {
   const commentDate = new Date(comment.createdAt).toLocaleDateString('fr-FR', {
     weekday: 'short',
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
-  });
+    day: 'numeric',
+  })
   return comment ? (
     <ul className='comment-box list-unstyled mb-0'>
       <li className='post_comment'>
@@ -14,7 +14,7 @@ const Comment = ({ comment }) => {
           <div className='media-left'>
             <img
               className='rounded-circle'
-              src={require('src/img/portrait-placeholder.jpg')}
+              src={'/img/portrait-placeholder.jpg'}
               width='75'
               alt=''
             />
@@ -31,6 +31,6 @@ const Comment = ({ comment }) => {
     </ul>
   ) : (
     'Chargement...'
-  );
-};
-export default Comment;
+  )
+}
+export default Comment

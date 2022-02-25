@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { loadStripe } from '@stripe/stripe-js';
+import React, { useState, useEffect } from 'react'
+import { loadStripe } from '@stripe/stripe-js'
 import {
   CardElement,
   Elements,
   useElements,
-  useStripe
-} from '@stripe/react-stripe-js';
-import { useHistory } from 'react-router-dom';
-import { FaCheckCircle } from 'react-icons/fa';
-import { axiosAPI } from 'src/axios';
+  useStripe,
+} from '@stripe/react-stripe-js'
+import { useHistory } from 'react-router-dom'
+import { FaCheckCircle } from 'react-icons/fa'
+import { axiosAPI } from 'src/axios'
 
 const CARD_OPTIONS = {
   iconStyle: 'solid',
@@ -21,18 +21,18 @@ const CARD_OPTIONS = {
       fontSize: '16px',
       fontSmoothing: 'antialiased',
       ':-webkit-autofill': {
-        color: '#fce883'
+        color: '#fce883',
       },
       '::placeholder': {
-        color: '#0269eb'
-      }
+        color: '#0269eb',
+      },
     },
     invalid: {
       iconColor: '#ff192d',
-      color: '#ff192d'
-    }
-  }
-};
+      color: '#ff192d',
+    },
+  },
+}
 
 const CardField = ({ onChange }) => (
   <div className='FormRow'>
@@ -42,34 +42,7 @@ const CardField = ({ onChange }) => (
       onChange={onChange}
     />
   </div>
-);
-
-const Field = ({
-  label,
-  id,
-  type,
-  placeholder,
-  required,
-  autoComplete,
-  value,
-  onChange
-}) => (
-  <div className='FormRow text_box'>
-    <label htmlFor={id} className='FormRowLabel'>
-      {label}
-    </label>
-    <input
-      className='FormRowInput'
-      id={id}
-      type={type}
-      placeholder={placeholder}
-      required={required}
-      autoComplete={autoComplete}
-      value={value}
-      onChange={onChange}
-    />
-  </div>
-);
+)
 
 const SubmitButton = ({ processing, error, children, disabled }) => (
   <button
@@ -79,7 +52,7 @@ const SubmitButton = ({ processing, error, children, disabled }) => (
   >
     {processing ? 'Processing...' : children}
   </button>
-);
+)
 
 const ErrorMessage = ({ children }) => (
   <div className='ErrorMessage' role='alert'>
@@ -95,140 +68,129 @@ const ErrorMessage = ({ children }) => (
     </svg>
     {children}
   </div>
-);
-
-const ResetButton = ({ onClick }) => (
-  <button type='button' className='ResetButton' onClick={onClick}>
-    <svg width='32px' height='32px' viewBox='0 0 32 32'>
-      <path
-        fill='#FFF'
-        d='M15,7.05492878 C10.5000495,7.55237307 7,11.3674463 7,16 C7,20.9705627 11.0294373,25 16,25 C20.9705627,25 25,20.9705627 25,16 C25,15.3627484 24.4834055,14.8461538 23.8461538,14.8461538 C23.2089022,14.8461538 22.6923077,15.3627484 22.6923077,16 C22.6923077,19.6960595 19.6960595,22.6923077 16,22.6923077 C12.3039405,22.6923077 9.30769231,19.6960595 9.30769231,16 C9.30769231,12.3039405 12.3039405,9.30769231 16,9.30769231 L16,12.0841673 C16,12.1800431 16.0275652,12.2738974 16.0794108,12.354546 C16.2287368,12.5868311 16.5380938,12.6540826 16.7703788,12.5047565 L22.3457501,8.92058924 L22.3457501,8.92058924 C22.4060014,8.88185624 22.4572275,8.83063012 22.4959605,8.7703788 C22.6452866,8.53809377 22.5780351,8.22873685 22.3457501,8.07941076 L22.3457501,8.07941076 L16.7703788,4.49524351 C16.6897301,4.44339794 16.5958758,4.41583275 16.5,4.41583275 C16.2238576,4.41583275 16,4.63969037 16,4.91583275 L16,7 L15,7 L15,7.05492878 Z M16,32 C7.163444,32 0,24.836556 0,16 C0,7.163444 7.163444,0 16,0 C24.836556,0 32,7.163444 32,16 C32,24.836556 24.836556,32 16,32 Z'
-      />
-    </svg>
-  </button>
-);
+)
 
 const CheckoutForm = ({
   values,
   client,
   createClientStatus,
   onCreateClient,
-  back
+  back,
 }) => {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [error, setError] = useState(null);
-  const [cardComplete, setCardComplete] = useState(false);
-  const [processing, setProcessing] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState(null);
+  const stripe = useStripe()
+  const elements = useElements()
+  const [error, setError] = useState(null)
+  const [cardComplete, setCardComplete] = useState(false)
+  const [processing, setProcessing] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState(null)
   const [billingDetails, setBillingDetails] = useState({
     email: values.email,
     phone: values.phone,
-    name: `${values.firstName} ${values.lastName}`
-  });
+    name: `${values.firstName} ${values.lastName}`,
+  })
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
+    event.preventDefault()
 
     if (!stripe || !elements) {
       // Stripe.js has not loaded yet. Make sure to disable
       // form submission until Stripe.js has loaded.
-      return;
+      return
     }
 
     if (error) {
-      elements.getElement('card').focus();
-      return;
+      elements.getElement('card').focus()
+      return
     }
 
     if (cardComplete) {
-      setProcessing(true);
+      setProcessing(true)
     }
 
     const payload = await stripe.createPaymentMethod({
       type: 'card',
       card: elements.getElement(CardElement),
-      billing_details: billingDetails
-    });
+      billing_details: billingDetails,
+    })
 
     if (payload.error) {
-      setError(payload.error);
+      setError(payload.error)
     } else {
-      setPaymentMethod(payload.paymentMethod);
+      setPaymentMethod(payload.paymentMethod)
 
-      values.CARD_ID = payload.paymentMethod.id;
-      values.AMOUNT = parseInt(values.price);
+      values.CARD_ID = payload.paymentMethod.id
+      values.AMOUNT = parseInt(values.price)
 
-      const response = await axiosAPI().post('/accounts/client', values);
+      const response = await axiosAPI().post('/accounts/client', values)
 
-      const payResponse = response.data;
+      const payResponse = response.data
 
       if (payResponse && payResponse.REMOTE_STATUS_CODE === 2) {
-        onCreateClient(values);
+        onCreateClient(values)
       }
 
       if (payResponse && payResponse.REMOTE_STATUS_CODE === 12) {
         const {
           paymentIntent,
-          error: errorAction
-        } = await stripe.handleCardAction(payResponse.CLIENT_SECRET_KEY);
+          error: errorAction,
+        } = await stripe.handleCardAction(payResponse.CLIENT_SECRET_KEY)
 
         if (paymentIntent) {
           const confirmPayResponse = await axiosAPI().post('/accounts/client', {
             PAYMENT_ORDER_ID: payResponse.PAYMENT_ORDER_ID,
             PAYMENT_ENTENT_ID: paymentIntent.id,
             with3Dsecure: true,
-            ...values
-          });
+            ...values,
+          })
 
           if (`${confirmPayResponse?.data?.transaction?.statusCode}` === '2') {
-            onCreateClient(values);
+            onCreateClient(values)
           } else {
-            onCreateClient(null, errorAction);
+            onCreateClient(null, errorAction)
           }
         }
       }
       if (payResponse && payResponse.isPaid) {
-        onCreateClient(values);
+        onCreateClient(values)
       }
     }
 
-    setProcessing(false);
-  };
+    setProcessing(false)
+  }
 
   const reset = () => {
-    setError(null);
-    setProcessing(false);
-    setPaymentMethod(null);
+    setError(null)
+    setProcessing(false)
+    setPaymentMethod(null)
     setBillingDetails({
       email: '',
       phone: '',
-      name: ''
-    });
-  };
+      name: '',
+    })
+  }
 
-  let history = useHistory();
+  let history = useHistory()
 
   const backToHome = () => {
     history.push({
-      pathname: '/'
-    });
-    window.location.reload();
-  };
+      pathname: '/',
+    })
+    window.location.reload()
+  }
 
   const [content, setContent] = useState(
     <p>
       Votre paiement est effectué avec succès <br /> Nous vous remercions de
       votre confiance.
-    </p>
-  );
+    </p>,
+  )
 
   const [button, setButton] = useState(
     <button onClick={backToHome} className='btn btn_get mt-5'>
       {' '}
       Retour à la page d'accueil{' '}
-    </button>
-  );
+    </button>,
+  )
 
   useEffect(() => {
     if (values.plan && values.plan.name === 'e-consultation') {
@@ -237,8 +199,8 @@ const CheckoutForm = ({
           Votre demande de rendez-vous e-consult, a bien été validée. Nous vous
           remercions de votre confiance. <br /> Veuillez consulter vos e-mails.
           Merci. <br />
-        </p>
-      );
+        </p>,
+      )
     }
     if (values.plan && values.plan.name === 'e-orientation') {
       setContent(
@@ -246,12 +208,12 @@ const CheckoutForm = ({
           Votre demande de rendez-vous e-orientation, a bien été validée. Nous
           vous remercions de votre confiance. <br /> Veuillez consulter vos
           e-mails. Merci. <br />
-        </p>
-      );
+        </p>,
+      )
     }
-  }, [values]);
+  }, [values])
 
-  let ResultComponent;
+  let ResultComponent
   if (createClientStatus === true) {
     ResultComponent = (
       <div className='Result alert-success'>
@@ -262,7 +224,7 @@ const CheckoutForm = ({
         <div className='ResultMessage'>{content}</div>
         {button}
       </div>
-    );
+    )
   }
   if (createClientStatus === false) {
     ResultComponent = (
@@ -279,7 +241,7 @@ const CheckoutForm = ({
           </button>
         </div>
       </div>
-    );
+    )
   }
 
   return paymentMethod && ResultComponent ? (
@@ -289,8 +251,8 @@ const CheckoutForm = ({
       <fieldset className='FormGroup'>
         <CardField
           onChange={(e) => {
-            setError(e.error);
-            setCardComplete(e.complete);
+            setError(e.error)
+            setCardComplete(e.complete)
           }}
         />
       </fieldset>
@@ -302,23 +264,23 @@ const CheckoutForm = ({
         Retour
       </button>
     </form>
-  );
-};
+  )
+}
 
 const ELEMENTS_OPTIONS = {
   fonts: [
     {
-      cssSrc: 'https://fonts.googleapis.com/css?family=Poppins'
-    }
-  ]
-};
+      cssSrc: 'https://fonts.googleapis.com/css?family=Poppins',
+    },
+  ],
+}
 
 // Make sure to call `loadStripe` outside of a component’s render to avoid
 // recreating the `Stripe` object on every render.
 const stripePromise = loadStripe(
   process.env.REACT_STRIPE_PUBLIC_KEY ||
-    'pk_live_51ITbX3DKIk0XaVA2Znh7f5Kh3P0t55K1IzSOVtVofkTxMgiYiQHWrB5qd1PpT5V2WKN2MXvMNjcpcEDG2SnMw1c70084VELeRz'
-);
+    'pk_live_51ITbX3DKIk0XaVA2Znh7f5Kh3P0t55K1IzSOVtVofkTxMgiYiQHWrB5qd1PpT5V2WKN2MXvMNjcpcEDG2SnMw1c70084VELeRz',
+)
 
 const Payment = (props) => {
   return (
@@ -342,7 +304,7 @@ const Payment = (props) => {
         />
       </Elements>
     </div>
-  );
-};
+  )
+}
 
-export default Payment;
+export default Payment

@@ -1,8 +1,8 @@
-import React from 'react';
-import CustomNavbar from '../components/UI/CustomNavbar';
-import Footer from '../components/Footer/Footer';
-import FooterData from '../components/Footer/FooterData';
-import { Link } from 'react-router-dom';
+import React from 'react'
+import CustomNavbar from '../components/UI/CustomNavbar'
+import Footer from '../components/Footer/Footer'
+import FooterData from '../components/Footer/FooterData'
+import { Link } from 'react-router-dom'
 
 const NotFound = () => (
   <div className='body_wrapper'>
@@ -10,7 +10,7 @@ const NotFound = () => (
     <section className='error_two_area'>
       <div className='container flex'>
         <div className='error_content_two text-center'>
-          <img src={require('../img/error.png')} alt='404 not found' />
+          <img src='/img/error.png' alt='404 not found' />
           <h2>Error. We can’t ftind the page you’re looking for.</h2>
           <p>
             Sorry for the inconvenience. Go to our homepage or check out our
@@ -26,5 +26,5 @@ const NotFound = () => (
     </section>
     <Footer FooterData={FooterData} />
   </div>
-);
-export default NotFound;
+)
+export default NotFound

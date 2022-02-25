@@ -1,15 +1,15 @@
-import React, { useEffect, useRef } from 'react';
-import { connect } from 'react-redux';
+import React, { useEffect, useRef } from 'react'
+import { connect } from 'react-redux'
 import {
   mapStateToProps,
-  mapDispatchToProps
-} from 'src/Pages/Directory/mapToProps';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import SearchDirectory from 'src/Pages/Directory/SearchForm/SearchDirectory';
-import AccountList from 'src/components/Directory/AccountList';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import { Helmet } from 'react-helmet';
+  mapDispatchToProps,
+} from 'src/Pages/Directory/mapToProps'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import SearchDirectory from 'src/Pages/Directory/SearchForm/SearchDirectory'
+import AccountList from 'src/components/Directory/AccountList'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import { Helmet } from 'react-helmet'
 
 const Directory = ({
   onFetchSkills,
@@ -20,54 +20,54 @@ const Directory = ({
   loading,
   ...props
 }) => {
-  document.title = 'Annuaires Professionnel';
+  document.title = 'Annuaires Professionnel'
 
   const homeFilter =
-    (props.location.state && props.location.state.homeFilter) || {};
+    (props.location.state && props.location.state.homeFilter) || {}
   const [filter, setFilter] = React.useState({
     page: 0,
     pageSize: 5,
     profession: '',
     countryCode: '',
     regionCode: '',
-    ...homeFilter
-  });
+    ...homeFilter,
+  })
 
   const [pagination, setPagination] = React.useState({
     page: 0,
-    pageSize: 5
-  });
+    pageSize: 5,
+  })
 
-  const pageCount = totalAccounts / pagination.pageSize;
-  const topRef = useRef(null);
+  const pageCount = totalAccounts / pagination.pageSize
+  const topRef = useRef(null)
 
   const handlePageClick = (data) => {
-    let page = data.selected;
+    let page = data.selected
     setPagination({
       ...pagination,
-      page
-    });
+      page,
+    })
     setFilter({
       ...filter,
-      page
-    });
-    topRef.current.scrollIntoView();
-  };
+      page,
+    })
+    topRef.current.scrollIntoView()
+  }
 
   const handleSearchFilter = (data) => {
     setFilter({
       ...filter,
-      ...data
-    });
-  };
+      ...data,
+    })
+  }
 
   useEffect(() => {
-    onFetchAccounts(filter);
-  }, [onFetchAccounts, filter]);
+    onFetchAccounts(filter)
+  }, [onFetchAccounts, filter])
 
   useEffect(() => {
-    onFetchSkills();
-  }, [onFetchSkills]);
+    onFetchSkills()
+  }, [onFetchSkills])
 
   return (
     <div className='body_wrapper'>
@@ -96,7 +96,7 @@ const Directory = ({
       />
       <Footer FooterData={FooterData} />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(Directory);
+export default connect(mapStateToProps, mapDispatchToProps)(Directory)

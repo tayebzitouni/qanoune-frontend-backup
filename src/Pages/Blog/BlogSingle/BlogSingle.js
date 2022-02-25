@@ -1,58 +1,58 @@
-import React, { useEffect, useState } from 'react';
-import AdminView from 'src/components/Blog/AdminView';
-import Comment from 'src/components/Blog/Comment';
-import Preloader from 'src/components/UI/Preloader';
-import CommentForm from '../CommentForm/CommentForm';
+import React, { useEffect, useState } from 'react'
+import AdminView from 'src/components/Blog/AdminView'
+import Comment from 'src/components/Blog/Comment'
+import Preloader from 'src/components/UI/Preloader'
+import CommentForm from '../CommentForm/CommentForm'
 
 const BlogSingle = ({ blog }) => {
   const handleScrollToRef = (el) => {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
-  function makeContentTable() {
-    let content = document.querySelector('#content');
-    let headers =
-      Array.prototype.slice.call(content.getElementsByTagName('h2')) || '';
-    document.getElementById('table_contents').innerHTML = '';
-    let list = document.getElementById('table_contents');
-    let index = 0;
-    headers.forEach((element) => {
-      index = index + 1;
-      let node = document.createElement('a');
-      let item = document.createElement('li');
-      element.id = element.innerText;
-      element.classList.add('anchor');
-
-      element.setAttribute('ref', element.innerText);
-      node.onclick = function() {
-        handleScrollToRef(element);
-      };
-      node.classList.add('cursor-pointer');
-
-      let text = document.createTextNode(element.innerText);
-      node.appendChild(text);
-      item.appendChild(node);
-      list.appendChild(item);
-    });
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
-  const [articleDate, setArticleDate] = useState({ month: '', day: '' });
+  function makeContentTable() {
+    let content = document.querySelector('#content')
+    let headers =
+      Array.prototype.slice.call(content.getElementsByTagName('h2')) || ''
+    document.getElementById('table_contents').innerHTML = ''
+    let list = document.getElementById('table_contents')
+    let index = 0
+    headers.forEach((element) => {
+      index = index + 1
+      let node = document.createElement('a')
+      let item = document.createElement('li')
+      element.id = element.innerText
+      element.classList.add('anchor')
+
+      element.setAttribute('ref', element.innerText)
+      node.onclick = function() {
+        handleScrollToRef(element)
+      }
+      node.classList.add('cursor-pointer')
+
+      let text = document.createTextNode(element.innerText)
+      node.appendChild(text)
+      item.appendChild(node)
+      list.appendChild(item)
+    })
+  }
+
+  const [articleDate, setArticleDate] = useState({ month: '', day: '' })
 
   useEffect(() => {
     if (blog) {
-      makeContentTable();
-      const publishedAt = new Date(blog.publishedAt);
+      makeContentTable()
+      const publishedAt = new Date(blog.publishedAt)
       const month = new Intl.DateTimeFormat('fr-FR', {
-        month: 'long'
-      }).format();
-      const day = publishedAt.getDay();
+        month: 'long',
+      }).format()
+      const day = publishedAt.getDay()
 
       setArticleDate({
         month,
-        day
-      });
+        day,
+      })
     }
-  }, []);
+  }, [blog, makeContentTable])
 
   return blog ? (
     <section className='blog_area sec_pad'>
@@ -167,7 +167,7 @@ const BlogSingle = ({ blog }) => {
     </section>
   ) : (
     <Preloader />
-  );
-};
+  )
+}
 
-export default BlogSingle;
+export default BlogSingle

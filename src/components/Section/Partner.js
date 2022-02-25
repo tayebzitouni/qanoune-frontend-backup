@@ -1,8 +1,8 @@
-import React, { Component } from 'react';
+import React, { Component } from 'react'
 
 class Partner extends Component {
   render() {
-    var { pClass, pClass } = this.props;
+    var { pClass, pClass } = this.props
     return (
       <section className='bg_white'>
         <div className='container'>
@@ -17,7 +17,7 @@ class Partner extends Component {
               <div className='logo_item wow fadeInLeft' data-wow-delay='0.1s'>
                 <a href='.#'>
                   <img
-                    src={require('src/img/partners/partner1.png')}
+                    src={'/img/partners/partner1.png'}
                     alt='qanoune partenaire'
                   />
                 </a>
@@ -25,7 +25,7 @@ class Partner extends Component {
               <div className='logo_item wow fadeInLeft' data-wow-delay='0.2s'>
                 <a href='.#'>
                   <img
-                    src={require('src/img/partners/partner2.png')}
+                    src={'/img/partners/partner2.png'}
                     alt='qanoune partenaire'
                   />
                 </a>
@@ -33,7 +33,7 @@ class Partner extends Component {
               <div className='logo_item wow fadeInLeft' data-wow-delay='0.4s'>
                 <a href='.#'>
                   <img
-                    src={require('src/img/partners/partner4.png')}
+                    src={'/img/partners/partner4.png'}
                     alt='qanoune partenaire'
                   />
                 </a>
@@ -42,8 +42,8 @@ class Partner extends Component {
           </div>
         </div>
       </section>
-    );
+    )
   }
 }
 
-export default Partner;
+export default Partner

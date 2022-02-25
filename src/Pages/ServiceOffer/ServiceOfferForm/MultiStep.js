@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { Formik } from 'formik';
-import ClientInfoStep from './ClientInfoStep';
-import PlanInfoStep from './PlanInfoStep';
-import PriceStep from './PriceStep';
-import validationSchema from './validationSchema';
-import RecapStep from './RecapStep';
-import CheckoutForm from './Payment';
+import React, { useState } from 'react'
+import { Formik } from 'formik'
+import ClientInfoStep from './ClientInfoStep'
+import PlanInfoStep from './PlanInfoStep'
+import PriceStep from './PriceStep'
+import validationSchema from './validationSchema'
+import RecapStep from './RecapStep'
+import CheckoutForm from './Payment'
 
 // the order is important !!
 const renderStep = (
@@ -29,14 +29,14 @@ const renderStep = (
   createClientStatus,
   onOpenModal,
   defaultPlan,
-  setFieldValue
+  setFieldValue,
 ) => {
   const currentPlan = clientPlans
     ? clientPlans.find((plan) => plan.id === selectedPlan)
-    : null;
+    : null
 
   if (currentPlan && currentPlan.type === 'other' && step === 2) {
-    step = 3;
+    step = 3
     // next
   }
 
@@ -56,7 +56,7 @@ const renderStep = (
           defaultPlan={defaultPlan}
           setFieldValue={setFieldValue}
         />
-      );
+      )
     case 2:
       if (currentPlan && currentPlan.type === 'suits') {
         return (
@@ -74,7 +74,7 @@ const renderStep = (
             setPlanFeature={setPlanFeature}
             planFeature={planFeature}
           />
-        );
+        )
       } else {
         return (
           <PlanInfoStep
@@ -91,7 +91,7 @@ const renderStep = (
             setPlanFeature={setPlanFeature}
             planFeature={planFeature}
           />
-        );
+        )
       }
     case 3:
       return (
@@ -112,7 +112,7 @@ const renderStep = (
           createClientStatus={createClientStatus}
           onOpenModal={onOpenModal}
         />
-      );
+      )
     case 4:
       return (
         <CheckoutForm
@@ -131,11 +131,11 @@ const renderStep = (
           client={client}
           createClientStatus={createClientStatus}
         />
-      );
+      )
     default:
-      return <div>ERROR !!</div>;
+      return <div>ERROR !!</div>
   }
-};
+}
 
 const MultiStep = ({
   clientPlans,
@@ -143,13 +143,13 @@ const MultiStep = ({
   createClientStatus,
   onCreateClient,
   onOpenModal,
-  defaultPlan
+  defaultPlan,
 }) => {
-  const [step, setStep] = useState(1);
-  const [selectedPlan, setSelectedPlan] = useState(null);
-  const [signupSuccess, setSignupSuccess] = useState(false);
+  const [step, setStep] = useState(1)
+  const [selectedPlan, setSelectedPlan] = useState(null)
+  const [signupSuccess, setSignupSuccess] = useState(false)
 
-  const [planFeature, setPlanFeature] = useState([]);
+  const [planFeature, setPlanFeature] = useState([])
 
   const initialValues = {
     firstName: '',
@@ -157,28 +157,26 @@ const MultiStep = ({
     email: '',
     phone: '',
     message: '',
-    acceptTerms: false
-  };
+    acceptTerms: false,
+  }
 
   const next = () => {
     // update state.step by adding to previous state
-    setStep((step) => step + 1);
-  };
+    setStep((step) => step + 1)
+  }
 
   // process to previous step
   const back = () => {
     // update state.step by minus 1 from previous state
-    setStep((step) => step - 1);
-  };
+    setStep((step) => step - 1)
+  }
   return (
     <>
       <Formik
         enableReinitialize
         initialValues={{ ...initialValues }}
         validationSchema={validationSchema}
-        onSubmit={(data) => {
-          console.log('SUBMIT !!!!!', data);
-        }}
+        onSubmit={() => {}}
       >
         {({
           values,
@@ -187,7 +185,7 @@ const MultiStep = ({
           handleChange,
           handleSubmit,
           handleBlur,
-          setFieldValue
+          setFieldValue,
         }) => (
           <>
             {renderStep(
@@ -211,12 +209,12 @@ const MultiStep = ({
               createClientStatus,
               onOpenModal,
               defaultPlan,
-              setFieldValue
+              setFieldValue,
             )}
           </>
         )}
       </Formik>
     </>
-  );
-};
-export default MultiStep;
+  )
+}
+export default MultiStep
