@@ -1,58 +1,57 @@
-import React, { useEffect, useState } from 'react';
-import AdminView from 'src/components/Blog/AdminView';
-import Comment from 'src/components/Blog/Comment';
-import Preloader from 'src/components/UI/Preloader';
-import CommentForm from '../CommentForm/CommentForm';
+import React, { useEffect, useState } from 'react'
+import AdminView from 'src/components/Blog/AdminView'
+import Comment from 'src/components/Blog/Comment'
+import Preloader from 'src/components/UI/Preloader'
+import CommentForm from '../CommentForm/CommentForm'
 
 const BlogSingle = ({ blog }) => {
   const handleScrollToRef = (el) => {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
-  function makeContentTable() {
-    let content = document.querySelector('#content');
-    let headers =
-      Array.prototype.slice.call(content.getElementsByTagName('h2')) || '';
-    document.getElementById('table_contents').innerHTML = '';
-    let list = document.getElementById('table_contents');
-    let index = 0;
-    headers.forEach((element) => {
-      index = index + 1;
-      let node = document.createElement('a');
-      let item = document.createElement('li');
-      element.id = element.innerText;
-      element.classList.add('anchor');
-
-      element.setAttribute('ref', element.innerText);
-      node.onclick = function() {
-        handleScrollToRef(element);
-      };
-      node.classList.add('cursor-pointer');
-
-      let text = document.createTextNode(element.innerText);
-      node.appendChild(text);
-      item.appendChild(node);
-      list.appendChild(item);
-    });
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
-  const [articleDate, setArticleDate] = useState({ month: '', day: '' });
+  const [articleDate, setArticleDate] = useState({ month: '', day: '' })
 
   useEffect(() => {
+    const makeContentTable = () => {
+      let content = document.querySelector('#content')
+      let headers =
+        Array.prototype.slice.call(content.getElementsByTagName('h2')) || ''
+      document.getElementById('table_contents').innerHTML = ''
+      let list = document.getElementById('table_contents')
+      let index = 0
+      headers.forEach((element) => {
+        index = index + 1
+        let node = document.createElement('a')
+        let item = document.createElement('li')
+        element.id = element.innerText
+        element.classList.add('anchor')
+
+        element.setAttribute('ref', element.innerText)
+        node.onclick = function() {
+          handleScrollToRef(element)
+        }
+        node.classList.add('cursor-pointer')
+
+        let text = document.createTextNode(element.innerText)
+        node.appendChild(text)
+        item.appendChild(node)
+        list.appendChild(item)
+      })
+    }
     if (blog) {
-      makeContentTable();
-      const publishedAt = new Date(blog.publishedAt);
+      makeContentTable()
+      const publishedAt = new Date(blog.publishedAt)
       const month = new Intl.DateTimeFormat('fr-FR', {
-        month: 'long'
-      }).format();
-      const day = publishedAt.getDay();
+        month: 'long',
+      }).format()
+      const day = publishedAt.getDay()
 
       setArticleDate({
         month,
-        day
-      });
+        day,
+      })
     }
-  }, []);
+  }, [blog])
 
   return blog ? (
     <section className='blog_area sec_pad'>
@@ -80,9 +79,9 @@ const BlogSingle = ({ blog }) => {
                   </h2>
                 </div>
                 <div className='entry_post_info'>
-                  By: <a href='#'>Admin</a>
-                  <a href='#'>{blog.comments.length} Comments</a>
-                  <a href='#'>Qanoune</a>
+                  By: <a href='#not-found'>Admin</a>
+                  <a href='#not-found'>{blog.comments.length} Comments</a>
+                  <a href='#not-found'>Qanoune</a>
                 </div>
                 <h5 className='f_p f_size_20 f_500 t_color mb-30'>
                   {blog.title}
@@ -119,7 +118,7 @@ const BlogSingle = ({ blog }) => {
                     ''
                   )}
                   {blog.tags.map((tag, key) => (
-                    <a href='#' key={key}>
+                    <a key={key} href='#not-found'>
                       {tag.displayName}
                     </a>
                   ))}
@@ -167,7 +166,7 @@ const BlogSingle = ({ blog }) => {
     </section>
   ) : (
     <Preloader />
-  );
-};
+  )
+}
 
-export default BlogSingle;
+export default BlogSingle

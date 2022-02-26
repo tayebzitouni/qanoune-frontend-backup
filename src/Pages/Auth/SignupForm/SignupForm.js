@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import countries from 'src/utils/countries';
-import qanouneData from 'src/utils/qanouneData';
-import { Formik } from 'formik';
-import validationSchema from './validationSchema';
-import PhoneInput from 'react-phone-input-2';
-import 'react-phone-input-2/lib/high-res.css';
-import { openPopupWidget, CalendlyEventListener } from 'react-calendly';
-import { FaArrowDown } from 'react-icons/fa';
+import React, { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import countries from 'src/utils/countries'
+import qanouneData from 'src/utils/qanouneData'
+import { Formik } from 'formik'
+import validationSchema from './validationSchema'
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/high-res.css'
+import { openPopupWidget, CalendlyEventListener } from 'react-calendly'
+import { FaArrowDown } from 'react-icons/fa'
 
 const SignupForm = ({
   onRegister,
@@ -17,13 +17,13 @@ const SignupForm = ({
   registerStatus,
   loading,
   handleScrollDown,
-  defaultPlan
+  defaultPlan,
 }) => {
-  const countryOptions = countries.getAllCountries();
-  const [regionsCode, setRegionsCode] = React.useState([]);
-  const [disabledRegion, setDisabledRegion] = React.useState(true);
-  const [plan, setPlan] = React.useState('');
-  const [formData, setFormData] = React.useState('');
+  const countryOptions = countries.getAllCountries()
+  const [regionsCode, setRegionsCode] = React.useState([])
+  const [disabledRegion, setDisabledRegion] = React.useState(true)
+  const [plan, setPlan] = React.useState('')
+  const [formData, setFormData] = React.useState('')
 
   const selectedPlanFromDefault = proPlans
     ? proPlans.find((plan) => {
@@ -32,71 +32,72 @@ const SignupForm = ({
           (defaultPlan === 'plan-oustad' && plan.name === 'plan-oustad') ||
           (defaultPlan === 'plan-suits' && plan.name === 'plan-suits')
         ) {
-          return true;
+          return plan
         }
+        return null
       })
-    : null;
+    : null
 
-  const professions = qanouneData.professions;
+  const professions = qanouneData.professions
 
-  const [errorAlert, setErrorAlert] = useState('');
+  const [errorAlert, setErrorAlert] = useState('')
 
   const setRegion = (event) => {
-    const regions = countries.getRegionsByCountry(event.target.value);
-    setRegionsCode(regions);
-    setDisabledRegion(false);
-  };
+    const regions = countries.getRegionsByCountry(event.target.value)
+    setRegionsCode(regions)
+    setDisabledRegion(false)
+  }
 
   const onEventScheduled = (event) => {
     if (event.data.payload.event === 'calendly.event_scheduled') {
-      formData.set('calendlyEvent', event.data.payload.event.uri);
+      formData.set('calendlyEvent', event.data.payload.event.uri)
     }
-    onRegister(formData);
-  };
+    onRegister(formData)
+  }
 
   const handleCreateAccountClick = async (signupValues) => {
     const choosenPlan = proPlans.find((item) => {
-      return item.id === plan;
-    });
+      return item.id === plan
+    })
 
-    let calendlyUrl = '';
+    let calendlyUrl = ''
     switch (choosenPlan.name) {
       case 'plan-marhaba':
-        calendlyUrl = '';
-        break;
+        calendlyUrl = ''
+        break
       case 'plan-oustad':
-        calendlyUrl = 'https://calendly.com/qanoune42/30min';
-        break;
+        calendlyUrl = 'https://calendly.com/qanoune42/30min'
+        break
       case 'plan-suits':
-        calendlyUrl = 'https://calendly.com/qanoune42/20min';
-        break;
+        calendlyUrl = 'https://calendly.com/qanoune42/20min'
+        break
       default:
-        calendlyUrl = '';
-        break;
+        calendlyUrl = ''
+        break
     }
 
-    const formData = new FormData();
-    formData.set('firstName', signupValues.firstName);
-    formData.set('lastName', signupValues.lastName);
-    formData.set('profession', signupValues.profession);
-    formData.set('email', signupValues.email);
-    formData.set('phoneNumber', signupValues.phoneNumber);
-    formData.set('phoneFix', signupValues.phoneFix);
-    formData.set('sex', signupValues.sex);
-    formData.set('countryCode', signupValues.countryCode);
-    formData.set('regionCode', signupValues.regionCode);
-    formData.set('street', signupValues.street);
-    formData.set('planId', signupValues.planId);
-    formData.set('cardId', signupValues.cardId);
-    formData.set('cardPro', signupValues.cardPro);
-    setFormData(formData);
+    const formData = new FormData()
+    formData.set('firstName', signupValues.firstName)
+    formData.set('lastName', signupValues.lastName)
+    formData.set('profession', signupValues.profession)
+    formData.set('email', signupValues.email)
+    formData.set('phoneNumber', signupValues.phoneNumber)
+    formData.set('phoneFix', signupValues.phoneFix)
+    formData.set('sex', signupValues.sex)
+    formData.set('countryCode', signupValues.countryCode)
+    formData.set('regionCode', signupValues.regionCode)
+    formData.set('street', signupValues.street)
+    formData.set('planId', signupValues.planId)
+    formData.set('cardId', signupValues.cardId)
+    formData.set('cardPro', signupValues.cardPro)
+    setFormData(formData)
 
     if (calendlyUrl) {
-      await handleClick(calendlyUrl, signupValues);
+      await handleClick(calendlyUrl, signupValues)
     } else {
-      onRegister(formData);
+      onRegister(formData)
     }
-  };
+  }
 
   const handleClick = async (calendlyUrl, data) => {
     openPopupWidget({
@@ -106,7 +107,7 @@ const SignupForm = ({
         utmContent: 'Shoe and Shirts',
         utmMedium: 'Ad',
         utmSource: 'Facebook',
-        utmTerm: 'Spring'
+        utmTerm: 'Spring',
       },
       prefill: {
         email: data.email,
@@ -114,33 +115,33 @@ const SignupForm = ({
         lastName: data.lastName,
         name: `${data.firstName} ${data.lastName}`,
         full_name: `${data.firstName} ${data.lastName}`,
-        customAnswers: {}
+        customAnswers: {},
       },
       pageSettings: {
         backgroundColor: 'ffffff',
         hideEventTypeDetails: true,
         hideLandingPageDetails: true,
         primaryColor: '070f8b',
-        textColor: '4d5055'
-      }
-    });
-  };
+        textColor: '4d5055',
+      },
+    })
+  }
 
   useEffect(() => {
-    setErrorAlert(null);
+    setErrorAlert(null)
     onFetchProPlans({
       type: 'pro',
-      orderBy: 'price'
-    });
-    if (registerStatus) onOpenModal();
+      orderBy: 'price',
+    })
+    if (registerStatus) onOpenModal()
     else if (registerStatus === false) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
           Une erreur s'est produite !
-        </span>
-      );
+        </span>,
+      )
     }
-  }, [onFetchProPlans, registerStatus, setErrorAlert]);
+  }, [onFetchProPlans, registerStatus, setErrorAlert, onOpenModal])
 
   const signupInitialValue = {
     firstName: '',
@@ -153,8 +154,8 @@ const SignupForm = ({
     regionCode: '',
     street: '',
     planId: selectedPlanFromDefault?.id || '0',
-    acceptTerms: false
-  };
+    acceptTerms: false,
+  }
 
   return (
     <section className='sign_up_area pad_top_100'>
@@ -190,7 +191,7 @@ const SignupForm = ({
                   validationSchema={validationSchema}
                   enableReinitialize={true}
                   onSubmit={(values) => {
-                    handleCreateAccountClick(values);
+                    handleCreateAccountClick(values)
                   }}
                 >
                   {({
@@ -200,7 +201,7 @@ const SignupForm = ({
                     handleChange,
                     handleBlur,
                     handleSubmit,
-                    setFieldValue
+                    setFieldValue,
                   }) => (
                     <form
                       onSubmit={handleSubmit}
@@ -312,7 +313,7 @@ const SignupForm = ({
                             name='phoneNumber'
                             placeholder='Téléphone'
                             inputProps={{
-                              name: 'phoneNumber'
+                              name: 'phoneNumber',
                             }}
                             preferredCountries={['dz', 'fr', 'tn', 'ma']}
                             onChange={(phone) =>
@@ -335,8 +336,8 @@ const SignupForm = ({
                             defaultValue=''
                             name='countryCode'
                             onChange={(e) => {
-                              setRegion(e);
-                              handleChange(e);
+                              setRegion(e)
+                              handleChange(e)
                             }}
                             onBlur={handleBlur}
                             value={values.countryCode}
@@ -414,8 +415,8 @@ const SignupForm = ({
                             name='planId'
                             defaultValue={selectedPlanFromDefault?.id}
                             onChange={(e) => {
-                              setPlan(e.target.value);
-                              handleChange(e);
+                              setPlan(e.target.value)
+                              handleChange(e)
                             }}
                             onBlur={handleBlur}
                             value={values.planId}
@@ -509,7 +510,7 @@ const SignupForm = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default SignupForm;
+export default SignupForm

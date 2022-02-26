@@ -1,8 +1,8 @@
-import React from 'react';
-import { FaCalendarCheck, FaClock } from 'react-icons/fa';
-import { IoPricetag } from 'react-icons/io5';
-import { RiShareFill } from 'react-icons/ri';
-import { openPopupWidget, CalendlyEventListener } from 'react-calendly';
+import React from 'react'
+import { FaCalendarCheck, FaClock } from 'react-icons/fa'
+import { IoPricetag } from 'react-icons/io5'
+import { RiShareFill } from 'react-icons/ri'
+import { openPopupWidget, CalendlyEventListener } from 'react-calendly'
 
 const WebinarSinglePage = (props) => {
   let {
@@ -16,12 +16,8 @@ const WebinarSinglePage = (props) => {
     calendlyEvent,
     videoUrl,
     startAt,
-    endAt
-  } = props;
-
-  const onEventScheduled = (event) => {
-    console.log('========>event.data.payload.event', event.data.payload.event);
-  };
+    endAt,
+  } = props
 
   const handleCalendlyEvent = async (calendlyUrl) => {
     openPopupWidget({
@@ -31,73 +27,73 @@ const WebinarSinglePage = (props) => {
         utmContent: 'Shoe and Shirts',
         utmMedium: 'Ad',
         utmSource: 'Facebook',
-        utmTerm: 'Spring'
+        utmTerm: 'Spring',
       },
       prefill: {
-        customAnswers: {}
+        customAnswers: {},
       },
       pageSettings: {
         backgroundColor: 'ffffff',
         hideEventTypeDetails: true,
         hideLandingPageDetails: true,
         primaryColor: '070f8b',
-        textColor: '4d5055'
-      }
-    });
-  };
+        textColor: '4d5055',
+      },
+    })
+  }
 
   const options = {
     weekday: 'short',
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
-  };
-
-  const startDate = new Date(startAt).toLocaleDateString('fr-FR', options);
-  const endDate = new Date(endAt).toLocaleDateString('fr-FR', options);
-  const startTime = new Date(startAt).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-  const endTime = new Date(endAt).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-
-  const startDateOnly = new Date(startAt).setHours(0, 0, 0, 0);
-  const endDateOnly = new Date(endAt).setHours(0, 0, 0, 0);
-
-  let webinarDate;
-  if (startDateOnly === endDateOnly) {
-    webinarDate = startDate || endDate;
-  } else {
-    webinarDate = ` ${startDate} - ${endDate}`;
+    day: 'numeric',
   }
 
-  let buttonTitle;
-  if (Date.parse(endAt) < Date.parse(new Date())) {
-    buttonTitle = 'Replay ';
+  const startDate = new Date(startAt).toLocaleDateString('fr-FR', options)
+  const endDate = new Date(endAt).toLocaleDateString('fr-FR', options)
+  const startTime = new Date(startAt).toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const endTime = new Date(endAt).toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
+  const startDateOnly = new Date(startAt).setHours(0, 0, 0, 0)
+  const endDateOnly = new Date(endAt).setHours(0, 0, 0, 0)
+
+  let webinarDate
+  if (startDateOnly === endDateOnly) {
+    webinarDate = startDate || endDate
   } else {
-    buttonTitle = 'Je Participe';
+    webinarDate = ` ${startDate} - ${endDate}`
+  }
+
+  let buttonTitle
+  if (Date.parse(endAt) < Date.parse(new Date())) {
+    buttonTitle = 'Replay '
+  } else {
+    buttonTitle = 'Je Participe'
   }
 
   const handleReservationClick = async (calendlyUrl, videoUrl) => {
     if (calendlyUrl && Date.parse(endAt) > Date.parse(new Date())) {
-      await handleCalendlyEvent(calendlyUrl);
+      await handleCalendlyEvent(calendlyUrl)
     } else {
-      window.open(videoUrl);
+      window.open(videoUrl)
     }
-  };
+  }
 
-  let descriptionEncoded = description.replaceAll(`&quot;&quot;`, `'`);
-  descriptionEncoded = descriptionEncoded.replaceAll('&quot;', `'`);
+  let descriptionEncoded = description.replaceAll(`&quot;&quot;`, `'`)
+  descriptionEncoded = descriptionEncoded.replaceAll('&quot;', `'`)
 
   return (
     <div className={className} key={id}>
       <div className='webinar_item'>
         {country && country !== 'ALL' ? (
           <div className='blog_flag'>
-            <img src={require(`src/img/flags/${country}.png`)} alt='blog' />
+            <img src={`/img/flags/${country}.png`} alt='blog' />
           </div>
         ) : (
           ''
@@ -115,7 +111,7 @@ const WebinarSinglePage = (props) => {
           <h3>{title}</h3>
           <p
             dangerouslySetInnerHTML={{
-              __html: descriptionEncoded
+              __html: descriptionEncoded,
             }}
           />
 
@@ -141,7 +137,7 @@ const WebinarSinglePage = (props) => {
             </div>
             <div className='right_side'>
               <img
-                src={require('../../img/avatar/placeholder_femme.png')}
+                src={'/img/avatar/placeholder_femme.png'}
                 className='avatar'
                 alt='qanoune avatar'
                 width='100'
@@ -166,8 +162,8 @@ const WebinarSinglePage = (props) => {
           </div>
         </div>
       </div>
-      <CalendlyEventListener onEventScheduled={(e) => onEventScheduled(e)} />
+      <CalendlyEventListener onEventScheduled={(e) => {}} />
     </div>
-  );
-};
-export default WebinarSinglePage;
+  )
+}
+export default WebinarSinglePage

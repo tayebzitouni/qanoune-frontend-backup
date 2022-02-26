@@ -1,31 +1,31 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import React, { useState } from 'react';
-import { useQuery, QueryClient, QueryClientProvider } from 'react-query';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import WebinarItem from 'src/Pages/Webinar/WebinarItem';
+import React, { useState } from 'react'
+import { useQuery, QueryClient, QueryClientProvider } from 'react-query'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import WebinarItem from 'src/Pages/Webinar/WebinarItem'
 
-import Reveal from 'react-reveal/Reveal/';
-import { FaArrowLeft, FaSearch } from 'react-icons/fa';
-import { axiosAPI } from 'src/axios';
-import { useLocation } from 'react-router-dom';
-import queryString from 'query-string';
-import WebinarSinglePage from './WebinarSinglePage';
+import Reveal from 'react-reveal/Reveal/'
+import { FaArrowLeft, FaSearch } from 'react-icons/fa'
+import { axiosAPI } from 'src/axios'
+import { useLocation } from 'react-router-dom'
+import queryString from 'query-string'
+import WebinarSinglePage from './WebinarSinglePage'
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient()
 
 function WebinarPage() {
-  const [postId, setPostId] = React.useState(-1);
+  const [postId, setPostId] = React.useState(-1)
 
-  let location = useLocation();
-  var parsed = queryString.parse(location.search);
-  const { search } = parsed;
+  let location = useLocation()
+  var parsed = queryString.parse(location.search)
+  const { search } = parsed
 
-  const [searchValue, setSearchValue] = useState(search);
+  const [searchValue, setSearchValue] = useState(search)
   const [filterData, setFilterData] = useState({
-    search: searchValue
-  });
+    search: searchValue,
+  })
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -43,15 +43,15 @@ function WebinarPage() {
                   Webinaires & <b>Podcasts</b>
                 </h1>
               </Reveal>
-              {postId && postId == -1 ? (
+              {postId && postId === -1 ? (
                 <Reveal effect='fadeIn'>
                   <form
                     onSubmit={(event) => {
-                      event.preventDefault();
+                      event.preventDefault()
                       setFilterData({
                         ...filterData,
-                        search: searchValue
-                      });
+                        search: searchValue,
+                      })
                     }}
                   >
                     <div className='form-group search-form input-group width_65_percent'>
@@ -77,7 +77,7 @@ function WebinarPage() {
                       onClick={() =>
                         setFilterData({
                           ...filterData,
-                          filterValue: 'passed'
+                          filterValue: 'passed',
                         })
                       }
                     >
@@ -92,7 +92,7 @@ function WebinarPage() {
                       onClick={() =>
                         setFilterData({
                           ...filterData,
-                          filterValue: 'avenir'
+                          filterValue: 'avenir',
                         })
                       }
                     >
@@ -107,7 +107,7 @@ function WebinarPage() {
                       onClick={() =>
                         setFilterData({
                           ...filterData,
-                          filterValue: 'free'
+                          filterValue: 'free',
                         })
                       }
                     >
@@ -122,7 +122,7 @@ function WebinarPage() {
                       onClick={() =>
                         setFilterData({
                           ...filterData,
-                          filterValue: 'paying'
+                          filterValue: 'paying',
                         })
                       }
                     >
@@ -145,21 +145,21 @@ function WebinarPage() {
         <Footer FooterData={FooterData} />
       </div>
     </QueryClientProvider>
-  );
+  )
 }
 
 const getPostsByFilter = async (filter) => {
-  const { data } = await axiosAPI().post('/events/search', filter);
+  const { data } = await axiosAPI().post('/events/search', filter)
 
-  return data;
-};
+  return data
+}
 
 function usePosts(filter) {
-  return useQuery(['posts', filter], () => getPostsByFilter(filter));
+  return useQuery(['posts', filter], () => getPostsByFilter(filter))
 }
 
 function Posts({ setPostId, filter }) {
-  const { status, data, error, isFetching } = usePosts(filter);
+  const { status, data, error, isFetching } = usePosts(filter)
 
   return (
     <>
@@ -216,22 +216,22 @@ function Posts({ setPostId, filter }) {
         </div>
       </section>
     </>
-  );
+  )
 }
 
 const getPostById = async (id) => {
-  const { data } = await axiosAPI().get(`/events/${id}`);
-  return data;
-};
+  const { data } = await axiosAPI().get(`/events/${id}`)
+  return data
+}
 
 function usePost(postId) {
   return useQuery(['post', postId], () => getPostById(postId), {
-    enabled: !!postId
-  });
+    enabled: !!postId,
+  })
 }
 
 function Post({ postId, setPostId }) {
-  const { status, data, error, isFetching } = usePost(postId);
+  const { status, data, error, isFetching } = usePost(postId)
 
   return (
     <section
@@ -261,7 +261,6 @@ function Post({ postId, setPostId }) {
                     <div className='zindex_up'>
                       <a
                         onClick={() => setPostId(-1)}
-                        href='#'
                         className='btn_orange btn_three'
                       >
                         <FaArrowLeft /> Retour
@@ -295,7 +294,7 @@ function Post({ postId, setPostId }) {
         )}
       </div>
     </section>
-  );
+  )
 }
 
-export default WebinarPage;
+export default WebinarPage

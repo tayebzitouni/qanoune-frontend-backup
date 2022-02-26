@@ -6349,19 +6349,10 @@ input[type='text'] {
 /*================= hosting_banner_area css ==============*/
 .hosting_banner_area {
   background: #020230;
-  /* background: url('../img/home-background.png') 30px;
-  background-repeat: no-repeat;
-  background-size: cover;
-  -webkit-mask-image:-webkit-gradient(linear, left top, left bottom, from(rgba(67, 65, 188, 0.98)), to(rgba(95, 105, 207, 0.69)));
-  mask-image: linear-gradient(275.54deg, rgba(67, 65, 188, 0.98) 1.17%, rgba(95, 105, 207, 0.69) 96.33%);
-   */
 
   background: var(--banner-lineair-gradient),
-    url('../img/home-background.png') 30px no-repeat;
+    url('/img/home-background.png') 30px no-repeat;
   background-size: cover;
-  /* background: linear-gradient(275.54deg, rgba(67, 65, 188, 0.9) 1.17%, rgba(95, 105, 207, 0.6) 96.33%),
-  url('../img/home-background.png') 30px no-repeat;
-  background-size: cover; */
 
   min-height: 650px;
   height: 100vh;
@@ -9990,7 +9981,7 @@ html {
 .breadcrumb_area {
   background: var(--main-blue-gradient-vertical);
   background: var(--banner-lineair-gradient),
-    url('../img/home-background.png') 30px no-repeat;
+    url('/img/home-background.png') 30px no-repeat;
   background-size: cover;
   position: relative;
   z-index: 1;

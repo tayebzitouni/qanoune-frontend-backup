@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from './mapToProps';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import Breadcrumb from 'src/components/Section/Breadcrumb';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import ArticleList from 'src/Pages/Blog/BlogForm/ArticleList';
+import React, { useState } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from './mapToProps'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Breadcrumb from 'src/components/Section/Breadcrumb'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import ArticleList from 'src/Pages/Blog/BlogForm/ArticleList'
 
 const Blog = ({
   onFetchBlogs,
@@ -15,15 +15,15 @@ const Blog = ({
   categories,
   tags,
   totalBlogs,
-  loading
+  loading,
 }) => {
   const [searchValue, setSearchValue] = useState({
     country: '',
     search: '',
-    category: ''
-  });
+    category: '',
+  })
 
-  document.title = 'Guides Juridiques';
+  document.title = 'Guides Juridiques'
 
   return (
     <div className='body_wrapper bg_white'>
@@ -51,7 +51,7 @@ const Blog = ({
       />
       <Footer FooterData={FooterData} />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(Blog);
+export default connect(mapStateToProps, mapDispatchToProps)(Blog)

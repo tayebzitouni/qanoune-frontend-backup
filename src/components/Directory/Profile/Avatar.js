@@ -1,7 +1,7 @@
-import React from 'react';
+import React from 'react'
 
 const Personal = (props) => {
-  let { avatar, fullName, profile, country } = props;
+  let { avatar, fullName, profile, country } = props
   return (
     <>
       <div className='job_info account_info'>
@@ -9,18 +9,18 @@ const Personal = (props) => {
           {country ? (
             <div className='avatar_flag'>
               <img
-                src={require(`src/img/flags/${
+                src={`/img/flags/${
                   country.length > 3
                     ? country.toLowerCase()
                     : country.toUpperCase()
-                }.png`)}
+                }.png`}
                 alt={country}
               />
             </div>
           ) : null}
 
           <img
-            src={avatar ? avatar : require('src/img/portrait-placeholder.jpg')}
+            src={avatar ? avatar : '/img/portrait-placeholder.jpg'}
             className='img_rounded'
             height='170'
             width='170'
@@ -31,6 +31,6 @@ const Personal = (props) => {
         </div>
       </div>
     </>
-  );
-};
-export default Personal;
+  )
+}
+export default Personal

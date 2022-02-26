@@ -1,55 +1,54 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Formik } from 'formik';
-import validationSchema from './validationSchema';
-import queryString from 'query-string';
+import React, { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { Formik } from 'formik'
+import validationSchema from './validationSchema'
+import queryString from 'query-string'
 
 const LoginForm = ({ onLogin, loginStatus, token, user }) => {
-  const [errorAlert, setErrorAlert] = useState('');
+  const [errorAlert, setErrorAlert] = useState('')
 
-  let location = useLocation();
-  var parsed = queryString.parse(location.search);
-  const { status } = parsed;
+  let location = useLocation()
+  var parsed = queryString.parse(location.search)
+  const { status } = parsed
 
-  const DASHBOARD_URL =
-    process.env.REACT_APP_DASH_URL || 'https://qanoune-dash.herokuapp.com';
+  const DASHBOARD_URL = process.env.REACT_APP_DASH_URL
 
   const handleLogin = (loginValues) => {
-    onLogin(loginValues);
-  };
+    onLogin(loginValues)
+  }
 
   useEffect(() => {
     if (status) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
           Une erreur s'est produite !
-        </span>
-      );
+        </span>,
+      )
     }
 
     if (token && loginStatus) {
       const auth = {
         user: user,
         token: token,
-        isAuth: true
-      };
+        isAuth: true,
+      }
 
-      localStorage.setItem('auth', JSON.stringify(auth));
-      setErrorAlert('');
-      window.location.assign(`${DASHBOARD_URL}/user/login/${auth.token}`);
+      localStorage.setItem('auth', JSON.stringify(auth))
+      setErrorAlert('')
+      window.location.assign(`${DASHBOARD_URL}/user/login/${auth.token}`)
     } else if (loginStatus === false) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
           Votre email ou/et mot de passe n'est pas valide.
-        </span>
-      );
+        </span>,
+      )
     }
-  }, [onLogin, loginStatus, token, user]);
+  }, [onLogin, loginStatus, token, user, DASHBOARD_URL, status])
 
   const loginInitialValue = {
     password: '',
-    email: ''
-  };
+    email: '',
+  }
 
   return (
     <section className='sign_in_area sec_pad'>
@@ -87,7 +86,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
                   initialValues={loginInitialValue}
                   validationSchema={validationSchema}
                   onSubmit={(values) => {
-                    handleLogin(values);
+                    handleLogin(values)
                   }}
                 >
                   {({
@@ -96,7 +95,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
                     touched,
                     handleChange,
                     handleBlur,
-                    handleSubmit
+                    handleSubmit,
                   }) => (
                     <form
                       onSubmit={handleSubmit}
@@ -177,6 +176,6 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
         </div>
       </div>
     </section>
-  );
-};
-export default LoginForm;
+  )
+}
+export default LoginForm

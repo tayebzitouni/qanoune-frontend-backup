@@ -1,33 +1,33 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
+import React, { useEffect } from 'react'
+import { connect } from 'react-redux'
 import {
   mapStateToProps,
-  mapDispatchToProps
-} from 'src/Pages/Directory/mapToProps';
-import { useParams } from 'react-router-dom';
-import Personal from './Profile/Personal';
-import Address from './Profile/Address';
-import Avatar from './Profile/Avatar';
-import Professional from './Profile/Professional';
-import Description from './Profile/Description';
-import Preloader from '../UI/Preloader';
+  mapDispatchToProps,
+} from 'src/Pages/Directory/mapToProps'
+import { useParams } from 'react-router-dom'
+import Personal from './Profile/Personal'
+import Address from './Profile/Address'
+import Avatar from './Profile/Avatar'
+import Professional from './Profile/Professional'
+import Description from './Profile/Description'
+import Preloader from '../UI/Preloader'
 
 const AccountSingle = ({
   onGetAccount,
   onIncrementPhoneClick,
   onIncrementVisit,
-  account
+  account,
 }) => {
-  const { id } = useParams();
+  const { id } = useParams()
 
   document.title = account
     ? account.lastName + ' ' + account.firstName
-    : 'Annuaires Professionnel';
+    : 'Annuaires Professionnel'
 
   useEffect(() => {
-    onIncrementVisit(id);
-    onGetAccount(id);
-  }, [onGetAccount]);
+    onIncrementVisit(id)
+    onGetAccount(id)
+  }, [onGetAccount, onIncrementVisit, id])
 
   return account ? (
     <section className='service_details_area sec_pad'>
@@ -75,7 +75,7 @@ const AccountSingle = ({
     </section>
   ) : (
     <Preloader />
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(AccountSingle);
+export default connect(mapStateToProps, mapDispatchToProps)(AccountSingle)

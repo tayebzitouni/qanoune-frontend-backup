@@ -1,14 +1,6 @@
 import React from 'react';
-import Modal from 'react-responsive-modal';
 
-const CheckboxLabel = ({
-  text,
-  handleChange,
-  handleBlur,
-  values,
-  errors,
-  name
-}) => {
+const CheckboxLabel = ({ text, handleChange, handleBlur, values, name }) => {
   return (
     <label className='checkbox'>
       <input

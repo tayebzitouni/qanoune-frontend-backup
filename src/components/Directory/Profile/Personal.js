@@ -1,14 +1,14 @@
-import React, { useRef } from 'react';
+import React, { useRef } from 'react'
 
 const Professional = (props) => {
-  let { fullName, email, phone, onIncrementPhoneClick, accountId } = props;
+  let { fullName, email, phone, onIncrementPhoneClick, accountId } = props
 
-  const phoneRef = useRef(null);
-  const [display, setDisplay] = React.useState(false);
+  const phoneRef = useRef(null)
+  const [display, setDisplay] = React.useState(false)
   const handleShowPhone = () => {
-    setDisplay(true);
-    phoneRef.current.scrollIntoView();
-  };
+    setDisplay(true)
+    phoneRef.current.scrollIntoView()
+  }
   return (
     <>
       <div className='info_head first'>
@@ -31,19 +31,18 @@ const Professional = (props) => {
           {display ? (
             <h6>{phone}</h6>
           ) : (
-            <a
-              href='#'
+            <button
               onClick={(e) => {
-                handleShowPhone(e);
-                onIncrementPhoneClick(accountId);
+                handleShowPhone(e)
+                onIncrementPhoneClick(accountId)
               }}
             >
               Afficher le numéro
-            </a>
+            </button>
           )}
         </div>
       </div>
     </>
-  );
-};
-export default Professional;
+  )
+}
+export default Professional

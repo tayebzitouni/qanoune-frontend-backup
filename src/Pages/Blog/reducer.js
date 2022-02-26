@@ -13,113 +13,111 @@ import {
   FETCH_TAGS_FAILED,
   ADD_COMMENT_START,
   ADD_COMMENT_SUCCESS,
-  ADD_COMMENT_FAILED
-} from './constants';
+  ADD_COMMENT_FAILED,
+} from './constants'
 
 export const initialState = {
   blogs: [],
   totalBlogs: 0,
-  loading: false
-};
+  loading: false,
+}
 
 const reducer = (state = initialState, action) => {
-  let blogs;
-  let index;
   switch (action.type) {
     case FETCH_BLOGS_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case FETCH_BLOGS_SUCCESS:
       return {
         ...state,
         blogs: action.blogs,
         totalBlogs: action.totalBlogs,
-        loading: false
-      };
+        loading: false,
+      }
     case FETCH_BLOGS_FAILED:
       return {
         ...state,
-        loading: false
-      };
+        loading: false,
+      }
 
     case GET_BLOG_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case GET_BLOG_SUCCESS:
       return {
         ...state,
         blog: action.blog,
-        loading: false
-      };
+        loading: false,
+      }
     case GET_BLOG_FAILED:
       return {
         ...state,
-        loading: false
-      };
+        loading: false,
+      }
 
     case FETCH_CATEGORIES_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case FETCH_CATEGORIES_SUCCESS:
       return {
         ...state,
         categories: action.categories,
         totalCategories: action.totalCategories,
-        loading: false
-      };
+        loading: false,
+      }
     case FETCH_CATEGORIES_FAILED:
       return {
         ...state,
-        loading: false
-      };
+        loading: false,
+      }
 
     case FETCH_TAGS_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case FETCH_TAGS_SUCCESS:
       return {
         ...state,
         tags: action.tags,
         totalTags: action.totalTags,
-        loading: false
-      };
+        loading: false,
+      }
     case FETCH_TAGS_FAILED:
       return {
         ...state,
-        loading: false
-      };
+        loading: false,
+      }
     case ADD_COMMENT_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case ADD_COMMENT_SUCCESS:
-      let comments = [...state.blog.comments];
-      comments.push(action.comment.data);
+      let comments = [...state.blog.comments]
+      comments.push(action.comment.data)
       return {
         ...state,
         blog: {
           ...state.blog,
-          comments
+          comments,
         },
-        loading: false
-      };
+        loading: false,
+      }
     case ADD_COMMENT_FAILED:
       return {
         ...state,
-        loading: false
-      };
+        loading: false,
+      }
     default:
-      return state;
+      return state
   }
-};
+}
 
-export default reducer;
+export default reducer

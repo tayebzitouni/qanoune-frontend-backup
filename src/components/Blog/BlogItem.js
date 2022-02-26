@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react'
+import { Link } from 'react-router-dom'
 
 const BlogItem = (props) => {
   let {
@@ -10,27 +10,24 @@ const BlogItem = (props) => {
     publishedAt,
     comments,
     country,
-    className
-  } = props;
+    className,
+  } = props
 
   const options = {
     weekday: 'short',
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
-  };
+    day: 'numeric',
+  }
 
-  const articleDate = new Date(publishedAt).toLocaleDateString(
-    'fr-FR',
-    options
-  );
+  const articleDate = new Date(publishedAt).toLocaleDateString('fr-FR', options)
 
   return (
     <div className={className} key={id}>
       <div className='h_blog_item'>
         {country && country !== 'ALL' ? (
           <div className='blog_flag'>
-            <img src={require(`src/img/flags/${country}.png`)} alt={country} />
+            <img src={`/img/flags/${country}.png`} alt={country} />
           </div>
         ) : (
           ''
@@ -75,6 +72,6 @@ const BlogItem = (props) => {
         </div>
       </div>
     </div>
-  );
-};
-export default BlogItem;
+  )
+}
+export default BlogItem

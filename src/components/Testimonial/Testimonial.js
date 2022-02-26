@@ -1,13 +1,13 @@
-import React, { Component } from 'react';
-import Slider from 'react-slick';
-import { ImQuotesLeft } from 'react-icons/im';
-import Reveal from 'react-reveal/Reveal';
+import React, { Component } from 'react'
+import Slider from 'react-slick'
+import { ImQuotesLeft } from 'react-icons/im'
+import Reveal from 'react-reveal/Reveal'
 
 class Testimonial extends Component {
   constructor() {
-    super();
-    this.next = this.next.bind(this);
-    this.previous = this.previous.bind(this);
+    super()
+    this.next = this.next.bind(this)
+    this.previous = this.previous.bind(this)
     this.state = {
       items: [
         {
@@ -17,7 +17,7 @@ class Testimonial extends Component {
           description:
             'La panoplie des opportunités que vous avez bien mises en valeur valent bien plus de patience',
           name: 'Mustafa Loughnimi',
-          job: 'CEO & founder Precojuric conseils'
+          job: 'CEO & founder Precojuric conseils',
         },
         {
           id: 2,
@@ -25,14 +25,14 @@ class Testimonial extends Component {
           description: 'Super Merci ! et super webinaire très très instructif',
           name: 'Amira BELQUIS BOUSSOUF,',
           job: 'CEO LEX &Tax Consulting',
-          location: 'Officer at Samumed'
+          location: 'Officer at Samumed',
         },
         {
           id: 3,
           image: 'placeholder_femme.png',
           description: `Je vous remercie pour les notes que vous m'avez envoyer qui me seront utilent, encors une fois bravo pour votre sérieux et mille merci, on vous souhaite une tres bonne continuations Bien a vous`,
           name: 'Nawal ACHOU',
-          job: '10/01/2021'
+          job: '10/01/2021',
         },
         {
           id: 4,
@@ -40,17 +40,17 @@ class Testimonial extends Component {
             'https://res.cloudinary.com/mehdi-cloud/image/upload/v1625648913/index_jdpbzh.jpg',
           description: `Un Grand Merci, vous m’avez sauvé ! Ce fut un choc pour moi  de découvrir que  je ne avais plus de Nom de famille  sur les papiers officiels et que c’est devenu (SNP). En tant qu’algérien résident en France depuis plus de 30 ans, je ne savais pas vers qui me tourner et enfin j’ai pu trouver un avocat sur l’annuaire web, je n'étais plus seul au monde et votre équipe a été géniale à travers le suivi et les mises à jour régulières, encore bravo.`,
           name: 'SMAINE Abdelkrim',
-          job: ''
+          job: '',
           // job: 'Entrepreneur individuel'
-        }
-      ]
-    };
+        },
+      ],
+    }
   }
   next() {
-    this.slider.slickNext();
+    this.slider.slickNext()
   }
   previous() {
-    this.slider.slickPrev();
+    this.slider.slickPrev()
   }
   render() {
     const settings = {
@@ -67,25 +67,25 @@ class Testimonial extends Component {
           breakpoint: 1200,
           settings: {
             slidesToShow: 2,
-            slidesToScroll: 1
-          }
+            slidesToScroll: 1,
+          },
         },
         {
           breakpoint: 1100,
           settings: {
             slidesToShow: 1,
-            slidesToScroll: 1
-          }
+            slidesToScroll: 1,
+          },
         },
         {
           breakpoint: 480,
           settings: {
             slidesToShow: 1,
-            slidesToScroll: 1
-          }
-        }
-      ]
-    };
+            slidesToScroll: 1,
+          },
+        },
+      ],
+    }
     return (
       <section className='erp_testimonial_area sec_pad2'>
         <div className='container'>
@@ -127,7 +127,7 @@ class Testimonial extends Component {
                           src={
                             item.image.includes('http')
                               ? item.image
-                              : require('../../img/avatar/' + item.image)
+                              : `/img/avatar/${item.image}`
                           }
                           width='100'
                           alt='avatar'
@@ -145,8 +145,8 @@ class Testimonial extends Component {
           </div>
         </div>
       </section>
-    );
+    )
   }
 }
 
-export default Testimonial;
+export default Testimonial

@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Blog/mapToProps';
-import { Formik } from 'formik';
-import countries from 'src/utils/countries';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Blog/mapToProps'
+import { Formik } from 'formik'
+import countries from 'src/utils/countries'
+import { Link } from 'react-router-dom'
 
 const BlogRightSidebar = ({
   ServiceData,
@@ -16,24 +16,24 @@ const BlogRightSidebar = ({
   handlePageClick,
   blogs,
   searchValue,
-  setSearchValue
+  setSearchValue,
 }) => {
-  const countryOptions = countries.getAllCountries();
+  const countryOptions = countries.getAllCountries()
 
-  const searchInitialValue = searchValue;
+  const searchInitialValue = searchValue
 
   useEffect(() => {
-    onFetchCategories();
-    onFetchTags();
-  }, [onFetchCategories, onFetchTags]);
+    onFetchCategories()
+    onFetchTags()
+  }, [onFetchCategories, onFetchTags])
 
   const handleSearchBlog = (data) => {
-    setSearchValue({ ...data });
+    setSearchValue({ ...data })
     handlePageClick({
-      selected: 0
-    });
-    onFetchBlogs({ ...data, ...pagination, page: 0 });
-  };
+      selected: 0,
+    })
+    onFetchBlogs({ ...data, ...pagination, page: 0 })
+  }
 
   return (
     <div className='blog-sidebar'>
@@ -41,7 +41,7 @@ const BlogRightSidebar = ({
         <Formik
           initialValues={searchInitialValue}
           onSubmit={(values) => {
-            handleSearchBlog(values);
+            handleSearchBlog(values)
           }}
         >
           {({
@@ -51,7 +51,7 @@ const BlogRightSidebar = ({
             handleChange,
             handleBlur,
             handleSubmit,
-            setFieldValue
+            setFieldValue,
           }) => (
             <form onSubmit={handleSubmit} className='blog_search_form'>
               <div className='widget_title'>
@@ -141,13 +141,13 @@ const BlogRightSidebar = ({
                 weekday: 'short',
                 year: 'numeric',
                 month: 'long',
-                day: 'numeric'
-              };
+                day: 'numeric',
+              }
 
               let articleDate = new Date(post.publishedAt).toLocaleDateString(
                 'fr-FR',
-                options
-              );
+                options,
+              )
 
               return (
                 <div className='media post_item' key={post.id}>
@@ -169,7 +169,7 @@ const BlogRightSidebar = ({
                     </div>
                   </div>
                 </div>
-              );
+              )
             })
           : ''}
       </div>
@@ -182,7 +182,7 @@ const BlogRightSidebar = ({
           {categories && categories.length
             ? categories.map((category, index) => (
                 <li key={index}>
-                  <a
+                  <button
                     className='pointer'
                     data-category={category.name}
                     onClick={(event) => {
@@ -190,13 +190,13 @@ const BlogRightSidebar = ({
                         ...pagination,
                         ...searchValue,
                         page: 0,
-                        category: event.currentTarget.dataset.category
-                      });
+                        category: event.currentTarget.dataset.category,
+                      })
                     }}
                   >
                     <span>{category.displayName}</span>
                     <em>({category.articlesCount})</em>
-                  </a>
+                  </button>
                 </li>
               ))
             : ''}
@@ -218,7 +218,7 @@ const BlogRightSidebar = ({
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(BlogRightSidebar);
+export default connect(mapStateToProps, mapDispatchToProps)(BlogRightSidebar)

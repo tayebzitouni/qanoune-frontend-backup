@@ -1,13 +1,13 @@
-import React, { Component } from 'react';
+import React, { Component } from 'react'
 
 class SectionMediaItem extends Component {
   render() {
-    let { rowClass, roundClass } = this.props;
+    let { rowClass, roundClass } = this.props
     return (
       <div className={`row erp_item_features ${rowClass}`}>
         <div className='col-lg-6'>
           <div className='erp_features_img_two'>
-            <img src={require('src/img/boost.png')} width='550' alt='' />
+            <img src={'/img/boost.png'} width='550' alt='' />
           </div>
         </div>
         <div className='col-lg-6'>
@@ -34,7 +34,7 @@ class SectionMediaItem extends Component {
           </div>
         </div>
       </div>
-    );
+    )
   }
 }
-export default SectionMediaItem;
+export default SectionMediaItem

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Formik } from 'formik';
-import validationSchema from './validationSchema';
+import React, { useState, useEffect } from 'react'
+import { Formik } from 'formik'
+import validationSchema from './validationSchema'
 
 const ResetForm = ({
   onResetPassword,
@@ -8,30 +8,30 @@ const ResetForm = ({
   resetPasswordStatus,
   loading,
   resetToken,
-  user
+  user,
 }) => {
   const handleResetPassword = (resetData) => {
-    onResetPassword({ resetToken, ...resetData });
-  };
-  const [errorAlert, setErrorAlert] = useState('');
+    onResetPassword({ resetToken, ...resetData })
+  }
+  const [errorAlert, setErrorAlert] = useState('')
 
   useEffect(() => {
     if (resetPasswordStatus) {
-      onOpenModal();
+      onOpenModal()
     }
     if (resetPasswordStatus === false) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
           Une erreur s'est produite !
-        </span>
-      );
+        </span>,
+      )
     }
-  }, [onResetPassword, resetToken, resetPasswordStatus]);
+  }, [onResetPassword, resetToken, resetPasswordStatus, onOpenModal])
 
   const loginInitialValue = {
     password: '',
-    passwordConfirm: ''
-  };
+    passwordConfirm: '',
+  }
 
   return (
     <section className='sign_in_area sec_pad'>
@@ -67,7 +67,7 @@ const ResetForm = ({
                   initialValues={loginInitialValue}
                   validationSchema={validationSchema}
                   onSubmit={(values) => {
-                    handleResetPassword(values);
+                    handleResetPassword(values)
                   }}
                 >
                   {({
@@ -77,7 +77,7 @@ const ResetForm = ({
                     handleChange,
                     handleBlur,
                     handleSubmit,
-                    setFieldValue
+                    setFieldValue,
                   }) => (
                     <form
                       onSubmit={handleSubmit}
@@ -132,6 +132,6 @@ const ResetForm = ({
         </div>
       </div>
     </section>
-  );
-};
-export default ResetForm;
+  )
+}
+export default ResetForm

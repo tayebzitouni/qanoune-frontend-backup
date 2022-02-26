@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react'
 
 const RecapStep = ({
   clientPlans,
@@ -8,35 +8,32 @@ const RecapStep = ({
   next,
   back,
   createClientStatus,
-  onOpenModal
+  onOpenModal,
 }) => {
   const currentPlan = clientPlans
     ? clientPlans.find((plan) => values.planId === plan.id)
-    : null;
+    : null
 
-  const [lastButton, setLastButton] = useState('Valider');
+  const [lastButton, setLastButton] = useState('Valider')
 
   useEffect(() => {
-    if (values.price === 0) {
-      console.log('VALUES is ZERO !!!');
-    } else if (values.price > 0) {
-      setLastButton('Continuer');
-      // next();
+    if (values.price > 0) {
+      setLastButton('Continuer')
     }
-    if (createClientStatus === true) onOpenModal();
-  }, [values, createClientStatus]);
+    if (createClientStatus === true) onOpenModal()
+  }, [values, createClientStatus, onOpenModal])
 
   const nextToPay = () => {
     if (values.price === 0) {
-      onCreateClient(values);
+      onCreateClient(values)
     } else if (values.price > 0) {
-      next();
+      next()
     }
-  };
+  }
 
   const backToFirst = () => {
-    back();
-  };
+    back()
+  }
 
   return (
     <>
@@ -97,7 +94,7 @@ const RecapStep = ({
         </button>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default RecapStep;
+export default RecapStep

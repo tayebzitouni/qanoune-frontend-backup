@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import { Link } from 'react-router-dom';
+import React, { Component } from 'react'
+import { Link } from 'react-router-dom'
 
 class SectionAction extends Component {
   render() {
@@ -8,8 +8,7 @@ class SectionAction extends Component {
         <div
           className='overlay_bg'
           style={{
-            backgroundImage:
-              'url(' + require('src/img/home-background.png') + ')'
+            backgroundImage: 'url(img/home-background.png)',
           }}
         ></div>
         <div className='container'>
@@ -35,7 +34,7 @@ class SectionAction extends Component {
           </div>
         </div>
       </section>
-    );
+    )
   }
 }
-export default SectionAction;
+export default SectionAction
