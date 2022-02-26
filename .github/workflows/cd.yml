@@ -7,7 +7,7 @@ on:
 
 env:
   BUCKET_NAME: www.qanoune.com
-  CLOUDFRONT_ID: EL73LW69UGWF5
+  CLOUDFRONT_ID: E2R7I5FR5LR6AX
   REACT_APP_API_URL: https://knoune.herokuapp.com
 
 jobs:
