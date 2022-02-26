@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  BUCKET_NAME: qanoune.com
-  CLOUDFRONT_ID: E2EQ93VDZLTYU8
+  BUCKET_NAME: www.qanoune.com
+  CLOUDFRONT_ID: EL73LW69UGWF5
   REACT_APP_API_URL: https://knoune.herokuapp.com
 
 jobs:
