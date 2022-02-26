@@ -35,7 +35,7 @@ const Directory = ({
 
   const [pagination, setPagination] = React.useState({
     page: 0,
-    pageSize: 5,
+    pageSize: 10,
   })
 
   const pageCount = totalAccounts / pagination.pageSize

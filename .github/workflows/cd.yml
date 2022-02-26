@@ -7,7 +7,7 @@ on:
 
 env:
   BUCKET_NAME: www.qanoune.com
-  CLOUDFRONT_ID: E2R7I5FR5LR6AX
+  CLOUDFRONT_ID: E338AZSWB8UX8R
 
 jobs:
   deploy:
