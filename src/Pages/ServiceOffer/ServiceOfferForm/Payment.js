@@ -261,7 +261,7 @@ const ELEMENTS_OPTIONS = {
 // recreating the `Stripe` object on every render.
 const stripePromise = loadStripe(
   process.env.REACT_STRIPE_PUBLIC_KEY ||
-    'pk_live_51ITbX3DKIk0XaVA2Znh7f5Kh3P0t55K1IzSOVtVofkTxMgiYiQHWrB5qd1PpT5V2WKN2MXvMNjcpcEDG2SnMw1c70084VELeRz',
+    ,
 )
 
 const Payment = (props) => {
