@@ -11,8 +11,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
   var parsed = queryString.parse(location.search)
   const { status } = parsed
 
-  const DASHBOARD_URL =
-    process.env.REACT_APP_DASH_URL || 
+  const DASHBOARD_URL = process.env.REACT_APP_DASH_URL
 
   const handleLogin = (loginValues) => {
     onLogin(loginValues)
