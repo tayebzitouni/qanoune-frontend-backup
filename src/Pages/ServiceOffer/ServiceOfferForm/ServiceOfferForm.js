@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import MultiStep from './MultiStep';
+import React from 'react'
+import MultiStep from './MultiStep'
 
 const ServiceOfferForm = ({
   clientPlans,
@@ -7,7 +7,7 @@ const ServiceOfferForm = ({
   createClientStatus,
   onCreateClient,
   onOpenModal,
-  defaultPlan
+  defaultPlan,
 }) => {
   return (
     <section className='contact_info_area sec_pad'>
@@ -26,7 +26,7 @@ const ServiceOfferForm = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default ServiceOfferForm;
+export default ServiceOfferForm

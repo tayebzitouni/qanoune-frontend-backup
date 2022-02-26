@@ -1,52 +1,49 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Formik } from 'formik';
-import validationSchema from './validationSchema';
-import queryString from 'query-string';
+import React, { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { Formik } from 'formik'
+import validationSchema from './validationSchema'
+import queryString from 'query-string'
 
 const ForgotForm = ({
   onForgotPassword,
   onOpenModal,
   forgotPasswordStatus,
-  loading
+  loading,
 }) => {
-  const [errorAlert, setErrorAlert] = useState('');
+  const [errorAlert, setErrorAlert] = useState('')
 
-  let location = useLocation();
-  var parsed = queryString.parse(location.search);
-  const { status } = parsed;
-
-  // const DASHBOARD_URL =
-  //   process.env.REACT_APP_DASH_URL || 'https://dashboard.qanoune.com';
+  let location = useLocation()
+  var parsed = queryString.parse(location.search)
+  const { status } = parsed
 
   const handleForgot = (loginValues) => {
-    onForgotPassword(loginValues);
-  };
+    onForgotPassword(loginValues)
+  }
 
   useEffect(() => {
     if (status) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
           Une erreur s'est produite !
-        </span>
-      );
+        </span>,
+      )
     }
 
     if (forgotPasswordStatus === 'success') {
-      setErrorAlert('');
-      onOpenModal();
+      setErrorAlert('')
+      onOpenModal()
     } else if (forgotPasswordStatus === 'failed') {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
           Votre email n'est pas valide.
-        </span>
-      );
+        </span>,
+      )
     }
-  }, [onForgotPassword, forgotPasswordStatus]);
+  }, [onForgotPassword, forgotPasswordStatus, onOpenModal, status])
 
   const loginInitialValue = {
-    email: ''
-  };
+    email: '',
+  }
 
   return (
     <section className='sign_in_area sec_pad'>
@@ -65,7 +62,7 @@ const ForgotForm = ({
                   initialValues={loginInitialValue}
                   validationSchema={validationSchema}
                   onSubmit={(values) => {
-                    handleForgot(values);
+                    handleForgot(values)
                   }}
                 >
                   {({
@@ -74,7 +71,7 @@ const ForgotForm = ({
                     touched,
                     handleChange,
                     handleBlur,
-                    handleSubmit
+                    handleSubmit,
                   }) => (
                     <form
                       onSubmit={handleSubmit}
@@ -124,7 +121,7 @@ const ForgotForm = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default ForgotForm;
+export default ForgotForm

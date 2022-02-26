@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react'
 
 const PlanInfoStep = (props) => {
   const {
@@ -9,50 +9,50 @@ const PlanInfoStep = (props) => {
     values,
     errors,
     next,
-    back
-  } = props;
+    back,
+  } = props
 
   const currentPlan = clientPlans
     ? clientPlans.find((plan) => plan.id === selectedPlan)
-    : null;
+    : null
 
-  const [limitSelect, setLimitSelect] = useState(3);
-  const [firstVisit, setFirstVisit] = useState(1);
-  const [subtitle, setSubtitle] = useState('');
-  const [title, setTitle] = useState('');
+  const [limitSelect, setLimitSelect] = useState(3)
+  const [firstVisit, setFirstVisit] = useState(1)
+  const [subtitle, setSubtitle] = useState('')
+  const [title, setTitle] = useState('')
 
   const nextToRecap = () => {
-    values.planFeature = planFeature;
+    values.planFeature = planFeature
     if (
       currentPlan &&
       (currentPlan.name === 'e-consultation' ||
         currentPlan.type === 'e-consult') &&
       values.planFeature.length
     ) {
-      values.price = values.planFeature[0].price;
+      values.price = values.planFeature[0].price
     }
     if (values.planFeature.length <= 0) {
-      errors.planFeatures = 'required';
-      alert('Veuillez choisir au moins une option');
+      errors.planFeatures = 'required'
+      alert('Veuillez choisir au moins une option')
     } else {
-      delete errors.planFeatures;
-      next();
+      delete errors.planFeatures
+      next()
     }
-  };
+  }
 
   const selectCheckbox = (event) => {
     if (!event.target.checked) {
       planFeature.splice(
         planFeature.findIndex((item) => {
-          return item.id === event.target.value;
+          return item.id === event.target.value
         }),
-        1
-      );
+        1,
+      )
 
-      setPlanFeature([...planFeature]);
+      setPlanFeature([...planFeature])
     } else {
       if (planFeature.length >= limitSelect) {
-        event.target.checked = false;
+        event.target.checked = false
       } else {
         setPlanFeature([
           ...planFeature,
@@ -60,12 +60,12 @@ const PlanInfoStep = (props) => {
             id: event.target.value,
             name: event.currentTarget.dataset.name,
             displayName: event.currentTarget.dataset.displayname,
-            price: event.currentTarget.dataset.price
-          }
-        ]);
+            price: event.currentTarget.dataset.price,
+          },
+        ])
       }
     }
-  };
+  }
 
   useEffect(() => {
     // in case of e-consultation plan than limit the checkbox select to 1
@@ -74,32 +74,32 @@ const PlanInfoStep = (props) => {
       currentPlan.name === 'e-consultation' &&
       currentPlan.type === 'e-consult'
     ) {
-      setTitle('E-Consultation');
+      setTitle('E-Consultation')
       setSubtitle(
-        ` Pour réserver une consultation, Veuillez choisir une seule option : `
-      );
-      setLimitSelect(1);
+        ` Pour réserver une consultation, Veuillez choisir une seule option : `,
+      )
+      setLimitSelect(1)
     } else if (
       currentPlan &&
       currentPlan.name === 'e-orientation' &&
       currentPlan.type === 'e-consult'
     ) {
-      setTitle('E-Orientation');
+      setTitle('E-Orientation')
       setSubtitle(
-        ` Pour réserver une e-orientation, Veuillez choisir une seule option : `
-      );
-      setLimitSelect(1);
+        ` Pour réserver une e-orientation, Veuillez choisir une seule option : `,
+      )
+      setLimitSelect(1)
     } else {
-      setTitle(currentPlan.displayName);
+      setTitle(currentPlan.displayName)
       setSubtitle(
-        ` Dix e-consult d’accompagnement de 30 mn, dans vos recherches à propos des thématiques suivantes. Veuillez cocher celles qui vous intéressent. `
-      );
+        ` Dix e-consult d’accompagnement de 30 mn, dans vos recherches à propos des thématiques suivantes. Veuillez cocher celles qui vous intéressent. `,
+      )
     }
     if (firstVisit === 1) {
-      setFirstVisit(2);
-      setPlanFeature([]);
+      setFirstVisit(2)
+      setPlanFeature([])
     }
-  }, [limitSelect, firstVisit, currentPlan]);
+  }, [limitSelect, firstVisit, currentPlan, setPlanFeature])
 
   return (
     <>
@@ -131,16 +131,16 @@ const PlanInfoStep = (props) => {
                                 data-displayname={feature.displayName}
                                 value={feature.id}
                                 onClick={(event) => {
-                                  selectCheckbox(event);
+                                  selectCheckbox(event)
                                 }}
                               />
                               <span className='checkmark' />
                             </label>
-                          );
+                          )
                         })
                       : ''}
                   </div>
-                );
+                )
               })
             : ''}
         </div>
@@ -154,7 +154,7 @@ const PlanInfoStep = (props) => {
         </button>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default PlanInfoStep;
+export default PlanInfoStep

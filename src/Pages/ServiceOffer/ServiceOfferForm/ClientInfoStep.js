@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import PhoneInput from 'react-phone-input-2';
-import 'react-phone-input-2/lib/high-res.css';
+import React, { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/high-res.css'
 
 const ClientInfoStep = (props) => {
   const {
@@ -13,30 +13,30 @@ const ClientInfoStep = (props) => {
     handleChange,
     handleBlur,
     errors,
-    setFieldValue
-  } = props;
+    setFieldValue,
+  } = props
 
-  const [currentPlan, setCurrentPlan] = useState(null);
+  const [currentPlan, setCurrentPlan] = useState(null)
   useEffect(() => {
     const getCurrentPlan = clientPlans
       ? clientPlans.find((plan) => plan.id === values.planId)
-      : null;
+      : null
 
     if (getCurrentPlan) {
-      values.price = getCurrentPlan.price;
-      values.plan = getCurrentPlan;
+      values.price = getCurrentPlan.price
+      values.plan = getCurrentPlan
     }
 
-    setCurrentPlan(getCurrentPlan);
-  }, [values]);
+    setCurrentPlan(getCurrentPlan)
+  }, [values, clientPlans])
 
   const validateNext = () => {
     if (Object.keys(errors).length > 0 || !values.planId) {
-      alert('veuillez remplir tous les champs obligatoire !');
+      alert('veuillez remplir tous les champs obligatoire !')
     } else {
-      next();
+      next()
     }
-  };
+  }
 
   return (
     <>
@@ -52,9 +52,9 @@ const ClientInfoStep = (props) => {
               className='select-css'
               name='planId'
               onChange={(e) => {
-                handleChange(e);
-                setSelectedPlan(e.target.value);
-                setPlanFeature([]);
+                handleChange(e)
+                setSelectedPlan(e.target.value)
+                setPlanFeature([])
               }}
               onBlur={handleBlur}
               value={values.planId}
@@ -76,7 +76,7 @@ const ClientInfoStep = (props) => {
                       </option>
                     ) : (
                       ''
-                    )
+                    ),
                   )
                 : ''}
             </select>
@@ -138,7 +138,7 @@ const ClientInfoStep = (props) => {
             name='phone'
             placeholder='Téléphone'
             inputProps={{
-              name: 'phone'
+              name: 'phone',
             }}
             preferredCountries={['dz', 'fr', 'tn', 'ma']}
             onChange={(phone) => setFieldValue('phone', phone)}
@@ -209,7 +209,7 @@ const ClientInfoStep = (props) => {
         </button>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default ClientInfoStep;
+export default ClientInfoStep

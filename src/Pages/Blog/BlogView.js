@@ -1,35 +1,35 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Blog/mapToProps';
-import { useParams } from 'react-router-dom';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import Breadcrumb from 'src/components/Section/Breadcrumb';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import BlogSingle from './BlogSingle/BlogSingle';
-import { Helmet } from 'react-helmet-async';
+import React, { useEffect } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Blog/mapToProps'
+import { useParams } from 'react-router-dom'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Breadcrumb from 'src/components/Section/Breadcrumb'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import BlogSingle from './BlogSingle/BlogSingle'
+import { Helmet } from 'react-helmet-async'
 
 const setTitle = (title) => {
-  const el = document.querySelector('title');
-  el.innerText = `${el.text} | ${title}`;
-};
+  const el = document.querySelector('title')
+  el.innerText = `${el.text} | ${title}`
+}
 
 const setDescription = (desc) => {
-  const el = document.querySelector("meta[name='description']");
-  el.setAttribute('content', desc);
-};
+  const el = document.querySelector("meta[name='description']")
+  el.setAttribute('content', desc)
+}
 
 const BlogView = ({ onGetBlog, blog, loeading, ...props }) => {
-  const { id } = useParams();
+  const { id } = useParams()
 
-  document.title = blog ? blog.title : 'Guide Juridiques';
+  document.title = blog ? blog.title : 'Guide Juridiques'
 
-  setTitle(blog && blog.title ? blog.title : 'Guides juridiques');
-  setDescription(blog && blog.subtitle ? blog.subtitle : 'Guides juridiques');
+  setTitle(blog && blog.title ? blog.title : 'Guides juridiques')
+  setDescription(blog && blog.subtitle ? blog.subtitle : 'Guides juridiques')
 
   useEffect(() => {
-    onGetBlog(id);
-  }, [onGetBlog]);
+    onGetBlog(id)
+  }, [onGetBlog, id])
 
   return (
     <div className='body_wrapper bg_white'>
@@ -93,7 +93,7 @@ const BlogView = ({ onGetBlog, blog, loeading, ...props }) => {
       {/* <BlogSingle blog={blog} /> */}
       <Footer FooterData={FooterData} />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(BlogView);
+export default connect(mapStateToProps, mapDispatchToProps)(BlogView)

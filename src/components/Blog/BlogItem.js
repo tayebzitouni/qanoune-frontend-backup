@@ -27,7 +27,7 @@ const BlogItem = (props) => {
       <div className='h_blog_item'>
         {country && country !== 'ALL' ? (
           <div className='blog_flag'>
-            <img src={'/img/flags/${country}.png'} alt={country} />
+            <img src={`/img/flags/${country}.png`} alt={country} />
           </div>
         ) : (
           ''

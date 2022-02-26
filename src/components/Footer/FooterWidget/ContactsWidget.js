@@ -1,14 +1,14 @@
-import React from 'react';
-import Reveal from 'react-reveal/Reveal';
-import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube } from 'react-icons/fa';
+import React from 'react'
+import Reveal from 'react-reveal/Reveal'
+import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube } from 'react-icons/fa'
 import {
   IoMailOutline,
   IoLocationOutline,
-  IoLogoWhatsapp
-} from 'react-icons/io5';
+  IoLogoWhatsapp,
+} from 'react-icons/io5'
 
 const ContactsWidget = (props) => {
-  let { ftitle } = props;
+  let { ftitle } = props
   return (
     <Reveal effect='fadeInUp' duration={1400}>
       <div className='col-lg-3 col-md-6'>
@@ -29,7 +29,7 @@ const ContactsWidget = (props) => {
               <a href='mailto:hello@qanoune.com'>hello@qanoune.com</a>{' '}
             </li>
             <li>
-              <IoLocationOutline /> <a href='#'>EURO_Maghreb</a>{' '}
+              <IoLocationOutline /> <a href='/'>EURO_Maghreb</a>{' '}
             </li>
           </ul>
         </div>
@@ -57,7 +57,7 @@ const ContactsWidget = (props) => {
         </div>
       </div>
     </Reveal>
-  );
-};
+  )
+}
 
-export default ContactsWidget;
+export default ContactsWidget

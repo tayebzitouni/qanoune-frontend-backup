@@ -70,24 +70,18 @@ const ErrorMessage = ({ children }) => (
   </div>
 )
 
-const CheckoutForm = ({
-  values,
-  client,
-  createClientStatus,
-  onCreateClient,
-  back,
-}) => {
+const CheckoutForm = ({ values, createClientStatus, onCreateClient, back }) => {
   const stripe = useStripe()
   const elements = useElements()
   const [error, setError] = useState(null)
   const [cardComplete, setCardComplete] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState(null)
-  const [billingDetails, setBillingDetails] = useState({
+  const billingDetails = {
     email: values.email,
     phone: values.phone,
     name: `${values.firstName} ${values.lastName}`,
-  })
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -158,17 +152,6 @@ const CheckoutForm = ({
     setProcessing(false)
   }
 
-  const reset = () => {
-    setError(null)
-    setProcessing(false)
-    setPaymentMethod(null)
-    setBillingDetails({
-      email: '',
-      phone: '',
-      name: '',
-    })
-  }
-
   let history = useHistory()
 
   const backToHome = () => {
@@ -185,11 +168,10 @@ const CheckoutForm = ({
     </p>,
   )
 
-  const [button, setButton] = useState(
+  const button = (
     <button onClick={backToHome} className='btn btn_get mt-5'>
-      {' '}
       Retour à la page d'accueil{' '}
-    </button>,
+    </button>
   )
 
   useEffect(() => {

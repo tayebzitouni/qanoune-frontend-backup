@@ -147,7 +147,7 @@ const MultiStep = ({
 }) => {
   const [step, setStep] = useState(1)
   const [selectedPlan, setSelectedPlan] = useState(null)
-  const [signupSuccess, setSignupSuccess] = useState(false)
+  const signupSuccess = false
 
   const [planFeature, setPlanFeature] = useState([])
 

@@ -720,7 +720,7 @@
 .bottom_side {
   display: flex;
   align-content: center;
-  align-items: end;
+  align-items: flex-end;
 }
 .btn_cirlce {
   font: 500 26px 'Poppins', sans-serif;

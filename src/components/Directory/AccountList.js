@@ -1,23 +1,22 @@
-import React from 'react';
-import { connect } from 'react-redux';
+import React from 'react'
+import { connect } from 'react-redux'
 import {
   mapStateToProps,
-  mapDispatchToProps
-} from 'src/Pages/Directory/mapToProps';
-import AccountItem from './AccountItem';
-import ReactPaginate from 'react-paginate';
+  mapDispatchToProps,
+} from 'src/Pages/Directory/mapToProps'
+import AccountItem from './AccountItem'
+import ReactPaginate from 'react-paginate'
 
 const AccountList = ({
   handlePageClick,
   accounts,
   topRef,
   pageCount,
-  loading
+  loading,
 }) => {
   return (
     <section className='directory_result' ref={topRef}>
       <div className='container'>
-        <h2 className='f_size_30 f_600 t_color3 l_height45 text-center mb_90 mt_90'></h2>
         <div className='row p_service_info'>
           {accounts.length ? (
             accounts.map((account) => {
@@ -32,7 +31,7 @@ const AccountList = ({
                   key={account.id}
                   account={account}
                 />
-              );
+              )
             })
           ) : loading !== true ? (
             <h5> Chargement... </h5>
@@ -54,7 +53,7 @@ const AccountList = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(AccountList);
+export default connect(mapStateToProps, mapDispatchToProps)(AccountList)

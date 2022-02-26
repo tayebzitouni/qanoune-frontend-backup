@@ -261,7 +261,6 @@ function Post({ postId, setPostId }) {
                     <div className='zindex_up'>
                       <a
                         onClick={() => setPostId(-1)}
-                        href='#'
                         className='btn_orange btn_three'
                       >
                         <FaArrowLeft /> Retour
