@@ -1,7 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { mapStateToProps, mapDispatchToProps } from './mapToProps';
-import { useParams, useHistory } from 'react-router';
+import { useParams, useHistory } from 'react-router-dom';
 import CustomNavbar from 'src/components/UI/CustomNavbar';
 import Footer from 'src/components/Footer/Footer';
 import FooterData from 'src/components/Footer/FooterData';

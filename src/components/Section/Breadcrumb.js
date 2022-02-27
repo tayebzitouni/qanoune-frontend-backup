@@ -1,8 +1,8 @@
-import React from 'react';
-import Reveal from 'react-reveal/Reveal/';
+import React from 'react'
+import Reveal from 'react-reveal/Reveal'
 
 const Breadcrumb = (props) => {
-  var { title, description, breadcrumbClass } = props;
+  var { title, description, breadcrumbClass } = props
   return (
     <section className={`${breadcrumbClass}`}>
       <div className='container'>
@@ -21,6 +21,6 @@ const Breadcrumb = (props) => {
         </div>
       </div>
     </section>
-  );
-};
-export default Breadcrumb;
+  )
+}
+export default Breadcrumb

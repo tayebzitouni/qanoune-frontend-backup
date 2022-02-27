@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/anchor-is-valid */
 import React, { useState } from 'react'
 import { useQuery, QueryClient, QueryClientProvider } from 'react-query'
 import CustomNavbar from 'src/components/UI/CustomNavbar'
@@ -6,7 +5,7 @@ import Footer from 'src/components/Footer/Footer'
 import FooterData from 'src/components/Footer/FooterData'
 import WebinarItem from 'src/Pages/Webinar/WebinarItem'
 
-import Reveal from 'react-reveal/Reveal/'
+import Reveal from 'react-reveal/Reveal'
 import { FaArrowLeft, FaSearch } from 'react-icons/fa'
 import { axiosAPI } from 'src/axios'
 import { useLocation } from 'react-router-dom'
@@ -260,6 +259,7 @@ function Post({ postId, setPostId }) {
                   <div className='row'>
                     <div className='zindex_up'>
                       <a
+                        href='#not-found'
                         onClick={() => setPostId(-1)}
                         className='btn_orange btn_three'
                       >

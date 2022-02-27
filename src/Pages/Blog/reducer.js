@@ -100,13 +100,11 @@ const reducer = (state = initialState, action) => {
         loading: true,
       }
     case ADD_COMMENT_SUCCESS:
-      let comments = [...state.blog.comments]
-      comments.push(action.comment.data)
       return {
         ...state,
         blog: {
           ...state.blog,
-          comments,
+          comments: [...state.blog.comments, action.comment.data],
         },
         loading: false,
       }

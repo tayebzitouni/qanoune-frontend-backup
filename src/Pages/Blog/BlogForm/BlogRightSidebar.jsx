@@ -3,10 +3,11 @@ import { connect } from 'react-redux'
 import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Blog/mapToProps'
 import { Formik } from 'formik'
 import countries from 'src/utils/countries'
-import { Link } from 'react-router-dom'
+import BlogCategories from './BlogCategories'
+import BlogTagCloud from './BlogTagCloud'
+import BlogRecentPosts from './BlogRecentPosts'
 
 const BlogRightSidebar = ({
-  ServiceData,
   onFetchBlogs,
   onFetchCategories,
   onFetchTags,
@@ -34,6 +35,14 @@ const BlogRightSidebar = ({
     })
     onFetchBlogs({ ...data, ...pagination, page: 0 })
   }
+  const onSelectCategory = (category) => {
+    setSearchValue({
+      ...pagination,
+      ...searchValue,
+      page: 0,
+      category,
+    })
+  }
 
   return (
     <div className='blog-sidebar'>
@@ -44,15 +53,7 @@ const BlogRightSidebar = ({
             handleSearchBlog(values)
           }}
         >
-          {({
-            values,
-            errors,
-            touched,
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            setFieldValue,
-          }) => (
+          {({ values, handleChange, handleBlur, handleSubmit }) => (
             <form onSubmit={handleSubmit} className='blog_search_form'>
               <div className='widget_title'>
                 <h3 className='f_p f_size_20 t_color3'>Recherche</h3>
@@ -130,93 +131,14 @@ const BlogRightSidebar = ({
           )}
         </Formik>
       </div>
-      <div className='widget sidebar_widget widget_recent_post mt_60'>
-        <div className='widget_title'>
-          <h3 className='f_p f_size_20 t_color3'>Article récent</h3>
-          <div className='border_bottom'></div>
-        </div>
-        {blogs && blogs.length
-          ? blogs.slice(0, 3).map((post) => {
-              const options = {
-                weekday: 'short',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              }
+      {blogs && blogs.length ? (
+        <BlogRecentPosts posts={blogs.slice(0, 3)} />
+      ) : null}
 
-              let articleDate = new Date(post.publishedAt).toLocaleDateString(
-                'fr-FR',
-                options,
-              )
-
-              return (
-                <div className='media post_item' key={post.id}>
-                  {post.imageUrl ? (
-                    <img src={post.imageUrl} alt={post.title} height='70' />
-                  ) : (
-                    <img
-                      src='https://dummyimage.com/640x500/eee/aaa'
-                      alt={post.title}
-                      height='70'
-                    />
-                  )}
-                  <div className='media-body'>
-                    <Link to={`/guides-juridiques/${post.id}`}>
-                      <h3 className='f_size_16 f_p f_400'>{post.title}</h3>
-                    </Link>
-                    <div className='entry_post_info'>
-                      <span>By Admin | {articleDate}</span>
-                    </div>
-                  </div>
-                </div>
-              )
-            })
-          : ''}
-      </div>
-      <div className='widget sidebar_widget widget_categorie mt_60'>
-        <div className='widget_title'>
-          <h3 className='f_p f_size_20 t_color3'>Catégories</h3>
-          <div className='border_bottom'></div>
-        </div>
-        <ul className='list-unstyled'>
-          {categories && categories.length
-            ? categories.map((category, index) => (
-                <li key={index}>
-                  <button
-                    className='pointer'
-                    data-category={category.name}
-                    onClick={(event) => {
-                      setSearchValue({
-                        ...pagination,
-                        ...searchValue,
-                        page: 0,
-                        category: event.currentTarget.dataset.category,
-                      })
-                    }}
-                  >
-                    <span>{category.displayName}</span>
-                    <em>({category.articlesCount})</em>
-                  </button>
-                </li>
-              ))
-            : ''}
-        </ul>
-      </div>
-      <div className='widget sidebar_widget widget_tag_cloud mt_60'>
-        <div className='widget_title'>
-          <h3 className='f_p f_size_20 t_color3'>Tags</h3>
-          <div className='border_bottom'></div>
-        </div>
-        <div className='post-tags'>
-          {tags && tags.length
-            ? tags.map((tag, index) => (
-                <Link to='/guides-juridiques' key={index}>
-                  {tag.displayName}
-                </Link>
-              ))
-            : null}
-        </div>
-      </div>
+      {categories && categories.length ? (
+        <BlogCategories categories={categories} onselect={onSelectCategory} />
+      ) : null}
+      {tags && tags.length ? <BlogTagCloud tags={tags} /> : null}
     </div>
   )
 }

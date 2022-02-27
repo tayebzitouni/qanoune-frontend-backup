@@ -1,24 +1,24 @@
 import {
   fetchClientPlansStart,
   createClientSuccess,
-  createClientFailed
-} from './actions';
+  createClientFailed,
+} from './actions'
 
 export const mapStateToProps = (state) => {
   return {
     clientPlans: state.serviceOffer.plans,
     client: state.serviceOffer.client,
     loading: state.serviceOffer.loading,
-    createClientStatus: state.serviceOffer.createClientStatus
-  };
-};
+    createClientStatus: state.serviceOffer.createClientStatus,
+  }
+}
 
 export const mapDispatchToProps = (dispatch) => {
   return {
     onFetchClientPlans: (filter) => dispatch(fetchClientPlansStart(filter)),
     onCreateClient: (client, error) =>
-      !!client
+      client
         ? dispatch(createClientSuccess(client))
-        : dispatch(createClientFailed(error))
-  };
-};
+        : dispatch(createClientFailed(error)),
+  }
+}

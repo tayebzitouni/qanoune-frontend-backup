@@ -111,18 +111,7 @@ const BlogSingle = ({ blog }) => {
                     </a>
                   </div>
                 </div>
-                <div className='post_tag d-flex'>
-                  {blog.tags.length ? (
-                    <div className='post-nam'> Tags: </div>
-                  ) : (
-                    ''
-                  )}
-                  {blog.tags.map((tag, key) => (
-                    <a key={key} href='#not-found'>
-                      {tag.displayName}
-                    </a>
-                  ))}
-                </div>
+
                 <AdminView account={blog.user.account} />
               </div>
             </div>
