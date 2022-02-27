@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { BrowserRouter as Router, Switch } from 'react-router-dom'
+import { Router, Switch } from 'react-router-dom'
 import ReactGA from 'react-ga'
 import { createBrowserHistory } from 'history'
 /*------ Pages-----*/

@@ -92,7 +92,7 @@ const PlanInfoStep = (props) => {
     } else {
       setTitle(currentPlan.displayName)
       setSubtitle(
-        ` Dix e-consult d’accompagnement de 30 mn, dans vos recherches à propos des thématiques suivantes. Veuillez cocher celles qui vous intéressent. `,
+        ` Dix e-consult d’accompagnement de 30 mn, dans vos recherches à propos des thématiques suivantes. Veuillez cocher celles qui vous intéressent. `,
       )
     }
     if (firstVisit === 1) {
