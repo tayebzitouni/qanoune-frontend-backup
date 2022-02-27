@@ -17,13 +17,11 @@ const Directory = ({
   onFetchAccounts,
   accounts,
   totalAccounts,
-  loading,
-  ...props
+  location,
 }) => {
   document.title = 'Annuaires Professionnel'
 
-  const homeFilter =
-    (props.location.state && props.location.state.homeFilter) || {}
+  const homeFilter = location && location.state ? location.state.homeFilter : {}
   const [filter, setFilter] = React.useState({
     page: 0,
     pageSize: 5,
@@ -38,7 +36,7 @@ const Directory = ({
     pageSize: 10,
   })
 
-  const pageCount = totalAccounts / pagination.pageSize
+  const pageCount = Math.ceil(totalAccounts / pagination.pageSize)
   const topRef = useRef(null)
 
   const handlePageClick = (data) => {

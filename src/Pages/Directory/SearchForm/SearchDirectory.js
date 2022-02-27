@@ -72,7 +72,6 @@ const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
                     className='form-control select-css'
                     id='profession'
                     name='profession'
-                    defaultValue=''
                     onChange={(e) => {
                       handleSetSkill(e.target.value)
                       handleChange(e)
@@ -99,7 +98,6 @@ const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
                     className='form-control select-css'
                     id='skill'
                     name='skill'
-                    defaultValue=''
                     disabled={disableSkill}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -123,7 +121,6 @@ const SearchDirectory = ({ handleSearchFilter, filter, loading }) => {
                     type='text'
                     className='form-control select-css'
                     id='countryCode'
-                    defaultValue=''
                     name='countryCode'
                     onChange={(e) => {
                       handleSetRegion(e.target.value)

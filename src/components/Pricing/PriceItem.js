@@ -1,16 +1,15 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react'
+import { Link } from 'react-router-dom'
 
-const PriceItem = (props) => {
-  let { plan, id, sClass } = props;
-  let planGroups = plan.planGroups;
+const PriceItem = ({ plan, sClass = null }) => {
+  let planGroups = plan.planGroups
 
-  let displayName = plan.displayName.replace('Abonnement', '');
-  let planName = displayName.substr(0, 12);
-  let subDisplayName = displayName.substr(12, 40);
+  let displayName = plan.displayName.replace('Abonnement', '')
+  let planName = displayName.substr(0, 12)
+  let subDisplayName = displayName.substr(12, 40)
 
   return (
-    <div className='col-lg-4 col-md-6 col-sm-12 mb-3' key={id}>
+    <div className='col-lg-4 col-md-6 col-sm-12 mb-3'>
       <div className={`price_item`}>
         <div className='bg_header_rounded'>
           <div className='plan_client_title'>
@@ -33,9 +32,9 @@ const PriceItem = (props) => {
             {plan.description}
             <br />
           </p>
-          {planGroups.map((planGroup) => {
+          {planGroups.map((planGroup, idx) => {
             return (
-              <>
+              <div key={`group-${idx}`}>
                 <div className='plan_group_title'>
                   <p>{planGroup.displayName}</p>
                 </div>
@@ -47,8 +46,8 @@ const PriceItem = (props) => {
                     </li>
                   ))}
                 </ul>
-              </>
-            );
+              </div>
+            )
           })}
           {plan.isPublished ? (
             <Link
@@ -62,6 +61,6 @@ const PriceItem = (props) => {
         </div>
       </div>
     </div>
-  );
-};
-export default PriceItem;
+  )
+}
+export default PriceItem

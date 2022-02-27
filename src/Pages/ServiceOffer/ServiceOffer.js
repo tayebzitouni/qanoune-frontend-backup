@@ -1,48 +1,46 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from './mapToProps';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import Breadcrumb from 'src/components/Section/Breadcrumb';
-import ServiceOfferForm from './ServiceOfferForm/ServiceOfferForm';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import CustomModal from 'src/components/UI/CustomModal';
-import { useHistory, useLocation } from 'react-router-dom';
-import queryString from 'query-string';
+import React, { useEffect } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from './mapToProps'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Breadcrumb from 'src/components/Section/Breadcrumb'
+import ServiceOfferForm from './ServiceOfferForm/ServiceOfferForm'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import CustomModal from 'src/components/UI/CustomModal'
+import { useNavigate, useLocation } from 'react-router-dom'
+import queryString from 'query-string'
 
 const ServiceOffer = ({
   onFetchClientPlans,
   createClientStatus,
   clientPlans,
   client,
-  onCreateClient
+  onCreateClient,
 }) => {
-  document.title = 'Paiement';
+  document.title = 'Paiement'
 
-  const [open, setOpen] = React.useState(false);
-  let history = useHistory();
+  const [open, setOpen] = React.useState(false)
+  const navigate = useNavigate()
 
-  let location = useLocation();
-  var parsed = queryString.parse(location.search);
-  const { plan } = parsed;
+  let location = useLocation()
+  var parsed = queryString.parse(location.search)
+  const { plan } = parsed
 
   const onOpenModal = () => {
-    setOpen(true);
-  };
+    setOpen(true)
+  }
   const onCloseModal = () => {
-    setOpen(false);
-    history.push({
-      pathname: '/'
-    });
-    window.location.reload();
-  };
+    setOpen(false)
+    navigate('/')
+    window.location.reload()
+  }
 
   useEffect(() => {
     onFetchClientPlans({
       // type: 'client',
-      orderBy: 'price'
-    });
-  }, [onFetchClientPlans]);
+      orderBy: 'price',
+    })
+  }, [onFetchClientPlans])
 
   return (
     <div className='body_wrapper'>
@@ -78,7 +76,7 @@ const ServiceOffer = ({
       />
       <Footer FooterData={FooterData} />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(ServiceOffer);
+export default connect(mapStateToProps, mapDispatchToProps)(ServiceOffer)

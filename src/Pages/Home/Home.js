@@ -1,31 +1,29 @@
-import React from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Home/mapToProps';
-import { useHistory } from 'react-router-dom';
-import CookieConsent from 'react-cookie-consent';
+import React from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Home/mapToProps'
+import { useNavigate } from 'react-router-dom'
+import CookieConsent from 'react-cookie-consent'
 
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import QanouneBanner from 'src/Pages/Home/SearchForm/QanouneBanner';
-import AdvantagesSection from 'src/components/Service/AdvantagesSection';
-import HomeBlogSection from 'src/components/Blog/HomeBlogSection';
-import SectionAction from 'src/components/Section/SectionAction';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import CustomModal from 'src/components/UI/CustomModal';
-import SectionPresentation from 'src/components/Section/SectionPresentation';
-import AdjectifSection from 'src/components/Service/AdjectifSection';
-import Testimonial from 'src/components/Testimonial/Testimonial';
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import QanouneBanner from 'src/Pages/Home/SearchForm/QanouneBanner'
+import AdvantagesSection from 'src/components/Service/AdvantagesSection'
+import HomeBlogSection from 'src/components/Blog/HomeBlogSection'
+import SectionAction from 'src/components/Section/SectionAction'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import CustomModal from 'src/components/UI/CustomModal'
+import SectionPresentation from 'src/components/Section/SectionPresentation'
+import AdjectifSection from 'src/components/Service/AdjectifSection'
+import Testimonial from 'src/components/Testimonial/Testimonial'
 
 const Home = () => {
-  const [open, setOpen] = React.useState(false);
-  let history = useHistory();
+  const [open, setOpen] = React.useState(false)
+  const navigate = useNavigate()
 
   const onCloseModal = () => {
-    setOpen(false);
-    history.push({
-      pathname: '/'
-    });
-  };
+    setOpen(false)
+    navigate('/')
+  }
 
   return (
     <div className='body_wrapper'>
@@ -61,7 +59,7 @@ const Home = () => {
       </CookieConsent>
       <Footer FooterData={FooterData} />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(Home);
+export default connect(mapStateToProps, mapDispatchToProps)(Home)

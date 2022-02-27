@@ -1,12 +1,11 @@
-import React from 'react';
-import ReactCardFlipper from 'react-card-flipper';
+import React from 'react'
+import ReactCardFlipper from 'react-card-flipper'
 
-const ProPriceItem = (props) => {
-  let { title, subtitle, id, services, index } = props;
-  title = title.split(' ');
-  const widthScreen = window.innerWidth;
+const ProPriceItem = ({ title, subtitle, services, index }) => {
+  title = title.split(' ')
+  const widthScreen = window.innerWidth
   return (
-    <div className='col-lg-4 col-sm-12 col-sm-12' key={id}>
+    <div className='col-lg-4 col-sm-12 col-sm-12'>
       <ReactCardFlipper
         height='800px'
         width='100%'
@@ -42,6 +41,6 @@ const ProPriceItem = (props) => {
         </div>
       </ReactCardFlipper>
     </div>
-  );
-};
-export default ProPriceItem;
+  )
+}
+export default ProPriceItem

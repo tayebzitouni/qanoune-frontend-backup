@@ -1,15 +1,11 @@
 {
-  "parser": "babel-eslint",
   "env": {
     "es6": true,
     "browser": true
   },
   "extends": [
     "eslint:recommended",
-    "plugin:mdx/recommended",
-    "airbnb",
-    "airbnb/hooks",
-    "prettier"
+    "react-app"
   ],
   "settings": {
     "import/resolver": {
@@ -19,7 +15,7 @@
         ],
         "extensions": [
           ".js",
-          ".jsx"
+          ".jsx",
         ]
       }
     }

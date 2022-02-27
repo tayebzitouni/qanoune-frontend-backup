@@ -9,7 +9,7 @@ const BlogItem = ({ post }) => {
     day: 'numeric',
   })
   return (
-    <div className='media post_item' key={post.id}>
+    <div className='media post_item'>
       {post.imageUrl ? (
         <img src={post.imageUrl} alt={post.title} height='70' />
       ) : (

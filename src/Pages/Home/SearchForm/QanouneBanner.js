@@ -1,63 +1,60 @@
-import React from 'react';
-import { connect } from 'react-redux';
+import React from 'react'
+import { connect } from 'react-redux'
 import {
   mapStateToProps,
-  mapDispatchToProps
-} from 'src/Pages/Directory/mapToProps';
-import { useHistory } from 'react-router-dom';
+  mapDispatchToProps,
+} from 'src/Pages/Directory/mapToProps'
+import { useNavigate } from 'react-router-dom'
 
-import Reveal from 'react-reveal';
-import countries from 'src/utils/countries';
-import professions from 'src/utils/professions';
-import { Formik } from 'formik';
-import TextLoop from 'react-text-loop';
+import Reveal from 'react-reveal'
+import countries from 'src/utils/countries'
+import professions from 'src/utils/professions'
+import { Formik } from 'formik'
+import TextLoop from 'react-text-loop'
 
 const QanouneBanner = () => {
-  const countryOptions = countries.getAllCountries();
-  const professionOptions = professions.getAllProfessions();
-  const [regionsCodes, setRegionsCodes] = React.useState([]);
-  const [disabledRegion, setDisabledRegion] = React.useState(true);
-  const [skills, setSkills] = React.useState([]);
-  const [disableSkill, setDisableSkill] = React.useState(true);
+  const countryOptions = countries.getAllCountries()
+  const professionOptions = professions.getAllProfessions()
+  const [regionsCodes, setRegionsCodes] = React.useState([])
+  const [disabledRegion, setDisabledRegion] = React.useState(true)
+  const [skills, setSkills] = React.useState([])
+  const [disableSkill, setDisableSkill] = React.useState(true)
 
   const setRegion = (event) => {
-    const regions = countries.getRegionsByCountry(event.target.value);
-    setRegionsCodes(regions);
-    setDisabledRegion(false);
-  };
+    const regions = countries.getRegionsByCountry(event.target.value)
+    setRegionsCodes(regions)
+    setDisabledRegion(false)
+  }
   const setSkill = (event) => {
-    const skills = professions.getSkillsByProfession(event.target.value);
-    setSkills(skills);
-    skills.length ? setDisableSkill(false) : setDisableSkill(true);
-  };
+    const skills = professions.getSkillsByProfession(event.target.value)
+    setSkills(skills)
+    skills.length ? setDisableSkill(false) : setDisableSkill(true)
+  }
 
   const [homeFilter, setHomeFilter] = React.useState({
     countryCode: '',
     regionCode: '',
     profession: '',
-    skill: ''
-  });
+    skill: '',
+  })
 
-  let history = useHistory();
+  const navigate = useNavigate()
 
   const handleSearch = (data) => {
     setHomeFilter({
       ...homeFilter,
-      ...data
-    });
+      ...data,
+    })
 
-    history.push({
-      pathname: '/Annuaire',
-      state: { homeFilter: data, test: 'hello' }
-    });
-  };
+    navigate('/Annuaire', { state: { homeFilter: data, test: 'hello' } })
+  }
 
   const searchInitialValue = {
     countryCode: '',
     region: '',
     profession: '',
-    skill: ''
-  };
+    skill: '',
+  }
 
   return (
     <section className='hosting_banner_area'>
@@ -86,7 +83,7 @@ const QanouneBanner = () => {
                   <Formik
                     initialValues={searchInitialValue}
                     onSubmit={(values) => {
-                      handleSearch(values);
+                      handleSearch(values)
                     }}
                   >
                     {({
@@ -96,7 +93,7 @@ const QanouneBanner = () => {
                       handleChange,
                       handleBlur,
                       handleSubmit,
-                      setFieldValue
+                      setFieldValue,
                     }) => (
                       <form
                         onSubmit={handleSubmit}
@@ -108,8 +105,8 @@ const QanouneBanner = () => {
                           id='countryCode'
                           name='countryCode'
                           onChange={(e) => {
-                            setRegion(e);
-                            handleChange(e);
+                            setRegion(e)
+                            handleChange(e)
                           }}
                           onBlur={handleBlur}
                           value={values.countryCode}
@@ -155,8 +152,8 @@ const QanouneBanner = () => {
                           id='profession'
                           name='profession'
                           onChange={(e) => {
-                            setSkill(e);
-                            handleChange(e);
+                            setSkill(e)
+                            handleChange(e)
                           }}
                           onBlur={handleBlur}
                           value={values.profession}
@@ -214,7 +211,7 @@ const QanouneBanner = () => {
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(QanouneBanner);
+export default connect(mapStateToProps, mapDispatchToProps)(QanouneBanner)

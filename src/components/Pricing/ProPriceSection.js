@@ -1,6 +1,6 @@
-import React from 'react';
-import ProPriceItem from './ProPriceItem';
-import SectionTitle from '../Section/SectionTitle';
+import React from 'react'
+import ProPriceItem from './ProPriceItem'
+import SectionTitle from '../Section/SectionTitle'
 
 const ProPriceSection = ({ title, subtitle, PriceData, tClass }) => {
   return (
@@ -16,21 +16,17 @@ const ProPriceSection = ({ title, subtitle, PriceData, tClass }) => {
           <div className='row m-5'>
             {PriceData?.ProPlans.map((item, index) => (
               <ProPriceItem
-                id={item.id}
                 key={item.id}
                 index={index}
-                price={item.price}
                 title={item.title}
                 subtitle={item.subtitle}
-                image={item.image}
                 services={item.services}
-                isPopular={item.isPopular}
               />
             ))}
           </div>
         </div>
       </div>
     </section>
-  );
-};
-export default ProPriceSection;
+  )
+}
+export default ProPriceSection

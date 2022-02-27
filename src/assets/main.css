@@ -3994,6 +3994,7 @@ Table of Content:
 }
 
 .sign_info .login-form .text_box {
+  position: relative;
   margin-bottom: 25px;
 }
 
@@ -5115,12 +5116,16 @@ p {
 .blog-sidebar .widget.widget_recent_post .post_item span {
   font-size: 13px;
 }
-
+.media {
+  display: flex;
+  align-items: flex-start;
+}
 .blog-sidebar .widget.widget_recent_post .post_item .media-body {
   padding-left: 20px;
   -ms-flex-item-align: center;
   -ms-grid-row-align: center;
   align-self: center;
+  flex: 1 1;
 }
 
 .blog-sidebar .widget.widget_recent_post .post_item .media-body h3 {
@@ -10320,7 +10325,7 @@ html {
 
 .price_area {
   padding: 200px 0;
-  margin-bottom: -150px;
+  margin: 100px 0 -150px 0;
 }
 .password_form {
   width: 500px;

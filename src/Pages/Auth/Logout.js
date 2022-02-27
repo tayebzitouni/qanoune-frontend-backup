@@ -1,16 +1,14 @@
-import React, { useEffect } from 'react';
-import { useHistory } from 'react-router-dom';
+import React, { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const Logout = () => {
-  let history = useHistory();
+  const navigate = useNavigate()
   useEffect(() => {
-    localStorage.removeItem('auth');
-    history.push({
-      pathname: '/'
-    });
-  }, [history]);
+    localStorage.removeItem('auth')
+    navigate('/')
+  }, [navigate])
 
-  return <div className='body_wrapper blue_background'>Logout</div>;
-};
+  return <div className='body_wrapper blue_background'>Logout</div>
+}
 
-export default Logout;
+export default Logout

@@ -1,13 +1,11 @@
-import React, { useEffect, useState } from 'react'
-import { Router, Switch } from 'react-router-dom'
-import ReactGA from 'react-ga'
-import { createBrowserHistory } from 'history'
+import React, { useEffect, useState, useLayoutEffect } from 'react'
+import { Routes, Route, useLocation } from 'react-router-dom'
+
 /*------ Pages-----*/
 import Service from './Pages/Service/Service'
 import Directory from './Pages/Directory/Directory'
 import BlogView from './Pages/Blog/BlogView'
 import ServiceOffer from './Pages/ServiceOffer/ServiceOffer'
-import ScrollToTopRoute from './ScrollToTopRoute'
 import Home from './Pages/Home/Home'
 import Plans from './Pages/Plans/Plans'
 import Faq from './Pages/FAQ/Faq'
@@ -22,19 +20,16 @@ import ResetPassword from './Pages/Auth/ResetPassword'
 import Logout from './Pages/Auth/Logout'
 import Forgot from './Pages/Auth/Forgot'
 import Webinar from './Pages/Webinar'
-import { Helmet, HelmetProvider } from 'react-helmet-async'
+import { Helmet } from 'react-helmet-async'
 import DisabledModal from './Pages/DisabledModal'
 
-const history = createBrowserHistory()
-
-// Initialize google analytics page view tracking
-history.listen((location) => {
-  ReactGA.initialize('G-1KJ7N5PXWL')
-  ReactGA.set({ page: location.pathname }) // Update the user's current page
-  ReactGA.pageview(location.pathname) // Record a pageview for the given page
-})
-
-const helmetContext = {}
+const Wrapper = ({ children }) => {
+  const location = useLocation()
+  useLayoutEffect(() => {
+    document.documentElement.scrollTo(0, 0)
+  }, [location.pathname])
+  return children
+}
 
 const App = ({ hideLoader }) => {
   const [classname, setClassname] = useState('')
@@ -54,61 +49,54 @@ const App = ({ hideLoader }) => {
   }, [hideLoader, classname])
 
   return (
-    <HelmetProvider context={helmetContext}>
-      <Router history={history}>
-        <Helmet>
-          <title>Qanoune</title>
-          <meta
-            name='description'
-            content='Qanoune l’annuaire numérique des professionnels du droit et de la comptabilité Zone France-Maghreb. Jamais la recherche d’avocats, huissiers, notaires, experts comptables, n’a été plus facile, consultez des experts dans leurs domaines.'
-          />
-        </Helmet>
+    <Wrapper>
+      <Helmet>
+        <title>Qanoune</title>
+        <meta
+          name='description'
+          content='Qanoune l’annuaire numérique des professionnels du droit et de la comptabilité Zone France-Maghreb. Jamais la recherche d’avocats, huissiers, notaires, experts comptables, n’a été plus facile, consultez des experts dans leurs domaines.'
+        />
+      </Helmet>
 
-        <aside className={`promo-bar ${classname}`}>
-          Démarrez dès aujourd'hui avec notre remise bienvenue de 50% sur
-          l'offre d'adhésion{' '}
-          <a href='/SignUp?plan=plan-oustad'>
-            <b>OUSTAD</b>
-          </a>
-          .
-          <button className='close-promo' onClick={() => closePromo()}>
-            X
-          </button>
-        </aside>
-        <Switch>
-          <ScrollToTopRoute exact={true} path={'/'} component={Home} />
-          <ScrollToTopRoute path='/Annuaire' component={Directory} />
-          <ScrollToTopRoute
-            path='/guides-juridiques/:id'
-            component={BlogView}
-          />
-          <ScrollToTopRoute path='/guides-juridiques' component={Blog} />
-          <ScrollToTopRoute path='/Blog/:id' component={BlogView} />
-          <ScrollToTopRoute path='/Blog' component={Blog} />
-          <ScrollToTopRoute path='/ServiceOffer' component={ServiceOffer} />
-          <ScrollToTopRoute path='/Webinar' component={Webinar} />
+      <aside className={`promo-bar ${classname}`}>
+        Démarrez dès aujourd'hui avec notre remise bienvenue de 50% sur l'offre
+        d'adhésion{' '}
+        <a href='/SignUp?plan=plan-oustad'>
+          <b>OUSTAD</b>
+        </a>
+        .
+        <button className='close-promo' onClick={() => closePromo()}>
+          X
+        </button>
+      </aside>
 
-          <ScrollToTopRoute path='/Plans' component={Plans} />
-          <ScrollToTopRoute path='/Faq' component={Faq} />
-          <ScrollToTopRoute path='/Account/:id' component={DirectoryView} />
-          <ScrollToTopRoute path='/Logout' component={Logout} />
-          <ScrollToTopRoute path='/Login' component={Login} />
-          <ScrollToTopRoute path='/SignUp' component={SignUp} />
-          <ScrollToTopRoute path='/Forgot' component={Forgot} />
-          <ScrollToTopRoute
-            path='/reset-password/:resetToken'
-            component={ResetPassword}
-          />
+      <Routes>
+        <Route exact={true} path='/' element={<Home />} />
+        <Route path='/Annuaire' element={<Directory />} />
+        <Route path='/guides-juridiques/:id' element={<BlogView />} />
+        <Route path='/guides-juridiques' element={<Blog />} />
+        <Route path='/Blog/:id' element={<BlogView />} />
+        <Route path='/Blog' element={<Blog />} />
+        <Route path='/ServiceOffer' element={<ServiceOffer />} />
+        <Route path='/Webinar' element={<Webinar />} />
 
-          <ScrollToTopRoute path='/Terms' component={Terms} />
-          <ScrollToTopRoute path='/Conditions' component={Conditions} />
-          <ScrollToTopRoute path='/Service' component={Service} />
-          <ScrollToTopRoute path='/DisabledModal' component={DisabledModal} />
+        <Route path='/Plans' element={<Plans />} />
+        <Route path='/Faq' element={<Faq />} />
+        <Route path='/Account/:id' element={<DirectoryView />} />
+        <Route path='/Logout' element={<Logout />} />
+        <Route path='/Login' element={<Login />} />
+        <Route path='/SignUp' element={<SignUp />} />
+        <Route path='/Forgot' element={<Forgot />} />
+        <Route path='/reset-password/:resetToken' element={<ResetPassword />} />
 
-          <ScrollToTopRoute component={NotFound} />
-        </Switch>
-      </Router>
-    </HelmetProvider>
+        <Route path='/Terms' element={<Terms />} />
+        <Route path='/Conditions' element={<Conditions />} />
+        <Route path='/Service' element={<Service />} />
+        <Route path='/DisabledModal' element={<DisabledModal />} />
+
+        <Route element={<NotFound />} />
+      </Routes>
+    </Wrapper>
   )
 }
 

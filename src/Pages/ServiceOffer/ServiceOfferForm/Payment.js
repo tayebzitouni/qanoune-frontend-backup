@@ -6,7 +6,7 @@ import {
   useElements,
   useStripe,
 } from '@stripe/react-stripe-js'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { FaCheckCircle } from 'react-icons/fa'
 import { axiosAPI } from 'src/axios'
 
@@ -152,12 +152,10 @@ const CheckoutForm = ({ values, createClientStatus, onCreateClient, back }) => {
     setProcessing(false)
   }
 
-  let history = useHistory()
+  const navigate = useNavigate()
 
   const backToHome = () => {
-    history.push({
-      pathname: '/',
-    })
+    navigate('/')
     window.location.reload()
   }
 

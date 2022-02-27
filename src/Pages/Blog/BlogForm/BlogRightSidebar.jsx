@@ -78,7 +78,6 @@ const BlogRightSidebar = ({
                   type='text'
                   className='form-control select-css'
                   id='country'
-                  defaultValue=''
                   name='country'
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -100,7 +99,6 @@ const BlogRightSidebar = ({
                 <select
                   className='form-control select-css'
                   name='category'
-                  defaultValue=''
                   onChange={handleChange}
                   onBlur={handleBlur}
                   value={values.category || searchValue.category}

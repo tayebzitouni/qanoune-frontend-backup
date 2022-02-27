@@ -1,26 +1,24 @@
-import React from 'react';
-import { connect } from 'react-redux';
-import { useHistory } from 'react-router-dom';
-import { mapStateToProps, mapDispatchToProps } from './mapToProps';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import ForgotForm from 'src/Pages/Auth/ForgotForm/ForgotForm';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import CustomModal from 'src/components/UI/CustomModal';
+import React from 'react'
+import { connect } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import { mapStateToProps, mapDispatchToProps } from './mapToProps'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import ForgotForm from 'src/Pages/Auth/ForgotForm/ForgotForm'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import CustomModal from 'src/components/UI/CustomModal'
 
 const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
-  const [open, setOpen] = React.useState(false);
-  let history = useHistory();
+  const [open, setOpen] = React.useState(false)
+  const navigate = useNavigate()
 
   const onOpenModal = () => {
-    setOpen(true);
-  };
+    setOpen(true)
+  }
   const onCloseModal = () => {
-    setOpen(false);
-    history.push({
-      pathname: '/'
-    });
-  };
+    setOpen(false)
+    navigate('/')
+  }
 
   return (
     <div className='body_wrapper blue_background'>
@@ -45,7 +43,7 @@ const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
       />
       <Footer FooterData={FooterData} />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(Forgot);
+export default connect(mapStateToProps, mapDispatchToProps)(Forgot)

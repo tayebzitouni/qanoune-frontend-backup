@@ -1,32 +1,30 @@
-import React from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from './mapToProps';
-import { useParams, useHistory } from 'react-router-dom';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import ResetForm from './ResetPassword/ResetForm';
-import CustomModal from 'src/components/UI/CustomModal';
+import React from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from './mapToProps'
+import { useParams, useNavigate } from 'react-router-dom'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import ResetForm from './ResetPassword/ResetForm'
+import CustomModal from 'src/components/UI/CustomModal'
 
 const ResetPassword = ({
   onResetPassword,
   resetPasswordStatus,
   loading,
-  user
+  user,
 }) => {
-  const { resetToken } = useParams();
-  const [open, setOpen] = React.useState(false);
-  let history = useHistory();
+  const { resetToken } = useParams()
+  const [open, setOpen] = React.useState(false)
+  const navigate = useNavigate()
 
   const onOpenModal = () => {
-    setOpen(true);
-  };
+    setOpen(true)
+  }
   const onCloseModal = () => {
-    setOpen(false);
-    history.push({
-      pathname: '/Login'
-    });
-  };
+    setOpen(false)
+    navigate('/Login')
+  }
 
   return (
     <div className='body_wrapper blue_background'>
@@ -54,7 +52,7 @@ const ResetPassword = ({
       />
       <Footer FooterData={FooterData} />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(ResetPassword);
+export default connect(mapStateToProps, mapDispatchToProps)(ResetPassword)

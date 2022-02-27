@@ -1,7 +1,7 @@
 import React, { useRef } from 'react'
 import { connect } from 'react-redux'
 import { mapStateToProps, mapDispatchToProps } from './mapToProps'
-import { useHistory, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import CustomNavbar from 'src/components/UI/CustomNavbar'
 import Footer from 'src/components/Footer/Footer'
 import FooterData from 'src/components/Footer/FooterData'
@@ -14,7 +14,7 @@ import queryString from 'query-string'
 
 const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
   const [open, setOpen] = React.useState(false)
-  let history = useHistory()
+  const navigate = useNavigate()
 
   let location = useLocation()
   var parsed = queryString.parse(location.search)
@@ -25,9 +25,7 @@ const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
   }
   const onCloseModal = () => {
     setOpen(false)
-    history.push({
-      pathname: '/',
-    })
+    navigate('/')
   }
 
   const scrollDown = useRef(null)

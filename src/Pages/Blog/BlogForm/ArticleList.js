@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import BlogItem from 'src/components/Blog/BlogItem';
-import Blogrightsidebar from 'src/Pages/Blog/BlogForm/BlogRightSidebar';
-import ServiceData from 'src/components/Service/ServiceData';
-import ReactPaginate from 'react-paginate';
+import React, { useEffect, useRef } from 'react'
+import BlogItem from 'src/components/Blog/BlogItem'
+import Blogrightsidebar from 'src/Pages/Blog/BlogForm/BlogRightSidebar'
+import ServiceData from 'src/components/Service/ServiceData'
+import ReactPaginate from 'react-paginate'
 
 const ArticleList = ({
   onFetchBlogs,
@@ -14,27 +14,27 @@ const ArticleList = ({
   tags,
   searchValue,
   setSearchValue,
-  loading
+  loading,
 }) => {
   const [pagination, setPagination] = React.useState({
     page: 0,
-    pageSize: 4
-  });
-  const pageCount = totalBlogs / pagination.pageSize;
-  const myRef = useRef(null);
+    pageSize: 4,
+  })
+  const pageCount = Math.ceil(totalBlogs / pagination.pageSize)
+  const myRef = useRef(null)
 
   const handlePageClick = (data) => {
-    let page = data.selected;
+    let page = data.selected
     setPagination({
       ...pagination,
-      page
-    });
-    myRef.current.scrollIntoView();
-  };
+      page,
+    })
+    myRef.current.scrollIntoView()
+  }
 
   useEffect(() => {
-    onFetchBlogs({ ...searchValue, ...pagination });
-  }, [onFetchBlogs, pagination, searchValue]);
+    onFetchBlogs({ ...searchValue, ...pagination })
+  }, [onFetchBlogs, pagination, searchValue])
 
   return (
     <section className='blog_area_two sec_pad' ref={myRef}>
@@ -110,7 +110,7 @@ const ArticleList = ({
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default ArticleList;
+export default ArticleList
