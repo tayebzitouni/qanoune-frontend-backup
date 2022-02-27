@@ -1,0 +1,76 @@
+import React, { useRef } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from './mapToProps'
+import { useHistory, useLocation } from 'react-router-dom'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Footer from 'src/components/Footer/Footer'
+import FooterData from 'src/components/Footer/FooterData'
+import SignupForm from './SignupForm/SignupForm'
+import PriceData from 'src/components/Pricing/PriceData'
+import SectionMedia from 'src/components/Section/SectionMedia'
+import ProPriceSection from 'src/components/Pricing/ProPriceSection'
+import CustomModal from 'src/components/UI/CustomModal'
+import queryString from 'query-string'
+
+const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
+  const [open, setOpen] = React.useState(false)
+  let history = useHistory()
+
+  let location = useLocation()
+  var parsed = queryString.parse(location.search)
+  const { plan } = parsed
+
+  const onOpenModal = () => {
+    setOpen(true)
+  }
+  const onCloseModal = () => {
+    setOpen(false)
+    history.push({
+      pathname: '/',
+    })
+  }
+
+  const scrollDown = useRef(null)
+
+  const handleScrollDown = () => {
+    scrollDown.current.scrollIntoView()
+  }
+
+  return (
+    <div className='body_wrapper blue_background'>
+      <CustomNavbar
+        slogo='sticky_logo'
+        mClass='menu_four'
+        nClass='w_menu ml-auto mr-auto'
+      />
+      <SignupForm
+        onRegister={onRegister}
+        onFetchProPlans={onFetchProPlans}
+        proPlans={proPlans}
+        onOpenModal={onOpenModal}
+        registerStatus={registerStatus}
+        handleScrollDown={handleScrollDown}
+        defaultPlan={plan}
+      />
+      <SectionMedia scrollDown={scrollDown} />
+      <ProPriceSection
+        title='Les plans référencement et accompagnement professionnel'
+        PriceData={PriceData}
+        tClass={'no_word_break'}
+      />
+      <CustomModal
+        status='success'
+        title='Inscription enregistrée'
+        subtitle={``}
+        content={` Votre inscription a bien été enregistrée. 
+        Veuillez patienter jusqu'à la validation de vos informations par l'administrateur. 
+        Un e-mail de confirmation vous sera envoyé une fois votre compte validé. `}
+        open={open}
+        onClose={onCloseModal}
+      />
+      <Footer FooterData={FooterData} />
+    </div>
+  )
+}
+
+export default connect(mapStateToProps, mapDispatchToProps)(Signup)
