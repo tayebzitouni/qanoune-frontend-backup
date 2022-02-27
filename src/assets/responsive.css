@@ -1,7 +1,4 @@
 @media (max-width: 1650px) {
-  .sign_up_area {
-    margin-top: -40%;
-  }
   .about_content {
     padding: 100px 30px;
   }
@@ -26,10 +23,6 @@
   }
 }
 @media (max-width: 1550px) {
-  .sign_up_area {
-    margin-top: -40%;
-  }
-
   .container.custom_container {
     max-width: 1170px;
   }
@@ -120,9 +113,6 @@
 }
 
 @media (max-width: 1450px) {
-  .sign_up_area {
-    margin-top: -40%;
-  }
   .app_img .mobile {
     margin-top: 140px;
     max-width: 100%;
@@ -230,9 +220,6 @@
 }
 
 @media (max-width: 1350px) {
-  .sign_up_area {
-    margin-top: -45%;
-  }
   .animation_img_two {
     bottom: 120px;
   }
@@ -259,9 +246,6 @@
 @media (max-width: 1199px) {
   .pad_top_100 {
     padding: 50px 0 0;
-  }
-  .sign_up_area {
-    margin-top: -50%;
   }
   .directory_area {
     position: relative;
@@ -2603,9 +2587,6 @@
   .sign_info_content {
     margin-top: -17em;
   }
-  /* .sign_up_area {
-        margin-top: -45%;
-    } */
   .breadcrumb_area.big_area.breadcrumb_area_webinar {
     height: 30em;
   }

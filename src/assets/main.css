@@ -11343,9 +11343,9 @@ html {
 }
 
 .sign_up_area {
-  margin-top: -35%;
   position: relative;
   z-index: 10;
+  margin-top: 10%;
 }
 
 .noselect {

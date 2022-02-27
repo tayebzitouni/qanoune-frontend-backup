@@ -270,7 +270,6 @@ const SignupForm = ({
                             className='form-control select-css'
                             id='profession'
                             name='profession'
-                            defaultValue=''
                             onChange={handleChange}
                             onBlur={handleBlur}
                             value={values.profession}
@@ -333,7 +332,6 @@ const SignupForm = ({
                             type='text'
                             className='form-control select-css'
                             id='countryCode'
-                            defaultValue=''
                             name='countryCode'
                             onChange={(e) => {
                               setRegion(e)
@@ -368,7 +366,6 @@ const SignupForm = ({
                             id='regionCode'
                             name='regionCode'
                             disabled={disabledRegion}
-                            defaultValue=''
                             onChange={handleChange}
                             onBlur={handleBlur}
                             value={values.regionCode}
@@ -413,7 +410,6 @@ const SignupForm = ({
                           <select
                             className='form-control select-css'
                             name='planId'
-                            defaultValue={selectedPlanFromDefault?.id}
                             onChange={(e) => {
                               setPlan(e.target.value)
                               handleChange(e)

@@ -55,28 +55,6 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
       <div className='container'>
         <div className=''>
           <div className='row'>
-            <div className='col-lg-5 d-none'>
-              <div className='sign_info_content'>
-                <h2 className='f_p f_400 f_size_30 mb-30'>
-                  Bienvenue chez Qanoune votre partenaire juridique.
-                </h2>
-                <ul className='list-unstyled mb-0'>
-                  <li>
-                    <i className='ti-check'></i> Premium Access to all Products
-                  </li>
-                  <li>
-                    <i className='ti-check'></i> Free Testing Tools
-                  </li>
-                  <li>
-                    <i className='ti-check'></i> Unlimited User Accounts
-                  </li>
-                </ul>
-
-                <Link to='Signup' className='btn_three sign_btn_transparent'>
-                  S'inscrire
-                </Link>
-              </div>
-            </div>
             <div className='sign_info col-lg-7 m-auto'>
               <div className='login_info'>
                 <h2 className='f_p f_600 f_size_24 t_color3 mb_40'>
