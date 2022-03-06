@@ -50,7 +50,7 @@
   },
   "scripts": {
     "start:dev": "DEBUG=express:* nodemon",
-    "start": "node server/index.js",
+    "start": "node server/express.js",
     "frontend": "craco start",
     "build": "craco build",
     "test": "craco test",

@@ -1,13 +1,12 @@
-import express from 'express'
-import path from 'path'
-
+const path = require('path')
 const PORT = process.env.PORT || 8080
-const app = express()
+const express = require('express')
 const prerender = require('prerender-node')
+const app = express()
 
 app.use(
   prerender
-    .set('prerenderServiceUrl', 'http://localhost:3000/')
+    // .set('prerenderServiceUrl', 'http://localhost:3000/')
     .set('prerenderToken', 'Od9j7U6qiSebaLRsAg25')
     .set('beforeRender', function (req, done) {
       // do whatever you need to do
