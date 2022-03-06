@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  BUCKET_NAME: www.qanoune.com
-  CLOUDFRONT_ID: E338AZSWB8UX8R
+  BUCKET_NAME: www.qanoune.com-bucket
+  CLOUDFRONT_ID: E2FW8YTEE8CAWR
 
 jobs:
   deploy:
