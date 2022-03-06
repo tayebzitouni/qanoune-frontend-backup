@@ -50,7 +50,7 @@ const BlogView = ({ onGetBlog, blog }) => {
         property='article:published_time'
         content={blog.updatedAt || blog.createdAt}
       />
-      <meta name='keywords' content={blog.tags} />
+      <meta name='keywords' content={blog.tags.map((x) => x.displayName)} />
     </Helmet>
   )
 
