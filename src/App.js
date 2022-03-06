@@ -31,15 +31,9 @@ const App = () => {
       <Helmet>
         <meta property='og:locale' content='fr_FR' />
         <meta property='og:type' content='website' />
-        <meta
-          property='twitter:url'
-          content={`${location.protocol}://${location.hostname}${location.pathname}`}
-        />
-        <meta
-          property='og:url'
-          content={`${location.protocol}://${location.hostname}${location.pathname}`}
-        />
-        <title>Qanoune</title>
+        <meta property='twitter:url' content={window.location.href} />
+        <meta property='og:url' content={window.location.href} />
+        <title>Qanoune.com</title>
         <meta property='og:title' content='Qanoune.com' />
         <meta property='twitter:title' content='Qanoune.com' />
 
@@ -53,11 +47,11 @@ const App = () => {
         />
         <meta
           property='twitter:image'
-          content={`${location.protocol}://${location.hostname}/logo_preview_h3eywm.png`}
+          content={`${location.protocol}://${location.hostname}/img/logo_preview_h3eywm.png`}
         />
         <meta
           property='og:image'
-          content={`${location.protocol}://${location.hostname}/logo_preview_h3eywm.png`}
+          content={`${location.protocol}://${location.hostname}/img/logo_preview_h3eywm.png`}
         />
         <meta property='twitter:card' content='summary_large_image' />
       </Helmet>

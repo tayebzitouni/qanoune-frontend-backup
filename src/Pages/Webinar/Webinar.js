@@ -259,7 +259,6 @@ function Post({ postId, setPostId }) {
                   <div className='row'>
                     <div className='zindex_up'>
                       <a
-                        href='#not-found'
                         onClick={() => setPostId(-1)}
                         className='btn_orange btn_three'
                       >

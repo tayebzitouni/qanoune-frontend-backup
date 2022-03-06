@@ -10,7 +10,6 @@ const AccountList = ({
   filters,
   accounts,
   topRef,
-  loading,
 }) => {
   useEffect(() => {
     fetchAccounts(filters)
@@ -42,10 +41,8 @@ const AccountList = ({
                 />
               )
             })
-          ) : loading ? (
-            <h2 className='text-center'> Chargement... </h2>
           ) : (
-            <h2 className='text-center'> Aucun résultat trouvé </h2>
+            <h2 className='text-center'> Chargement... </h2>
           )}
           {accounts.length ? (
             <ReactPaginate
