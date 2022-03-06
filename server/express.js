@@ -6,7 +6,6 @@ const app = express()
 
 app.use(
   prerender
-    // .set('prerenderServiceUrl', 'http://localhost:3000/')
     .set('prerenderToken', 'Od9j7U6qiSebaLRsAg25')
     .set('beforeRender', function (req, done) {
       // do whatever you need to do
