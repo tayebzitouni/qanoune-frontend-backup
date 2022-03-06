@@ -64,7 +64,6 @@ const BlogSingle = ({ blog }) => {
         <meta property='article:section' content='Guide Juridique' />
         <meta property='twitter:url' content={window.location.href} />
         <meta property='og:url' content={window.location.href} />
-
         <meta
           property='og:description'
           content={blog.subtitle || 'Guides juridiques'}
@@ -73,13 +72,8 @@ const BlogSingle = ({ blog }) => {
           property='twitter:description'
           content={blog.subtitle || 'Guides juridiques'}
         />
-        {blog.imageUrl ? (
-          <>
-            <meta property='og:image' content={blog.imageUrl} />
-            <meta property='twitter:image' content={blog.imageUrl} />
-          </>
-        ) : null}
-
+        <meta property='og:image' content={blog.imageUrl} />
+        <meta property='twitter:image' content={blog.imageUrl} />
         <meta
           property='article:author'
           content={blog.user?.account?.lastName || 'Service de rédaction'}
