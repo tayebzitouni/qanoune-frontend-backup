@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-globals */
 import CookieConsent from 'react-cookie-consent'
 import { Routes, Route } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
@@ -28,19 +29,37 @@ const App = () => {
   return (
     <>
       <Helmet>
+        <meta property='og:locale' content='fr_FR' />
         <meta property='og:type' content='website' />
-        <meta property='og:url' content='https://www.qanoune.com' />
+        <meta
+          property='twitter:url'
+          content={`${location.protocol}://${location.hostname}${location.pathname}`}
+        />
+        <meta
+          property='og:url'
+          content={`${location.protocol}://${location.hostname}${location.pathname}`}
+        />
+        <title>Qanoune</title>
         <meta property='og:title' content='Qanoune.com' />
+        <meta property='twitter:title' content='Qanoune.com' />
+
         <meta
           property='og:description'
           content='Une Legaltech de mise en relation avec les professionnels du droit et du chiffre de la zone Europe-Maghreb. Jamais la recherche d’avocat, d’huissier, notaire, expert-comptable, n’a été plus facile. Consultez des experts dans leurs domaines.'
         />
         <meta
+          property='twitter:description'
+          content='Une Legaltech de mise en relation avec les professionnels du droit et du chiffre de la zone Europe-Maghreb. Jamais la recherche d’avocat, d’huissier, notaire, expert-comptable, n’a été plus facile. Consultez des experts dans leurs domaines.'
+        />
+        <meta
+          property='twitter:image'
+          content={`${location.protocol}://${location.hostname}/logo_preview_h3eywm.png`}
+        />
+        <meta
           property='og:image'
-          content='https://www.qanoune.com/logo_preview_h3eywm.png'
+          content={`${location.protocol}://${location.hostname}/logo_preview_h3eywm.png`}
         />
         <meta property='twitter:card' content='summary_large_image' />
-        <title>Qanoune</title>
       </Helmet>
       <PromoWidget />
       <Routes>

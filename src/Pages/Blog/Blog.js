@@ -15,6 +15,7 @@ const Blog = () => {
     <div className='body_wrapper bg_white'>
       <Helmet>
         <title>Guides Juridique</title>
+        <meta property='article:section' content='Guide Juridique' />
       </Helmet>
       <CustomNavbar
         slogo='sticky_logo'
