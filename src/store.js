@@ -1,13 +1,10 @@
-/**
- * Create the store with the combined reducers
- */
+import window from 'global'
 import { createStore, applyMiddleware, compose } from 'redux'
 import createSagaMiddleware from 'redux-saga'
 import createReducer from './reducers'
-import { watchBlog } from './Pages/Blog'
-import { watchAccount } from './Pages/Directory'
-import { watchHome } from './Pages/Home'
-import { watchAuth } from './Pages/Auth'
+import { watchBlog } from './stores/blog'
+import { watchAccount } from './stores/directory'
+import { watchAuth } from './stores/auth'
 import { watchServiceOffer } from './Pages/ServiceOffer'
 
 /* START HACK */
@@ -28,7 +25,6 @@ export default function configureStore() {
 
   sagaMiddleware.run(watchBlog)
   sagaMiddleware.run(watchAccount)
-  sagaMiddleware.run(watchHome)
   sagaMiddleware.run(watchAuth)
   sagaMiddleware.run(watchServiceOffer)
   return store

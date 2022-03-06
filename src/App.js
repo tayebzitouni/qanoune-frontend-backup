@@ -1,15 +1,16 @@
-import React, { useEffect, useState, useLayoutEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import CookieConsent from 'react-cookie-consent'
+import { Routes, Route } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 
 /*------ Pages-----*/
 import Service from './Pages/Service/Service'
-import Directory from './Pages/Directory/Directory'
+import DirectoryPage from './Pages/DirectoryPage'
 import BlogView from './Pages/Blog/BlogView'
 import ServiceOffer from './Pages/ServiceOffer/ServiceOffer'
-import Home from './Pages/Home/Home'
+import Home from './Pages/Home'
 import Plans from './Pages/Plans/Plans'
 import Faq from './Pages/FAQ/Faq'
-import DirectoryView from './Pages/Directory/DirectoryView'
+import DirectoryView from './Pages/AccountPage'
 import Login from './Pages/Auth/Login'
 import SignUp from './Pages/Auth/SignUp'
 import Blog from './Pages/Blog/Blog'
@@ -20,61 +21,33 @@ import ResetPassword from './Pages/Auth/ResetPassword'
 import Logout from './Pages/Auth/Logout'
 import Forgot from './Pages/Auth/Forgot'
 import Webinar from './Pages/Webinar'
-import { Helmet } from 'react-helmet-async'
 import DisabledModal from './Pages/DisabledModal'
+import PromoWidget from './widgets/PromoWidget'
 
-const Wrapper = ({ children }) => {
-  const location = useLocation()
-  useLayoutEffect(() => {
-    document.documentElement.scrollTo(0, 0)
-  }, [location.pathname])
-  return children
-}
-
-const App = ({ hideLoader }) => {
-  const [classname, setClassname] = useState('')
-
-  const closePromo = () => {
-    localStorage.setItem('hide', true)
-    setClassname('hidden')
-  }
-
-  useEffect(() => {
-    hideLoader()
-    if (localStorage.getItem('hide') === 'true') {
-      setClassname('hidden')
-    } else {
-      setClassname('')
-    }
-  }, [hideLoader, classname])
-
+const App = () => {
   return (
-    <Wrapper>
+    <>
       <Helmet>
-        <title>Qanoune</title>
+        <meta property='og:type' content='website' />
+        <meta property='og:url' content='https://www.qanoune.com' />
+        <meta property='og:title' content='Qanoune.com' />
         <meta
-          name='description'
-          content='Qanoune l’annuaire numérique des professionnels du droit et de la comptabilité Zone France-Maghreb. Jamais la recherche d’avocats, huissiers, notaires, experts comptables, n’a été plus facile, consultez des experts dans leurs domaines.'
+          property='og:description'
+          content='Une Legaltech de mise en relation avec les professionnels du droit et du chiffre de la zone Europe-Maghreb. Jamais la recherche d’avocat, d’huissier, notaire, expert-comptable, n’a été plus facile. Consultez des experts dans leurs domaines.'
         />
+        <meta
+          property='og:image'
+          content='https://www.qanoune.com/logo_preview_h3eywm.png'
+        />
+        <meta property='twitter:card' content='summary_large_image' />
+        <title>Qanoune</title>
       </Helmet>
-
-      <aside className={`promo-bar ${classname}`}>
-        Démarrez dès aujourd'hui avec notre remise bienvenue de 50% sur l'offre
-        d'adhésion{' '}
-        <a href='/SignUp?plan=plan-oustad'>
-          <b>OUSTAD</b>
-        </a>
-        .
-        <button className='close-promo' onClick={() => closePromo()}>
-          X
-        </button>
-      </aside>
-
+      <PromoWidget />
       <Routes>
         <Route exact={true} path='/' element={<Home />} />
-        <Route path='/Annuaire' element={<Directory />} />
-        <Route path='/guides-juridiques/:id' element={<BlogView />} />
-        <Route path='/guides-juridiques' element={<Blog />} />
+        <Route path='/Annuaire' element={<DirectoryPage />} />
+        <Route path='/Guides/:id' element={<BlogView />} />
+        <Route path='/Guides' element={<Blog />} />
         <Route path='/Blog/:id' element={<BlogView />} />
         <Route path='/Blog' element={<Blog />} />
         <Route path='/ServiceOffer' element={<ServiceOffer />} />
@@ -96,7 +69,18 @@ const App = ({ hideLoader }) => {
 
         <Route element={<NotFound />} />
       </Routes>
-    </Wrapper>
+      <CookieConsent
+        location='bottom'
+        buttonText="J'accepte"
+        cookieName='qanouneAcceptCookie'
+        className='cookies_banner'
+        style={{ background: '#fff', color: '#333' }}
+        expires={150}
+      >
+        Ce site utilise des cookies pour améliorer l'expérience
+        utilisateur.&nbsp;
+      </CookieConsent>
+    </>
   )
 }
 

@@ -6,7 +6,7 @@ const MainServiceItem = ({ icon, text }) => {
       <div className='main_service_item_container'>
         <div className='main_service_item'>
           <span className='main_service_item_icon'>
-            <i className={icon}></i>
+            <FaSearch />className={icon}></i>
           </span>
           <div className='main_service_item_content'>{text}</div>
         </div>

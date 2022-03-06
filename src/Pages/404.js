@@ -1,8 +1,8 @@
 import React from 'react'
 import CustomNavbar from '../components/UI/CustomNavbar'
 import Footer from '../components/Footer/Footer'
-import FooterData from '../components/Footer/FooterData'
 import { Link } from 'react-router-dom'
+import { FaArrowLeft } from 'react-icons/fa'
 
 const NotFound = () => (
   <div className='body_wrapper'>
@@ -18,13 +18,13 @@ const NotFound = () => (
           </p>
           <div>
             <Link to='/' className='btn_three'>
-              <i className='arrow_left'></i> Back to Home Page
+              <FaArrowLeft /> Back to Home Page
             </Link>
           </div>
         </div>
       </div>
     </section>
-    <Footer FooterData={FooterData} />
+    <Footer />
   </div>
 )
 export default NotFound

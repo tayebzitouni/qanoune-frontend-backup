@@ -2,10 +2,10 @@ import React, { useState } from 'react'
 import { useQuery, QueryClient, QueryClientProvider } from 'react-query'
 import CustomNavbar from 'src/components/UI/CustomNavbar'
 import Footer from 'src/components/Footer/Footer'
-import FooterData from 'src/components/Footer/FooterData'
+
 import WebinarItem from 'src/Pages/Webinar/WebinarItem'
 
-import Reveal from 'react-reveal/Reveal'
+import { Fade } from 'react-awesome-reveal'
 import { FaArrowLeft, FaSearch } from 'react-icons/fa'
 import { axiosAPI } from 'src/axios'
 import { useLocation } from 'react-router-dom'
@@ -37,13 +37,13 @@ function WebinarPage() {
         <section className='breadcrumb_area breadcrumb_area_webinar big_area'>
           <div className='container'>
             <div className='breadcrumb_content breadcrumb_content_webinar text-left'>
-              <Reveal effect='fadeInUp'>
+              <Fade direction='up'>
                 <h1 className='f_p f_400 f_size_50 w_color l_height50 mb_20'>
                   Webinaires & <b>Podcasts</b>
                 </h1>
-              </Reveal>
+              </Fade>
               {postId && postId === -1 ? (
-                <Reveal effect='fadeIn'>
+                <Fade>
                   <form
                     onSubmit={(event) => {
                       event.preventDefault()
@@ -128,7 +128,7 @@ function WebinarPage() {
                       Payants
                     </button>
                   </div>
-                </Reveal>
+                </Fade>
               ) : (
                 ''
               )}
@@ -141,7 +141,7 @@ function WebinarPage() {
         ) : (
           <Posts setPostId={setPostId} filter={filterData} />
         )}
-        <Footer FooterData={FooterData} />
+        <Footer />
       </div>
     </QueryClientProvider>
   )

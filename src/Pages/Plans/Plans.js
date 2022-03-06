@@ -1,23 +1,20 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
-import {
-  mapStateToProps,
-  mapDispatchToProps
-} from '../ServiceOffer/mapToProps';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import Breadcrumb from 'src/components/Section/Breadcrumb';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import PriceList from 'src/components/Pricing/PriceList';
-import Features from 'src/components/Features/Features';
+import React, { useEffect } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from '../ServiceOffer/mapToProps'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Breadcrumb from 'src/components/Section/Breadcrumb'
+import Footer from 'src/components/Footer/Footer'
+
+import PriceList from 'src/components/Pricing/PriceList'
+import Features from 'src/components/Features/Features'
 
 const Plans = ({ onFetchClientPlans, clientPlans }) => {
   useEffect(() => {
     onFetchClientPlans({
       type: 'client',
-      orderBy: 'price'
-    });
-  }, [onFetchClientPlans]);
+      orderBy: 'price',
+    })
+  }, [onFetchClientPlans])
 
   return (
     <div className='body_wrapper'>
@@ -38,9 +35,9 @@ const Plans = ({ onFetchClientPlans, clientPlans }) => {
         </div>
       </section>
       <Features />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(Plans);
+export default connect(mapStateToProps, mapDispatchToProps)(Plans)

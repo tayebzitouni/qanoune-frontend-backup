@@ -1,4 +1,5 @@
 import React from 'react'
+import { FaCheck } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
 
 const PriceItem = ({ plan, sClass = null }) => {
@@ -41,7 +42,7 @@ const PriceItem = ({ plan, sClass = null }) => {
                 <ul className='list-unstyled p_list'>
                   {planGroup.planFeatures.map((planFeature) => (
                     <li key={planFeature.id}>
-                      <i className='ti-check'></i>
+                      <FaCheck />
                       {planFeature.displayName}
                     </li>
                   ))}

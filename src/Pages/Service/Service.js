@@ -1,24 +1,21 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
-import {
-  mapStateToProps,
-  mapDispatchToProps
-} from '../ServiceOffer/mapToProps';
-import CustomNavbar from '../../components/UI/CustomNavbar';
-import Breadcrumb from '../../components/Section/Breadcrumb';
-import Footer from '../../components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import MainServiceSection from 'src/components/Service/MainServices';
+import React, { useEffect } from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from '../ServiceOffer/mapToProps'
+import CustomNavbar from '../../components/UI/CustomNavbar'
+import Breadcrumb from '../../components/Section/Breadcrumb'
+import Footer from '../../components/Footer/Footer'
+
+import MainServiceSection from 'src/components/Service/MainServices'
 
 const Service = ({ onFetchClientPlans, clientPlans }) => {
-  document.title = 'E-Services';
+  document.title = 'E-Services'
 
   useEffect(() => {
     onFetchClientPlans({
       type: 'client',
-      orderBy: 'rank'
-    });
-  }, [onFetchClientPlans]);
+      orderBy: 'rank',
+    })
+  }, [onFetchClientPlans])
 
   return (
     <div className='body_wrapper'>
@@ -33,9 +30,9 @@ const Service = ({ onFetchClientPlans, clientPlans }) => {
         title='E-<b>service</b>'
       />
       <MainServiceSection clientPlans={clientPlans} />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(Service);
+export default connect(mapStateToProps, mapDispatchToProps)(Service)

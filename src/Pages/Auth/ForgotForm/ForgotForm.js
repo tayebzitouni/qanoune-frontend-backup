@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Formik } from 'formik'
 import validationSchema from './validationSchema'
 import queryString from 'query-string'
+import { FaArrowLeft, FaSpinner } from 'react-icons/fa'
 
 const ForgotForm = ({
   onForgotPassword,
@@ -53,7 +54,7 @@ const ForgotForm = ({
             <div className='sign_info col-lg-7 m-auto'>
               <div className='login_info'>
                 <Link to='/Login'>
-                  <i className='ti-arrow-left'></i> Retour
+                  <FaArrowLeft /> Retour
                 </Link>
                 <h2 className='f_p f_600 f_size_24 t_color3 mb_40 mt-3'>
                   Mot de passe oublié
@@ -99,9 +100,14 @@ const ForgotForm = ({
                           className='btn_three'
                           disabled={loading}
                         >
-                          {loading
-                            ? '<i class="fa fa-spinner fa-spin fa-1x fa-fw"></i><span class="sr-only">Chargement...</span>'
-                            : 'Envoyer'}
+                          {loading ? (
+                            <>
+                              <FaSpinner fa-spin fa-1x fa-fw />
+                              <span class='sr-only'>Chargement...</span>
+                            </>
+                          ) : (
+                            'Envoyer'
+                          )}
                         </button>
                       </div>
                       <div className='text-center mt-5 d-flex justify-content-center'>

@@ -1,8 +1,9 @@
-import React from 'react';
-import Modal from 'react-responsive-modal';
+import React from 'react'
+import { FaCheckCircle } from 'react-icons/fa'
+import Modal from 'react-responsive-modal'
 
 const CustomModal = (props) => {
-  const { open, onClose, title, content, status } = props;
+  const { open, onClose, title, content, status } = props
   return (
     <Modal
       open={open}
@@ -12,20 +13,20 @@ const CustomModal = (props) => {
           maxWidth: 'unset',
           width: '50%',
           padding: '0',
-          borderRadius: '15px'
+          borderRadius: '15px',
         },
         overlay: {
-          background: 'rgba(0, 0, 0, 0.5)'
+          background: 'rgba(0, 0, 0, 0.5)',
         },
         closeButton: {
-          background: 'white'
-        }
+          background: 'white',
+        },
       }}
       center
     >
       <section className='custom_modal_header text-center'>
         <div className={status}>
-          <i className='fa fa-check-circle'></i>
+          <FaCheckCircle />
         </div>
         <h2 className='modal_title'> {title} </h2>
       </section>
@@ -33,7 +34,7 @@ const CustomModal = (props) => {
         <p> {content} </p>
       </section>
     </Modal>
-  );
-};
+  )
+}
 
-export default CustomModal;
+export default CustomModal

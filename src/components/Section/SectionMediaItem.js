@@ -1,4 +1,5 @@
 import React, { Component } from 'react'
+import { FaBars } from 'react-icons/fa'
 
 class SectionMediaItem extends Component {
   render() {
@@ -17,7 +18,7 @@ class SectionMediaItem extends Component {
             </div>
             <div className='media erp_item'>
               <div className={`icon blue`}>
-                <i className={`icon_menu-square_alt2`}></i>
+                <FaBars />
               </div>
               <div className='media-body'>
                 <h5> Demandez un bilan de performance digitale.. </h5>
@@ -25,7 +26,7 @@ class SectionMediaItem extends Component {
             </div>
             <div className='media erp_item'>
               <div className={`icon blue`}>
-                <i className={`icon_menu-square_alt2`}></i>
+                <FaBars />
               </div>
               <div className='media-body'>
                 <h5>Choisissez la formule adaptée à vos besoins</h5>

@@ -1,4 +1,5 @@
 import React from 'react'
+import { FaArrowRight, FaClock, FaCommentAlt } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
 
 const BlogItem = (props) => {
@@ -33,7 +34,7 @@ const BlogItem = (props) => {
           ''
         )}
 
-        <Link to={`/guides-juridiques/${id}`}>
+        <Link to={`/Guides/${id}`}>
           {image ? (
             <img src={image} alt={title} />
           ) : (
@@ -42,31 +43,31 @@ const BlogItem = (props) => {
         </Link>
         <div className='h_blog_admin'>
           <div className='content'>
-            <Link to={`/guides-juridiques/${id}`} className='admin_name'>
+            <Link to={`/Guides/${id}`} className='admin_name'>
               {/* {authorName || 'By Qanoune'} */}
             </Link>
-            <Link to={`/guides-juridiques/${id}`} className='post_time2'>
-              <i className='icon_clock_alt'></i>
+            <Link to={`/Guides/${id}`} className='post_time2'>
+              <FaClock />
+              &nbsp;
               {articleDate}
             </Link>
           </div>
         </div>
         <div className='h_blog_content'>
-          <Link to={`/guides-juridiques/${id}`}>
+          <Link to={`/Guides/${id}`}>
             <h3>{title}</h3>
           </Link>
           <p>{description}</p>
           <div className='devider'></div>
           <div className='post-info-bottom'>
-            <Link
-              to={`/guides-juridiques/${id}`}
-              className='post-info-comments'
-            >
-              <i className='icon_comment_alt' aria-hidden='true'></i>
+            <Link to={`/Guides/${id}`} className='post-info-comments'>
+              <FaCommentAlt />
+              &nbsp;
               <span>{comments}</span>
             </Link>
-            <Link to={`/guides-juridiques/${id}`} className='learn_btn_two'>
-              Voir Détail <i className='arrow_right'></i>
+            <Link to={`/Guides/${id}`} className='learn_btn_two'>
+              Voir Détail&nbsp;
+              <FaArrowRight />
             </Link>
           </div>
         </div>

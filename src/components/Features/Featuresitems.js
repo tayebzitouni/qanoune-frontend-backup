@@ -1,5 +1,6 @@
 import React, { Component } from 'react'
-import Reveal from 'react-reveal/Reveal'
+import { Fade } from 'react-awesome-reveal'
+import { FaArrowRight } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
 class Featuresitems extends Component {
   render() {
@@ -15,18 +16,18 @@ class Featuresitems extends Component {
     return (
       <div className={`agency_featured_item ${rowClass} `}>
         <div className='col-lg-5 text-center align_vert_center'>
-          <Reveal effect='fadeInLeft'>
+          <Fade direction='left'>
             <div className='agency_featured_img '>
               <img src={`/img/service/${image}`} alt='' />
             </div>
-          </Reveal>
+          </Fade>
         </div>
         <div className='col-lg-7'>
           <div
             className={`agency_featured_content wow fadeInLeft ${aClass}`}
             data-wow-delay='0.6s'
           >
-            <Reveal effect='fadeInRight'>
+            <Fade direction='right'>
               <h3 dangerouslySetInnerHTML={{ __html: title }} />
               <p
                 className='desc'
@@ -34,14 +35,14 @@ class Featuresitems extends Component {
               />
               {redirectUrl.includes('http') ? (
                 <a href={redirectUrl} className='mt_30 btn_blue btn_three'>
-                  {btnTitle} <i className='ti-arrow-right'></i>
+                  {btnTitle} <FaArrowRight />
                 </a>
               ) : (
                 <Link to={redirectUrl} className='mt_30 btn_blue btn_three'>
-                  {btnTitle} <i className='ti-arrow-right'></i>
+                  {btnTitle} <FaArrowRight />
                 </Link>
               )}
-            </Reveal>
+            </Fade>
           </div>
         </div>
       </div>

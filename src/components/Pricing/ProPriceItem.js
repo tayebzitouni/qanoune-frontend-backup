@@ -1,5 +1,6 @@
 import React from 'react'
 import ReactCardFlipper from 'react-card-flipper'
+import { FaCheck } from 'react-icons/fa'
 
 const ProPriceItem = ({ title, subtitle, services, index }) => {
   title = title.split(' ')
@@ -33,7 +34,7 @@ const ProPriceItem = ({ title, subtitle, services, index }) => {
           <ul className='list-unstyled p_list text-left'>
             {services.map((service, index) => (
               <li key={index}>
-                <i className='ti-check'></i>
+                <FaCheck />
                 {service}
               </li>
             ))}

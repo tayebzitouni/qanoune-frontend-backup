@@ -1,7 +1,8 @@
 import React, { useRef } from 'react'
+import { FaUser } from 'react-icons/fa'
 
 const Professional = (props) => {
-  let { fullName, email, phone, onIncrementPhoneClick, accountId } = props
+  let { fullName, email, phone, incrementPhoneClick, accountId } = props
 
   const phoneRef = useRef(null)
   const [display, setDisplay] = React.useState(false)
@@ -12,9 +13,9 @@ const Professional = (props) => {
   return (
     <>
       <div className='info_head first'>
-        <i className='ti-user'></i>
         <h6 className='f_p f_600 f_size_18 t_color3'>
-          Informations personnelles
+          <FaUser />
+          &nbsp; Informations personnelles
         </h6>
       </div>
       <div className='row'>
@@ -34,7 +35,7 @@ const Professional = (props) => {
             <button
               onClick={(e) => {
                 handleShowPhone(e)
-                onIncrementPhoneClick(accountId)
+                incrementPhoneClick(accountId)
               }}
             >
               Afficher le numéro

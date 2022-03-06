@@ -1,9 +1,8 @@
-import React from 'react';
-import CustomNavbar from '../../components/UI/CustomNavbar';
-import Breadcrumb from '../../components/Section/Breadcrumb';
-import ConditionsSection from './ConditionsSection';
-import Footer from '../../components/Footer/Footer';
-import FooterData from '../../components/Footer/FooterData';
+import React from 'react'
+import CustomNavbar from '../../components/UI/CustomNavbar'
+import Breadcrumb from '../../components/Section/Breadcrumb'
+import ConditionsSection from './ConditionsSection'
+import Footer from '../../components/Footer/Footer'
 
 const Conditions = () => {
   return (
@@ -20,8 +19,8 @@ const Conditions = () => {
         // description="Charte Professionnelle"
       />
       <ConditionsSection />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
-  );
-};
-export default Conditions;
+  )
+}
+export default Conditions

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Formik } from 'formik'
 import validationSchema from './validationSchema'
+import { FaCheck } from 'react-icons/fa'
 
 const ResetForm = ({
   onResetPassword,
@@ -48,14 +49,13 @@ const ResetForm = ({
                 </h3>
                 <ul className='list-unstyled mb-0'>
                   <li>
-                    <i className='ti-check'></i> Au moins un 6 caractères
+                    <FaCheck /> Au moins un 6 caractères
                   </li>
                   <li>
-                    <i className='ti-check'></i> Au moins un numéro (0-9)
+                    <FaCheck /> Au moins un numéro (0-9)
                   </li>
                   <li>
-                    <i className='ti-check'></i> Au moins une lettre majuscule
-                    (A-Z)
+                    <FaCheck /> Au moins une lettre majuscule (A-Z)
                   </li>
                 </ul>
               </div>

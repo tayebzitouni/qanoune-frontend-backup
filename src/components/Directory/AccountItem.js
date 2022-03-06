@@ -1,6 +1,7 @@
-import React from 'react'
+import { FaMapMarkerAlt, FaArrowRight } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
 import CountryFlag from '../UI/CountryFlag'
+import SkillList from './SkillList'
 
 const AccountItem = ({ account }) => {
   const {
@@ -14,12 +15,16 @@ const AccountItem = ({ account }) => {
     profession,
   } = account
   const address = account.addresses.length ? account.addresses[0] : false
-  const country = address ? address.countryCode : false
+  const country = address ? address.country : false
 
   const fullName =
     lastName.includes('Maitre') || lastName.includes('Maître')
       ? `${lastName}  ${firstName}`
       : `Maître ${lastName}  ${firstName}`
+
+  const usableAddress = address
+    ? [address.street, address.region].filter((x) => !!x).join(', ')
+    : null
 
   return (
     <div className='f_300 account_item'>
@@ -35,33 +40,21 @@ const AccountItem = ({ account }) => {
           <h5 className='f_p t_color3'>
             {fullName}
             <span className='profession'>{profession}</span>
-            {country ? <CountryFlag countryCode={country} /> : null}
+            {country ? <CountryFlag country={country} /> : null}
           </h5>
         </Link>
-        <p className='desc'>
-          {description || (
-            <span className='text_light_50'>Description non mentionnée</span>
-          )}
-        </p>
+        <p className='desc'>{description || null}</p>
         <p>
-          <i className='fa fa-map-marker-alt'></i>
-          {address ? (
-            ` ${address.street} ${address.regionCode} `
-          ) : (
-            <span className='text_light_50'>Adresse non mentionnée</span>
-          )}
+          <FaMapMarkerAlt />
+          &nbsp;
+          {usableAddress || null}
+          &nbsp;
           {address.zipcode || ''}
         </p>
         <div className='account_item_footer'>
-          <ul className='account_skills'>
-            {skills && skills.length
-              ? skills.map((skill, index) => (
-                  <li key={index}> {skill.displayName} </li>
-                ))
-              : ''}
-          </ul>
-          <Link to={`Account/${id}`} className='learn_btn_two'>
-            Voir Détails <i className='ti-arrow-right'></i>
+          <SkillList skills={skills} />
+          <Link to={`/Account/${id}`} className='learn_btn_two'>
+            Voir Détails &nbsp; <FaArrowRight />
           </Link>
         </div>
       </div>

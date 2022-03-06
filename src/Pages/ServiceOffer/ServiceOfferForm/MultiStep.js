@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-has-content */
 import React, { useState } from 'react'
 import { Formik } from 'formik'
 import ClientInfoStep from './ClientInfoStep'
@@ -172,11 +173,11 @@ const MultiStep = ({
   }
   return (
     <>
+      <a id='formTop'></a>
       <Formik
         enableReinitialize
         initialValues={{ ...initialValues }}
         validationSchema={validationSchema}
-        onSubmit={() => {}}
       >
         {({
           values,

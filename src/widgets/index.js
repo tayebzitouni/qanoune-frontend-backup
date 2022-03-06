@@ -1,0 +1,1 @@
+// Widgets combine stateless components and reactive stores

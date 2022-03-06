@@ -162,7 +162,7 @@ const WebinarSinglePage = (props) => {
           </div>
         </div>
       </div>
-      <CalendlyEventListener onEventScheduled={(e) => {}} />
+      <CalendlyEventListener />
     </div>
   )
 }

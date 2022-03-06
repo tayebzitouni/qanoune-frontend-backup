@@ -1,38 +1,25 @@
 import React, { useRef } from 'react'
 import { connect } from 'react-redux'
-import { mapStateToProps, mapDispatchToProps } from './mapToProps'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
+import { useNavigate } from 'react-router-dom'
 import CustomNavbar from 'src/components/UI/CustomNavbar'
 import Footer from 'src/components/Footer/Footer'
-import FooterData from 'src/components/Footer/FooterData'
-import SignupForm from './SignupForm/SignupForm'
 import PriceData from 'src/components/Pricing/PriceData'
 import SectionMedia from 'src/components/Section/SectionMedia'
 import ProPriceSection from 'src/components/Pricing/ProPriceSection'
 import CustomModal from 'src/components/UI/CustomModal'
-import queryString from 'query-string'
+import SignupWidget from 'src/widgets/SignupWidget'
 
 const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
   const [open, setOpen] = React.useState(false)
   const navigate = useNavigate()
 
-  let location = useLocation()
-  var parsed = queryString.parse(location.search)
-  const { plan } = parsed
-
-  const onOpenModal = () => {
-    setOpen(true)
-  }
   const onCloseModal = () => {
     setOpen(false)
     navigate('/')
   }
 
   const scrollDown = useRef(null)
-
-  const handleScrollDown = () => {
-    scrollDown.current.scrollIntoView()
-  }
 
   return (
     <div className='body_wrapper blue_background'>
@@ -41,18 +28,10 @@ const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
         mClass='menu_four'
         nClass='w_menu ml-auto mr-auto'
       />
-      <SignupForm
-        onRegister={onRegister}
-        onFetchProPlans={onFetchProPlans}
-        proPlans={proPlans}
-        onOpenModal={onOpenModal}
-        registerStatus={registerStatus}
-        handleScrollDown={handleScrollDown}
-        defaultPlan={plan}
-      />
+      <SignupWidget />
       <SectionMedia scrollDown={scrollDown} />
       <ProPriceSection
-        title='Les plans référencement et accompagnement professionnel'
+        title='Les plans référencement et accompagnement professionnel'
         PriceData={PriceData}
         tClass={'no_word_break'}
       />
@@ -66,7 +45,7 @@ const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
         open={open}
         onClose={onCloseModal}
       />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
   )
 }

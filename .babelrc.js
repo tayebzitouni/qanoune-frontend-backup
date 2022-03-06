@@ -1,5 +1,5 @@
 const path = require('path')
-const jsConfig = require('./jsconfig.json')
+const jsConfig = require('./tsconfig.json')
 
 module.exports = {
   presets: ['@babel/preset-react', '@babel/preset-env'],

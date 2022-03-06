@@ -1,4 +1,5 @@
-import React from 'react';
+import React from 'react'
+import { FaReceipt } from 'react-icons/fa'
 
 const Description = ({ description }) => {
   return (
@@ -6,7 +7,7 @@ const Description = ({ description }) => {
       <div className='job_info account_info'>
         <div className='sec_title text-center'>
           <div className='info_head'>
-            <i className='ti-receipt'></i>
+            <FaReceipt />
             <h6 className='f_p f_600 f_size_18 t_color3'>Description</h6>
           </div>
           <div>
@@ -16,6 +17,6 @@ const Description = ({ description }) => {
         </div>
       </div>
     </>
-  );
-};
-export default Description;
+  )
+}
+export default Description

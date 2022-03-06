@@ -1,12 +1,13 @@
-import React from 'react';
-import { Accordion, Card, useAccordionButton } from 'react-bootstrap';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { FAQ_DATA } from './FaqData';
+import React from 'react'
+import { Accordion, Card, useAccordionButton } from 'react-bootstrap'
+import 'bootstrap/dist/css/bootstrap.min.css'
+import { FAQ_DATA } from './FaqData'
+import { FaMinus, FaPlus } from 'react-icons/fa'
 
 function CustomToggle({ children, eventKey, handleClick, active }) {
   const decoratedOnClick = useAccordionButton(eventKey, () => {
-    handleClick();
-  });
+    handleClick()
+  })
 
   return (
     <h5 className='mb-0'>
@@ -14,18 +15,15 @@ function CustomToggle({ children, eventKey, handleClick, active }) {
         <span className={active !== eventKey ? 'collapsed' : ''}>
           {children}
         </span>
-        {active === eventKey ? (
-          <i className='ti-minus'></i>
-        ) : (
-          <i className='ti-plus'></i>
-        )}
+        &nbsp;
+        {active === eventKey ? <FaMinus /> : <FaPlus />}
       </div>
     </h5>
-  );
+  )
 }
 
 const FaqSection = () => {
-  const [activeKey, setActiveKey] = React.useState(0);
+  const [activeKey, setActiveKey] = React.useState(0)
 
   return (
     <section className='faq_area sec_pad'>
@@ -54,9 +52,9 @@ const FaqSection = () => {
                             eventKey={item.index}
                             handleClick={() => {
                               if (activeKey === index) {
-                                setActiveKey(null);
+                                setActiveKey(null)
                               } else {
-                                setActiveKey(index);
+                                setActiveKey(index)
                               }
                             }}
                           >
@@ -70,7 +68,7 @@ const FaqSection = () => {
                           </Card.Body>
                         </Accordion.Collapse>
                       </Card>
-                    );
+                    )
                   })}
                 </Accordion>
               </div>
@@ -79,6 +77,6 @@ const FaqSection = () => {
         </div>
       </div>
     </section>
-  );
-};
-export default FaqSection;
+  )
+}
+export default FaqSection

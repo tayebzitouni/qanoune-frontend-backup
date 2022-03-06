@@ -1,9 +1,8 @@
-import React from 'react';
-import CustomNavbar from '../../components/UI/CustomNavbar';
-import Breadcrumb from '../../components/Section/Breadcrumb';
-import TermsSection from './TermsSection';
-import Footer from '../../components/Footer/Footer';
-import FooterData from '../../components/Footer/FooterData';
+import React from 'react'
+import CustomNavbar from '../../components/UI/CustomNavbar'
+import Breadcrumb from '../../components/Section/Breadcrumb'
+import TermsSection from './TermsSection'
+import Footer from '../../components/Footer/Footer'
 
 const Terms = () => {
   return (
@@ -20,8 +19,8 @@ const Terms = () => {
         // title="Charte Professionnelle"
       />
       <TermsSection />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
-  );
-};
-export default Terms;
+  )
+}
+export default Terms

@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 import Slider from 'react-slick'
 import { ImQuotesLeft } from 'react-icons/im'
-import Reveal from 'react-reveal/Reveal'
+import { Fade } from 'react-awesome-reveal'
 
 class Testimonial extends Component {
   constructor() {
@@ -90,17 +90,13 @@ class Testimonial extends Component {
       <section className='erp_testimonial_area sec_pad2'>
         <div className='container'>
           <div className='hosting_title erp_title text-center'>
-            <Reveal effect='fadeInUp' duration={1300}>
+            <Fade direction='up' duration={1300}>
               <h2 className={`f_p f_size_30 l_height50 f_400`}>
                 Témoignages <b>utilisateurs</b> (les vrais)
               </h2>
-            </Reveal>
+            </Fade>
           </div>
           <div className='row'>
-            <div className='slider_nav'>
-              <i className='arrow_left prev' onClick={this.previous}></i>
-              <i className='arrow_right next' onClick={this.next}></i>
-            </div>
             <Slider
               ref={(c) => (this.slider = c)}
               className='erp_testimonial_info'

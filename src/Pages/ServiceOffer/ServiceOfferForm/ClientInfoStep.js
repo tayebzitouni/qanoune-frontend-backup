@@ -31,6 +31,7 @@ const ClientInfoStep = (props) => {
   }, [values, clientPlans])
 
   const validateNext = () => {
+    window.scrollTo(0, 0)
     if (Object.keys(errors).length > 0 || !values.planId) {
       alert('veuillez remplir tous les champs obligatoire !')
     } else {

@@ -1,10 +1,9 @@
 import React from 'react'
 import { connect } from 'react-redux'
-import { mapStateToProps, mapDispatchToProps } from './mapToProps'
+import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
 import { useParams, useNavigate } from 'react-router-dom'
 import CustomNavbar from 'src/components/UI/CustomNavbar'
 import Footer from 'src/components/Footer/Footer'
-import FooterData from 'src/components/Footer/FooterData'
 import ResetForm from './ResetPassword/ResetForm'
 import CustomModal from 'src/components/UI/CustomModal'
 
@@ -50,7 +49,7 @@ const ResetPassword = ({
         open={open}
         onClose={onCloseModal}
       />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
   )
 }

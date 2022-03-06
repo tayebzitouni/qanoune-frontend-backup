@@ -1,13 +1,12 @@
-import React from 'react';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import Breadcrumb from 'src/components/Section/Breadcrumb';
-import FaqSection from 'src/components/Section/FaqSection';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
-import { Helmet } from 'react-helmet';
+import React from 'react'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Breadcrumb from 'src/components/Section/Breadcrumb'
+import FaqSection from 'src/components/Section/FaqSection'
+import Footer from 'src/components/Footer/Footer'
+import { Helmet } from 'react-helmet-async'
 
 const Faq = () => {
-  document.title = 'FAQ';
+  document.title = 'FAQ'
 
   return (
     <div className='body_wrapper'>
@@ -30,8 +29,8 @@ const Faq = () => {
         description=''
       />
       <FaqSection />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
-  );
-};
-export default Faq;
+  )
+}
+export default Faq

@@ -1,20 +1,20 @@
-import React from 'react';
-import { Reveal } from 'react-reveal';
-import AdvantageItem from './AdvantageItem';
+import React from 'react'
+import { Fade } from 'react-awesome-reveal'
+import AdvantageItem from './AdvantageItem'
 
 const AdvantagesSection = () => {
   return (
     <section className='hosting_service_area sec_pad'>
       <div className='container'>
         <div className='hosting_title text-center'>
-          <Reveal effect='fadeInUp' duration={1300}>
+          <Fade direction='up' duration={1300}>
             <h2 className={`f_p f_size_30 l_height50 f_400`}>
               Avantages <b>Qanoune</b>
             </h2>
-          </Reveal>
+          </Fade>
         </div>
 
-        <Reveal bottom duration={300}>
+        <Fade origin='bottom' duration={300}>
           <div className='row'>
             <AdvantageItem
               image='1.png'
@@ -32,9 +32,9 @@ const AdvantagesSection = () => {
               description='Nos tarifs sont abordables et prévisibles, vous ne réglez que ce qui est déjà prédéfinis et rien de plus ! Des forfaits transparents à la carte sur les procédures juridiques et financières les plus courantes.'
             />
           </div>
-        </Reveal>
+        </Fade>
       </div>
     </section>
-  );
-};
-export default AdvantagesSection;
+  )
+}
+export default AdvantagesSection

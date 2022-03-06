@@ -1,11 +1,10 @@
 import React from 'react'
 import { connect } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import { mapStateToProps, mapDispatchToProps } from './mapToProps'
+import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
 import CustomNavbar from 'src/components/UI/CustomNavbar'
 import ForgotForm from 'src/Pages/Auth/ForgotForm/ForgotForm'
 import Footer from 'src/components/Footer/Footer'
-import FooterData from 'src/components/Footer/FooterData'
 import CustomModal from 'src/components/UI/CustomModal'
 
 const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
@@ -41,7 +40,7 @@ const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
         open={open}
         onClose={onCloseModal}
       />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
   )
 }

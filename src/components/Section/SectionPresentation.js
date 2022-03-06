@@ -23,23 +23,23 @@ class SectionPresentation extends Component {
                     LegalTech <span className='text-orange'>100% digitale</span>
                   </b>
                 </p>
-                <ul className='text-left f_size_20 l_height45 text-white mt-4 mb-3'>
-                  <li>
+                <div className='text-left f_size_20 l_height45 text-white mt-4 mb-3'>
+                  <div>
                     <b className='text-orange f_500'>Un accès</b> à des
                     prestations juridiques et comptables de{' '}
                     <span className='text-orange'>qualité.</span>
-                  </li>
-                  <li>
+                  </div>
+                  <div>
                     <b className='text-orange f_500'>Une assistance</b> et un
                     accompagnement dans les{' '}
                     <span className='text-orange'>besoins.</span>
-                  </li>
-                  <li>
+                  </div>
+                  <div>
                     <b className='text-orange f_500'>Une orientation</b> vers le
                     professionnel du droit le{' '}
                     <span className='text-orange'>mieux</span> adapté.
-                  </li>
-                </ul>
+                  </div>
+                </div>
                 <div className='text-center'>
                   <Link to='/ServiceOffer' className='btn_three btn_orange'>
                     Consulter nos services

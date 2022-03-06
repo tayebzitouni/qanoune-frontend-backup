@@ -2,11 +2,12 @@ import React from 'react'
 import App from './App'
 import ReactDOM from 'react-dom'
 import { BrowserRouter } from 'react-router-dom'
-
 import { Provider } from 'react-redux'
 import ReactGA from 'react-ga'
 import { createBrowserHistory } from 'history'
 import { HelmetProvider } from 'react-helmet-async'
+import { CookiesProvider } from 'react-cookie'
+
 import configureStore from './store'
 
 import './assets/themify-icon/themify-icons.css'
@@ -29,12 +30,6 @@ history.listen((location) => {
   ReactGA.pageview(location.pathname) // Record a pageview for the given page
 })
 
-const loader = document.querySelector('#preloader')
-
-// if you want to show the loader when React loads data again
-const showLoader = () => loader.classList.remove('loader--hide')
-const hideLoader = () => loader.classList.add('loader--hide')
-
 const store = configureStore()
 const helmetContext = {}
 
@@ -42,16 +37,13 @@ const app = (
   <React.StrictMode>
     <HelmetProvider context={helmetContext}>
       <BrowserRouter>
-        <Provider store={store}>
-          <App hideLoader={hideLoader} showLoader={showLoader} />
-        </Provider>
+        <CookiesProvider>
+          <Provider store={store}>
+            <App />
+          </Provider>
+        </CookiesProvider>
       </BrowserRouter>
     </HelmetProvider>
   </React.StrictMode>
 )
-setTimeout(
-  () =>
-    // the show/hide functions are passed as props
-    ReactDOM.render(app, document.getElementById('root')),
-  1000,
-)
+setTimeout(() => ReactDOM.render(app, document.getElementById('root')), 1000)

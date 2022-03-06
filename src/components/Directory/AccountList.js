@@ -1,19 +1,28 @@
-import React from 'react'
-import { connect } from 'react-redux'
-import {
-  mapStateToProps,
-  mapDispatchToProps,
-} from 'src/Pages/Directory/mapToProps'
-import AccountItem from './AccountItem'
+import React, { useEffect } from 'react'
 import ReactPaginate from 'react-paginate'
+import { FaArrowLeft, FaArrowRight } from 'react-icons/fa'
+import AccountItem from './AccountItem'
 
 const AccountList = ({
-  handlePageClick,
+  setFilters,
+  fetchAccounts,
+  totalAccounts,
+  filters,
   accounts,
   topRef,
-  pageCount,
   loading,
 }) => {
+  useEffect(() => {
+    fetchAccounts(filters)
+    // FOR PRERENDER.IO
+    window.prerenderReady = true
+  }, [fetchAccounts, filters])
+  const pageCount = Math.ceil(totalAccounts / filters.pageSize)
+
+  const handlePageClick = ({ selected }) => {
+    setFilters({ ...filters, page: selected })
+    window.scrollTo(0, 0)
+  }
   return (
     <section className='directory_result' ref={topRef}>
       <div className='container'>
@@ -33,27 +42,29 @@ const AccountList = ({
                 />
               )
             })
-          ) : loading !== true ? (
-            <h5> Chargement... </h5>
+          ) : loading ? (
+            <h2 className='text-center'> Chargement... </h2>
           ) : (
-            <h2> Aucun résultat trouvé </h2>
+            <h2 className='text-center'> Aucun résultat trouvé </h2>
           )}
-          <ReactPaginate
-            previousLabel={<i className='ti-arrow-left'></i>}
-            nextLabel={<i className='ti-arrow-right'></i>}
-            breakLabel={'...'}
-            breakClassName={'break-me'}
-            pageCount={pageCount}
-            marginPagesDisplayed={2}
-            pageRangeDisplayed={4}
-            onPageChange={(e) => handlePageClick(e)}
-            containerClassName={'custom_pagination text-center'}
-            activeClassName={'active'}
-          />
+          {accounts.length ? (
+            <ReactPaginate
+              previousLabel={<FaArrowLeft />}
+              nextLabel={<FaArrowRight />}
+              breakLabel={'...'}
+              breakClassName={'break-me'}
+              pageCount={pageCount}
+              marginPagesDisplayed={2}
+              pageRangeDisplayed={4}
+              onPageChange={handlePageClick}
+              containerClassName={'custom_pagination text-center'}
+              activeClassName={'active'}
+            />
+          ) : null}
         </div>
       </div>
     </section>
   )
 }
 
-export default connect(mapStateToProps, mapDispatchToProps)(AccountList)
+export default AccountList

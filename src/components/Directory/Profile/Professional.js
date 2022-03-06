@@ -1,13 +1,13 @@
-import React from 'react';
+import React from 'react'
+import { FaBriefcase } from 'react-icons/fa'
 
 const Personal = (props) => {
-  let { profile, skills } = props;
+  let { profile, skills } = props
   return (
     <>
       <div className='info_head'>
-        <i className='ti-briefcase'></i>
         <h6 className='f_p f_600 f_size_18 t_color3'>
-          Informations Professionnelles
+          <FaBriefcase /> &nbsp; Informations Professionnelles
         </h6>
       </div>
       <div className='row'>
@@ -25,6 +25,6 @@ const Personal = (props) => {
         </div>
       </div>
     </>
-  );
-};
-export default Personal;
+  )
+}
+export default Personal

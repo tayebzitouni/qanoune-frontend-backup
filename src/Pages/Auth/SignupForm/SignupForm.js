@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import countries from 'src/utils/countries'
-import qanouneData from 'src/utils/qanouneData'
+import professions from 'src/utils/professions'
 import { Formik } from 'formik'
 import validationSchema from './validationSchema'
 import PhoneInput from 'react-phone-input-2'
@@ -18,10 +17,17 @@ const SignupForm = ({
   loading,
   handleScrollDown,
   defaultPlan,
+  countries,
+  fetchCountries,
 }) => {
-  const countryOptions = countries.getAllCountries()
-  const [regionsCode, setRegionsCode] = React.useState([])
-  const [disabledRegion, setDisabledRegion] = React.useState(true)
+  const [regions, setRegions] = useState([])
+
+  const onCountryChanged = (e) => {
+    const match = countries.find((x) => x.displayName === e.target.value)
+    if (match) {
+      setRegions(match.regions)
+    } else setRegions([])
+  }
   const [plan, setPlan] = React.useState('')
   const [formData, setFormData] = React.useState('')
 
@@ -38,15 +44,7 @@ const SignupForm = ({
       })
     : null
 
-  const professions = qanouneData.professions
-
   const [errorAlert, setErrorAlert] = useState('')
-
-  const setRegion = (event) => {
-    const regions = countries.getRegionsByCountry(event.target.value)
-    setRegionsCode(regions)
-    setDisabledRegion(false)
-  }
 
   const onEventScheduled = (event) => {
     if (event.data.payload.event === 'calendly.event_scheduled') {
@@ -84,8 +82,8 @@ const SignupForm = ({
     formData.set('phoneNumber', signupValues.phoneNumber)
     formData.set('phoneFix', signupValues.phoneFix)
     formData.set('sex', signupValues.sex)
-    formData.set('countryCode', signupValues.countryCode)
-    formData.set('regionCode', signupValues.regionCode)
+    formData.set('country', signupValues.country)
+    formData.set('region', signupValues.region)
     formData.set('street', signupValues.street)
     formData.set('planId', signupValues.planId)
     formData.set('cardId', signupValues.cardId)
@@ -128,6 +126,7 @@ const SignupForm = ({
   }
 
   useEffect(() => {
+    fetchCountries()
     setErrorAlert(null)
     onFetchProPlans({
       type: 'pro',
@@ -141,7 +140,13 @@ const SignupForm = ({
         </span>,
       )
     }
-  }, [onFetchProPlans, registerStatus, setErrorAlert, onOpenModal])
+  }, [
+    onFetchProPlans,
+    registerStatus,
+    setErrorAlert,
+    onOpenModal,
+    fetchCountries,
+  ])
 
   const signupInitialValue = {
     firstName: '',
@@ -150,8 +155,8 @@ const SignupForm = ({
     email: '',
     phoneNumber: '',
     sex: 'homme',
-    countryCode: '',
-    regionCode: '',
+    country: '',
+    region: '',
     street: '',
     planId: selectedPlanFromDefault?.id || '0',
     acceptTerms: false,
@@ -274,12 +279,12 @@ const SignupForm = ({
                             onBlur={handleBlur}
                             value={values.profession}
                           >
-                            <option value='' disabled>
+                            <option value='' disabled hidden>
                               Profession
                             </option>
                             {professions.map((profession, key) => (
-                              <option value={profession} key={key}>
-                                {profession}
+                              <option value={profession.name} key={key}>
+                                {profession.displayName}
                               </option>
                             ))}
                           </select>
@@ -330,32 +335,32 @@ const SignupForm = ({
                         <div className='col-md-6 col-sm-6 form-group text_box'>
                           <select
                             type='text'
-                            className='form-control select-css'
-                            id='countryCode'
-                            name='countryCode'
+                            className='select-css'
+                            id='country'
+                            name='country'
                             onChange={(e) => {
-                              setRegion(e)
                               handleChange(e)
+                              onCountryChanged(e)
                             }}
                             onBlur={handleBlur}
-                            value={values.countryCode}
+                            value={values.country}
                           >
-                            <option value='' disabled>
+                            <option value='' disabled hidden>
                               Pays
                             </option>
-                            <option disabled />
-                            {countryOptions.map((country) => (
+                            <option value=''>Tout</option>
+                            {countries.map((country) => (
                               <option
                                 key={country.shortCode}
-                                value={country.shortCode}
+                                value={country.displayName}
                               >
-                                {country.name}
+                                {country.displayName}
                               </option>
                             ))}
                           </select>
-                          {errors.countryCode && touched.countryCode ? (
+                          {errors.country && touched.country ? (
                             <div className='error_msg_input'>
-                              {errors.countryCode}
+                              {errors.country}
                             </div>
                           ) : null}
                         </div>
@@ -363,29 +368,28 @@ const SignupForm = ({
                           <select
                             type='text'
                             className='select-css'
-                            id='regionCode'
-                            name='regionCode'
-                            disabled={disabledRegion}
+                            id='region'
+                            name='region'
                             onChange={handleChange}
                             onBlur={handleBlur}
-                            value={values.regionCode}
+                            value={values.region}
                           >
-                            <option value='' disabled>
+                            <option value='' disabled hidden>
                               Ville
                             </option>
-                            <option disabled />
-                            {regionsCode.map((region) => (
+                            <option value='all'>Toutes</option>
+                            {regions.map((region) => (
                               <option
                                 key={region.shortCode}
-                                value={region.shortCode}
+                                value={region.displayName}
                               >
-                                {region.name}
+                                {region.displayName}
                               </option>
                             ))}
                           </select>
-                          {errors.regionCode && touched.regionCode ? (
+                          {errors.region && touched.region ? (
                             <div className='error_msg_input'>
-                              {errors.regionCode}
+                              {errors.region}
                             </div>
                           ) : null}
                         </div>
@@ -480,7 +484,7 @@ const SignupForm = ({
                           className='btn_three'
                         >
                           {loading
-                            ? '<i class="fa fa-spinner fa-spin fa-1x fa-fw"></i><span class="sr-only">Chargement...</span>'
+                            ? '<FaSearch />class="fa fa-spinner fa-spin fa-1x fa-fw"></i><span class="sr-only">Chargement...</span>'
                             : `S'inscrire`}
                         </button>
 

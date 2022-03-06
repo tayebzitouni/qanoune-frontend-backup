@@ -1,22 +1,22 @@
-import { Formik } from 'formik';
-import React from 'react';
-import { connect } from 'react-redux';
-import ResetForm from 'src/Pages/Auth/ResetPassword/ResetForm';
-import { mapStateToProps, mapDispatchToProps } from 'src/Pages/Blog/mapToProps';
-import validationSchema from './validationSchema';
+import { Formik } from 'formik'
+import React from 'react'
+import { connect } from 'react-redux'
+import ResetForm from 'src/Pages/Auth/ResetPassword/ResetForm'
+import { mapStateToProps, mapDispatchToProps } from 'src/stores/blog/mapToProps'
+import validationSchema from './validationSchema'
 
 const CommentForm = ({ blogId, onAddComment, loading }) => {
   const handleAddComment = (data) => {
-    onAddComment(data);
-  };
+    onAddComment(data)
+  }
 
   const commentInitialValue = {
     articleId: blogId,
     firstName: '',
     lastName: '',
     email: '',
-    message: ''
-  };
+    message: '',
+  }
 
   return (
     <div>
@@ -24,8 +24,8 @@ const CommentForm = ({ blogId, onAddComment, loading }) => {
         initialValues={commentInitialValue}
         validationSchema={validationSchema}
         onSubmit={(values) => {
-          handleAddComment(values);
-          ResetForm();
+          handleAddComment(values)
+          ResetForm()
         }}
       >
         {({
@@ -34,7 +34,7 @@ const CommentForm = ({ blogId, onAddComment, loading }) => {
           touched,
           handleChange,
           handleBlur,
-          handleSubmit
+          handleSubmit,
         }) => (
           <form onSubmit={handleSubmit} className='get_quote_form row'>
             <input
@@ -112,7 +112,7 @@ const CommentForm = ({ blogId, onAddComment, loading }) => {
         )}
       </Formik>
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(CommentForm);
+export default connect(mapStateToProps, mapDispatchToProps)(CommentForm)

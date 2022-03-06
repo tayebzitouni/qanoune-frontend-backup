@@ -5,7 +5,7 @@ import CustomNavbar from 'src/components/UI/CustomNavbar'
 import Breadcrumb from 'src/components/Section/Breadcrumb'
 import ServiceOfferForm from './ServiceOfferForm/ServiceOfferForm'
 import Footer from 'src/components/Footer/Footer'
-import FooterData from 'src/components/Footer/FooterData'
+
 import CustomModal from 'src/components/UI/CustomModal'
 import { useNavigate, useLocation } from 'react-router-dom'
 import queryString from 'query-string'
@@ -70,11 +70,11 @@ const ServiceOffer = ({
         status='success'
         title='Demande envoyé'
         subtitle={``}
-        content={`Votre demande d'aide juridique est envoyée avec succés.\n\n\n `}
+        content={`Votre demande d'aide juridique est envoyée avec succès.\n\n\n `}
         open={open}
         onClose={onCloseModal}
       />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
   )
 }

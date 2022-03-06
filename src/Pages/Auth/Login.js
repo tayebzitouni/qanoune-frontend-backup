@@ -1,10 +1,9 @@
-import React from 'react';
-import { connect } from 'react-redux';
-import { mapStateToProps, mapDispatchToProps } from './mapToProps';
-import CustomNavbar from 'src/components/UI/CustomNavbar';
-import LoginProForm from 'src/Pages/Auth/LoginForm/LoginForm';
-import Footer from 'src/components/Footer/Footer';
-import FooterData from 'src/components/Footer/FooterData';
+import React from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import LoginProForm from 'src/Pages/Auth/LoginForm/LoginForm'
+import Footer from 'src/components/Footer/Footer'
 
 const Login = ({ onLogin, onOpenModal, loginStatus, loading, token, user }) => {
   return (
@@ -22,9 +21,9 @@ const Login = ({ onLogin, onOpenModal, loginStatus, loading, token, user }) => {
         token={token}
         user={user}
       />
-      <Footer FooterData={FooterData} />
+      <Footer />
     </div>
-  );
-};
+  )
+}
 
-export default connect(mapStateToProps, mapDispatchToProps)(Login);
+export default connect(mapStateToProps, mapDispatchToProps)(Login)

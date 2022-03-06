@@ -163,7 +163,7 @@ const WebinarItem = (props) => {
           </div>
         </div>
       </div>
-      <CalendlyEventListener onEventScheduled={(e) => {}} />
+      <CalendlyEventListener />
     </div>
   )
 }

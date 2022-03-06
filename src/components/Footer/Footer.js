@@ -1,44 +1,77 @@
 import React from 'react'
-import LinkWidget from './FooterWidget/LinkWidget'
-import ContactsWidget from './FooterWidget/ContactsWidget'
-import Reveal from 'react-reveal/Reveal'
+import LinkWidget from './LinkWidget'
+import ContactsWidget from './ContactsWidget'
+const About = [
+  {
+    id: 3,
+    url: '/Guides',
+    text: 'Guides juridiques',
+  },
+  {
+    id: 4,
+    url: '/Terms',
+    text: 'Charte Cabinet',
+  },
+  {
+    id: 4,
+    url: '/',
+    text: 'Avis clients',
+  },
+  {
+    id: 5,
+    url: '/Conditions',
+    text: 'CGU/CGC',
+  },
+]
 
-const Footer = (props) => {
-  let { FooterData, fClass } = props
+const Services = [
+  {
+    id: 2,
+    url: '/Service',
+    text: 'E-consult',
+  },
+  {
+    id: 3,
+    url: '/Service',
+    text: 'E-orientation',
+  },
+  {
+    id: 4,
+    url: '/Service',
+    text: 'Abonnements',
+  },
+]
+
+const Footer = () => {
   return (
-    <footer className={`footer_area footer_area_four f_bg ${fClass}`}>
+    <footer className={`footer_area footer_area_four f_bg `}>
       <div className='footer_top'>
         <div className='container'>
           <div className='row'>
-            <Reveal effect='fadeInUp'>
-              <div className='col-lg-3 col-md-3'>
-                <div
-                  className='f_widget company_widget wow fadeInLeft'
-                  data-wow-delay='0.2s'
-                >
-                  <a href='index.html' className='f-logo'>
-                    <img src={'/img/logo_qa.svg'} alt='' />
-                  </a>
-                  <div className='widget-wrap'>
-                    <p className='f_500 f_size_15'>
-                      Premier Cabinet Digital Euro-Maghreb, dédié spécifiquement
-                      à l’accompagnement et à la mise en relation des
-                      justiciables avec les professionnels du droit et du
-                      chiffre. Bienvenue dans le droit 2.0.
-                    </p>
-                  </div>
+            <div className='col-lg-3 col-md-3'>
+              <div
+                className='f_widget company_widget wow fadeInLeft'
+                data-wow-delay='0.2s'
+              >
+                <a href='index.html' className='f-logo'>
+                  <img src={'/img/logo_qa.svg'} alt='' />
+                </a>
+                <div className='widget-wrap'>
+                  <p className='f_500 f_size_15'>
+                    Premier Cabinet Digital Euro-Maghreb, dédié spécifiquement à
+                    l’accompagnement et à la mise en relation des justiciables
+                    avec les professionnels du droit et du chiffre. Bienvenue
+                    dans le droit 2.0.
+                  </p>
                 </div>
               </div>
-            </Reveal>
+            </div>
             <LinkWidget
               ftitle='Liens Utiles '
-              FooterData={FooterData.About}
+              FooterData={About}
               mentionLegal={true}
             />
-            <LinkWidget
-              ftitle='Nos services'
-              FooterData={FooterData.Services}
-            />
+            <LinkWidget ftitle='Nos services' FooterData={Services} />
             <ContactsWidget ftitle='Nous contacter' />
           </div>
         </div>
