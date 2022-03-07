@@ -54,7 +54,7 @@ const Account = ({
                 />
                 <Address
                   country={account.addresses[0].country}
-                  region={account.addresses[0].region}
+                  region={account.addresses[0].city}
                   city={account.addresses[0].street}
                   zipcode={account.addresses[0].zipcode}
                 />

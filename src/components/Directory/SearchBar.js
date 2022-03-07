@@ -118,7 +118,7 @@ const SearchBar = ({
               name='city'
               onChange={handleChange}
               onBlur={handleBlur}
-              value={values.region}
+              value={values.city}
             >
               <option value='' disabled hidden>
                 Ville

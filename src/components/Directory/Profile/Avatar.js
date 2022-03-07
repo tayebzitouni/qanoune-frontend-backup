@@ -20,7 +20,7 @@ const Personal = (props) => {
           ) : null}
 
           <img
-            src={avatar ? avatar : '/img/portrait-placeholder.jpg'}
+            src={avatar || '/img/portrait-placeholder.jpg'}
             className='img_rounded'
             height='170'
             width='170'

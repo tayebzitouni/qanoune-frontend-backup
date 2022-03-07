@@ -83,7 +83,7 @@ const SignupForm = ({
     formData.set('phoneFix', signupValues.phoneFix)
     formData.set('sex', signupValues.sex)
     formData.set('country', signupValues.country)
-    formData.set('region', signupValues.region)
+    formData.set('region', signupValues.city)
     formData.set('street', signupValues.street)
     formData.set('planId', signupValues.planId)
     formData.set('cardId', signupValues.cardId)
@@ -372,7 +372,7 @@ const SignupForm = ({
                             name='region'
                             onChange={handleChange}
                             onBlur={handleBlur}
-                            value={values.region}
+                            value={values.city}
                           >
                             <option value='' disabled hidden>
                               Ville
@@ -387,10 +387,8 @@ const SignupForm = ({
                               </option>
                             ))}
                           </select>
-                          {errors.region && touched.region ? (
-                            <div className='error_msg_input'>
-                              {errors.region}
-                            </div>
+                          {errors.city && touched.city ? (
+                            <div className='error_msg_input'>{errors.city}</div>
                           ) : null}
                         </div>
                         <div className='col-md-12 col-sm-12 form-group text_box'>

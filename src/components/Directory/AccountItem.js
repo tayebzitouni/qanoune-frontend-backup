@@ -23,7 +23,7 @@ const AccountItem = ({ account }) => {
       : `Maître ${lastName}  ${firstName}`
 
   const usableAddress = address
-    ? [address.street, address.region].filter((x) => !!x).join(', ')
+    ? [address.street, address.city].filter((x) => !!x).join(', ')
     : null
 
   return (
