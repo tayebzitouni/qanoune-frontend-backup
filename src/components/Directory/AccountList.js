@@ -26,24 +26,22 @@ const AccountList = ({
     <section className='directory_result' ref={topRef}>
       <div className='container'>
         <div className='row p_service_info'>
-          {accounts.length ? (
-            accounts.map((account) => {
-              return (
-                <AccountItem
-                  avatar={account.avatar || account.imageUrl}
-                  fullName={account.firstName + ' ' + account.lastName}
-                  profession={account.profession}
-                  description={account.description}
-                  address={account.addresses[0]}
-                  skills={account.skills}
-                  key={account.id}
-                  account={account}
-                />
-              )
-            })
-          ) : (
-            <h2 className='text-center'> Chargement... </h2>
-          )}
+          {accounts.length
+            ? accounts.map((account) => {
+                return (
+                  <AccountItem
+                    avatar={account.avatar || account.imageUrl}
+                    fullName={account.firstName + ' ' + account.lastName}
+                    profession={account.profession}
+                    description={account.description}
+                    address={account.addresses[0]}
+                    skills={account.skills}
+                    key={account.id}
+                    account={account}
+                  />
+                )
+              })
+            : null}
           {accounts.length ? (
             <ReactPaginate
               previousLabel={<FaArrowLeft />}
