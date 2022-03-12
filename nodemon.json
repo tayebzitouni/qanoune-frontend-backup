@@ -5,6 +5,7 @@
   "ignore": [".git", "node_modules/**/node_modules"],
   "verbose": true,
   "env": {
+    "DEBUG": "express:* ",
     "NODE_ENV": "dev",
     "PORT": 8080
   }

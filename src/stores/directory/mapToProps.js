@@ -2,6 +2,7 @@ import {
   fetchAccountsStart,
   getAccountStart,
   fetchCountriesStart,
+  fetchProfessionsStart,
   incrementPhoneClickStart,
   incrementVisitStart,
   setFilters,
@@ -11,6 +12,7 @@ export const mapStateToProps = (state, ownProps) => ({
   classes: ownProps.classes,
   filters: state.directory.filters,
   countries: state.directory.countries,
+  professions: state.directory.professions,
   account: state.directory.account,
   accounts: state.directory.accounts,
   totalAccounts: state.directory.totalAccounts,
@@ -25,6 +27,7 @@ export const mapDispatchToProps = (dispatch, ownProps) => ({
   fetchAccounts: (filter) => dispatch(fetchAccountsStart(filter)),
   getAccount: (id) => dispatch(getAccountStart(id)),
   fetchCountries: () => dispatch(fetchCountriesStart()),
+  fetchProfessions: () => dispatch(fetchProfessionsStart()),
   incrementPhoneClick: (id) => dispatch(incrementPhoneClickStart(id)),
   incrementVisit: (id) => dispatch(incrementVisitStart(id)),
 })

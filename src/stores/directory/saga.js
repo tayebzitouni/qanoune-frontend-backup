@@ -8,6 +8,8 @@ import {
   fetchSkillsFailed,
   fetchCountriesSuccess,
   fetchCountriesFailed,
+  fetchProfessionsSuccess,
+  fetchProfessionsFailed,
   incrementPhoneClickFailed,
   incrementPhoneClickSuccess,
   incrementVisitFailed,
@@ -18,6 +20,7 @@ import {
   GET_ACCOUNT_START,
   FETCH_SKILLS_START,
   FETCH_COUNTRIES_START,
+  FETCH_PROFESSIONS_START,
   INCREMENT_PHONE_CLICK_START,
   INCREMENT_VISIT_START,
 } from './constants'
@@ -26,6 +29,7 @@ import {
   getAccount,
   fetchSkills,
   fetchCountries,
+  fetchProfessions,
   incrementPhoneClick,
   incrementVisit,
 } from './services'
@@ -81,6 +85,20 @@ export function* fetchCountriesSaga() {
   }
 }
 
+export function* fetchProfessionsSaga() {
+  try {
+    const response = yield fetchProfessions()
+    yield put(
+      fetchProfessionsSuccess(
+        response.data.list,
+        response.data.count ? response.data.count : response.data.list.length,
+      ),
+    )
+  } catch (error) {
+    yield put(fetchProfessionsFailed())
+  }
+}
+
 export function* incrementPhoneClickSaga(params) {
   try {
     const response = yield incrementPhoneClick(params.id)
@@ -104,6 +122,7 @@ export function* watchAccount() {
   yield takeEvery(GET_ACCOUNT_START, getAccountSaga)
   yield takeEvery(FETCH_SKILLS_START, fetchSkillsSaga)
   yield takeEvery(FETCH_COUNTRIES_START, fetchCountriesSaga)
+  yield takeEvery(FETCH_PROFESSIONS_START, fetchProfessionsSaga)
   yield takeEvery(INCREMENT_PHONE_CLICK_START, incrementPhoneClickSaga)
   yield takeEvery(INCREMENT_VISIT_START, incrementVisitSaga)
 }

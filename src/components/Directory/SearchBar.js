@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { Formik } from 'formik'
-import professions from 'src/utils/professions'
 import { FaSearch } from 'react-icons/fa'
 
 const SearchBar = ({
@@ -9,25 +8,34 @@ const SearchBar = ({
   onFiltersSet,
   countries,
   fetchCountries,
+  professions,
+  fetchProfessions,
   classes,
 }) => {
-  const [skills, setSkills] = useState([])
-  const [regions, setRegions] = useState([])
-
   useEffect(() => {
     fetchCountries()
+    fetchProfessions()
   }, [])
-  const onProfessionChanged = (e) => {
-    const match = professions.find((x) => x.name === e.target.value)
-    if (match) {
-      setSkills(match.skills)
-    } else setSkills([])
+
+  const matchedCountry = countries.find(
+    (x) => x.displayName === filters.country,
+  )
+  const cities = matchedCountry ? matchedCountry.cities : []
+  const matchedProfession = professions.find(
+    (x) => x.name === filters.profession,
+  )
+  const skills = matchedProfession ? matchedProfession.skills : []
+  const onProfessionChanged = (profession) => {
+    setFilters({ ...filters, profession, skill: '', page: 0 })
   }
-  const onCountryChanged = (e) => {
-    const match = countries.find((x) => x.displayName === e.target.value)
-    if (match) {
-      setRegions(match.regions)
-    } else setRegions([])
+  const onSkillChanged = (skill) => {
+    setFilters({ ...filters, skill, page: 0 })
+  }
+  const onCountryChanged = (country) => {
+    setFilters({ ...filters, country, city: '', page: 0 })
+  }
+  const onCityChanged = (city) => {
+    setFilters({ ...filters, city, page: 0 })
   }
   const initVals = { ...filters }
 
@@ -49,7 +57,7 @@ const SearchBar = ({
               name='profession'
               onChange={(e) => {
                 handleChange(e)
-                onProfessionChanged(e)
+                onProfessionChanged(e.target.value)
               }}
               onBlur={handleBlur}
               value={values.profession}
@@ -71,7 +79,10 @@ const SearchBar = ({
               className={classes.select}
               id='skill'
               name='skill'
-              onChange={handleChange}
+              onChange={(e) => {
+                handleChange(e)
+                onSkillChanged(e.target.value)
+              }}
               onBlur={handleBlur}
               value={values.skill}
             >
@@ -94,7 +105,7 @@ const SearchBar = ({
               name='country'
               onChange={(e) => {
                 handleChange(e)
-                onCountryChanged(e)
+                onCountryChanged(e.target.value)
               }}
               onBlur={handleBlur}
               value={values.country}
@@ -116,7 +127,10 @@ const SearchBar = ({
               className={classes.select}
               id='city'
               name='city'
-              onChange={handleChange}
+              onChange={(e) => {
+                handleChange(e)
+                onCityChanged(e.target.value)
+              }}
               onBlur={handleBlur}
               value={values.city}
             >
@@ -124,9 +138,9 @@ const SearchBar = ({
                 Ville
               </option>
               <option value=''>Toutes</option>
-              {regions.map((region) => (
-                <option key={region.shortCode} value={region.displayName}>
-                  {region.displayName}
+              {cities.map((city) => (
+                <option key={city.shortCode} value={city.displayName}>
+                  {city.displayName}
                 </option>
               ))}
             </select>

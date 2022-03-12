@@ -51,6 +51,7 @@ const ArticleList = ({
         breakLabel={'...'}
         breakClassName={'break-me'}
         pageCount={pageCount}
+        forcePage={filters.page}
         marginPagesDisplayed={2}
         pageRangeDisplayed={4}
         onPageChange={(e) => handlePageClick(e)}

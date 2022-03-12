@@ -50,6 +50,7 @@ const AccountList = ({
               breakClassName={'break-me'}
               pageCount={pageCount}
               marginPagesDisplayed={2}
+              forcePage={filters.page}
               pageRangeDisplayed={4}
               onPageChange={handlePageClick}
               containerClassName={'custom_pagination text-center'}

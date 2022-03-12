@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import professions from 'src/utils/professions'
 import { Formik } from 'formik'
 import validationSchema from './validationSchema'
 import PhoneInput from 'react-phone-input-2'
@@ -19,6 +18,8 @@ const SignupForm = ({
   defaultPlan,
   countries,
   fetchCountries,
+  professions,
+  fetchProfessions,
 }) => {
   const [regions, setRegions] = useState([])
 
@@ -127,6 +128,7 @@ const SignupForm = ({
 
   useEffect(() => {
     fetchCountries()
+    fetchProfessions()
     setErrorAlert(null)
     onFetchProPlans({
       type: 'pro',
@@ -146,6 +148,7 @@ const SignupForm = ({
     setErrorAlert,
     onOpenModal,
     fetchCountries,
+    fetchProfessions,
   ])
 
   const signupInitialValue = {

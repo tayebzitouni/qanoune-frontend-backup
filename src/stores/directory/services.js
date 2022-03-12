@@ -16,6 +16,10 @@ export const fetchCountries = () => {
   return axiosAPI().get(`/countries`)
 }
 
+export const fetchProfessions = () => {
+  return axiosAPI().get(`/professions`)
+}
+
 export const incrementPhoneClick = (id) => {
   return axiosAPI().put(`/accounts/phoneClickCount/${id}`)
 }

@@ -11,6 +11,9 @@ import {
   FETCH_COUNTRIES_START,
   FETCH_COUNTRIES_SUCCESS,
   FETCH_COUNTRIES_FAILED,
+  FETCH_PROFESSIONS_FAILED,
+  FETCH_PROFESSIONS_START,
+  FETCH_PROFESSIONS_SUCCESS,
   INCREMENT_PHONE_CLICK_START,
   INCREMENT_PHONE_CLICK_SUCCESS,
   INCREMENT_PHONE_CLICK_FAILED,
@@ -91,6 +94,23 @@ export function fetchCountriesSuccess(countries) {
 export function fetchCountriesFailed() {
   return {
     type: FETCH_COUNTRIES_FAILED,
+  }
+}
+// fetch professions list
+export function fetchProfessionsStart() {
+  return {
+    type: FETCH_PROFESSIONS_START,
+  }
+}
+export function fetchProfessionsSuccess(professions) {
+  return {
+    type: FETCH_PROFESSIONS_SUCCESS,
+    professions,
+  }
+}
+export function fetchProfessionsFailed() {
+  return {
+    type: FETCH_PROFESSIONS_FAILED,
   }
 }
 

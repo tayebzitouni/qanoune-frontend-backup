@@ -49,7 +49,7 @@
     "yup": "^0.32.11"
   },
   "scripts": {
-    "start:dev": "DEBUG=express:* nodemon",
+    "start:dev": "nodemon",
     "start": "node server/express.js",
     "frontend": "craco start",
     "build": "craco build",

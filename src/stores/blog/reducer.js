@@ -26,8 +26,8 @@ export const initialState = {
     country: '',
     search: '',
     category: '',
-    page: 1,
-    pageSize: 4,
+    page: 0,
+    pageSize: 6,
   },
   loading: true,
 }

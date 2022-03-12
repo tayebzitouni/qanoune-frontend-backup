@@ -11,6 +11,9 @@ import {
   FETCH_COUNTRIES_FAILED,
   FETCH_COUNTRIES_START,
   FETCH_COUNTRIES_SUCCESS,
+  FETCH_PROFESSIONS_FAILED,
+  FETCH_PROFESSIONS_START,
+  FETCH_PROFESSIONS_SUCCESS,
   INCREMENT_PHONE_CLICK_START,
   INCREMENT_PHONE_CLICK_SUCCESS,
   INCREMENT_PHONE_CLICK_FAILED,
@@ -24,6 +27,7 @@ export const initialState = {
   accounts: [],
   totalAccounts: 0,
   countries: [],
+  professions: [],
   filters: {
     country: '',
     city: '',
@@ -106,6 +110,22 @@ const reducer = (state = initialState, action) => {
         loading: false,
       }
 
+    case FETCH_PROFESSIONS_START:
+      return {
+        ...state,
+        loading: true,
+      }
+    case FETCH_PROFESSIONS_SUCCESS:
+      return {
+        ...state,
+        professions: action.professions,
+        loading: false,
+      }
+    case FETCH_PROFESSIONS_FAILED:
+      return {
+        ...state,
+        loading: false,
+      }
     case INCREMENT_PHONE_CLICK_START:
       return {
         ...state,
