@@ -858,8 +858,15 @@
   }
 
   .search-box {
+    position: relative;
     flex-direction: column;
     width: 73%;
+  }
+  .search-box .inline-div {
+    width: 100%;
+  }
+  .search-box .inline-btn-div {
+    width: 100%;
   }
 
   .search-box .select-css:first-child {

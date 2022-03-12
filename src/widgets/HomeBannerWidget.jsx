@@ -8,7 +8,7 @@ const HomeBannerWidget = () => {
     form: 'search-box mt-4 mb-4',
     group: 'inline-div',
     select: 'select-css',
-    btnWrap: '',
+    btnWrap: 'inline-btn-div',
   }
 
   const navigate = useNavigate()
