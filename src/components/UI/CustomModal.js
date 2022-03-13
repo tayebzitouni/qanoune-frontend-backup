@@ -1,6 +1,7 @@
 import React from 'react'
 import { FaCheckCircle } from 'react-icons/fa'
 import Modal from 'react-responsive-modal'
+import 'react-responsive-modal/styles.css'
 
 const CustomModal = (props) => {
   const { open, onClose, title, content, status } = props
