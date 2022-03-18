@@ -1,14 +1,16 @@
 import React, { useEffect } from 'react'
-import { Formik } from 'formik'
 import { FaSearch } from 'react-icons/fa'
+import SearchSelect from './SearchSelect'
 
 const SearchBar = ({
   filters,
   setFilters,
   onFiltersSet,
   countries,
+  cities,
   fetchCountries,
   professions,
+  skills,
   fetchProfessions,
   classes,
 }) => {
@@ -17,142 +19,63 @@ const SearchBar = ({
     fetchProfessions()
   }, [])
 
-  const matchedCountry = countries.find(
-    (x) => x.displayName === filters.country,
-  )
-  const cities = matchedCountry ? matchedCountry.cities : []
-  const matchedProfession = professions.find(
-    (x) => x.name === filters.profession,
-  )
-  const skills = matchedProfession ? matchedProfession.skills : []
-  const onProfessionChanged = (profession) => {
-    setFilters({ ...filters, profession, skill: '', page: 0 })
+  const onChange = (values) => {
+    setFilters({ ...filters, ...values, page: 0 })
   }
-  const onSkillChanged = (skill) => {
-    setFilters({ ...filters, skill, page: 0 })
+  const handleSubmit = () => {
+    setFilters({ ...filters, page: 0 })
+    onFiltersSet()
   }
-  const onCountryChanged = (country) => {
-    setFilters({ ...filters, country, city: '', page: 0 })
-  }
-  const onCityChanged = (city) => {
-    setFilters({ ...filters, city, page: 0 })
-  }
-  const initVals = { ...filters }
 
   return (
-    <Formik
-      initialValues={initVals}
-      onSubmit={(values) => {
-        setFilters({ ...values, page: 0 })
-        onFiltersSet()
-      }}
-    >
-      {({ values, handleChange, handleBlur, handleSubmit }) => (
-        <form onSubmit={handleSubmit} className={classes.form}>
-          <div className={classes.group}>
-            <select
-              type='text'
-              className={classes.select}
-              id='profession'
-              name='profession'
-              onChange={(e) => {
-                handleChange(e)
-                onProfessionChanged(e.target.value)
-              }}
-              onBlur={handleBlur}
-              value={values.profession}
-            >
-              <option value='' disabled hidden>
-                Profession
-              </option>
-              <option value=''>Toutes</option>
-              {professions.map((profession, key) => (
-                <option value={profession.name} key={key}>
-                  {profession.displayName}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className={classes.group}>
-            <select
-              type='text'
-              className={classes.select}
-              id='skill'
-              name='skill'
-              onChange={(e) => {
-                handleChange(e)
-                onSkillChanged(e.target.value)
-              }}
-              onBlur={handleBlur}
-              value={values.skill}
-            >
-              <option value='' disabled hidden>
-                Compétence
-              </option>
-              <option value=''>Toutes</option>
-              {skills.map((skill, key) => (
-                <option key={key} value={skill.name}>
-                  {skill.displayName}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className={classes.group}>
-            <select
-              type='text'
-              className={classes.select}
-              id='country'
-              name='country'
-              onChange={(e) => {
-                handleChange(e)
-                onCountryChanged(e.target.value)
-              }}
-              onBlur={handleBlur}
-              value={values.country}
-            >
-              <option value='' disabled hidden>
-                Pays
-              </option>
-              <option value=''>Tout</option>
-              {countries.map((country) => (
-                <option key={country.shortCode} value={country.displayName}>
-                  {country.displayName}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className={classes.group}>
-            <select
-              type='text'
-              className={classes.select}
-              id='city'
-              name='city'
-              onChange={(e) => {
-                handleChange(e)
-                onCityChanged(e.target.value)
-              }}
-              onBlur={handleBlur}
-              value={values.city}
-            >
-              <option value='' disabled hidden>
-                Ville
-              </option>
-              <option value=''>Toutes</option>
-              {cities.map((city) => (
-                <option key={city.shortCode} value={city.displayName}>
-                  {city.displayName}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className={classes.btnWrap}>
-            <button type='submit' className='btn_search'>
-              <FaSearch />
-            </button>
-          </div>
-        </form>
-      )}
-    </Formik>
+    <form onSubmit={handleSubmit} className={classes.form}>
+      <SearchSelect
+        label='Profession'
+        name='profession'
+        reset='skill'
+        wrapperCls={classes.group}
+        inputCls={classes.select}
+        onChange={onChange}
+        items={professions}
+        value={filters.profession}
+      />
+      <SearchSelect
+        label='Compétence'
+        name='skill'
+        wrapperCls={classes.group}
+        inputCls={classes.select}
+        parent='profession'
+        parentValue={filters.profession}
+        onChange={onChange}
+        items={skills}
+        value={filters.skill}
+      />
+      <SearchSelect
+        label='Pays'
+        name='country'
+        wrapperCls={classes.group}
+        inputCls={classes.select}
+        onChange={onChange}
+        items={countries}
+        value={filters.country}
+      />
+      <SearchSelect
+        label='Ville'
+        name='city'
+        wrapperCls={classes.group}
+        inputCls={classes.select}
+        parent='country'
+        parentValue={filters.country}
+        onChange={onChange}
+        items={cities}
+        value={filters.city}
+      />
+      <div className={classes.btnWrap}>
+        <button type='submit' className='btn_search'>
+          <FaSearch />
+        </button>
+      </div>
+    </form>
   )
 }
 

@@ -26,7 +26,9 @@ import {
 export const initialState = {
   accounts: [],
   totalAccounts: 0,
+  cities: [],
   countries: [],
+  skills: [],
   professions: [],
   filters: {
     country: '',
@@ -101,7 +103,8 @@ const reducer = (state = initialState, action) => {
     case FETCH_COUNTRIES_SUCCESS:
       return {
         ...state,
-        countries: action.countries,
+        countries: action.payload.countries,
+        cities: action.payload.cities,
         loading: false,
       }
     case FETCH_COUNTRIES_FAILED:
@@ -118,7 +121,8 @@ const reducer = (state = initialState, action) => {
     case FETCH_PROFESSIONS_SUCCESS:
       return {
         ...state,
-        professions: action.professions,
+        professions: action.payload.professions,
+        skills: action.payload.skills,
         loading: false,
       }
     case FETCH_PROFESSIONS_FAILED:

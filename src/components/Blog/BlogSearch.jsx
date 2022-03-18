@@ -55,7 +55,7 @@ const BlogSearch = ({
               </option>
               <option value=''>Tout</option>
               {countries.map((country) => (
-                <option key={country.shortCode} value={country.shortCode}>
+                <option key={country.name} value={country.name}>
                   {country.displayName}
                 </option>
               ))}

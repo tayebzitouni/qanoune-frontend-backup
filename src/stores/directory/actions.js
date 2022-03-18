@@ -85,10 +85,10 @@ export function fetchCountriesStart() {
     type: FETCH_COUNTRIES_START,
   }
 }
-export function fetchCountriesSuccess(countries) {
+export function fetchCountriesSuccess(payload) {
   return {
     type: FETCH_COUNTRIES_SUCCESS,
-    countries: countries,
+    payload,
   }
 }
 export function fetchCountriesFailed() {
@@ -102,10 +102,10 @@ export function fetchProfessionsStart() {
     type: FETCH_PROFESSIONS_START,
   }
 }
-export function fetchProfessionsSuccess(professions) {
+export function fetchProfessionsSuccess(payload) {
   return {
     type: FETCH_PROFESSIONS_SUCCESS,
-    professions,
+    payload,
   }
 }
 export function fetchProfessionsFailed() {

@@ -354,7 +354,7 @@ const SignupForm = ({
                             <option value=''>Tout</option>
                             {countries.map((country) => (
                               <option
-                                key={country.shortCode}
+                                key={country.name}
                                 value={country.displayName}
                               >
                                 {country.displayName}
@@ -383,7 +383,7 @@ const SignupForm = ({
                             <option value='all'>Toutes</option>
                             {regions.map((region) => (
                               <option
-                                key={region.shortCode}
+                                key={region.name}
                                 value={region.displayName}
                               >
                                 {region.displayName}

@@ -31,7 +31,7 @@ Table of Content:
 /*====================================================*/
 .inline-div {
   display: flex;
-  flex-grow: 1;
+  flex: 1;
 }
 
 .leaf {

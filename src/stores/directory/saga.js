@@ -74,12 +74,7 @@ export function* fetchSkillsSaga() {
 export function* fetchCountriesSaga() {
   try {
     const response = yield fetchCountries()
-    yield put(
-      fetchCountriesSuccess(
-        response.data.list,
-        response.data.count ? response.data.count : response.data.list.length,
-      ),
-    )
+    yield put(fetchCountriesSuccess(response.data))
   } catch (error) {
     yield put(fetchCountriesFailed())
   }
@@ -88,12 +83,7 @@ export function* fetchCountriesSaga() {
 export function* fetchProfessionsSaga() {
   try {
     const response = yield fetchProfessions()
-    yield put(
-      fetchProfessionsSuccess(
-        response.data.list,
-        response.data.count ? response.data.count : response.data.list.length,
-      ),
-    )
+    yield put(fetchProfessionsSuccess(response.data))
   } catch (error) {
     yield put(fetchProfessionsFailed())
   }
