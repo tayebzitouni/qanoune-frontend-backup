@@ -23,7 +23,7 @@ import Logout from './Pages/Auth/Logout'
 import Forgot from './Pages/Auth/Forgot'
 import Webinar from './Pages/Webinar'
 import DisabledModal from './Pages/DisabledModal'
-import PromoWidget from './widgets/PromoWidget'
+// import PromoWidget from './widgets/PromoWidget'
 
 const App = () => {
   return (
@@ -55,7 +55,6 @@ const App = () => {
         />
         <meta property='twitter:card' content='summary_large_image' />
       </Helmet>
-      <PromoWidget />
       <Routes>
         <Route exact={true} path='/' element={<Home />} />
         <Route path='/Annuaire' element={<DirectoryPage />} />
