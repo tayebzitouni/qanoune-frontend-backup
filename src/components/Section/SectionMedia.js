@@ -30,7 +30,7 @@ const SectionMedia = ({ scrollDown }) => {
             image='pro2.svg'
             btnTitle="J'adhère"
             redirectUrl='/SignUp?plan=plan-oustad'
-            title='Devenez un <b>cabinet augmenté</b>, en adhérent à notre programme “ <b>le modèle juridique 2.0</b> ”'
+            title='Devenez un <b>cabinet augmenté</b>, en adhérent à notre programme “ <b>le modèle juridique 3.0</b> ”'
             descriptions={`
               <p><span class="pink_underline">Boostez</span> vos performances grâce :</p>
               <ul class="ul_none_decore ul_lineHeight">

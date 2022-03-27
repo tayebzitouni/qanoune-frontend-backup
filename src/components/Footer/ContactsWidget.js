@@ -18,13 +18,13 @@ const ContactsWidget = (props) => {
         <ul className='list-unstyled f_list'>
           <li>
             <IoLogoWhatsapp />{' '}
-            <a href='https://api.whatsapp.com/send?phone=213795559302'>
-              +213 (0) 795 56 93 02
+            <a href='https://api.whatsapp.com/send?phone=+330638050287'>
+              +33 (0) 6 38 05 02 87
             </a>{' '}
           </li>
           <li>
             <IoMailOutline />{' '}
-            <a href='mailto:hello@qanoune.com'>hello@qanoune.com</a>{' '}
+            <a href='mailto:contact@qanoune.com'>contact@qanoune.com</a>{' '}
           </li>
           <li>
             <IoLocationOutline /> <a href='/'>EURO_Maghreb</a>{' '}
@@ -39,16 +39,32 @@ const ContactsWidget = (props) => {
           Réseaux Sociaux
         </h3>
         <div className='f_social_icon_two f_size_24 text-left mt-3'>
-          <a href='https://www.facebook.com/Qnoune'>
+          <a
+            href='https://www.facebook.com/Qanounecom-France-106050975003474'
+            target='_blank'
+            rel='noreferrer'
+          >
             <FaFacebook />
           </a>
-          <a href='https://www.linkedin.com/company/qanoune/'>
+          <a
+            href='https://www.linkedin.com/company/qanoune/'
+            target='_blank'
+            rel='noreferrer'
+          >
             <FaLinkedin />
           </a>
-          <a href='https://youtu.be/fMgNa5D6IA8'>
+          <a
+            href='https://www.youtube.com/channel/UCQBWISaO81ohuF9U6mI0ULQ'
+            target='_blank'
+            rel='noreferrer'
+          >
             <FaYoutube />
           </a>
-          <a href='https://www.instagram.com/_qanoune_legaltech'>
+          <a
+            href='https://www.instagram.com/qanoune_com/'
+            target='_blank'
+            rel='noreferrer'
+          >
             <FaInstagram />
           </a>
         </div>

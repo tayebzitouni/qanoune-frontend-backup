@@ -31,7 +31,7 @@ const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
       <SignupWidget />
       <SectionMedia scrollDown={scrollDown} />
       <ProPriceSection
-        title='Les plans référencement et accompagnement professionnel'
+        title="Plans d'adhésion à destination des professionnels du droit et du chiffre"
         PriceData={PriceData}
         tClass={'no_word_break'}
       />

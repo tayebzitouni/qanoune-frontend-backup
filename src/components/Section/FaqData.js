@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react'
+import { Link } from 'react-router-dom'
 
 export const FAQ_DATA = [
   {
@@ -11,29 +11,31 @@ export const FAQ_DATA = [
           <li>
             Cela permet de prendre contact avec : Avocat, Huissier, Notaire,
             E-Comptable de votre choix en fonction de vos propres critères de
-            sélection [compétences, adresse…].
+            sélection (compétences, adresse…).
           </li>
           <li>
-            Vous pouvez aussi consulter notre équipe, nous vous répondons à vos
-            questions en un maximum de 72H.
+            Vous pouvez aussi consulter notre équipe; nos experts répondent à
+            vos questions en un maximum de 72H.
           </li>
           <li>
-            Qanoune aide à mieux connaître ses droits et les procédures à
-            activer pour les protéger. Ne sautez plus sans parachute, optez pour
-            le <span className='text-orange'>e-consult</span> ?
+            L'équipe Qanoune vous accompagne afin de mieux connaître vos droits
+            et vous oriente dans les procédures à activer pour les protéger. Ne
+            sautez plus sans parachute, optez pour le&nbsp;
+            <span className='text-orange'>e-consult</span> ?
             <Link to='/ServiceOffer'> Cliquez-ici </Link>
           </li>
         </ul>
         <p>
-          Nous garantissons{' '}
+          Nous garantissons&nbsp;
           <span className='text-orange'>la confidentialité des données</span> et
-          le{' '}
+          le&nbsp;
           <span className='text-orange'>
             droit de réserve dans l'ensemble des échanges.
-          </span>{' '}
+          </span>
+          &nbsp;
         </p>
       </>
-    )
+    ),
   },
   {
     index: 1,
@@ -49,7 +51,7 @@ export const FAQ_DATA = [
           Sur toute la zone <span className='text-orange'>France-Maghreb</span>
         </p>
       </>
-    )
+    ),
   },
   {
     index: 2,
@@ -59,14 +61,15 @@ export const FAQ_DATA = [
       <>
         <p>
           Il est obligatoire pour les professionnels désirants figurer sur
-          l’annuaire Qanoune de s’inscrire, c’est gratuit et accessible à tous.{' '}
+          l’annuaire Qanoune de s’inscrire, c’est gratuit et accessible à
+          tous.&nbsp;
         </p>
         <p>
           Pour les autres plans et services, c’est selon la situation et le
           besoin, <Link to='/Signup'> Cliquez-ici </Link> pour en savoir plus !
         </p>
       </>
-    )
+    ),
   },
   {
     index: 3,
@@ -79,7 +82,7 @@ export const FAQ_DATA = [
         Cash (bureaux). N’hésitez pas à nous contacter par mail ou WhatsApp en
         cas de difficulté, un de nos assistants vous guidera.
       </>
-    )
+    ),
   },
   {
     index: 4,
@@ -91,10 +94,10 @@ export const FAQ_DATA = [
         un tarif forfaitaire annuel dans la rubrique abonnement ,nous vous
         invitons à consulter nos offres et à vous abonner si vous êtes ,
         particulier , petite et moyenne entreprise, ou Startup et que vous avez
-        un besoin récurrent d’accompagnement.{' '}
+        un besoin récurrent d’accompagnement.&nbsp;
         <Link to='/Service'>Consultez La page</Link>
       </>
-    )
+    ),
   },
   {
     index: 5,
@@ -104,60 +107,66 @@ export const FAQ_DATA = [
         Identifiez les critères essentiels avant de faire votre choix en
         fonction de votre : situation géographique, de la complexité de
         l’affaire, etc. Affinez votre recherche grâce aux filtres disponibles
-        sur la barre de recherche Qanoune,{' '}
+        sur la barre de recherche Qanoune,&nbsp;
         <Link to='/Annuaire'>recherchez la page</Link>
       </>
-    )
+    ),
   },
   {
     index: 6,
-    title: ' Quel est le domaine d’intervention de l’auxiliaire de justice',
+    title: ' Quel est le domaine d’intervention de l’auxiliaire de justice ?',
     content: (
       <>
         Il est indispensable qu’il ait une compétence adaptée à votre litige. Ex
         : si vous divorcez c’est un avocat ayant une compétence en droit de la
         famille ou statut personnel qu’il vous faudra contacter, si vous ne
-        savez pas qui contacter , consulter le service{' '}
+        savez pas qui contacter , consulter le service&nbsp;
         <Link to='/ServiceOffer'>E-Orientation.</Link>
       </>
-    )
+    ),
   },
   {
     index: 7,
-    title: ' Demander si vous êtes-vous éligible à l’aide juridictionnelle',
+    title: 'Suis-je éligible à l’aide juridictionnelle',
     content: (
-      <>Choisir un professionnel qui exerce près de chez vous idéalement.</>
-    )
+      <>
+        Être éligible permet de ne pas payer, ou de ne payer qu'une partie des
+        es honoraires de votre avocat. Accédez à notre&nbsp;
+        <span className='text-orange'>guide</span>, contenant des informations
+        détaillées sur l’aide juridictionnelle pour mieux maîtriser la
+        procédure.
+      </>
+    ),
   },
   {
     index: 8,
-    title: ' La situation géographique',
+    title: 'La situation géographique',
     content: (
-      <>
-        Cela peut vous permettre de ne pas payer les honoraires de votre avocat
-        ou vous aider partiellement à régler ces frais. Accéder à notre{' '}
-        <span className='text-orange'>guide</span>, information détaillée sur
-        l’aide juridictionnelle pour mieux maîtriser la procédure.
-      </>
-    )
+      <>Choisir un professionnel qui exerce près de chez vous idéalement.</>
+    ),
   },
   {
     index: 9,
-    title: 'Quel est le montant des honoraires à payer ?',
+    title:
+      "Combien dois-je payer pour bénéficier des services d'un auxiliaire de justice ?",
     content: (
       <>
-        e-professionnel est en général libre de fixer ses honoraires. Le coût de
-        sa prestation n’est pas toujours fixe et peut varier en fonction de
-        plusieurs éléments : charge de travail, complexité de l’affaire, le
-        temps passé, le nombre de déplacements, l’expérience dans son domaine...
-        Les honoraires se fixent avec lui dès le premier rendez-vous si vous
-        décidez de lui confier votre dossier. Dans le cadre de la{' '}
-        <span className='text-orange'>E-Orientation</span>{' '}
+        Le professionnel du droit et du chiffre est en général libre de fixer
+        ses honoraires. Le coût de sa prestation n’est pas toujours fixe et peut
+        varier en fonction de plusieurs éléments : charge de travail, complexité
+        de l’affaire, le temps passé, le nombre de déplacements, l’expérience
+        dans son domaine... Les honoraires se fixent avec lui dès le premier
+        rendez-vous si vous décidez de lui confier votre dossier. Dans le cadre
+        de la&nbsp;
+        {
+          // TODO: ce lien doit rediriger vers le formulaire et selectionner l'option e-consultation
+        }
+        <span className='text-orange'>e-Orientation</span>&nbsp;
         <b>
           il vous sera possible d’être orienté selon votre budget et revenus.
         </b>
       </>
-    )
+    ),
   },
   {
     index: 10,
@@ -166,16 +175,19 @@ export const FAQ_DATA = [
     content: (
       <>
         Vous pouvez contacter librement un professionnel de notre liste par
-        téléphone ou par message. Néanmoins, la plupart ne fournissent pas de
-        conseils gratuits et préfèrent fixer un rendez-vous payant afin
+        téléphone ou par message direct. Néanmoins, la plupart ne fournissent
+        pas de conseils gratuits et préfèrent fixer un rendez-vous payant afin
         d’étudier votre situation en détail et définir avec vous les prestations
         qu’il peuvent vous proposer. Aussi l’outil
-        <span className='text-orange'> E-consult </span> est mis à disposition
-        sur la plateforme pour répondre aux utilisateurs Qanoune sur des
-        questions simples en attendant de pouvoir consulter , et uniquement si
-        nécessaire un professionnel assermenté.
+        {
+          // TODO: ce lien doit rediriger vers le formulaire et selectionner l'option e-consultation
+        }
+        <span className='text-orange'> E-consult </span> est mis à votre
+        disposition sur la plateforme pour répondre aux utilisateurs Qanoune sur
+        des questions simples en attendant de pouvoir consulter, et uniquement
+        si nécessaire un auxiliaire de justice.
       </>
-    )
+    ),
   },
   {
     index: 11,
@@ -186,9 +198,9 @@ export const FAQ_DATA = [
         L’utilisation de la plateforme ne nécessite aucune inscription pour les
         utilisateurs non professionnels et non abonnés. Vous n’avez qu’à
         profiter de la gratuité de l’annuaire. L’inscription est ouverte
-        uniquement aux abonnés Qanoune Particulier, petites et moyennes
-        entreprises et Startup.
+        uniquement aux Particulier, petites et moyennes entreprises et Startup
+        qui ont opté pour le pack abonnement.
       </>
-    )
-  }
-];
+    ),
+  },
+]

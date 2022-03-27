@@ -43,7 +43,7 @@ const ClientInfoStep = (props) => {
     <>
       <div className='row'>
         <div className='col-lg-12'>
-          <h4>Offre de service</h4>
+          <h4>Nos offres</h4>
           <p>
             Veuillez sélectionner à travers ce formulaire le service qu’il vous
             faut

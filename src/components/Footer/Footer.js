@@ -61,7 +61,7 @@ const Footer = () => {
                     Premier Cabinet Digital Euro-Maghreb, dédié spécifiquement à
                     l’accompagnement et à la mise en relation des justiciables
                     avec les professionnels du droit et du chiffre. Bienvenue
-                    dans le droit 2.0.
+                    dans le droit 3.0
                   </p>
                 </div>
               </div>
@@ -71,7 +71,7 @@ const Footer = () => {
               FooterData={About}
               mentionLegal={true}
             />
-            <LinkWidget ftitle='Nos services' FooterData={Services} />
+            <LinkWidget ftitle='Nos e-services' FooterData={Services} />
             <ContactsWidget ftitle='Nous contacter' />
           </div>
         </div>

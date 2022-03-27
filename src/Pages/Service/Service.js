@@ -27,7 +27,7 @@ const Service = ({ onFetchClientPlans, clientPlans }) => {
       <Breadcrumb
         breadcrumbClass='breadcrumb_area big_area'
         imgName='breadcrumb/banner_bg.png'
-        title='E-<b>service</b>'
+        title='E-<b>services</b>'
       />
       <MainServiceSection clientPlans={clientPlans} />
       <Footer />

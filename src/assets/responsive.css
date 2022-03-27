@@ -3069,6 +3069,12 @@
   .feedback_area_three {
     height: auto;
   }
+  span.split-on-sm {
+    display: block;
+  }
+  .homepage-search {
+    margin: 0 60px;
+  }
 
   .post_author_two {
     display: block;

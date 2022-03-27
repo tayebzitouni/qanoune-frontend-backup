@@ -1,4 +1,4 @@
-import React from 'react';
+import React from 'react'
 
 const ConditionsSection = () => {
   return (
@@ -142,7 +142,7 @@ const ConditionsSection = () => {
               </p>
               <p>
                 <b>– Utilisateur</b> : toute personne physique majeure capable,
-                ou toute personne morale, ayant souscrit aux services qui sont
+                ou toute personne morale, ayant souscrit aux e-services qui sont
                 proposés sur le Site Web Qanoune.com, Professionnel du Droit et
                 de la Comptabilité d’une part, et justiciables d’autre part.
               </p>
@@ -511,7 +511,7 @@ const ConditionsSection = () => {
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default ConditionsSection;
+export default ConditionsSection

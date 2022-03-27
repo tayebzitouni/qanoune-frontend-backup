@@ -76,7 +76,7 @@ const PriceData = {
         `Affichage annuaire professionnel`,
         `Référencement SEO`,
         'Publication d’articles',
-        `40% off, ateliers modèle juridique 2.0`,
+        `40% off, ateliers modèle juridique 3.0`,
         `40% off, solutions Legaltech`,
         `40% off, site web clé en main`
       ],

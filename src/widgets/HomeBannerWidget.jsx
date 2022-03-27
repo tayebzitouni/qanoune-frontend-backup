@@ -23,32 +23,45 @@ const HomeBannerWidget = () => {
           <div className='col-lg-12'>
             <div className='hosting_content'>
               <Fade>
-                <h1 className='text-white f_500 f_size_50'>
-                  Cabinet Digital&nbsp;
+                <h1 className='text-white f_500 f_size_40'>
+                  Cabinet Juridique Digital&nbsp;
                   <span className='pink_header_underline'>
-                    &nbsp; Euro-Maghreb&nbsp;
+                    &nbsp;Accès pour tous&nbsp;
                   </span>
                 </h1>
-                <h2 className='wow fadeInUp mb-3' data-wow-delay='0.3s'>
-                  Trouvez en ligne&nbsp;
-                  <TextLoop className='text-orange'>
-                    <span>Avocat</span>
-                    <span>Huissier</span>
-                    <span>Notaire</span>
-                    <span>E-Comptable</span>
-                  </TextLoop>
-                  &nbsp; dont vous avez besoin
-                </h2>
+                <h4
+                  className='text-white mb-2 f_size_25'
+                  style={{ marginTop: '20px' }}
+                >
+                  <span className='split-on-sm'>Toutes vos démarches</span>
+                  <span className='bold split-on-sm'>
+                    <b>&nbsp;100% en ligne,&nbsp;</b>
+                  </span>
+                  <span className='split-on-sm'>sans vous déplacer.</span>
+                </h4>
+                <h5
+                  className='wow text-white fadeInUp mb-3 opacity_60'
+                  data-wow-delay='0.3s'
+                  style={{ marginTop: '60px' }}
+                >
+                  <span className='split-on-sm'>
+                    Trouvez en ligne&nbsp;
+                    <TextLoop className='text-orange'>
+                      <span>Avocat</span>
+                      <span>Huissier</span>
+                      <span>Notaire</span>
+                      <span>E-Comptable</span>
+                    </TextLoop>
+                  </span>
+                  <span className='split-on-sm'>
+                    &nbsp; dont vous avez besoin
+                  </span>
+                </h5>
               </Fade>
               <Fade>
-                <div>
+                <div className='homepage-search'>
                   <SearchWidget classes={classes} onFiltersSet={onFiltersSet} />
                 </div>
-              </Fade>
-              <Fade>
-                <p className='text-white mt-2 f_300 opacity_50'>
-                  * C’est simple, gratuit et sans inscription
-                </p>
               </Fade>
             </div>
           </div>

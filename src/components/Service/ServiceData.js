@@ -60,7 +60,7 @@ const ServiceData = {
       <div class="text-left"> 
       <div>Des outils User Friendly</div> 
       <div>Des solutions facilitantes</div>    
-      <div>Adaptation au besoin des justiciables <span class="text-orange">2.0</span></div>
+      <div>Adaptation au besoin des justiciables <span class="text-orange">3.0</span></div>
       </div>      
       `,
       icon: 'layout-grid2',

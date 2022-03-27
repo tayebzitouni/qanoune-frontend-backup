@@ -52,9 +52,10 @@ const ServiceOffer = ({
       <Breadcrumb
         breadcrumbClass='breadcrumb_area'
         imgName='breadcrumb/banner_bg.png'
-        title='Les <b>services</b> et <b>tarifs</b> Qanoune'
+        title='Les <b>e-services</b> et <b>tarifs</b> Qanoune'
         description={`
-          Chez Qanoune, tous nos clients sont considérés et profitent de services de qualité, habituellement trop coûteux.<br/> 
+          Chez Qanoune, tous nos clients sont considérés et profitent de services 100% en ligne de qualité, 
+          habituellement trop coûteux.<br/> 
           <b>Des prestations en moyenne 40% moins élevées qu’ailleurs. </br>
         `}
       />

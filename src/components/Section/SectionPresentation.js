@@ -14,35 +14,40 @@ class SectionPresentation extends Component {
         <div className='container'>
           <div className='row align-items-center'>
             <div className='col-md-12 text-center'>
-              <div className='h_promo_content'>
+              <div className='h_promo_content text-white '>
                 <h2>Pourquoi Qanoune?</h2>
                 <p className='mt-4'>
                   Une
                   <b>
-                    {' '}
-                    LegalTech <span className='text-orange'>100% digitale</span>
+                    &nbsp; LegalTech{' '}
+                    <span className='text-orange'>100% digitale</span>
                   </b>
                 </p>
-                <div className='text-left f_size_20 l_height45 text-white mt-4 mb-3'>
+                <hr />
+                <div className='text-left f_size_20 l_height45 mt-4 mb-3'>
                   <div>
                     <b className='text-orange f_500'>Un accès</b> à des
-                    prestations juridiques et comptables de{' '}
+                    prestations juridiques et comptables de &nbsp;
                     <span className='text-orange'>qualité.</span>
                   </div>
+                  <hr />
+
                   <div>
                     <b className='text-orange f_500'>Une assistance</b> et un
-                    accompagnement dans les{' '}
-                    <span className='text-orange'>besoins.</span>
+                    accompagnement <span className='text-orange'>360</span>,
+                    sans vous déplacer.
                   </div>
+                  <hr />
                   <div>
-                    <b className='text-orange f_500'>Une orientation</b> vers le
-                    professionnel du droit le{' '}
+                    <b className='text-orange f_500'>Une orientation</b> et mise
+                    en relation vers le professionnel du droit ou du chiffre
+                    le&nbsp;
                     <span className='text-orange'>mieux</span> adapté.
                   </div>
                 </div>
                 <div className='text-center'>
                   <Link to='/ServiceOffer' className='btn_three btn_orange'>
-                    Consulter nos services
+                    Consulter nos e-services
                   </Link>
                 </div>
               </div>

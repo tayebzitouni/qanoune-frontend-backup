@@ -10651,6 +10651,10 @@ html {
   opacity: 50% !important;
 }
 
+.opacity_60 {
+  opacity: 60% !important;
+}
+
 .adj_title {
   font: normal normal bold 20px/30px Poppins !important;
 }

@@ -48,7 +48,7 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
                 </li>
                 <li className='nav-item'>
                   <NavLink to='/Service' title='Services' className='nav-link'>
-                    Nos Services
+                    E-services
                   </NavLink>
                 </li>
 
@@ -72,11 +72,11 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
 
                 <li className='nav-item'>
                   <NavLink
-                    title='Paiement'
+                    title='Réservation'
                     className='nav-link'
                     to='/ServiceOffer'
                   >
-                    Paiement
+                    Réservation
                   </NavLink>
                 </li>
                 <li className='nav-item'>
