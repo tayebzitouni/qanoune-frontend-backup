@@ -22,7 +22,8 @@ const SearchBar = ({
   const onChange = (values) => {
     setFilters({ ...filters, ...values, page: 0 })
   }
-  const handleSubmit = () => {
+  const handleSubmit = (event) => {
+    event.preventDefault()
     setFilters({ ...filters, page: 0 })
     onFiltersSet()
   }
