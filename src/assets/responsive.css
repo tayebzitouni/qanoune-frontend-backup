@@ -396,9 +396,6 @@
   .cart_box {
     width: 100%;
   }
-  .sign_info .login_info {
-    padding-left: 0px;
-  }
   .sign_info .social_tag li a {
     margin-left: 0;
   }
@@ -794,10 +791,6 @@
   }
   .breadcrumb_area.big_area.signup_area {
     height: 40em;
-  }
-
-  .sign_info_content {
-    margin-top: -3em;
   }
 
   .blog_subtitle {
@@ -1219,9 +1212,6 @@
     margin-top: 50px;
   }
   .service_details_item + .service_details_item {
-    margin-top: 50px;
-  }
-  .sign_info .login_info {
     margin-top: 50px;
   }
   .sec_title p br {
@@ -1926,9 +1916,6 @@
   .directory_result {
     padding: 390px 0px 175px;
   }
-  .sign_info_content {
-    margin-top: -10em;
-  }
   .sec_title br,
   .prototype_service_info h2 br,
   .hosting_title h2 br {
@@ -2057,9 +2044,6 @@
   }
   .process_area .agency_featured_item {
     margin-top: 50px;
-  }
-  .sign_info {
-    padding: 50px 30px;
   }
   .banner_top {
     padding-top: 125px;
@@ -2355,9 +2339,6 @@
   .breadcrumb_area.big_area.signup_area {
     height: 40em;
   }
-  .sign_info_content {
-    margin-top: -15em;
-  }
 
   .about_img .about_img_slider .about_item.w45,
   .about_img .about_img_slider .about_item.w55 {
@@ -2590,9 +2571,6 @@
   }
   .breadcrumb_area.big_area.signup_area {
     height: 40em;
-  }
-  .sign_info_content {
-    margin-top: -17em;
   }
   .breadcrumb_area.big_area.breadcrumb_area_webinar {
     height: 30em;
@@ -3063,9 +3041,6 @@
   .webinar_area.single {
     margin-top: -300px;
   }
-  .sign_info_content {
-    margin-top: -20em;
-  }
   .feedback_area_three {
     height: auto;
   }
@@ -3121,9 +3096,6 @@
 }
 
 @media (max-width: 450px) {
-  .sign_info_content {
-    margin-top: -20em;
-  }
   .price_tab {
     max-width: 100%;
     border-radius: 3px;
@@ -3175,9 +3147,6 @@
   }
   .login-form .extra {
     display: block !important;
-  }
-  .sign_info {
-    padding: 30px 15px;
   }
   .text_box input[type='text'],
   .text_box textarea,
@@ -3264,8 +3233,5 @@
   }
   .header_area_six + section {
     margin-top: 68px;
-  }
-  .sign_info_content {
-    margin-top: -21em;
   }
 }

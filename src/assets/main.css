@@ -3971,14 +3971,7 @@ Table of Content:
   background: #f7f7f7;
 }
 
-/* 
-.sign_info .login_info {
-  padding-left: 30px;
-} */
 
-.sign_info_content {
-  margin-bottom: 30px;
-}
 .sign_info_content * {
   color: white;
 }
