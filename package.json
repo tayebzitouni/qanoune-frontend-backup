@@ -49,9 +49,7 @@
     "yup": "^0.32.11"
   },
   "scripts": {
-    "start:dev": "nodemon",
-    "start": "node server/express.js",
-    "frontend": "craco start",
+    "start": "craco start",
     "build": "craco build",
     "test": "craco test",
     "eject": "craco eject"
@@ -82,7 +80,6 @@
     "eslint-plugin-import": "^2.25.4",
     "eslint-plugin-react": "^7.29.2",
     "ignore-styles": "^5.0.1",
-    "nodemon": "^2.0.15",
     "prettier": "^2.5.1",
     "typescript": "^4.6.2"
   }
