@@ -3971,7 +3971,6 @@ Table of Content:
   background: #f7f7f7;
 }
 
-
 .sign_info_content * {
   color: white;
 }
@@ -11445,7 +11444,7 @@ html {
 }
 
 .bubble_number {
-  display: flex;
+  display: inline-flex;
   width: 23px;
   height: 23px;
   font-size: 14px;

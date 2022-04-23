@@ -3,47 +3,42 @@ import Slider from 'react-slick'
 import { ImQuotesLeft } from 'react-icons/im'
 import { Fade } from 'react-awesome-reveal'
 
+const items = [
+  {
+    id: 1,
+    description:
+      'La panoplie des opportunités que vous avez bien mises en valeur valent bien plus de patience',
+    name: 'Mustafa Loughnimi',
+    job: 'CEO & founder Precojuric conseils',
+  },
+  {
+    id: 2,
+    image: 'http://lexandtaxconsulting.com/images/2019/11/20/belkis.jpg',
+    description: 'Super Merci ! et super webinaire très très instructif',
+    name: 'Amira BELQUIS BOUSSOUF,',
+    job: 'CEO LEX &Tax Consulting',
+    location: 'Officer at Samumed',
+  },
+  {
+    id: 3,
+    image: '/img/avatar/placeholder_femme.png',
+    description: `Je vous remercie pour les notes que vous m'avez envoyer qui me seront utilent, encore une fois bravo pour votre sérieux et mille merci, on vous souhaite une tres bonne continuations. Bien a vous`,
+    name: 'Nawal ACHOU',
+  },
+  {
+    id: 4,
+    description: `Un Grand Merci, vous m’avez sauvé ! Ce fut un choc pour moi  de découvrir que  je n'avais plus de Nom de famille  sur les papiers officiels et que c’est devenu (SNP). En tant qu’algérien résident en France depuis plus de 30 ans, je ne savais pas vers qui me tourner et enfin j’ai pu trouver un avocat sur l’annuaire web, je n'étais plus seul au monde et votre équipe a été géniale à travers le suivi et les mises à jour régulières, encore bravo.`,
+    name: 'SMAINE Abdelkrim',
+  },
+]
+
 class Testimonial extends Component {
   constructor() {
     super()
     this.next = this.next.bind(this)
     this.previous = this.previous.bind(this)
     this.state = {
-      items: [
-        {
-          id: 1,
-          image:
-            'https://res.cloudinary.com/mehdi-cloud/image/upload/v1644058619/1571912411206_yrocpi.jpg',
-          description:
-            'La panoplie des opportunités que vous avez bien mises en valeur valent bien plus de patience',
-          name: 'Mustafa Loughnimi',
-          job: 'CEO & founder Precojuric conseils',
-        },
-        {
-          id: 2,
-          image: 'http://lexandtaxconsulting.com/images/2019/11/20/belkis.jpg',
-          description: 'Super Merci ! et super webinaire très très instructif',
-          name: 'Amira BELQUIS BOUSSOUF,',
-          job: 'CEO LEX &Tax Consulting',
-          location: 'Officer at Samumed',
-        },
-        {
-          id: 3,
-          image: 'placeholder_femme.png',
-          description: `Je vous remercie pour les notes que vous m'avez envoyer qui me seront utilent, encors une fois bravo pour votre sérieux et mille merci, on vous souhaite une tres bonne continuations Bien a vous`,
-          name: 'Nawal ACHOU',
-          job: '10/01/2021',
-        },
-        {
-          id: 4,
-          image:
-            'https://res.cloudinary.com/mehdi-cloud/image/upload/v1625648913/index_jdpbzh.jpg',
-          description: `Un Grand Merci, vous m’avez sauvé ! Ce fut un choc pour moi  de découvrir que  je ne avais plus de Nom de famille  sur les papiers officiels et que c’est devenu (SNP). En tant qu’algérien résident en France depuis plus de 30 ans, je ne savais pas vers qui me tourner et enfin j’ai pu trouver un avocat sur l’annuaire web, je n'étais plus seul au monde et votre équipe a été géniale à travers le suivi et les mises à jour régulières, encore bravo.`,
-          name: 'SMAINE Abdelkrim',
-          job: '',
-          // job: 'Entrepreneur individuel'
-        },
-      ],
+      items,
     }
   }
   next() {
@@ -119,18 +114,14 @@ class Testimonial extends Component {
                         {item.description}
                       </p>
                       <div className='media'>
-                        <img
-                          src={
-                            item.image.includes('http')
-                              ? item.image
-                              : `/img/avatar/${item.image}`
-                          }
-                          width='100'
-                          alt='avatar'
-                        />
+                        {item.image ? (
+                          <img src={item.image} width='100' alt='avatar' />
+                        ) : null}
                         <div className='media-body'>
                           <h5>{item.name}</h5>
-                          <p className='text-orange'>{item.job}</p>
+                          {item.job ? (
+                            <p className='text-orange'>{item.job}</p>
+                          ) : null}
                         </div>
                       </div>
                     </div>
