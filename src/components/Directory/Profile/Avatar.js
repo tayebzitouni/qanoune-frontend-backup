@@ -1,36 +1,22 @@
-import React from 'react'
-
-const Personal = (props) => {
-  let { avatar, fullName, profile, country } = props
+const Avatar = ({ account }) => {
+  let { avatar, firstName, lastName, profession } = account
   return (
-    <>
-      <div className='job_info account_info'>
-        <div className='sec_title text-center'>
-          {country ? (
-            <div className='avatar_flag'>
-              <img
-                src={`/img/flags/${
-                  country.length > 3
-                    ? country.toLowerCase()
-                    : country.toUpperCase()
-                }.png`}
-                alt={country}
-              />
-            </div>
-          ) : null}
-
-          <img
-            src={avatar || '/img/portrait-placeholder.jpg'}
-            className='img_rounded'
-            height='170'
-            width='170'
-            alt='avatar'
-          />
-          <h4> {fullName} </h4>
-          <h6> {profile} </h6>
-        </div>
+    <div className='job_info account_info'>
+      <div className='sec_title text-center'>
+        <img
+          src={avatar}
+          className='img_rounded'
+          height='170'
+          width='170'
+          alt='avatar'
+        />
+        <h4> {lastName}, </h4>
+        <h5>
+          <em>{firstName}</em>
+        </h5>
+        <h6> {profession} </h6>
       </div>
-    </>
+    </div>
   )
 }
-export default Personal
+export default Avatar

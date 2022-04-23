@@ -30,12 +30,7 @@ const Account = ({
       <div className='container'>
         <div className='row'>
           <div className='col-lg-4 pr_30'>
-            <Avatar
-              avatar={account.imageUrl}
-              fullName={account.lastName + ' ' + account.firstName}
-              profile={account.profession}
-              country={account.addresses[0].country}
-            />
+            <Avatar account={account} />
             {account.description ? (
               <Description description={account.description} />
             ) : (
