@@ -548,11 +548,6 @@
     left: 2%;
   }
 
-  /*    new css*/
-  .hosting_content h2 {
-    font-size: 30px;
-    line-height: 50px;
-  }
   .hosting_service_item {
     padding: 48px 20px;
   }
@@ -832,6 +827,7 @@
     transform: translateX(-50%);
     border-radius: 0 0 100% 100%;
     width: 155%;
+    padding: 0 25.5%;
   }
 
   .hosting_menu.menu_four .btn_get {
@@ -867,22 +863,11 @@
     border-top-left-radius: 18px;
   }
 
-  .hosting_content {
-    width: 90%;
-    margin: 0 auto 45px;
-  }
-
   .hosting_content h2 {
-    width: 85%;
-    margin: 0 auto;
     padding: 0 20px;
   }
 
   .hosting_content p {
-    width: 85%;
-    margin: 0 auto;
-    padding: 0 20px;
-    /* width: 80%; */
     margin: 20px auto 50px;
   }
 
@@ -2194,9 +2179,10 @@
     text-align: center;
     padding: 130px 0px 80px;
     width: 240%;
+    padding: 0 70%;
   }
-  .hosting_banner_area .hosting_content {
-    width: 60%;
+  .hosting_content {
+    margin-top: 100px;
     margin-bottom: 40px;
   }
   .contact_form {
@@ -2574,10 +2560,6 @@
   }
   .f_size_50 {
     font-size: 43px;
-  }
-  .hosting_content h2 {
-    font-size: 26px;
-    line-height: 50px;
   }
   .hosting_menu.menu_four .btn_get {
     margin-left: 0px;
@@ -3043,9 +3025,6 @@
   }
   span.split-on-sm {
     display: block;
-  }
-  .homepage-search {
-    margin: 0 60px;
   }
 
   .post_author_two {

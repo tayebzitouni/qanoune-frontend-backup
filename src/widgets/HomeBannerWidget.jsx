@@ -42,7 +42,7 @@ const HomeBannerWidget = () => {
                 <h5
                   className='wow text-white fadeInUp mb-3 opacity_60'
                   data-wow-delay='0.3s'
-                  style={{ marginTop: '60px' }}
+                  style={{ marginTop: '30px' }}
                 >
                   <span className='split-on-sm'>
                     Trouvez en ligne&nbsp;

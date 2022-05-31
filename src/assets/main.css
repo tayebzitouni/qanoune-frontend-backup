@@ -6373,6 +6373,13 @@ input[type='text'] {
   transform: translateX(-50%);
   border-radius: 0 0 100% 100%;
   width: 125%;
+  padding: 0 12.5%;
+}
+
+.hosting_content {
+  position: relative;
+  /* background-color: #000022; */
+  /* border: 1px solid red; */
 }
 
 .hosting_content h2 {
