@@ -13,13 +13,17 @@ import {
   RESET_PASSWORD_FAILED,
   FORGOT_PASSWORD_START,
   FORGOT_PASSWORD_SUCCESS,
-  FORGOT_PASSWORD_FAILED
-} from './constants';
+  FORGOT_PASSWORD_FAILED,
+  TOGGLE_SUCCESS_MODAL,
+  TOGGLE_RESET_MODAL,
+} from './constants'
 
 export const initialState = {
   homeArticles: [],
-  loading: false
-};
+  loading: false,
+  signupSuccessModal: false,
+  resetSuccessModal: false,
+}
 
 const reducer = (state = initialState, action) => {
   switch (action.type) {
@@ -27,98 +31,108 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         loading: true,
-        registerStatus: null
-      };
+        registerStatus: null,
+      }
     case REGISTER_SUCCESS:
       return {
         ...state,
         loading: false,
-        registerStatus: true
-      };
+        registerStatus: true,
+      }
     case REGISTER_FAILED:
       return {
         ...state,
         loading: false,
-        registerStatus: false
-      };
+        registerStatus: false,
+      }
 
     case LOGIN_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case LOGIN_SUCCESS:
       return {
         ...state,
         user: action.user.user,
         token: action.user.token,
         loading: false,
-        loginStatus: true
-      };
+        loginStatus: true,
+      }
     case LOGIN_FAILED:
       return {
         ...state,
         loading: false,
-        loginStatus: false
-      };
+        loginStatus: false,
+      }
 
     case RESET_PASSWORD_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case RESET_PASSWORD_SUCCESS:
       return {
         ...state,
         loading: false,
-        resetPasswordStatus: true
-      };
+        resetPasswordStatus: true,
+      }
     case RESET_PASSWORD_FAILED:
       return {
         ...state,
         loading: false,
-        resetPasswordStatus: false
-      };
+        resetPasswordStatus: false,
+      }
 
     case FORGOT_PASSWORD_START:
       return {
         ...state,
         loading: true,
-        forgotPasswordStatus: 'pending'
-      };
+        forgotPasswordStatus: 'pending',
+      }
     case FORGOT_PASSWORD_SUCCESS:
       return {
         ...state,
         loading: false,
-        forgotPasswordStatus: 'success'
-      };
+        forgotPasswordStatus: 'success',
+      }
     case FORGOT_PASSWORD_FAILED:
       return {
         ...state,
         loading: false,
-        forgotPasswordStatus: 'failed'
-      };
+        forgotPasswordStatus: 'failed',
+      }
 
     case FETCH_PRO_PLANS_START:
       return {
         ...state,
-        loading: true
-      };
+        loading: true,
+      }
     case FETCH_PRO_PLANS_SUCCESS:
       return {
         ...state,
         plans: action.plans,
-        loading: false
-      };
+        loading: false,
+      }
     case FETCH_PRO_PLANS_FAILED:
       return {
         ...state,
-        loading: false
-      };
+        loading: false,
+      }
+    case TOGGLE_SUCCESS_MODAL:
+      return {
+        ...state,
+        signupSuccessModal: action.value || !state.signupSuccessModal,
+      }
+    case TOGGLE_RESET_MODAL:
+      return {
+        ...state,
+        resetSuccessModal: action.value || !state.resetSuccessModal,
+      }
 
     default:
-      return state;
+      return state
   }
-};
+}
 
-export default reducer;
+export default reducer

@@ -9,6 +9,7 @@ const SearchSelect = ({
   wrapperCls,
   inputCls,
   onChange,
+  onChangeEvent,
 }) => {
   const localItems = parent
     ? parentValue
@@ -20,10 +21,14 @@ const SearchSelect = ({
       : []
     : items
   const doOnChange = (e) => {
-    const payload = reset
-      ? { [name]: e.target.value, [reset]: '' }
-      : { [name]: e.target.value }
-    onChange(payload)
+    if (onChangeEvent) {
+      onChangeEvent(e)
+    } else {
+      const payload = reset
+        ? { [name]: e.target.value, [reset]: '' }
+        : { [name]: e.target.value }
+      onChange(payload)
+    }
   }
   return (
     <div className={wrapperCls}>

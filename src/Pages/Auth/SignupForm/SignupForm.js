@@ -6,29 +6,23 @@ import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/high-res.css'
 import { openPopupWidget, CalendlyEventListener } from 'react-calendly'
 import { FaArrowDown } from 'react-icons/fa'
+import SearchSelect from 'src/components/Directory/SearchSelect'
 
 const SignupForm = ({
   onRegister,
   onFetchProPlans,
   proPlans,
-  onOpenModal,
+  toggleSignupSuccessModal,
   registerStatus,
   loading,
   handleScrollDown,
   defaultPlan,
   countries,
+  cities,
   fetchCountries,
   professions,
   fetchProfessions,
 }) => {
-  const [regions, setRegions] = useState([])
-
-  const onCountryChanged = (e) => {
-    const match = countries.find((x) => x.displayName === e.target.value)
-    if (match) {
-      setRegions(match.regions)
-    } else setRegions([])
-  }
   const [plan, setPlan] = React.useState('')
   const [formData, setFormData] = React.useState('')
 
@@ -84,7 +78,7 @@ const SignupForm = ({
     formData.set('phoneFix', signupValues.phoneFix)
     formData.set('sex', signupValues.sex)
     formData.set('country', signupValues.country)
-    formData.set('region', signupValues.city)
+    formData.set('city', signupValues.city)
     formData.set('street', signupValues.street)
     formData.set('planId', signupValues.planId)
     formData.set('cardId', signupValues.cardId)
@@ -102,11 +96,10 @@ const SignupForm = ({
     openPopupWidget({
       url: calendlyUrl,
       utm: {
-        utmCampaign: 'Spring Sale 2019',
-        utmContent: 'Shoe and Shirts',
-        utmMedium: 'Ad',
-        utmSource: 'Facebook',
-        utmTerm: 'Spring',
+        utmCampaign: 'Qanoune Pro',
+        utmContent: 'Pro registration',
+        utmMedium: 'web',
+        utmSource: 'Website',
       },
       prefill: {
         email: data.email,
@@ -134,7 +127,7 @@ const SignupForm = ({
       type: 'pro',
       orderBy: 'price',
     })
-    if (registerStatus) onOpenModal()
+    if (registerStatus) toggleSignupSuccessModal(true)
     else if (registerStatus === false) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
@@ -146,7 +139,7 @@ const SignupForm = ({
     onFetchProPlans,
     registerStatus,
     setErrorAlert,
-    onOpenModal,
+    toggleSignupSuccessModal,
     fetchCountries,
     fetchProfessions,
   ])
@@ -159,7 +152,7 @@ const SignupForm = ({
     phoneNumber: '',
     sex: 'homme',
     country: '',
-    region: '',
+    city: '',
     street: '',
     planId: selectedPlanFromDefault?.id || '0',
     acceptTerms: false,
@@ -333,31 +326,14 @@ const SignupForm = ({
                         ) : null}
                       </div>
                       <div className='col-md-6 col-sm-6 form-group text_box'>
-                        <select
-                          type='text'
-                          className='select-css'
-                          id='country'
+                        <SearchSelect
+                          label='Pays'
                           name='country'
-                          onChange={(e) => {
-                            handleChange(e)
-                            onCountryChanged(e)
-                          }}
-                          onBlur={handleBlur}
+                          inputCls='select-css'
+                          onChangeEvent={handleChange}
+                          items={countries}
                           value={values.country}
-                        >
-                          <option value='' disabled hidden>
-                            Pays
-                          </option>
-                          <option value=''>Tout</option>
-                          {countries.map((country) => (
-                            <option
-                              key={country.name}
-                              value={country.displayName}
-                            >
-                              {country.displayName}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         {errors.country && touched.country ? (
                           <div className='error_msg_input'>
                             {errors.country}
@@ -365,28 +341,16 @@ const SignupForm = ({
                         ) : null}
                       </div>
                       <div className='col-md-6 col-sm-6 form-group text_box'>
-                        <select
-                          type='text'
-                          className='select-css'
-                          id='region'
-                          name='region'
-                          onChange={handleChange}
-                          onBlur={handleBlur}
+                        <SearchSelect
+                          label='Ville'
+                          name='city'
+                          inputCls='select-css'
+                          parent='country'
+                          parentValue={values.country}
+                          onChangeEvent={handleChange}
+                          items={cities}
                           value={values.city}
-                        >
-                          <option value='' disabled hidden>
-                            Ville
-                          </option>
-                          <option value='all'>Toutes</option>
-                          {regions.map((region) => (
-                            <option
-                              key={region.name}
-                              value={region.displayName}
-                            >
-                              {region.displayName}
-                            </option>
-                          ))}
-                        </select>
+                        />
                         {errors.city && touched.city ? (
                           <div className='error_msg_input'>{errors.city}</div>
                         ) : null}

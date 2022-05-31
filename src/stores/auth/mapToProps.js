@@ -4,6 +4,8 @@ import {
   fetchProPlansStart,
   resetPasswordStart,
   forgotPasswordStart,
+  toggleResetSuccessModal,
+  toggleSignupSuccessModal,
 } from './actions'
 import {
   fetchCountriesStart,
@@ -12,8 +14,11 @@ import {
 
 export const mapStateToProps = (state) => {
   return {
+    signupSuccessModal: state.auth.signupSuccessModal,
+    resetSuccessModal: state.auth.resetSuccessModal,
     proPlans: state.auth.plans,
     countries: state.directory.countries,
+    cities: state.directory.cities,
     professions: state.directory.professions,
     registerStatus: state.auth.registerStatus,
     loginStatus: state.auth.loginStatus,
@@ -30,6 +35,10 @@ export const mapDispatchToProps = (dispatch) => {
     onLogin: (loginData) => dispatch(loginStart(loginData)),
     fetchCountries: () => dispatch(fetchCountriesStart()),
     fetchProfessions: () => dispatch(fetchProfessionsStart()),
+    toggleSignupSuccessModal: (value) =>
+      dispatch(toggleSignupSuccessModal(value)),
+    toggleResetSuccessModal: (value) =>
+      dispatch(toggleResetSuccessModal(value)),
     onResetPassword: (resetData) => dispatch(resetPasswordStart(resetData)),
     onForgotPassword: (forgotData) => dispatch(forgotPasswordStart(forgotData)),
     onFetchProPlans: (filter) => dispatch(fetchProPlansStart(filter)),

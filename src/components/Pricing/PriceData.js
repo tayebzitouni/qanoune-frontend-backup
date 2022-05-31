@@ -13,10 +13,10 @@ const PriceData = {
         'Statuts',
         'Bilan',
         'Redressement',
-        'Liquidation'
+        'Liquidation',
       ],
       btn: `S'abonner`,
-      isPopular: false
+      isPopular: false,
     },
     {
       id: 2,
@@ -31,10 +31,10 @@ const PriceData = {
         "Protocoles d'investissement",
         "Pacte d'acctionnaire",
         'Vente en ligne / e-commercee ',
-        'Contrat en ligne'
+        'Contrat en ligne',
       ],
       btn: `S'abonner`,
-      isPopular: true
+      isPopular: true,
     },
     {
       id: 3,
@@ -47,11 +47,11 @@ const PriceData = {
         'Carte de résident',
         'Naturalisation',
         "Demande d'asile",
-        'Vise/procédure consulaire'
+        'Vise/procédure consulaire',
       ],
       btn: `e-consult`,
-      isPopular: false
-    }
+      isPopular: false,
+    },
   ],
   ProPlans: [
     {
@@ -62,10 +62,10 @@ const PriceData = {
         'Carte web professionnelle ',
         'Affichage annuaire professionnel',
         'Référencement SEO',
-        'Publication d’articles'
+        'Publication d’articles',
       ],
       btn: `S'abonner`,
-      isPopular: false
+      isPopular: false,
     },
     {
       id: 2,
@@ -78,10 +78,10 @@ const PriceData = {
         'Publication d’articles',
         `40% off, ateliers modèle juridique 3.0`,
         `40% off, solutions Legaltech`,
-        `40% off, site web clé en main`
+        `40% off, site web clé en main`,
       ],
       btn: `S'abonner`,
-      isPopular: true
+      isPopular: true,
     },
     {
       id: 3,
@@ -90,11 +90,11 @@ const PriceData = {
       services: [
         `Du sur mesure !`,
         `Offre soumise à conditions  `,
-        `Nous contacter `
+        `Nous contacter `,
       ],
       btn: `e-consult`,
-      isPopular: false
-    }
-  ]
-};
-export default PriceData;
+      isPopular: false,
+    },
+  ],
+}
+export default PriceData

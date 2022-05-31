@@ -5,7 +5,7 @@ import CustomNavbar from 'src/components/UI/CustomNavbar'
 import LoginProForm from 'src/Pages/Auth/LoginForm/LoginForm'
 import Footer from 'src/components/Footer/Footer'
 
-const Login = ({ onLogin, onOpenModal, loginStatus, loading, token, user }) => {
+const Login = ({ onLogin, loginStatus, loading, token, user }) => {
   return (
     <div className='body_wrapper blue_background'>
       <CustomNavbar
@@ -16,7 +16,6 @@ const Login = ({ onLogin, onOpenModal, loginStatus, loading, token, user }) => {
       <LoginProForm
         onLogin={onLogin}
         loginStatus={loginStatus}
-        onOpenModal={onOpenModal}
         loading={loading}
         token={token}
         user={user}

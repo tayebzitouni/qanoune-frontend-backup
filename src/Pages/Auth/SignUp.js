@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import { useRef } from 'react'
 import { connect } from 'react-redux'
 import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
 import { useNavigate } from 'react-router-dom'
@@ -10,12 +10,10 @@ import ProPriceSection from 'src/components/Pricing/ProPriceSection'
 import CustomModal from 'src/components/UI/CustomModal'
 import SignupWidget from 'src/widgets/SignupWidget'
 
-const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
-  const [open, setOpen] = React.useState(false)
+const Signup = ({ toggleSignupSuccessModal, signupSuccessModal }) => {
   const navigate = useNavigate()
-
   const onCloseModal = () => {
-    setOpen(false)
+    toggleSignupSuccessModal(false)
     navigate('/')
   }
 
@@ -42,7 +40,7 @@ const Signup = ({ onRegister, onFetchProPlans, proPlans, registerStatus }) => {
         content={` Votre inscription a bien été enregistrée. 
         Veuillez patienter jusqu'à la validation de vos informations par l'administrateur. 
         Un e-mail de confirmation vous sera envoyé une fois votre compte validé. `}
-        open={open}
+        open={signupSuccessModal}
         onClose={onCloseModal}
       />
       <Footer />
