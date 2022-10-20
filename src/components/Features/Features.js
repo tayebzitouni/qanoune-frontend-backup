@@ -11,7 +11,7 @@ const Features = () => {
             rowClass='row flex-row-reverse'
             image='service_1.svg'
             btnTitle='Je e-consult'
-            redirectUrl='/ServiceOffer?plan=e-consultation'
+            redirectUrl='/offre-de-service?plan=e-consultation'
             title='Vous recherchez une <b>réponse rapide</b> à votre <b>problème ?</b>'
             description={`Qanoune vous informe et vous accompagne dans vos besoins 
               <span class="orange_underline">juridiques et comptables.</span> <br/> Des options au choix`}
@@ -24,7 +24,7 @@ const Features = () => {
             rowClass='row agency_featured_item_two'
             image='service_2.svg'
             btnTitle='E-Orientation'
-            redirectUrl='/ServiceOffer?plan=e-orientation'
+            redirectUrl='/offre-de-service?plan=e-orientation'
             title="Le Cabinet Digital Qanoune vous <b class='pink_underline'>oriente</b>"
           >
             <FeatureItem

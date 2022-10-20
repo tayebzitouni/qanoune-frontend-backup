@@ -53,7 +53,7 @@ const ForgotForm = ({
           <div className='row'>
             <div className='sign_info col-lg-7 m-auto'>
               <div className='login_info'>
-                <Link to='/Login'>
+                <Link to='/login'>
                   <FaArrowLeft /> Retour
                 </Link>
                 <h2 className='f_p f_600 f_size_24 t_color3 mb_40 mt-3'>
@@ -113,7 +113,7 @@ const ForgotForm = ({
                       <div className='text-center mt-5 d-flex justify-content-center'>
                         <p>Vous n'avez pas encore de compte {`? `} </p>
                         {` `}
-                        <Link to='/Signup' className='ml-2'>
+                        <Link to='/signup' className='ml-2'>
                           {' '}
                           S'inscrire{' '}
                         </Link>

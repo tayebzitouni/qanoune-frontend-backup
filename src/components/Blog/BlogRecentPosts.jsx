@@ -19,7 +19,7 @@ const BlogItem = ({ post }) => {
         />
       )}
       <div className='media-body'>
-        <Link to={`/Guides/${post.id}`}>
+        <Link to={`/guides/${post.id}`}>
           <h3 className='f_size_16 f_p f_400'>{post.title}</h3>
         </Link>
         <div className='entry_post_info'>

@@ -11,7 +11,7 @@ const SectionMedia = ({ scrollDown }) => {
             rowClass='row '
             image='pro1.svg'
             btnTitle="Je m'inscris gratuitement"
-            redirectUrl='/SignUp?plan=plan-marhaba'
+            redirectUrl='/signup?plan=plan-marhaba'
             title="Vous avez besoin d'être <b>accessible via le web?</b>"
           >
             <FeatureItem
@@ -31,7 +31,7 @@ const SectionMedia = ({ scrollDown }) => {
             rowClass='row agency_featured_item_two flex-row-reverse'
             image='pro2.svg'
             btnTitle="J'adhère"
-            redirectUrl='/SignUp?plan=plan-oustad'
+            redirectUrl='/signup?plan=plan-oustad'
             title='Devenez un <b>cabinet augmenté</b>, en adhérent à notre programme “ <b>le modèle juridique 3.0</b> ”'
             description={`<span class="pink_underline">Boostez</span> vos performances grâce :`}
           >
@@ -51,7 +51,7 @@ const SectionMedia = ({ scrollDown }) => {
           <FeaturesGroup
             rowClass='row'
             image='pro3.svg'
-            redirectUrl='/SignUp?plan=plan-suits'
+            redirectUrl='/signup?plan=plan-suits'
             btnTitle='Devenez partenaire SUITS'
             title='Vous êtes déjà un <b>cabinet augmenté</b>?'
           >

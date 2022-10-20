@@ -1,28 +1,27 @@
 /* eslint-disable no-restricted-globals */
 import CookieConsent from 'react-cookie-consent'
-import { Routes, Route } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import { Route, Routes } from 'react-router-dom'
 
-/*------ Pages-----*/
-import Service from './Pages/Service/Service'
-import DirectoryPage from './Pages/DirectoryPage'
-import BlogView from './Pages/Blog/BlogView'
-import ServiceOffer from './Pages/ServiceOffer/ServiceOffer'
-import Home from './Pages/Home'
-import Plans from './Pages/Plans/Plans'
-import Faq from './Pages/FAQ/Faq'
+import NotFound from './Pages/404'
 import DirectoryView from './Pages/AccountPage'
+import Forgot from './Pages/Auth/Forgot'
 import Login from './Pages/Auth/Login'
+import Logout from './Pages/Auth/Logout'
+import ResetPassword from './Pages/Auth/ResetPassword'
 import SignUp from './Pages/Auth/SignUp'
 import Blog from './Pages/Blog/Blog'
-import Terms from './Pages/Terms/Terms'
-import Conditions from './Pages/Terms/Conditions'
-import NotFound from './Pages/404'
-import ResetPassword from './Pages/Auth/ResetPassword'
-import Logout from './Pages/Auth/Logout'
-import Forgot from './Pages/Auth/Forgot'
-import Webinar from './Pages/Webinar'
+import BlogView from './Pages/Blog/BlogView'
+import DirectoryPage from './Pages/DirectoryPage'
 import DisabledModal from './Pages/DisabledModal'
+import Faq from './Pages/FAQ/Faq'
+import Home from './Pages/Home'
+import Plans from './Pages/Plans/Plans'
+import Service from './Pages/Service/Service'
+import ServiceOffer from './Pages/ServiceOffer/ServiceOffer'
+import Conditions from './Pages/Terms/Conditions'
+import Terms from './Pages/Terms/Terms'
+import Webinar from './Pages/Webinar'
 // import PromoWidget from './widgets/PromoWidget'
 
 const App = () => {
@@ -57,29 +56,29 @@ const App = () => {
       </Helmet>
       <Routes>
         <Route exact={true} path='/' element={<Home />} />
-        <Route path='/Annuaire' element={<DirectoryPage />} />
-        <Route path='/Guides/:id' element={<BlogView />} />
-        <Route path='/Guides' element={<Blog />} />
-        <Route path='/Blog/:id' element={<BlogView />} />
-        <Route path='/Blog' element={<Blog />} />
-        <Route path='/ServiceOffer' element={<ServiceOffer />} />
-        <Route path='/Webinar' element={<Webinar />} />
+        <Route path='/annuaire' element={<DirectoryPage />} />
+        <Route path='/guides/:id' element={<BlogView />} />
+        <Route path='/guides' element={<Blog />} />
+        <Route path='/blog/:id' element={<BlogView />} />
+        <Route path='/blog' element={<Blog />} />
+        <Route path='/offre-de-service' element={<ServiceOffer />} />
+        <Route path='/webinar' element={<Webinar />} />
 
-        <Route path='/Plans' element={<Plans />} />
-        <Route path='/Faq' element={<Faq />} />
+        <Route path='/plans' element={<Plans />} />
+        <Route path='/faq' element={<Faq />} />
         <Route path='/Account/:id' element={<DirectoryView />} />
-        <Route path='/Logout' element={<Logout />} />
-        <Route path='/Login' element={<Login />} />
-        <Route path='/SignUp' element={<SignUp />} />
-        <Route path='/Forgot' element={<Forgot />} />
+        <Route path='/logout' element={<Logout />} />
+        <Route path='/login' element={<Login />} />
+        <Route path='/signup' element={<SignUp />} />
+        <Route path='/forgot' element={<Forgot />} />
         <Route path='/reset-password/:resetToken' element={<ResetPassword />} />
 
-        <Route path='/Terms' element={<Terms />} />
-        <Route path='/Conditions' element={<Conditions />} />
-        <Route path='/Service' element={<Service />} />
+        <Route path='/termes' element={<Terms />} />
+        <Route path='/conditions' element={<Conditions />} />
+        <Route path='/service' element={<Service />} />
         <Route path='/DisabledModal' element={<DisabledModal />} />
 
-        <Route element={<NotFound />} />
+        <Route path='*' element={<NotFound />} />
       </Routes>
       <CookieConsent
         location='bottom'

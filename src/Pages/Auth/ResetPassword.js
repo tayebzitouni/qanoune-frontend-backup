@@ -22,7 +22,7 @@ const ResetPassword = ({
   }
   const onCloseModal = () => {
     setOpen(false)
-    navigate('/Login')
+    navigate('/login')
   }
 
   return (

@@ -34,7 +34,7 @@ const BlogItem = (props) => {
           ''
         )}
 
-        <Link to={`/Guides/${id}`}>
+        <Link to={`/guides/${id}`}>
           {image ? (
             <img src={image} alt={title} />
           ) : (
@@ -43,10 +43,10 @@ const BlogItem = (props) => {
         </Link>
         <div className='h_blog_admin'>
           <div className='content'>
-            <Link to={`/Guides/${id}`} className='admin_name'>
+            <Link to={`/guides/${id}`} className='admin_name'>
               {/* {authorName || 'By Qanoune'} */}
             </Link>
-            <Link to={`/Guides/${id}`} className='post_time2'>
+            <Link to={`/guides/${id}`} className='post_time2'>
               <FaClock />
               &nbsp;
               {articleDate}
@@ -54,18 +54,18 @@ const BlogItem = (props) => {
           </div>
         </div>
         <div className='h_blog_content'>
-          <Link to={`/Guides/${id}`}>
+          <Link to={`/guides/${id}`}>
             <h3>{title}</h3>
           </Link>
           <p>{description}</p>
           <div className='devider'></div>
           <div className='post-info-bottom'>
-            <Link to={`/Guides/${id}`} className='post-info-comments'>
+            <Link to={`/guides/${id}`} className='post-info-comments'>
               <FaCommentAlt />
               &nbsp;
               <span>{comments}</span>
             </Link>
-            <Link to={`/Guides/${id}`} className='learn_btn_two'>
+            <Link to={`/guides/${id}`} className='learn_btn_two'>
               Voir Détail&nbsp;
               <FaArrowRight />
             </Link>

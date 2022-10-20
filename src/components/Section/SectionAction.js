@@ -27,7 +27,7 @@ class SectionAction extends Component {
               </div>
             </div>
             <div className='col-md-4 text-right'>
-              <Link to='/Signup' className='hosting_btn btn_hover'>
+              <Link to='/signup' className='hosting_btn btn_hover'>
                 Rejoindre
               </Link>
             </div>

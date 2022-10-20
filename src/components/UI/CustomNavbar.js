@@ -42,12 +42,12 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
             >
               <ul className={`navbar-nav menu ml-auto ${nClass}`}>
                 <li className='nav-item'>
-                  <NavLink to='/Annuaire' title='Annuaire' className='nav-link'>
+                  <NavLink to='/annuaire' title='Annuaire' className='nav-link'>
                     Annuaire
                   </NavLink>
                 </li>
                 <li className='nav-item'>
-                  <NavLink to='/Service' title='Services' className='nav-link'>
+                  <NavLink to='/service' title='Services' className='nav-link'>
                     E-services
                   </NavLink>
                 </li>
@@ -59,12 +59,12 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
                   className='nav-item dropdown submenu'
                 >
                   <li className='nav-item'>
-                    <NavLink to='/Guides' className='nav-link'>
+                    <NavLink to='/guides' className='nav-link'>
                       Guides juridiques
                     </NavLink>
                   </li>
                   <li className='nav-item'>
-                    <NavLink to='/Webinar' className='nav-link'>
+                    <NavLink to='/webinar' className='nav-link'>
                       Webinaires
                     </NavLink>
                   </li>
@@ -74,18 +74,18 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
                   <NavLink
                     title='Réservation'
                     className='nav-link'
-                    to='/ServiceOffer'
+                    to='/offre-de-service'
                   >
                     Réservation
                   </NavLink>
                 </li>
                 <li className='nav-item'>
-                  <NavLink title='FAQ' className='nav-link' to='/FAQ'>
+                  <NavLink title='FAQ' className='nav-link' to='/faq'>
                     FAQ
                   </NavLink>
                 </li>
               </ul>
-              <a className={`btn_get btn_hover ${hbtnClass}`} href='/Login'>
+              <a className={`btn_get btn_hover ${hbtnClass}`} href='/login'>
                 Vous êtes un <b>professionnel ?</b>
               </a>
             </Navbar.Collapse>

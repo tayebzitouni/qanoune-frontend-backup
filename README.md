@@ -3,10 +3,25 @@
 - React
 - Node 16.x
 
+### Outils
+
+Installer [pre-commit](https://pre-commit.com/#install)
+Installer [commitizen](https://commitizen-tools.github.io/commitizen/)
+
 ### Installation
 
+Cloner le repositoire
+
 ```shell
-npm install
+git clone git@github.com:Qanoune-platefome/frontend.git
+cd frontend
+```
+
+Installer les dépendances
+
+```shell
+pre-commit install
+yarn install
 ```
 
 ### Demarrer le site en dev

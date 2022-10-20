@@ -4,12 +4,12 @@ import ContactsWidget from './ContactsWidget'
 const About = [
   {
     id: 3,
-    url: '/Guides',
+    url: '/guides',
     text: 'Guides juridiques',
   },
   {
     id: 4,
-    url: '/Terms',
+    url: '/termes',
     text: 'Charte Cabinet',
   },
   {
@@ -19,7 +19,7 @@ const About = [
   },
   {
     id: 5,
-    url: '/Conditions',
+    url: '/conditions',
     text: 'CGU/CGC',
   },
 ]
@@ -27,17 +27,17 @@ const About = [
 const Services = [
   {
     id: 2,
-    url: '/Service',
+    url: '/service',
     text: 'E-consult',
   },
   {
     id: 3,
-    url: '/Service',
+    url: '/service',
     text: 'E-orientation',
   },
   {
     id: 4,
-    url: '/Service',
+    url: '/service',
     text: 'Abonnements',
   },
 ]

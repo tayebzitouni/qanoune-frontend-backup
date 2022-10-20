@@ -13,7 +13,7 @@ const BlogTagCloud = ({ tags, fetchTags }) => {
       </div>
       <div className='post-tags'>
         {tags.map((tag, index) => (
-          <Link to='/Guides' key={index}>
+          <Link to='/guides' key={index}>
             {tag.displayName}
           </Link>
         ))}

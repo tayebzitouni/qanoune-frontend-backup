@@ -14,7 +14,7 @@ const HomeBannerWidget = () => {
   const navigate = useNavigate()
 
   const onFiltersSet = () => {
-    navigate('/Annuaire')
+    navigate('/annuaire')
   }
   return (
     <section className='hosting_banner_area'>

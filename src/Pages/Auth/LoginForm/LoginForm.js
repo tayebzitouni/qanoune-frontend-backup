@@ -127,7 +127,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
                         </div>
                         <div className='col-md-6 col-sm-6 text-right'>
                           <div className='forgotten-password'>
-                            <Link to='/Forgot'>Mot de passe oublié ?</Link>
+                            <Link to='/forgot'>Mot de passe oublié ?</Link>
                           </div>
                         </div>
                       </div>
@@ -140,7 +140,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
                       <div className='text-center mt-5 d-flex justify-content-center'>
                         <p>Vous n'avez pas encore de compte {`? `} </p>
                         {` `}
-                        <Link to='/Signup' className='ml-2'>
+                        <Link to='/signup' className='ml-2'>
                           {' '}
                           S'inscrire{' '}
                         </Link>

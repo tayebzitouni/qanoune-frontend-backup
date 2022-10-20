@@ -11,7 +11,7 @@ const PromoWidget = () => {
     <aside className='promo-bar'>
       Démarrez dès aujourd'hui avec notre remise bienvenue de 50% sur l'offre
       d'adhésion{' '}
-      <a href='/SignUp?plan=plan-oustad'>
+      <a href='/signup?plan=plan-oustad'>
         <b>OUSTAD</b>
       </a>
       .

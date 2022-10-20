@@ -1,24 +1,23 @@
-import React from 'react'
-import CustomNavbar from '../components/UI/CustomNavbar'
-import Footer from '../components/Footer/Footer'
-import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { FaArrowLeft } from 'react-icons/fa'
+import { Link } from 'react-router-dom'
+import Footer from '../components/Footer/Footer'
+import CustomNavbar from '../components/UI/CustomNavbar'
 
 const NotFound = () => (
   <div className='body_wrapper'>
+    <Helmet>
+      <meta name='prerender-status-code' content='404' />
+    </Helmet>
     <CustomNavbar hbtnClass='new_btn' />
     <section className='error_two_area'>
       <div className='container flex'>
         <div className='error_content_two text-center'>
           <img src='/img/error.png' alt='404 not found' />
-          <h2>Error. We can’t ftind the page you’re looking for.</h2>
-          <p>
-            Sorry for the inconvenience. Go to our homepage or check out our
-            latest collections for Fashion, Chair, Decoration...{' '}
-          </p>
+          <h2>Cette page n'existe pas.</h2>
           <div>
             <Link to='/' className='btn_three'>
-              <FaArrowLeft /> Back to Home Page
+              <FaArrowLeft /> Retour à l'accueil
             </Link>
           </div>
         </div>

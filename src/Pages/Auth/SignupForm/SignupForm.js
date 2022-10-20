@@ -449,7 +449,7 @@ const SignupForm = ({
                       <div className='text-center mt-5 d-flex justify-content-center'>
                         <p>Avez-vous déjà un compte {`? `} </p>
                         {` `}
-                        <Link to='/Login' className='ml-2'>
+                        <Link to='/login' className='ml-2'>
                           {' '}
                           Se connecter{' '}
                         </Link>

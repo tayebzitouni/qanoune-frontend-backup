@@ -52,7 +52,7 @@ const PriceItem = ({ plan, sClass = null }) => {
           })}
           {plan.isPublished ? (
             <Link
-              to='/ServiceOffer?plan=particulier'
+              to='/offre-de-service?plan=particulier'
               className=' btn_three btn_max_width btn_orange'
               style={{ boxSizing: 'border-box' }}
             >
