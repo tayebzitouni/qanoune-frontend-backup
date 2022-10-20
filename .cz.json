@@ -3,6 +3,7 @@
     "name": "cz_conventional_commits",
     "version": "0.3.2",
     "tag_format": "v$version",
-    "version_files": ["package.json:version"]
+    "version_files": ["package.json:version"],
+    "update_changelog_on_bump": true
   }
 }

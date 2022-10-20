@@ -57,7 +57,7 @@ const PriceData = {
     {
       id: 1,
       price: 10,
-      title: 'Plan Marhaba',
+      title: 'Accès Tous',
       services: [
         'Carte web professionnelle ',
         'Affichage annuaire professionnel',
@@ -70,7 +70,7 @@ const PriceData = {
     {
       id: 2,
       price: 20,
-      title: 'Plan Oustad',
+      title: 'Accès Plus',
       services: [
         `Carte web professionnelle `,
         `Affichage annuaire professionnel`,
@@ -86,7 +86,7 @@ const PriceData = {
     {
       id: 3,
       price: 30,
-      title: 'Plan Suits',
+      title: 'Accès Suits',
       services: [
         `Du sur mesure !`,
         `Offre soumise à conditions  `,
