@@ -36,7 +36,7 @@ const AccountItem = ({ account }) => {
       </div>
 
       <div className='f_300 account_item_content'>
-        <Link to={`Account/${id}`}>
+        <Link to={`/Account/${id}`}>
           <h5 className='f_p t_color3'>
             {fullName}
             <span className='profession'>{profession}</span>
