@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 const AdminView = ({ account }) => {
   if (account.profession) {
@@ -54,7 +54,7 @@ const IsProfessional = ({
 }) => {
   return (
     <div className='media post_author mt_60'>
-      <Link to={`/Account/${id}`}>
+      <Link href={`/Account/${id}`}>
         <img
           className='rounded-circle'
           src={'/img/portrait-placeholder.jpg'}

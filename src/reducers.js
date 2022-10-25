@@ -5,7 +5,7 @@ import { combineReducers } from 'redux'
 import { directoryReducer } from './stores/directory'
 import { blogReducer } from './stores/blog'
 import { authReducer } from './stores/auth'
-import { serviceOfferReducer } from './Pages/ServiceOffer'
+import { serviceOfferReducer } from './Layouts/ServiceOffer'
 
 export default function createReducer() {
   const rootReducer = combineReducers({

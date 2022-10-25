@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 class SectionPresentation extends Component {
   render() {
@@ -46,8 +46,10 @@ class SectionPresentation extends Component {
                   </div>
                 </div>
                 <div className='text-center'>
-                  <Link to='/offre-de-service' className='btn_three btn_orange'>
-                    Consulter nos e-services
+                  <Link href='/offre-de-service'>
+                    <a className='btn_three btn_orange'>
+                      Consulter nos e-services
+                    </a>
                   </Link>
                 </div>
               </div>

@@ -1,7 +1,7 @@
 import { Fade } from 'react-awesome-reveal'
 import { TextLoop } from 'react-text-loop-next'
 import SearchWidget from 'src/widgets/SearchWidget'
-import { useNavigate } from 'react-router-dom'
+import { useRouter } from 'next/router'
 
 const HomeBannerWidget = () => {
   const classes = {
@@ -11,10 +11,10 @@ const HomeBannerWidget = () => {
     btnWrap: 'inline-btn-div',
   }
 
-  const navigate = useNavigate()
+  const router = useRouter()
 
   const onFiltersSet = () => {
-    navigate('/annuaire')
+    router.push('/annuaire')
   }
   return (
     <section className='hosting_banner_area'>

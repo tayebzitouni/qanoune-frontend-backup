@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 class SectionAction extends Component {
   render() {
@@ -20,15 +20,14 @@ class SectionAction extends Component {
                   <b>chiffre</b> ?
                 </h2>
                 <p>
-                  {' '}
                   <span className='text-orange'>*</span>Demandez l'accès à votre
                   compte dès maintenant. C’est gratuit !{' '}
                 </p>
               </div>
             </div>
             <div className='col-md-4 text-right'>
-              <Link to='/signup' className='hosting_btn btn_hover'>
-                Rejoindre
+              <Link href='/signup'>
+                <a className='hosting_btn btn_hover'>Rejoindre</a>
               </Link>
             </div>
           </div>

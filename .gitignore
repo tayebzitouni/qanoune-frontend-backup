@@ -6,6 +6,7 @@
 .pnp.js
 .module-cache
 .yarn/cache
+.next
 
 # testing
 /coverage

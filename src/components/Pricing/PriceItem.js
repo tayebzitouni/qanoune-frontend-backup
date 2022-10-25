@@ -1,6 +1,5 @@
-import React from 'react'
 import { FaCheck } from 'react-icons/fa'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 const PriceItem = ({ plan, sClass = null }) => {
   let planGroups = plan.planGroups
@@ -51,12 +50,13 @@ const PriceItem = ({ plan, sClass = null }) => {
             )
           })}
           {plan.isPublished ? (
-            <Link
-              to='/offre-de-service?plan=particulier'
-              className=' btn_three btn_max_width btn_orange'
-              style={{ boxSizing: 'border-box' }}
-            >
-              J'y souscris
+            <Link href='/offre-de-service?plan=particulier'>
+              <a
+                className=' btn_three btn_max_width btn_orange'
+                style={{ boxSizing: 'border-box' }}
+              >
+                J'y souscris
+              </a>
             </Link>
           ) : null}
         </div>

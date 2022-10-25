@@ -29,9 +29,9 @@ yarn install
 Créer un fichier `.env` à la racine du projet.
 
 ```
-REACT_APP_API_URL="http://localhost:5000"
-REACT_APP_DASH_URL="http://localhost:4000"
-REACT_APP_STRIPE_PUBLIC_KEY="my_stripe_key"
+NEXT_PUBLIC_API_URL="http://localhost:5000"
+NEXT_PUBLIC_DASH_URL="http://localhost:4000"
+NEXT_PUBLIC_STRIPE_PUBLIC_KEY="my_stripe_key"
 FAST_REFRESH=false
 NODE_ENV=dev
 ```

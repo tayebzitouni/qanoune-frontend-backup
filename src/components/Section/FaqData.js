@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 export const FAQ_DATA = [
   {
@@ -22,7 +22,7 @@ export const FAQ_DATA = [
             et vous oriente dans les procédures à activer pour les protéger. Ne
             sautez plus sans parachute, optez pour le&nbsp;
             <span className='text-orange'>e-consult</span> ?
-            <Link to='/offre-de-service'> Cliquez-ici </Link>
+            <Link href='/offre-de-service'> Cliquez-ici </Link>
           </li>
         </ul>
         <p>
@@ -66,7 +66,8 @@ export const FAQ_DATA = [
         </p>
         <p>
           Pour les autres plans et services, c’est selon la situation et le
-          besoin, <Link to='/signup'> Cliquez-ici </Link> pour en savoir plus !
+          besoin, <Link href='/signup'> Cliquez-ici </Link> pour en savoir plus
+          !
         </p>
       </>
     ),
@@ -95,7 +96,7 @@ export const FAQ_DATA = [
         invitons à consulter nos offres et à vous abonner si vous êtes ,
         particulier , petite et moyenne entreprise, ou Startup et que vous avez
         un besoin récurrent d’accompagnement.&nbsp;
-        <Link to='/service'>Consultez La page</Link>
+        <Link href='/service'>Consultez La page</Link>
       </>
     ),
   },
@@ -108,7 +109,7 @@ export const FAQ_DATA = [
         fonction de votre : situation géographique, de la complexité de
         l’affaire, etc. Affinez votre recherche grâce aux filtres disponibles
         sur la barre de recherche Qanoune,&nbsp;
-        <Link to='/annuaire'>recherchez la page</Link>
+        <Link href='/annuaire'>recherchez la page</Link>
       </>
     ),
   },
@@ -121,7 +122,7 @@ export const FAQ_DATA = [
         : si vous divorcez c’est un avocat ayant une compétence en droit de la
         famille ou statut personnel qu’il vous faudra contacter, si vous ne
         savez pas qui contacter , consulter le service&nbsp;
-        <Link to='/offre-de-service'>E-Orientation.</Link>
+        <Link href='/offre-de-service'>E-Orientation.</Link>
       </>
     ),
   },

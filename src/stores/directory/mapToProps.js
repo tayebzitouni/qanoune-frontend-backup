@@ -19,6 +19,7 @@ export const mapStateToProps = (state, ownProps) => ({
   accounts: state.directory.accounts,
   totalAccounts: state.directory.totalAccounts,
   loading: state.directory.loading,
+  pid: ownProps.pid,
 })
 
 export const mapDispatchToProps = (dispatch, ownProps) => ({

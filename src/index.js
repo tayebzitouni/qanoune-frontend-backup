@@ -26,7 +26,7 @@ import 'popper.js'
 if (process.env.NODE_ENV !== 'dev') {
   const history = createBrowserHistory()
   history.listen((location) => {
-    ReactGA.initialize(process.env.REACT_APP_GA_KEY)
+    ReactGA.initialize(process.env.NEXT_PUBLIC_GA_KEY)
     ReactGA.set({ page: location.pathname }) // Update the user's current page
     ReactGA.pageview(location.pathname) // Record a pageview for the given page
   })

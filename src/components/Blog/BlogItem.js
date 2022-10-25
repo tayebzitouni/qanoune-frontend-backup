@@ -1,6 +1,6 @@
 import React from 'react'
 import { FaArrowRight, FaClock, FaCommentAlt } from 'react-icons/fa'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 const BlogItem = (props) => {
   let {
@@ -34,7 +34,7 @@ const BlogItem = (props) => {
           ''
         )}
 
-        <Link to={`/guides/${id}`}>
+        <Link href={`/guides/${id}`}>
           {image ? (
             <img src={image} alt={title} />
           ) : (
@@ -43,31 +43,38 @@ const BlogItem = (props) => {
         </Link>
         <div className='h_blog_admin'>
           <div className='content'>
-            <Link to={`/guides/${id}`} className='admin_name'>
+            <Link href={`/guides/${id}`}>
+              <a className='admin_name'></a>
               {/* {authorName || 'By Qanoune'} */}
             </Link>
-            <Link to={`/guides/${id}`} className='post_time2'>
-              <FaClock />
-              &nbsp;
-              {articleDate}
+            <Link href={`/guides/${id}`}>
+              <a className='post_time2'>
+                <FaClock />
+                &nbsp;
+                {articleDate}
+              </a>
             </Link>
           </div>
         </div>
         <div className='h_blog_content'>
-          <Link to={`/guides/${id}`}>
+          <Link href={`/guides/${id}`}>
             <h3>{title}</h3>
           </Link>
           <p>{description}</p>
           <div className='devider'></div>
           <div className='post-info-bottom'>
-            <Link to={`/guides/${id}`} className='post-info-comments'>
-              <FaCommentAlt />
-              &nbsp;
-              <span>{comments}</span>
+            <Link href={`/guides/${id}`}>
+              <a className='post-info-comments'>
+                <FaCommentAlt />
+                &nbsp;
+                <span>{comments}</span>
+              </a>
             </Link>
-            <Link to={`/guides/${id}`} className='learn_btn_two'>
-              Voir Détail&nbsp;
-              <FaArrowRight />
+            <Link href={`/guides/${id}`}>
+              <a className='learn_btn_two'>
+                Voir Détail&nbsp;
+                <FaArrowRight />
+              </a>
             </Link>
           </div>
         </div>

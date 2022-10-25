@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import Head from 'next/head'
 import Personal from './Profile/Personal'
 import Address from './Profile/Address'
 import Avatar from './Profile/Avatar'
@@ -12,58 +12,67 @@ const Account = ({
   incrementPhoneClick,
   incrementVisit,
   account,
+  pid,
 }) => {
-  const { id } = useParams()
-
   // TODO : use HELMET
-  document.title = account
-    ? account.lastName + ' ' + account.firstName
+  const title = account
+    ? account.lastName + ' ' + account.firstName + ' | ' + account.profession
     : 'Annuaires Professionnel'
 
   useEffect(() => {
-    incrementVisit(id)
-    getAccount(id)
-  }, [getAccount, incrementVisit, id])
+    incrementVisit(pid)
+    getAccount(pid)
+  }, [getAccount, incrementVisit, pid])
 
   return account ? (
-    <section className='service_details_area sec_pad'>
-      <div className='container'>
-        <div className='row'>
-          <div className='col-lg-4 pr_30'>
-            <Avatar account={account} />
-            {account.description ? (
-              <Description description={account.description} />
-            ) : (
-              ''
-            )}
-          </div>
-          <div className='col-lg-8'>
-            <div className='job_info account_info'>
-              <div className='sec_title'>
-                <Personal
-                  fullName={account.lastName + ' ' + account.firstName}
-                  phone={account.phone}
-                  email={account.email}
-                  accountId={account.id}
-                  incrementPhoneClick={incrementPhoneClick}
-                />
-                <Address
-                  country={account.addresses[0].country}
-                  region={account.addresses[0].city}
-                  city={account.addresses[0].street}
-                  zipcode={account.addresses[0].zipcode}
-                />
-                <Professional
-                  profile={account.profession}
-                  skills={account.skills}
-                  description={account.description}
-                />
+    <>
+      <Head>
+        <title>{title}</title>
+        <meta property='og:description' content='Professionnel' />
+        <meta property='twitter:description' content='Professionnel' />
+        <meta property='twitter:image' content={account.avatar} />
+        <meta property='og:image' content={account.avatar} />
+        <meta property='twitter:card' content='summary_large_image' />
+      </Head>
+      <section className='service_details_area sec_pad'>
+        <div className='container'>
+          <div className='row'>
+            <div className='col-lg-4 pr_30'>
+              <Avatar account={account} />
+              {account.description ? (
+                <Description description={account.description} />
+              ) : (
+                ''
+              )}
+            </div>
+            <div className='col-lg-8'>
+              <div className='job_info account_info'>
+                <div className='sec_title'>
+                  <Personal
+                    fullName={account.lastName + ' ' + account.firstName}
+                    phone={account.phone}
+                    email={account.email}
+                    accountId={account.id}
+                    incrementPhoneClick={incrementPhoneClick}
+                  />
+                  <Address
+                    country={account.addresses[0].country}
+                    region={account.addresses[0].city}
+                    city={account.addresses[0].street}
+                    zipcode={account.addresses[0].zipcode}
+                  />
+                  <Professional
+                    profile={account.profession}
+                    skills={account.skills}
+                    description={account.description}
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   ) : (
     <Preloader />
   )

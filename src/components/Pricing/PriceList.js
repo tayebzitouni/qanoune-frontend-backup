@@ -1,4 +1,3 @@
-import React from 'react'
 import PriceItem from './PriceItem'
 
 const PriceList = ({ clientPlans }) => {

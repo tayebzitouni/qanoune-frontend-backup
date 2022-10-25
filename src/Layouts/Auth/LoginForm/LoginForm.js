@@ -1,0 +1,159 @@
+import React, { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { Formik } from 'formik'
+import validationSchema from './validationSchema'
+import queryString from 'query-string'
+
+const LoginForm = ({ onLogin, loginStatus, token, user }) => {
+  const [errorAlert, setErrorAlert] = useState('')
+
+  let location = useLocation()
+  var parsed = queryString.parse(location.search)
+  const { status } = parsed
+
+  const DASHBOARD_URL = process.env.NEXT_PUBLIC_DASH_URL
+
+  const handleLogin = (loginValues) => {
+    onLogin(loginValues)
+  }
+
+  useEffect(() => {
+    if (status) {
+      setErrorAlert(
+        <span className='alert alert-danger error_form'>
+          Une erreur s'est produite !
+        </span>,
+      )
+    }
+
+    if (token && loginStatus) {
+      const auth = {
+        user: user,
+        token: token,
+        isAuth: true,
+      }
+
+      localStorage.setItem('auth', JSON.stringify(auth))
+      setErrorAlert('')
+      window.location.assign(`${DASHBOARD_URL}/user/login/${auth.token}`)
+    } else if (loginStatus === false) {
+      setErrorAlert(
+        <span className='alert alert-danger error_form'>
+          Votre email ou/et mot de passe n'est pas valide.
+        </span>,
+      )
+    }
+  }, [onLogin, loginStatus, token, user, DASHBOARD_URL, status])
+
+  const loginInitialValue = {
+    password: '',
+    email: '',
+  }
+
+  return (
+    <section className='sign_in_area sec_pad'>
+      <div className='container'>
+        <div className=''>
+          <div className='row'>
+            <div className='sign_info col-lg-7 m-auto'>
+              <div className='login_info'>
+                <h2 className='f_p f_600 f_size_24 t_color3 mb_40'>
+                  Se connecter
+                </h2>
+                <Formik
+                  initialValues={loginInitialValue}
+                  validationSchema={validationSchema}
+                  onSubmit={(values) => {
+                    handleLogin(values)
+                  }}
+                >
+                  {({
+                    values,
+                    errors,
+                    touched,
+                    handleChange,
+                    handleBlur,
+                    handleSubmit,
+                  }) => (
+                    <form
+                      onSubmit={handleSubmit}
+                      className='login-form sign-in-form'
+                    >
+                      <div className='form-group text_box'>
+                        <label className='f_p text_c f_400'>Email</label>
+                        <input
+                          type='text'
+                          placeholder='Email'
+                          name='email'
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          value={values.email}
+                        />
+                        {errors.email && touched.email ? (
+                          <div className='error_msg_input'>{errors.email}</div>
+                        ) : null}
+                      </div>
+                      <div className='form-group text_box'>
+                        <label className='f_p text_c f_400'>Mot de passe</label>
+                        <input
+                          type='password'
+                          placeholder='******'
+                          name='password'
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                          value={values.password}
+                        />
+                        {errors.password && touched.password ? (
+                          <div className='error_msg_input'>
+                            {errors.password}
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className='row'>
+                        <div className='col-md-6 col-sm-6 form-group text_box'>
+                          <div className=' remember'>
+                            <label className='checkbox'>
+                              <input
+                                type='checkbox'
+                                name='acceptTerms'
+                                className='checkmark'
+                              />
+                              <span className='checkmark'></span>
+                              <span className='label_text'>
+                                Rester connecté
+                              </span>
+                            </label>
+                          </div>
+                        </div>
+                        <div className='col-md-6 col-sm-6 text-right'>
+                          <div className='forgotten-password'>
+                            <Link href='/forgot'>Mot de passe oublié ?</Link>
+                          </div>
+                        </div>
+                      </div>
+                      {errorAlert}
+                      <div className='text-right'>
+                        <button type='submit' className='btn_three'>
+                          Se connecter
+                        </button>
+                      </div>
+                      <div className='text-center mt-5 d-flex justify-content-center'>
+                        <p>Vous n'avez pas encore de compte {`? `} </p>
+                        {` `}
+                        <Link href='/signup' className='ml-2'>
+                          {' '}
+                          S'inscrire{' '}
+                        </Link>
+                      </div>
+                    </form>
+                  )}
+                </Formik>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+export default LoginForm

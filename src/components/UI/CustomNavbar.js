@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import Link from 'next/link'
 import Sticky from 'react-stickynode'
 import { Navbar, NavDropdown } from 'react-bootstrap'
+
+import NavLink from '../NavLink'
 
 const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
   // TODO: Make this smoother
@@ -17,9 +19,11 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
           className={`navbar navbar-expand-lg menu_one ${mClass}`}
         >
           <div className={`container ${cClass}`}>
-            <Link className={`navbar-brand ${slogo}`} to='/'>
-              <img src={'/img/logo_qa_white.svg'} alt='qanoune logo' />
-              <img src={'/img/logo_qa.svg'} alt='qanoune logo' />
+            <Link href='/'>
+              <a className={`navbar-brand ${slogo || ''}`}>
+                <img src={'/img/logo_qa_white.svg'} alt='qanoune logo' />
+                <img src={'/img/logo_qa.svg'} alt='qanoune logo' />
+              </a>
             </Link>
 
             <Navbar.Toggle>
@@ -42,12 +46,20 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
             >
               <ul className={`navbar-nav menu ml-auto ${nClass}`}>
                 <li className='nav-item'>
-                  <NavLink to='/annuaire' title='Annuaire' className='nav-link'>
+                  <NavLink
+                    href='/annuaire'
+                    title='Annuaire'
+                    className='nav-link'
+                  >
                     Annuaire
                   </NavLink>
                 </li>
                 <li className='nav-item'>
-                  <NavLink to='/service' title='Services' className='nav-link'>
+                  <NavLink
+                    href='/service'
+                    title='Services'
+                    className='nav-link'
+                  >
                     E-services
                   </NavLink>
                 </li>
@@ -59,12 +71,12 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
                   className='nav-item dropdown submenu'
                 >
                   <li className='nav-item'>
-                    <NavLink to='/guides' className='nav-link'>
+                    <NavLink href='/guides' className='nav-link'>
                       Guides juridiques
                     </NavLink>
                   </li>
                   <li className='nav-item'>
-                    <NavLink to='/webinar' className='nav-link'>
+                    <NavLink href='/webinar' className='nav-link'>
                       Webinaires
                     </NavLink>
                   </li>
@@ -74,13 +86,13 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
                   <NavLink
                     title='Réservation'
                     className='nav-link'
-                    to='/offre-de-service'
+                    href='/offre-de-service'
                   >
                     Réservation
                   </NavLink>
                 </li>
                 <li className='nav-item'>
-                  <NavLink title='FAQ' className='nav-link' to='/faq'>
+                  <NavLink title='FAQ' className='nav-link' href='/faq'>
                     FAQ
                   </NavLink>
                 </li>

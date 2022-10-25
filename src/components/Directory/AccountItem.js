@@ -1,5 +1,5 @@
 import { FaMapMarkerAlt, FaArrowRight } from 'react-icons/fa'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import CountryFlag from '../UI/CountryFlag'
 import SkillList from './SkillList'
 
@@ -26,6 +26,7 @@ const AccountItem = ({ account }) => {
     ? [address.street, address.city].filter((x) => !!x).join(', ')
     : null
 
+  const URL = `/pro/${id}`
   return (
     <div className='f_300 account_item'>
       <div className='account_item_avatar'>
@@ -36,12 +37,14 @@ const AccountItem = ({ account }) => {
       </div>
 
       <div className='f_300 account_item_content'>
-        <Link to={`/Account/${id}`}>
-          <h5 className='f_p t_color3'>
-            {fullName}
-            <span className='profession'>{profession}</span>
-            {country ? <CountryFlag country={country} /> : null}
-          </h5>
+        <Link href={URL}>
+          <a>
+            <h5 className='f_p t_color3'>
+              {fullName}
+              <span className='profession'>{profession}</span>
+              {country ? <CountryFlag country={country} /> : null}
+            </h5>
+          </a>
         </Link>
         <p className='desc'>{description || null}</p>
         <p>
@@ -53,8 +56,10 @@ const AccountItem = ({ account }) => {
         </p>
         <div className='account_item_footer'>
           <SkillList skills={skills} />
-          <Link to={`/Account/${id}`} className='learn_btn_two'>
-            Voir Détails &nbsp; <FaArrowRight />
+          <Link href={URL}>
+            <a className='learn_btn_two'>
+              Voir Détails &nbsp; <FaArrowRight />
+            </a>
           </Link>
         </div>
       </div>

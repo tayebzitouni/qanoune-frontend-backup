@@ -1,33 +1,33 @@
 /* eslint-disable no-restricted-globals */
 import CookieConsent from 'react-cookie-consent'
-import { Helmet } from 'react-helmet-async'
+import Head from 'next/head'
 import { Route, Routes } from 'react-router-dom'
 
-import NotFound from './Pages/404'
-import DirectoryView from './Pages/AccountPage'
-import Forgot from './Pages/Auth/Forgot'
-import Login from './Pages/Auth/Login'
-import Logout from './Pages/Auth/Logout'
-import ResetPassword from './Pages/Auth/ResetPassword'
-import SignUp from './Pages/Auth/SignUp'
-import Blog from './Pages/Blog/Blog'
-import BlogView from './Pages/Blog/BlogView'
-import DirectoryPage from './Pages/DirectoryPage'
-import DisabledModal from './Pages/DisabledModal'
-import Faq from './Pages/FAQ/Faq'
-import Home from './Pages/Home'
-import Plans from './Pages/Plans/Plans'
-import Service from './Pages/Service/Service'
-import ServiceOffer from './Pages/ServiceOffer/ServiceOffer'
-import Conditions from './Pages/Terms/Conditions'
-import Terms from './Pages/Terms/Terms'
-import Webinar from './Pages/Webinar'
+import NotFound from './Layouts/404'
+import DirectoryView from './Layouts/AccountPage'
+import Forgot from './Layouts/Auth/Forgot'
+import Login from './Layouts/Auth/Login'
+import Logout from './Layouts/Auth/Logout'
+import ResetPassword from './Layouts/Auth/ResetPassword'
+import SignUp from './Layouts/Auth/SignUp'
+import Blog from './Layouts/Blog/Blog'
+import BlogView from './Layouts/Blog/BlogView'
+import DirectoryPage from './Layouts/DirectoryPage'
+import DisabledModal from './Layouts/DisabledModal'
+import Faq from './Layouts/FAQ/Faq'
+import Home from './Layouts/Home'
+import Plans from './Layouts/Plans/Plans'
+import Service from './Layouts/Service/Service'
+import ServiceOffer from './Layouts/ServiceOffer/ServiceOffer'
+import Conditions from './Layouts/Terms/Conditions'
+import Terms from './Layouts/Terms/Terms'
+import Webinar from './Layouts/Webinar'
 // import PromoWidget from './widgets/PromoWidget'
 
 const App = () => {
   return (
     <>
-      <Helmet>
+      <Head>
         <meta property='og:locale' content='fr_FR' />
         <meta property='og:type' content='website' />
         <meta property='twitter:url' content={window.location.href} />
@@ -53,32 +53,15 @@ const App = () => {
           content={`${location.protocol}://${location.hostname}/img/logo_preview_h3eywm.png`}
         />
         <meta property='twitter:card' content='summary_large_image' />
-      </Helmet>
+      </Head>
       <Routes>
-        <Route exact={true} path='/' element={<Home />} />
-        <Route path='/annuaire' element={<DirectoryPage />} />
-        <Route path='/guides/:id' element={<BlogView />} />
-        <Route path='/guides' element={<Blog />} />
-        <Route path='/blog/:id' element={<BlogView />} />
-        <Route path='/blog' element={<Blog />} />
-        <Route path='/offre-de-service' element={<ServiceOffer />} />
-        <Route path='/webinar' element={<Webinar />} />
-
-        <Route path='/plans' element={<Plans />} />
-        <Route path='/faq' element={<Faq />} />
-        <Route path='/Account/:id' element={<DirectoryView />} />
         <Route path='/logout' element={<Logout />} />
         <Route path='/login' element={<Login />} />
         <Route path='/signup' element={<SignUp />} />
         <Route path='/forgot' element={<Forgot />} />
         <Route path='/reset-password/:resetToken' element={<ResetPassword />} />
 
-        <Route path='/termes' element={<Terms />} />
-        <Route path='/conditions' element={<Conditions />} />
-        <Route path='/service' element={<Service />} />
         <Route path='/DisabledModal' element={<DisabledModal />} />
-
-        <Route path='*' element={<NotFound />} />
       </Routes>
       <CookieConsent
         location='bottom'

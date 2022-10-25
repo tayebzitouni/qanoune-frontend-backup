@@ -19,9 +19,7 @@ const ArticleList = ({
 
   useEffect(() => {
     fetchArticles(filters)
-    myRef.current.scrollIntoView()
-    // FOR PRERENDER.IO
-    window.prerenderReady = true
+    // myRef.current.scrollIntoView()
   }, [filters])
 
   return (

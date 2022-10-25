@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 const BlogItem = ({ post }) => {
   const articleDate = new Date(post.publishedAt).toLocaleDateString('fr-FR', {
@@ -19,7 +19,7 @@ const BlogItem = ({ post }) => {
         />
       )}
       <div className='media-body'>
-        <Link to={`/guides/${post.id}`}>
+        <Link href={`/guides/${post.id}`}>
           <h3 className='f_size_16 f_p f_400'>{post.title}</h3>
         </Link>
         <div className='entry_post_info'>

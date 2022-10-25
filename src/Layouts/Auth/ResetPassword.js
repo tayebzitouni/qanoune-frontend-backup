@@ -1,0 +1,57 @@
+import React from 'react'
+import { connect } from 'react-redux'
+import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
+import { useParams, useNavigate } from 'react-router-dom'
+import CustomNavbar from 'src/components/UI/CustomNavbar'
+import Footer from 'src/components/Footer/Footer'
+import ResetForm from './ResetPassword/ResetForm'
+import CustomModal from 'src/components/UI/CustomModal'
+
+const ResetPassword = ({
+  onResetPassword,
+  resetPasswordStatus,
+  loading,
+  user,
+}) => {
+  const { resetToken } = useParams()
+  const [open, setOpen] = React.useState(false)
+  const router = useRouter()
+
+  const onOpenModal = () => {
+    setOpen(true)
+  }
+  const onCloseModal = () => {
+    setOpen(false)
+    router.push('/login')
+  }
+
+  return (
+    <div className='body_wrapper blue_background'>
+      <CustomNavbar
+        slogo='sticky_logo'
+        mClass='menu_four'
+        nClass='w_menu ml-auto mr-auto'
+      />
+      <ResetForm
+        onResetPassword={onResetPassword}
+        resetPasswordStatus={resetPasswordStatus}
+        onOpenModal={onOpenModal}
+        loading={loading}
+        resetToken={resetToken}
+        user={user}
+      />
+      <CustomModal
+        status='success'
+        title='Mot de passe mis à jour'
+        subtitle={``}
+        content={` Votre mot de passe a bien été enregistrée. 
+        Veuillez vous authentifiez avec vos identifiant.`}
+        open={open}
+        onClose={onCloseModal}
+      />
+      <Footer />
+    </div>
+  )
+}
+
+export default connect(mapStateToProps, mapDispatchToProps)(ResetPassword)

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Fade } from 'react-awesome-reveal'
 import { FaArrowRight } from 'react-icons/fa'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 const FeaturesGroup = ({
   rowClass,
   image,
@@ -17,8 +17,10 @@ const FeaturesGroup = ({
       {btnTitle} <FaArrowRight />
     </a>
   ) : (
-    <Link to={redirectUrl} className='mt_30 btn_blue btn_three'>
-      {btnTitle} <FaArrowRight />
+    <Link href={redirectUrl}>
+      <a className='mt_30 btn_blue btn_three'>
+        {btnTitle} <FaArrowRight />
+      </a>
     </Link>
   )
   return (

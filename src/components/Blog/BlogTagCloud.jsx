@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 const BlogTagCloud = ({ tags, fetchTags }) => {
   useEffect(() => {
@@ -13,7 +13,7 @@ const BlogTagCloud = ({ tags, fetchTags }) => {
       </div>
       <div className='post-tags'>
         {tags.map((tag, index) => (
-          <Link to='/guides' key={index}>
+          <Link href='/guides' key={index}>
             {tag.displayName}
           </Link>
         ))}

@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const axiosAPI = () => {
-  const baseURL = process.env.REACT_APP_API_URL
+  const baseURL = process.env.NEXT_PUBLIC_API_URL
 
   return axios.create({
     baseURL: `${baseURL}/public/api/v1`,

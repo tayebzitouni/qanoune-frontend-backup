@@ -41,6 +41,7 @@ export function getBlogStart(id) {
   return {
     type: GET_BLOG_START,
     id,
+    blog: null,
   }
 }
 export function getBlogSuccess(blog) {
@@ -52,6 +53,7 @@ export function getBlogSuccess(blog) {
 export function getBlogFailed() {
   return {
     type: GET_BLOG_FAILED,
+    blog: null,
   }
 }
 
