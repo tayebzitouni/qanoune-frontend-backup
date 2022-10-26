@@ -1,6 +1,9 @@
 import React, { useEffect } from 'react'
 import { connect } from 'react-redux'
-import { mapStateToProps, mapDispatchToProps } from '../ServiceOffer/mapToProps'
+import {
+  mapStateToProps,
+  mapDispatchToProps,
+} from 'src/stores/services/mapToProps'
 import CustomNavbar from '../../components/UI/CustomNavbar'
 import Breadcrumb from '../../components/Section/Breadcrumb'
 import Footer from '../../components/Footer/Footer'

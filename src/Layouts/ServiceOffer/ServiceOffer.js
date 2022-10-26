@@ -1,6 +1,9 @@
 import React, { useEffect } from 'react'
 import { connect } from 'react-redux'
-import { mapDispatchToProps, mapStateToProps } from './mapToProps'
+import {
+  mapDispatchToProps,
+  mapStateToProps,
+} from 'src/stores/services/mapToProps'
 import ServiceOfferForm from './ServiceOfferForm/ServiceOfferForm'
 
 import { useRouter } from 'next/router'
