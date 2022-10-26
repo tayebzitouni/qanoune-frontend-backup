@@ -7,7 +7,7 @@ on:
 
 env:
   BUCKET_NAME: cdn.qanoune.com-bucket
-  CLOUDFRONT_ID: EYYO1LB46SLP0
+  CLOUDFRONT_ID: E2OGP429VPSKP8
 
 jobs:
   deploy:
