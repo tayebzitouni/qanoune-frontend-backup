@@ -51,3 +51,35 @@ jobs:
         run: |
           aws s3 sync ./.next/static s3://$BUCKET_NAME/_next/static
           aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_ID --paths "/*"
+
+      - name: Build, tag, and push image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: qanoune-ecr
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          # Pull previous image, we will use it as caching
+          docker pull $ECR_REGISTRY/$ECR_REPOSITORY:latest || true
+          # Build the new image and tag it with both SHA and latest
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest --cache-from $ECR_REGISTRY/$ECR_REPOSITORY:latest  .
+          # Push images to ECR
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY
+          echo "::set-output name=image::$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+      # - name: Fill in the new image ID in the Amazon ECS task definition
+      #   id: task-def
+      #   uses: aws-actions/amazon-ecs-render-task-definition@v1
+      #   with:
+      #     task-definition: .aws/task-definition.json
+      #     container-name: qanouneApiContainer
+      #     image: ${{ steps.build-image.outputs.image }}
+
+      # - name: Deploy new Amazon ECS task definition
+      #   uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+      #   with:
+      #     task-definition: ${{ steps.task-def.outputs.task-definition }}
+      #     service: qanoune-service
+      #     cluster: qanoune-cluster
+      #     wait-for-service-stability: true

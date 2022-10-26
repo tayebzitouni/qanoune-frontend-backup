@@ -137,7 +137,7 @@ const WebinarSinglePage = (props) => {
             </div>
             <div className='right_side'>
               <img
-                src={'/img/avatar/placeholder_femme.png'}
+                src='/img/avatar/placeholder_femme.png'
                 className='avatar'
                 alt='qanoune avatar'
                 width='100'

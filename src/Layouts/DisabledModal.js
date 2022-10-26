@@ -1,4 +1,4 @@
-import React from 'react';
+import React from 'react'
 
 const DisabledModal = () => {
   return (
@@ -62,13 +62,13 @@ const DisabledModal = () => {
               intérrogations, vous pouvez nous contacter sur l'addresse mail
               suivante : contact@qanoune.com
             </p>
-            <a href='https://qanoune.com' className='btn btn_three'>
+            <a href='https://www.qanoune.com' className='btn btn_three'>
               Revenir à la page d'accueil
             </a>
           </div>
         </div>
       </div>
     </div>
-  );
-};
-export default DisabledModal;
+  )
+}
+export default DisabledModal

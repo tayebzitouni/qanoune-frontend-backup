@@ -30,7 +30,7 @@ const IsAdmin = ({ firstName, lastName, description, avatar }) => {
     <div className='media post_author mt_60'>
       <img
         className='rounded-circle'
-        src={'/img/portrait-placeholder.jpg'}
+        src='/img/portrait-placeholder.jpg'
         width='75'
         alt='placeholder'
       />
@@ -57,7 +57,7 @@ const IsProfessional = ({
       <Link href={`/Account/${id}`}>
         <img
           className='rounded-circle'
-          src={'/img/portrait-placeholder.jpg'}
+          src='/img/portrait-placeholder.jpg'
           width='75'
           alt='placeholder'
         />

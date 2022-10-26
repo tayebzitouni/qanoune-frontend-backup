@@ -1,0 +1,11 @@
+version: '3'
+services:
+  qanoune:
+    image: qanoune/frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qanoune-frontend
+    command: 'yarn start'
+    ports:
+      - 3000:3000

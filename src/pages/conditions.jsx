@@ -150,7 +150,7 @@ const Page = () => {
                 <p>
                   <b>– Site Web</b> : désigne le site internet accessible via
                   l’adresse internet suivante :{' '}
-                  <a href='https://qanoune.com'>www.Qanoune.com</a>
+                  <a href='https://www.qanoune.com'>www.Qanoune.com</a>
                 </p>
                 <p>
                   <b>– Professionnels</b> : Avocats, Notaires, Huissiers,
@@ -409,7 +409,7 @@ const Page = () => {
                 <p>
                   - L'utilisateur<b> s’interdit de transmettre ou de vendre</b>,
                   de quelque manière que ce soit, des textes contenus dans le
-                  site <a href='https://qanoune.com'>Qanoune.com</a> et plus
+                  site <a href='https://www.qanoune.com'>Qanoune.com</a> et plus
                   généralement de lui porter atteinte de quelque façon que ce
                   soit. La violation de ces dispositions impératives est
                   passible des sanctions applicables au délit de contrefaçon ou

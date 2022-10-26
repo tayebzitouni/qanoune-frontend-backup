@@ -33,7 +33,7 @@ jobs:
           restore-keys: yarn-
 
       - name: Install deps
-        run: yarn install --immutable
+        run: yarn install --immutable --immutable-cache --check-cache
 
       - name: Build package
         run: yarn build
