@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import { Formik } from 'formik'
-import validationSchema from './validationSchema'
-import queryString from 'query-string'
+import { useRouter } from 'next/router'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { FaArrowLeft, FaSpinner } from 'react-icons/fa'
+import validationSchema from './validationSchema'
 
 const ForgotForm = ({
   onForgotPassword,
@@ -13,9 +13,8 @@ const ForgotForm = ({
 }) => {
   const [errorAlert, setErrorAlert] = useState('')
 
-  let location = useLocation()
-  var parsed = queryString.parse(location.search)
-  const { status } = parsed
+  const router = useRouter()
+  const { status } = router.query
 
   const handleForgot = (loginValues) => {
     onForgotPassword(loginValues)
@@ -54,7 +53,9 @@ const ForgotForm = ({
             <div className='sign_info col-lg-7 m-auto'>
               <div className='login_info'>
                 <Link href='/login'>
-                  <FaArrowLeft /> Retour
+                  <a>
+                    <FaArrowLeft /> Retour
+                  </a>
                 </Link>
                 <h2 className='f_p f_600 f_size_24 t_color3 mb_40 mt-3'>
                   Mot de passe oublié
@@ -111,11 +112,9 @@ const ForgotForm = ({
                         </button>
                       </div>
                       <div className='text-center mt-5 d-flex justify-content-center'>
-                        <p>Vous n'avez pas encore de compte {`? `} </p>
-                        {` `}
-                        <Link href='/signup' className='ml-2'>
-                          {' '}
-                          S'inscrire{' '}
+                        <p>Vous n'avez pas encore de compte? </p>
+                        <Link href='/signup'>
+                          <a className='ml-2'>&nbsp; Inscrivez-vous</a>
                         </Link>
                       </div>
                     </form>

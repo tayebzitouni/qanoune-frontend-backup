@@ -1,19 +1,17 @@
 import React from 'react'
 import { connect } from 'react-redux'
-import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
-import { useParams, useNavigate } from 'react-router-dom'
-import CustomNavbar from 'src/components/UI/CustomNavbar'
-import Footer from 'src/components/Footer/Footer'
-import ResetForm from './ResetPassword/ResetForm'
+import { useRouter } from 'next/router'
 import CustomModal from 'src/components/UI/CustomModal'
+import { mapDispatchToProps, mapStateToProps } from 'src/stores/auth/mapToProps'
+import ResetForm from 'src/Layouts/Auth/ResetPassword/ResetForm'
 
 const ResetPassword = ({
   onResetPassword,
   resetPasswordStatus,
   loading,
   user,
+  resetToken,
 }) => {
-  const { resetToken } = useParams()
   const [open, setOpen] = React.useState(false)
   const router = useRouter()
 
@@ -26,12 +24,7 @@ const ResetPassword = ({
   }
 
   return (
-    <div className='body_wrapper blue_background'>
-      <CustomNavbar
-        slogo='sticky_logo'
-        mClass='menu_four'
-        nClass='w_menu ml-auto mr-auto'
-      />
+    <>
       <ResetForm
         onResetPassword={onResetPassword}
         resetPasswordStatus={resetPasswordStatus}
@@ -49,8 +42,7 @@ const ResetPassword = ({
         open={open}
         onClose={onCloseModal}
       />
-      <Footer />
-    </div>
+    </>
   )
 }
 

@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 import { Formik } from 'formik'
+import Link from 'next/link'
+import { useRouter } from 'next/router'
+import { useEffect, useState } from 'react'
 import validationSchema from './validationSchema'
-import queryString from 'query-string'
 
 const LoginForm = ({ onLogin, loginStatus, token, user }) => {
   const [errorAlert, setErrorAlert] = useState('')
 
-  let location = useLocation()
-  var parsed = queryString.parse(location.search)
-  const { status } = parsed
+  const router = useRouter()
+  const { status } = router.query
 
   const DASHBOARD_URL = process.env.NEXT_PUBLIC_DASH_URL
 
@@ -138,11 +137,9 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
                         </button>
                       </div>
                       <div className='text-center mt-5 d-flex justify-content-center'>
-                        <p>Vous n'avez pas encore de compte {`? `} </p>
-                        {` `}
-                        <Link href='/signup' className='ml-2'>
-                          {' '}
-                          S'inscrire{' '}
+                        <p>Vous n'avez pas encore de compte? </p>
+                        <Link href='/signup'>
+                          <a className='ml-2'>&nbsp; Inscrivez-vous</a>
                         </Link>
                       </div>
                     </form>

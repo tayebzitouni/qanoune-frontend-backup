@@ -1,14 +1,12 @@
-import React from 'react'
-import { connect } from 'react-redux'
 import { useRouter } from 'next/router'
-import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
-import CustomNavbar from 'src/components/UI/CustomNavbar'
-import ForgotForm from 'src/Layouts/Auth/ForgotForm/ForgotForm'
-import Footer from 'src/components/Footer/Footer'
+import { useState } from 'react'
+import { connect } from 'react-redux'
 import CustomModal from 'src/components/UI/CustomModal'
+import ForgotForm from 'src/Layouts/Auth/ForgotForm/ForgotForm'
+import { mapDispatchToProps, mapStateToProps } from 'src/stores/auth/mapToProps'
 
 const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
-  const [open, setOpen] = React.useState(false)
+  const [open, setOpen] = useState(false)
   const router = useRouter()
 
   const onOpenModal = () => {
@@ -20,12 +18,7 @@ const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
   }
 
   return (
-    <div className='body_wrapper blue_background'>
-      <CustomNavbar
-        slogo='sticky_logo'
-        mClass='menu_four'
-        nClass='w_menu ml-auto mr-auto'
-      />
+    <>
       <ForgotForm
         onForgotPassword={onForgotPassword}
         forgotPasswordStatus={forgotPasswordStatus}
@@ -40,8 +33,7 @@ const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
         open={open}
         onClose={onCloseModal}
       />
-      <Footer />
-    </div>
+    </>
   )
 }
 

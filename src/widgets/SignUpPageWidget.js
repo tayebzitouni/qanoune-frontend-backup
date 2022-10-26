@@ -12,6 +12,7 @@ import SignupWidget from 'src/widgets/SignupWidget'
 
 const Signup = ({ toggleSignupSuccessModal, signupSuccessModal }) => {
   const router = useRouter()
+  const { plan } = router.query
   const onCloseModal = () => {
     toggleSignupSuccessModal(false)
     router.push('/')
@@ -26,7 +27,7 @@ const Signup = ({ toggleSignupSuccessModal, signupSuccessModal }) => {
         mClass='menu_four'
         nClass='w_menu ml-auto mr-auto'
       />
-      <SignupWidget />
+      <SignupWidget defaultPlan={plan} />
       <SectionMedia scrollDown={scrollDown} />
       <ProPriceSection
         title="Plans d'adhésion à destination des professionnels du droit et du chiffre"

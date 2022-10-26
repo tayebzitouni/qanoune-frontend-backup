@@ -4,13 +4,12 @@ import { FaCheck } from 'react-icons/fa'
 
 const ProPriceItem = ({ title, subtitle, services, index }) => {
   title = title.split(' ')
-  const widthScreen = window.innerWidth
   return (
     <div className='col-lg-4 col-sm-12 col-sm-12'>
       <ReactCardFlipper
         height='800px'
         width='100%'
-        behavior={widthScreen < 600 ? 'click' : 'hover'}
+        behavior='hover'
         levitate={true}
       >
         <div className='price_item_pro price_item_bg_blue'>

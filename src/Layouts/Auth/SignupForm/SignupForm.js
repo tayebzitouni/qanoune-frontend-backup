@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { Formik } from 'formik'
 import validationSchema from './validationSchema'
 import PhoneInput from 'react-phone-input-2'
-import 'react-phone-input-2/lib/high-res.css'
 import { openPopupWidget, CalendlyEventListener } from 'react-calendly'
 import { FaArrowDown } from 'react-icons/fa'
 import SearchSelect from 'src/components/Directory/SearchSelect'
@@ -387,7 +386,7 @@ const SignupForm = ({
                           {proPlans && proPlans.length
                             ? proPlans.map((plan) => (
                                 <option value={plan.id} key={plan.id}>
-                                  {plan.displayName}{' '}
+                                  {plan.displayName}
                                   {plan.price > 0
                                     ? `- ${plan.price} ${plan.currency} (PROMO)`
                                     : ''}
@@ -412,16 +411,13 @@ const SignupForm = ({
                             />
                             <span className='checkmark'></span>
                             <span className='label_text'>
-                              {' '}
-                              J'accepte les{' '}
-                              <Link to='Conditions'>
-                                {' '}
-                                conditions d'utilisation{' '}
-                              </Link>{' '}
+                              J'accepte les
+                              <Link href='Conditions'>
+                                conditions d'utilisation
+                              </Link>
                               et
-                              <Link to='Terms'>
-                                {' '}
-                                la charte professionnelle{' '}
+                              <Link href='Terms'>
+                                la charte professionnelle
                               </Link>
                             </span>
                             {errors.acceptTerms && touched.acceptTerms ? (
@@ -450,8 +446,7 @@ const SignupForm = ({
                         <p>Avez-vous déjà un compte {`? `} </p>
                         {` `}
                         <Link href='/login' className='ml-2'>
-                          {' '}
-                          Se connecter{' '}
+                          Se connecter
                         </Link>
                       </div>
                     </div>
