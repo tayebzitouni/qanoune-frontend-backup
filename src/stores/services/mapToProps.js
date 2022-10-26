@@ -6,10 +6,10 @@ import {
 
 export const mapStateToProps = (state) => {
   return {
-    clientPlans: state.serviceOffer.plans,
-    client: state.serviceOffer.client,
-    loading: state.serviceOffer.loading,
-    createClientStatus: state.serviceOffer.createClientStatus,
+    clientPlans: state.services.plans,
+    client: state.services.client,
+    loading: state.services.loading,
+    createClientStatus: state.services.createClientStatus,
   }
 }
 

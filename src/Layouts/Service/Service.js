@@ -5,7 +5,7 @@ import CustomNavbar from '../../components/UI/CustomNavbar'
 import Breadcrumb from '../../components/Section/Breadcrumb'
 import Footer from '../../components/Footer/Footer'
 
-import MainServiceSection from 'src/components/Service/MainServices'
+import MainServiceSection from 'src/widgets/ServiceWidget'
 
 const Service = ({ onFetchClientPlans, clientPlans }) => {
   useEffect(() => {

@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import Breadcrumb from 'src/components/Section/Breadcrumb'
-import MainServiceSection from 'src/components/Service/MainServices'
+import MainServiceSection from 'src/widgets/ServiceWidget'
 import Layout from 'src/Layouts/Layout'
 
 const Page = () => {
