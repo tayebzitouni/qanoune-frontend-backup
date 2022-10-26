@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  BUCKET_NAME: www.qanoune.com-bucket
-  CLOUDFRONT_ID: E2R9WD6ZLTJOQJ
+  BUCKET_NAME: cdn.qanoune.com-bucket
+  CLOUDFRONT_ID: EYYO1LB46SLP0
 
 jobs:
   deploy:
@@ -46,8 +46,8 @@ jobs:
       - name: Build package
         run: yarn build
 
-      - name: Deploy to AWS
+      - name: Deploy static assets
         id: deploy
         run: |
-          aws s3 sync ./build/ s3://$BUCKET_NAME
+          aws s3 sync ./.next/static s3://$BUCKET_NAME/_next/static
           aws cloudfront create-invalidation --distribution-id $CLOUDFRONT_ID --paths "/*"
