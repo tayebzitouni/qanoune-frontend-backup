@@ -1,7 +1,10 @@
 FROM node:16-alpine
 RUN apk add --no-cache libc6-compat
 
+RUN mkdir /app
+RUN chown -R node:node /app
 WORKDIR /app
+USER node
 
 RUN yarn set version stable
 
@@ -14,9 +17,6 @@ RUN yarn install --immutable
 COPY . .
 RUN yarn build
 
-RUN chown -R node:node .
-
-USER node
 EXPOSE 3000
 
 CMD ["yarn", "start"]
