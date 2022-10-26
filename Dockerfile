@@ -10,7 +10,6 @@ RUN yarn set version stable
 
 COPY package.json ./
 COPY yarn.lock ./
-COPY .yarn ./
 COPY .yarnrc.yml ./
 RUN yarn install --immutable
 
