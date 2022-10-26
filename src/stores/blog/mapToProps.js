@@ -8,7 +8,7 @@ import {
 } from './actions'
 import { fetchCountriesStart } from '../directory/actions'
 
-export const mapStateToProps = (state, ownProps) => ({
+export const mapStateToProps = (state) => ({
   filters: state.blog.filters,
   articles: state.blog.articles,
   categories: state.blog.categories,
@@ -17,7 +17,6 @@ export const mapStateToProps = (state, ownProps) => ({
   blog: state.blog.blog,
   countries: state.directory.countries,
   loading: state.blog.loading,
-  pid: ownProps.pid,
 })
 
 export const mapDispatchToProps = (dispatch) => ({

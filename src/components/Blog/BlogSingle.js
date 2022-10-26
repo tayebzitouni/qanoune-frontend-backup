@@ -5,20 +5,16 @@ import { FaFacebook, FaLinkedin, FaTwitter } from 'react-icons/fa'
 import AdminView from 'src/components/Blog/AdminView'
 import Comment from 'src/components/Blog/Comment'
 import Breadcrumb from 'src/components/Section/Breadcrumb'
-import CommentForm from '../../Layouts/Blog/CommentForm/CommentForm'
-import Preloader from '../UI/Preloader'
+import Preloader from 'src/components/UI/Preloader'
+import CommentForm from 'src/Layouts/Blog/CommentForm/CommentForm'
 
-const BlogSingle = ({ pid, onGetBlog, blog }) => {
+const BlogSingle = ({ slug, onGetBlog, blog }) => {
   const router = useRouter()
   const URL = `${process.env.NEXT_PUBLIC_HOST}${router.asPath}`
 
   useEffect(() => {
-    onGetBlog(pid)
-  }, [onGetBlog, blog, pid])
-
-  const handleScrollToRef = (el) => {
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }
+    onGetBlog(slug)
+  }, [onGetBlog, slug, blog])
 
   const [articleDate, setArticleDate] = useState({ month: '', day: '' })
   // TODO: Make it a component!!
@@ -64,7 +60,7 @@ const BlogSingle = ({ pid, onGetBlog, blog }) => {
         day,
       })
     }
-  }, [pid, blog])
+  }, [slug, blog])
 
   return (
     <>
@@ -117,6 +113,7 @@ const BlogSingle = ({ pid, onGetBlog, blog }) => {
                     }
                     alt={blog.title}
                   />
+
                   <div className='blog_content'>
                     <div className='post_date'>
                       <h2>

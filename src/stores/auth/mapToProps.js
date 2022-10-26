@@ -12,7 +12,7 @@ import {
   fetchProfessionsStart,
 } from '../directory/actions'
 
-export const mapStateToProps = (state, ownProps) => {
+export const mapStateToProps = (state) => {
   return {
     signupSuccessModal: state.auth.signupSuccessModal,
     resetSuccessModal: state.auth.resetSuccessModal,
@@ -26,7 +26,6 @@ export const mapStateToProps = (state, ownProps) => {
     forgotPasswordStatus: state.auth.forgotPasswordStatus,
     user: state.auth.user,
     token: state.auth.token,
-    resetToken: ownProps.resetToken,
   }
 }
 

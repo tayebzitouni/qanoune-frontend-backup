@@ -6631,7 +6631,6 @@ a .h_head:hover {
 /*========== h_action_area css ========*/
 /*========== h_blog_area css ========*/
 .h_blog_item {
-  background-color: white;
   -webkit-box-shadow: 0px 30px 50px 0px rgba(13, 1, 64, 0.06);
   box-shadow: 0px 30px 50px 0px rgba(13, 1, 64, 0.06);
   -webkit-transition: all 0.2s linear;
@@ -6643,17 +6642,27 @@ a .h_head:hover {
   transition: 0.3s all;
 }
 
+.h_blog_item .blog-cover {
+  border-radius: 15px 15px 0 0;
+  overflow: hidden;
+  background: linear-gradient(
+    5deg,
+    rgba(41, 7, 204, 1) 0%,
+    rgba(46, 37, 110, 1) 50%
+  );
+}
+
 .h_blog_item img {
   width: 100%;
   min-height: 270px;
   max-height: 270px;
   height: auto;
-  border-radius: 15px 15px 0 0;
   object-fit: cover;
   position: relative;
   display: block;
+  opacity: 0.6;
 }
-.h_blog_item:after {
+.h_blog_item .overlay {
   position: absolute;
   content: '';
   min-height: 270px;
@@ -6670,12 +6679,8 @@ a .h_head:hover {
   border-top-left-radius: 15px;
   transition: 0.3s all;
 }
-.h_blog_item:hover::after {
-  background: linear-gradient(
-    5deg,
-    rgba(41, 7, 204, 0.3) 0%,
-    rgba(46, 37, 110, 0) 50%
-  );
+.h_blog_item:hover img {
+  opacity: 1;
 }
 
 .h_blog_item .h_blog_admin {
@@ -6700,7 +6705,7 @@ a .h_head:hover {
   top: 20px;
 
   padding: 0px;
-  z-index: 1;
+  z-index: 3;
 }
 .h_blog_item .blog_flag img {
   width: 25px;

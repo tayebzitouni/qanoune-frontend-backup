@@ -28,16 +28,9 @@ const ArticleList = ({
         {articles
           ? articles.map((blog, index) => (
               <BlogItem
-                id={blog.slug}
                 key={index}
-                slug={blog.slug}
-                image={blog.imageUrl}
-                title={blog.title}
-                description={blog.subtitle}
-                publishedAt={blog.publishedAt}
+                blog={blog}
                 adminName='Admin'
-                comments={`${blog.comments.length} Comments`}
-                country={blog.country}
                 className='col-sm-12 col-md-12 col-lg-6'
               />
             ))
@@ -49,7 +42,7 @@ const ArticleList = ({
         breakLabel={'...'}
         breakClassName={'break-me'}
         pageCount={pageCount}
-        forcePage={filters.page}
+        forcePage={filters.page > pageCount ? 0 : filters.page}
         marginPagesDisplayed={2}
         pageRangeDisplayed={4}
         onPageChange={(e) => handlePageClick(e)}

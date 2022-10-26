@@ -1,13 +1,12 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import Breadcrumb from 'src/components/Section/Breadcrumb'
 import Layout from 'src/Layouts/Layout'
 import BlogArticleWidget from 'src/widgets/BlogArticleWidget'
 
 const Page = () => {
   const router = useRouter()
   const URL = `${process.env.NEXT_PUBLIC_HOST}${router.asPath}`
-  const { pid } = router.query
+  const { slug } = router.query
   return (
     <>
       <Head>
@@ -15,7 +14,7 @@ const Page = () => {
         <meta property='og:url' content={URL} />
       </Head>
       <h1 style={{ display: 'none' }}>Annuaires Professionnel</h1>
-      <BlogArticleWidget pClass='pt-10 mb-0' pid={pid} />
+      <BlogArticleWidget pClass='pt-10 mb-0' slug={slug} />
     </>
   )
 }

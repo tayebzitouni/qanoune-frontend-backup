@@ -8,8 +8,7 @@ import {
   setFilters,
 } from './actions'
 
-export const mapStateToProps = (state, ownProps) => ({
-  classes: ownProps.classes,
+export const mapStateToProps = (state) => ({
   filters: state.directory.filters,
   countries: state.directory.countries,
   cities: state.directory.cities,
@@ -19,7 +18,6 @@ export const mapStateToProps = (state, ownProps) => ({
   accounts: state.directory.accounts,
   totalAccounts: state.directory.totalAccounts,
   loading: state.directory.loading,
-  pid: ownProps.pid,
 })
 
 export const mapDispatchToProps = (dispatch, ownProps) => ({
