@@ -10,10 +10,8 @@ export default function Document() {
         <meta property='og:locale' content='fr_FR' />
         <meta name='language' content='French' />
         <meta name='robots' content='index, follow' />
-        <meta
-          property='twitter:domain'
-          content={process.env.NEXT_PUBLIC_HOST}
-        />
+        <meta property='twitter:domain' content='qanoune.com' />
+        <meta property='og:site_name' content='qanoune.com' />
       </Head>
       <body>
         <Main />
