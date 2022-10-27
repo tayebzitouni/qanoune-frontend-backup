@@ -45,8 +45,12 @@ jobs:
           echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
       - name: Download task definition
+        id: download-task
         run: |
-          aws ecs describe-task-definition --task-definition qanoune-task --query taskDefinition > task-definition.json
+          aws ecs describe-task-definition \
+            --task-definition qanoune-task \
+            --query taskDefinition > task-definition.json
+          echo "revision=$(($(cat task-definition.json | jq .revision) -1))" >> $GITHUB_OUTPUT
 
       - name: Fill in the new image ID in the Amazon ECS task definition
         id: task-def
@@ -62,3 +66,10 @@ jobs:
           task-definition: ${{ steps.task-def.outputs.task-definition }}
           service: qanoune-service
           cluster: qanoune-cluster
+          wait-for-service-stability: true
+
+      - name: De-register (latest-1) revision
+        if: ${{ steps.download-task.outputs.revision > 0 }}
+        run: |
+          aws ecs deregister-task-definition \
+            --task-definition qanoune-task:${{ steps.download-task.outputs.revision }}

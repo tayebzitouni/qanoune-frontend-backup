@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Comment = ({ comment }) => {
   const commentDate = new Date(comment.createdAt).toLocaleDateString('fr-FR', {
     weekday: 'short',
@@ -7,7 +5,7 @@ const Comment = ({ comment }) => {
     month: 'long',
     day: 'numeric',
   })
-  return comment ? (
+  return (
     <ul className='comment-box list-unstyled mb-0'>
       <li className='post_comment'>
         <div className='media post_author mt_60'>
@@ -29,8 +27,6 @@ const Comment = ({ comment }) => {
         </div>
       </li>
     </ul>
-  ) : (
-    'Chargement...'
   )
 }
 export default Comment

@@ -11,18 +11,21 @@ import HomeBannerWidget from 'src/widgets/HomeBannerWidget'
 import HomeBlogWidget from 'src/widgets/HomeBlogWidget'
 
 const Page = () => {
-  const router = useRouter()
-  const URL = `${process.env.NEXT_PUBLIC_HOST}${router.asPath}`
+  const basePath = process.env.NEXT_PUBLIC_HOST
+  const imgPath = `${basePath}/img/logo_preview_h3eywm.png`
   return (
     <>
       <Head>
-        <meta property='og:locale' content='fr_FR' />
         <meta property='og:type' content='website' />
-        <meta property='twitter:url' content={URL} />
-        <meta property='og:url' content={URL} />
         <title>Qanoune.com</title>
         <meta property='og:title' content='Qanoune.com' />
-        <meta property='twitter:title' content='Qanoune.com' />
+        <meta property='og:image' content={imgPath} key='ogImage' />
+        <meta property='twitter:card' content='summary_large_image' />
+        <meta
+          property='og:description'
+          content='Une Legaltech de mise en relation avec les professionnels du droit et du chiffre de la zone Europe-Maghreb. Jamais la recherche d’avocat, d’huissier, notaire, expert-comptable, n’a été plus facile. Consultez des experts dans leurs domaines.'
+          key='ogDescription'
+        />
       </Head>
       <HomeBannerWidget />
       <AdvantagesSection />

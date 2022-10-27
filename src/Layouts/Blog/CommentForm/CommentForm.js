@@ -5,7 +5,7 @@ import ResetForm from 'src/Layouts/Auth/ResetPassword/ResetForm'
 import { mapStateToProps, mapDispatchToProps } from 'src/stores/blog/mapToProps'
 import validationSchema from './validationSchema'
 
-const CommentForm = ({ blogId, onAddComment, loading }) => {
+const CommentForm = ({ blogId, onAddComment }) => {
   const handleAddComment = (data) => {
     onAddComment(data)
   }
