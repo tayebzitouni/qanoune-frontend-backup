@@ -10,6 +10,10 @@ export default function Document() {
         <meta property='og:locale' content='fr_FR' />
         <meta name='language' content='French' />
         <meta name='robots' content='index, follow' />
+        <meta
+          property='twitter:domain'
+          content={process.env.NEXT_PUBLIC_HOST}
+        />
       </Head>
       <body>
         <Main />

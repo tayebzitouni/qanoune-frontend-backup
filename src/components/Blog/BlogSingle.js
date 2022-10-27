@@ -24,6 +24,7 @@ const BlogSingle = ({ blog, url }) => {
     month,
     day,
   }
+  const author = `${blog.user.account.firstName} ${blog.user.account.lastName}`
 
   const rawContent = parse(blog.content)
   const headers = []
@@ -64,9 +65,8 @@ const BlogSingle = ({ blog, url }) => {
                     </h2>
                   </div>
                   <div className='entry_post_info'>
-                    By: <a>Admin</a>
+                    By: <a>{author}</a>
                     <a>{blog.comments.length} Comments</a>
-                    <a>Qanoune</a>
                   </div>
                   <h5 className='f_p f_size_20 f_500 t_color mb-30'>
                     {blog.title}

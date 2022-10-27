@@ -10,8 +10,8 @@ const ContentTable = ({ headers }) => {
             <div className='border_bottom'></div>
           </div>
           <ol>
-            {headers.map((h) => (
-              <li>
+            {headers.map((h, idx) => (
+              <li key={idx}>
                 <Link href={`#${h.id}`}>{h.text}</Link>
               </li>
             ))}

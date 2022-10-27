@@ -16,7 +16,7 @@ const BlogItem = (props) => {
     'fr-FR',
     options,
   )
-  const URL = `/guides/${blog.id}`
+  const URL = `/guides/${blog.slug}`
 
   return (
     <div className={className}>
