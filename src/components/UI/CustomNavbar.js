@@ -1,15 +1,10 @@
-import { useEffect } from 'react'
 import Link from 'next/link'
-import Sticky from 'react-stickynode'
 import { Navbar, NavDropdown } from 'react-bootstrap'
+import Sticky from 'react-stickynode'
 
 import NavLink from '../NavLink'
 
 const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
-  // TODO: Make this smoother
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
   return (
     <Sticky top={0} innerZ={9999} activeClass='navbar_fixed'>
       <header className='header_area'>

@@ -30,10 +30,12 @@ const AccountItem = ({ account }) => {
   return (
     <div className='f_300 account_item'>
       <div className='account_item_avatar'>
-        <img
-          src={avatar || imageUrl || '/img/portrait-placeholder.jpg'}
-          alt={fullName}
-        />
+        <Link href={URL}>
+          <img
+            src={avatar || imageUrl || '/img/portrait-placeholder.jpg'}
+            alt={fullName}
+          />
+        </Link>
       </div>
 
       <div className='f_300 account_item_content'>
@@ -55,7 +57,7 @@ const AccountItem = ({ account }) => {
           {address.zipcode || ''}
         </p>
         <div className='account_item_footer'>
-          <SkillList skills={skills} />
+          <SkillList skills={skills.slice(0, 3)} />
           <Link href={URL}>
             <a className='learn_btn_two'>
               Voir Détails &nbsp; <FaArrowRight />

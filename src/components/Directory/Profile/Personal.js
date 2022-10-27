@@ -8,7 +8,6 @@ const Professional = (props) => {
   const [display, setDisplay] = React.useState(false)
   const handleShowPhone = () => {
     setDisplay(true)
-    phoneRef.current.scrollIntoView()
   }
   return (
     <>

@@ -20,19 +20,9 @@ const HomeBlogSection = ({ fetchArticles, articles }) => {
         <div className='row'>
           {articles.map((article) => (
             <BlogItem
-              id={article.slug}
               key={article.slug}
-              image={article.imageUrl}
-              title={article.title}
-              description={article.subtitle}
-              publishedAt={article.publishedAt}
+              blog={article}
               adminName='Admin'
-              comments={
-                article.comments
-                  ? `${article.comments.length} Comments`
-                  : '0 Comments'
-              }
-              country={article.country}
               className='col-sm-12 col-md-6 col-lg-4'
             />
           ))}

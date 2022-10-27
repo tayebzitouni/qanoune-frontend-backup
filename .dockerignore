@@ -1,6 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
+
 /node_modules
 /.pnp
 .pnp.js
@@ -9,15 +10,17 @@
 .next
 
 # testing
+
 /coverage
 
 # production
+
 /build
 build2/
 
 # misc
+
 .DS_Store
-/.env
 /.env.local
 /.env.development.local
 /.env.test.local
@@ -25,7 +28,7 @@ build2/
 
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
+yarn-error.log\*
 
 .vscode
 
@@ -35,5 +38,5 @@ coverage/
 fixtures/dom/public/react-dom.js
 fixtures/dom/public/react.js
 test/the-files-to-test.generated.js
-*.log*
+_.log_
 data/

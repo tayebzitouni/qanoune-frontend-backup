@@ -6631,6 +6631,7 @@ a .h_head:hover {
 /*========== h_action_area css ========*/
 /*========== h_blog_area css ========*/
 .h_blog_item {
+  background-color: #fff;
   -webkit-box-shadow: 0px 30px 50px 0px rgba(13, 1, 64, 0.06);
   box-shadow: 0px 30px 50px 0px rgba(13, 1, 64, 0.06);
   -webkit-transition: all 0.2s linear;

@@ -19,7 +19,6 @@ const ArticleList = ({
 
   useEffect(() => {
     fetchArticles(filters)
-    // myRef.current.scrollIntoView()
   }, [filters])
 
   return (

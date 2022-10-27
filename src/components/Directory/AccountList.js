@@ -13,8 +13,6 @@ const AccountList = ({
 }) => {
   useEffect(() => {
     fetchAccounts(filters)
-    // FOR PRERENDER.IO
-    window.prerenderReady = true
   }, [fetchAccounts, filters])
   const pageCount = Math.ceil(totalAccounts / filters.pageSize)
 
@@ -28,18 +26,7 @@ const AccountList = ({
         <div className='row p_service_info'>
           {accounts.length
             ? accounts.map((account) => {
-                return (
-                  <AccountItem
-                    avatar={account.avatar || account.imageUrl}
-                    fullName={account.firstName + ' ' + account.lastName}
-                    profession={account.profession}
-                    description={account.description}
-                    address={account.addresses[0]}
-                    skills={account.skills}
-                    key={account.id}
-                    account={account}
-                  />
-                )
+                return <AccountItem key={account.id} account={account} />
               })
             : null}
           {accounts.length ? (
