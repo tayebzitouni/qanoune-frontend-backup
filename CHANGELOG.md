@@ -1,3 +1,32 @@
+## v1.0.0 (2022-11-01)
+
+### Feat
+
+- move to nextjs
+
+### Fix
+
+- improve OG tags
+- use slug instead
+- test opengraph for blog pages
+- correct article item widget
+- fix guide slug
+- fix build failure
+
+### Refactor
+
+- complete move to nextjs
+- fix service page
+- Move to nextjs
+
+## v0.3.4 (2022-10-24)
+
+### Fix
+
+- fix pro URL on name
+
+## 0.3.3 (2022-10-20)
+
 ## v0.3.3 (2022-10-20)
 
 ### Fix
