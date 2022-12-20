@@ -26,7 +26,7 @@ const Professional = (props) => {
           <p>Email</p>
           <h6>{email} </h6>
         </div>
-        <div className='col-md-6 info_item' ref={phoneRef}>
+        {phone && <div className='col-md-6 info_item' ref={phoneRef}>
           <p>Numéro Téléphone</p>
           {display ? (
             <h6>{phone}</h6>
@@ -40,7 +40,7 @@ const Professional = (props) => {
               Afficher le numéro
             </button>
           )}
-        </div>
+        </div>}
       </div>
     </>
   )

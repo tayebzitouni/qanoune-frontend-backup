@@ -5,7 +5,11 @@ export const fetchAccounts = (data) => {
 }
 
 export const getAccount = (id) => {
-  return axiosAPI().get(`/accounts/${id}`)
+  return axiosAPI().get(`/accounts/${id}`, {
+    headers: {
+      token: localStorage.getItem('token'),
+    }
+  })
 }
 
 export const fetchSkills = () => {
