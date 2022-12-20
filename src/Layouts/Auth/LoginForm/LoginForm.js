@@ -35,7 +35,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
       localStorage.setItem('auth', JSON.stringify(auth))
       localStorage.setItem('token', token);
       setErrorAlert('')
-      // window.location.assign(`${DASHBOARD_URL}/user/login/${auth.token}`)
+      window.location.assign(`${DASHBOARD_URL}/user/login/${auth.token}`)
     } else if (loginStatus === false) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
