@@ -1,3 +1,9 @@
+## v1.1.0 (2023-01-14)
+
+### Feat
+
+- **annuaire-phone**: Hides phone number from users not having sufficient access rights
+
 ## v1.0.0 (2022-11-01)
 
 ### Feat
