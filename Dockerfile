@@ -8,6 +8,7 @@ COPY package.json ./
 COPY yarn.lock ./
 COPY .yarn ./
 COPY .yarnrc.yml ./
+RUN rm -rf .yarn/cache 
 RUN chown -R node:node /app
 
 USER node
