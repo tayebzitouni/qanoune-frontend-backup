@@ -5,6 +5,7 @@
     "node": "16.x"
   },
   "dependencies": {
+    "@popperjs/core": "^2.11.6",
     "@react-icons/all-files": "^4.1.0",
     "@stripe/react-stripe-js": "^1.7.0",
     "@stripe/stripe-js": "^1.23.0",
@@ -16,7 +17,6 @@
     "next": "^12.3.1",
     "next-redux-wrapper": "^8.0.0",
     "node-html-parser": "^6.1.1",
-    "popper.js": "^1.16.0",
     "prerender-node": "^3.4.1",
     "prop-types": "^15.8.1",
     "query-string": "^7.1.1",
@@ -50,7 +50,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "commit": "git-cz",
+    "postinstall": "husky install"
   },
   "browserslist": {
     "production": [
@@ -70,12 +72,22 @@
     "@babel/preset-env": "^7.6.3",
     "@babel/preset-react": "^7.6.3",
     "@babel/register": "^7.6.2",
+    "@commitlint/cli": "^17.4.4",
+    "@commitlint/config-conventional": "^17.4.4",
     "babel-plugin-module-resolver": "^4.1.0",
+    "commitizen": "^4.3.0",
+    "cz-conventional-changelog": "^3.3.0",
     "eslint": "^8.26.0",
     "eslint-plugin-import": "^2.25.4",
     "eslint-plugin-react": "^7.29.2",
+    "husky": "^8.0.3",
     "ignore-styles": "^5.0.1",
+    "lint-staged": ">=10",
     "prettier": "^2.5.1"
   },
-  "packageManager": "yarn@3.2.4"
+  "packageManager": "yarn@3.4.1",
+  "lint-staged": {
+    "*.js": "eslint --cache --fix",
+    "*.{js,css,md}": "prettier --write"
+  }
 }

@@ -20,7 +20,6 @@ cd frontend
 Installer les dépendances
 
 ```shell
-pre-commit install
 yarn install
 ```
 
@@ -51,7 +50,7 @@ Pour faciliter l'organisation du code, quelques conventions sont à mettre en
 place et respecter tout au long du code. Elles concernent, la structure et le
 contenu des répertoires, le style de code et le workflow de code.
 
-## Répertoires
+### Répertoires
 
 #### components
 

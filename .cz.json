@@ -1,11 +1,10 @@
 {
+  "path": "cz-conventional-changelog",
   "commitizen": {
     "name": "cz_conventional_commits",
     "version": "1.1.0",
     "tag_format": "v$version",
-    "version_files": [
-      "package.json:version"
-    ],
+    "version_files": ["package.json:version"],
     "update_changelog_on_bump": true
   }
 }
