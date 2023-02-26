@@ -1,5 +1,5 @@
-import { FaArrowRight, FaCheck } from 'react-icons/fa'
 import { IconContext } from 'react-icons'
+import { FaArrowRight, FaCheck } from 'react-icons/fa'
 
 const FeatureItem = ({ iconName, text }) => {
   const getIcon = (key) => {

@@ -1,13 +1,13 @@
 import Head from 'next/head'
-import Layout from 'src/Layouts/Layout'
 
-import SectionAction from 'src/components/Section/SectionAction'
-import AdvantagesSection from 'src/components/Service/AdvantagesSection'
 
-import SectionPresentation from 'src/components/Section/SectionPresentation'
-import Testimonial from 'src/components/Testimonial/Testimonial'
-import HomeBannerWidget from 'src/widgets/HomeBannerWidget'
-import HomeBlogWidget from 'src/widgets/HomeBlogWidget'
+import SectionAction from '@/components/Section/SectionAction'
+import SectionPresentation from '@/components/Section/SectionPresentation'
+import AdvantagesSection from '@/components/Service/AdvantagesSection'
+import Testimonial from '@/components/Testimonial/Testimonial'
+import Layout from '@/Layouts/Layout'
+import HomeBannerWidget from '@/widgets/HomeBannerWidget'
+import HomeBlogWidget from '@/widgets/HomeBlogWidget'
 
 const Page = () => {
   const basePath = process.env.NEXT_PUBLIC_HOST

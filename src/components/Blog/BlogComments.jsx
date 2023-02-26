@@ -1,4 +1,4 @@
-import Comment from 'src/components/Blog/Comment'
+import Comment from '@/components/Blog/Comment'
 const BlogComments = ({ blog }) => {
   const { comments } = blog
   if (comments) {

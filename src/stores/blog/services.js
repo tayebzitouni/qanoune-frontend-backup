@@ -1,4 +1,4 @@
-import { axiosAPI } from 'src/axios'
+import { axiosAPI } from '@/axios'
 
 export const fetchBlogs = (data) => {
   return axiosAPI().post(`/articles/search`, data)

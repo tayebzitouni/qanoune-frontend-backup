@@ -1,7 +1,8 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import Breadcrumb from 'src/components/Section/Breadcrumb'
-import Layout from 'src/Layouts/Layout'
+
+import Breadcrumb from '@/components/Section/Breadcrumb'
+import Layout from '@/Layouts/Layout'
 
 const Page = () => {
   const router = useRouter()
@@ -299,9 +300,9 @@ const Page = () => {
                   aura donné afin de ne plus recevoir de sollicitations.
                 </p>
                 <p>
-                  Cette faculté est offerte à l'Utilisateur à tout moment et lui
-                  sera rappelée dans les messages qu’il recevra de la part de la
-                  Société.
+                  Cette faculté est offerte à l&apos;Utilisateur à tout moment
+                  et lui sera rappelée dans les messages qu’il recevra de la
+                  part de la Société.
                 </p>
                 <p>
                   Les données personnelles de l’Utilisateur sont conservées
@@ -385,9 +386,9 @@ const Page = () => {
                 <p>-En lien avec son objet social ;</p>
                 <p>-En ne causant aucun trouble à l’ordre public ;</p>
                 <p>
-                  - L'utilisateur<b> s’interdit de transmettre ou de vendre</b>,
-                  de quelque manière que ce soit, des textes contenus dans le
-                  site{' '}
+                  - l&apos;utilisateur
+                  <b> s’interdit de transmettre ou de vendre</b>, de quelque
+                  manière que ce soit, des textes contenus dans le site{' '}
                   <a href='http://qanoune.com'>
                     <u>Qanoune.com</u>
                   </a>{' '}
@@ -405,7 +406,7 @@ const Page = () => {
                   <a href='http://qanoune.com'>
                     <u>Qanoune.com</u>
                   </a>{' '}
-                  ne peut le garantir et l'Utilisateur pourrait souffrir
+                  ne peut le garantir et l&apos;Utilisateur pourrait souffrir
                   d’interruptions notamment pour des raisons de maintenance, de
                   mise à jour ou d’accessibilité au site.
                 </p>

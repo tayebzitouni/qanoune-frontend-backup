@@ -1,8 +1,9 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import Layout from 'src/Layouts/Layout'
-import AccountListWidget from 'src/widgets/AccountListWidget'
-import SearchWidget from 'src/widgets/SearchWidget'
+
+import Layout from '@/Layouts/Layout'
+import AccountListWidget from '@/widgets/AccountListWidget'
+import SearchWidget from '@/widgets/SearchWidget'
 
 const Page = () => {
   const router = useRouter()

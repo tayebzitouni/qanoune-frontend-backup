@@ -1,7 +1,8 @@
+import { useRouter } from 'next/router'
 import { Fade } from 'react-awesome-reveal'
 import { TextLoop } from 'react-text-loop-next'
-import SearchWidget from 'src/widgets/SearchWidget'
-import { useRouter } from 'next/router'
+
+import SearchWidget from '@/widgets/SearchWidget'
 
 const HomeBannerWidget = () => {
   const classes = {

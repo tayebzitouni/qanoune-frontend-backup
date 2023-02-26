@@ -1,7 +1,8 @@
 import { connect } from 'react-redux'
+
+import SearchBar from '@/components/Directory/SearchBar'
 import {
   mapStateToProps,
   mapDispatchToProps,
-} from 'src/stores/directory/mapToProps'
-import SearchBar from 'src/components/Directory/SearchBar'
+} from '@/stores/directory/mapToProps'
 export default connect(mapStateToProps, mapDispatchToProps)(SearchBar)

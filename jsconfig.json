@@ -1,18 +1,14 @@
 {
   "compilerOptions": {
-    "target": "es5",
-    "baseUrl": ".",
+    "module": "commonJS",
+    "target": "es6",
+    "jsx": "react",
     "moduleResolution": "node",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ]
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
-  "exclude": [
-    "node_modules"
-  ],
-  "include": [
-    "src"
-  ]
+  "exclude": ["node_modules"]
 }

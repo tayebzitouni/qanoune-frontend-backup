@@ -1,5 +1,5 @@
-import Layout from 'src/Layouts/Layout'
-import ForgotWidget from 'src/widgets/ForgotWidget'
+import Layout from '@/Layouts/Layout'
+import ForgotWidget from '@/widgets/ForgotWidget'
 
 const Page = () => {
   return <ForgotWidget />

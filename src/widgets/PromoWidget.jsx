@@ -9,8 +9,8 @@ const PromoWidget = () => {
 
   return cookies.oustadPromo ? null : (
     <aside className='promo-bar'>
-      Démarrez dès aujourd'hui avec notre remise bienvenue de 50% sur l'offre
-      d'adhésion{' '}
+      Démarrez dès aujourd&apos;hui avec notre remise bienvenue de 50% sur
+      l&apos;offre d&apos;adhésion{' '}
       <a href='/signup?plan=plan-oustad'>
         <b>OUSTAD</b>
       </a>

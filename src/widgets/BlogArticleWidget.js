@@ -1,4 +1,5 @@
 import { connect } from 'react-redux'
-import { mapStateToProps, mapDispatchToProps } from 'src/stores/blog/mapToProps'
-import BlogSingle from 'src/components/Blog/BlogSingle'
+
+import BlogSingle from '@/components/Blog/BlogSingle'
+import { mapStateToProps, mapDispatchToProps } from '@/stores/blog/mapToProps'
 export default connect(mapStateToProps, mapDispatchToProps)(BlogSingle)

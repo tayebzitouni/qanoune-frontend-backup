@@ -1,18 +1,16 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import Layout from 'src/Layouts/Layout'
-
 import { useState } from 'react'
-import { QueryClient, QueryClientProvider, useQuery } from 'react-query'
-import Footer from 'src/components/Footer/Footer'
-import CustomNavbar from 'src/components/UI/CustomNavbar'
-
-import WebinarItem from 'src/Layouts/Webinar/WebinarItem'
-
 import { Fade } from 'react-awesome-reveal'
 import { FaArrowLeft, FaSearch } from 'react-icons/fa'
-import { axiosAPI } from 'src/axios'
-import WebinarSinglePage from 'src/Layouts/Webinar/WebinarSinglePage'
+import { QueryClient, QueryClientProvider, useQuery } from 'react-query'
+
+import { axiosAPI } from '@/axios'
+import Footer from '@/components/Footer/Footer'
+import CustomNavbar from '@/components/UI/CustomNavbar'
+import Layout from '@/Layouts/Layout'
+import WebinarItem from '@/Layouts/Webinar/WebinarItem'
+import WebinarSinglePage from '@/Layouts/Webinar/WebinarSinglePage'
 
 const queryClient = new QueryClient()
 
@@ -216,7 +214,7 @@ const Posts = ({ setPostId, filter }) => {
                       ))
                     ) : (
                       <div className='col-md-12 text-center mb-50'>
-                        <h1>Aucun Résultat n'a éte trouvé</h1>
+                        <h1>Aucun Résultat n&apos;a éte trouvé</h1>
                       </div>
                     )}
                     <div>{isFetching ? 'Background Updating...' : ' '}</div>

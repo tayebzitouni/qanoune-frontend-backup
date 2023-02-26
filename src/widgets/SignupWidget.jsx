@@ -1,4 +1,5 @@
 import { connect } from 'react-redux'
-import { mapStateToProps, mapDispatchToProps } from 'src/stores/auth/mapToProps'
-import SignupForm from 'src/Layouts/Auth/SignupForm/SignupForm'
+
+import SignupForm from '@/Layouts/Auth/SignupForm/SignupForm'
+import { mapStateToProps, mapDispatchToProps } from '@/stores/auth/mapToProps'
 export default connect(mapStateToProps, mapDispatchToProps)(SignupForm)

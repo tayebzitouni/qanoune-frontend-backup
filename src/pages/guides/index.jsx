@@ -1,10 +1,10 @@
 import Head from 'next/head'
-import Layout from 'src/Layouts/Layout'
-
 import { useRouter } from 'next/router'
-import Breadcrumb from 'src/components/Section/Breadcrumb'
-import ArticleListWidget from 'src/widgets/ArticleListWidget'
-import BlogSideBarWidget from 'src/widgets/BlogSideBarWidget'
+
+import Breadcrumb from '@/components/Section/Breadcrumb'
+import Layout from '@/Layouts/Layout'
+import ArticleListWidget from '@/widgets/ArticleListWidget'
+import BlogSideBarWidget from '@/widgets/BlogSideBarWidget'
 
 const Page = () => {
   const router = useRouter()
@@ -27,8 +27,9 @@ const Page = () => {
           <div className='row'>
             <div className='col-12'>
               <h5 className='blog_subtitle text-center'>
-                Parce que <b>« La loi ne protège pas ceux qui l'ignorent »</b>{' '}
-                et que <b>« nul n’est censé ignorer la loi »</b>
+                Parce que{' '}
+                <b>« La loi ne protège pas ceux qui l&apos;ignorent »</b> et que{' '}
+                <b>« nul n’est censé ignorer la loi »</b>
               </h5>
               <div className='mtb-50'>
                 <p className='f_400 f_size_18 mb-0 text-left'>

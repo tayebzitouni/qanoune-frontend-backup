@@ -1,12 +1,12 @@
+import Popper from '@popperjs/core'
 import { useEffect } from 'react'
+import { SSRProvider } from 'react-bootstrap'
 import { CookiesProvider } from 'react-cookie'
+import CookieConsent from 'react-cookie-consent'
 import ReactGA from 'react-ga'
 import { Provider } from 'react-redux'
-import { SSRProvider } from 'react-bootstrap'
-import CookieConsent from 'react-cookie-consent'
 
 import { wrapper } from '../store'
-import Popper from '@popperjs/core'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'react-phone-input-2/lib/high-res.css'

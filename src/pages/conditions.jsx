@@ -1,7 +1,8 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import Breadcrumb from 'src/components/Section/Breadcrumb'
-import Layout from 'src/Layouts/Layout'
+
+import Breadcrumb from '@/components/Section/Breadcrumb'
+import Layout from '@/Layouts/Layout'
 
 const Page = () => {
   const router = useRouter()
@@ -23,7 +24,7 @@ const Page = () => {
             <div className='col-md-10 col-md-offset-1 col-sm-12 col-xs-12'>
               <div className='heading'>
                 <h2>
-                  Conditions Générales <span>d'Utilisation</span>{' '}
+                  Conditions Générales <span>d&apos;Utilisation</span>{' '}
                 </h2>
               </div>
 
@@ -316,9 +317,9 @@ const Page = () => {
                   qu’il aura donné afin de ne plus recevoir de sollicitations.
                 </p>
                 <p>
-                  Cette faculté est offerte à l'Utilisateur à tout moment et lui
-                  sera rappelée dans les messages qu’il recevra de la part de la
-                  Société.
+                  Cette faculté est offerte à l&apos;Utilisateur à tout moment
+                  et lui sera rappelée dans les messages qu’il recevra de la
+                  part de la Société.
                 </p>
                 <p>
                   Les données personnelles de l’Utilisateur sont conservées
@@ -407,9 +408,10 @@ const Page = () => {
                 <p>-En lien avec son objet social ;</p>
                 <p>-En ne causant aucun trouble à l’ordre public ;</p>
                 <p>
-                  - L'utilisateur<b> s’interdit de transmettre ou de vendre</b>,
-                  de quelque manière que ce soit, des textes contenus dans le
-                  site <a href='https://www.qanoune.com'>Qanoune.com</a> et plus
+                  - l&apos;utilisateur
+                  <b> s’interdit de transmettre ou de vendre</b>, de quelque
+                  manière que ce soit, des textes contenus dans le site{' '}
+                  <a href='https://www.qanoune.com'>Qanoune.com</a> et plus
                   généralement de lui porter atteinte de quelque façon que ce
                   soit. La violation de ces dispositions impératives est
                   passible des sanctions applicables au délit de contrefaçon ou
@@ -421,9 +423,9 @@ const Page = () => {
                   -Qanoune.com{' '}
                   <b>s’efforce de maintenir le Site accessible à tout moment</b>{' '}
                   pour ainsi permettre son utilisation. Toutefois Qanoune.com{' '}
-                  <b>ne peut le garantir</b> et l'Utilisateur pourrait souffrir
-                  d’interruptions notamment pour des raisons de maintenance, de
-                  mise à jour ou d’accessibilité au site.
+                  <b>ne peut le garantir</b> et l&apos;Utilisateur pourrait
+                  souffrir d’interruptions notamment pour des raisons de
+                  maintenance, de mise à jour ou d’accessibilité au site.
                 </p>
                 <p>
                   -Qanoune.com ne peut être tenu <b>responsable </b>envers

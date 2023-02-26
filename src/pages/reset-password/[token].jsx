@@ -1,6 +1,7 @@
 import { useRouter } from 'next/router'
-import Layout from 'src/Layouts/Layout'
-import ResetPasswordWidget from 'src/widgets/ResetPasswordWidget'
+
+import Layout from '@/Layouts/Layout'
+import ResetPasswordWidget from '@/widgets/ResetPasswordWidget'
 
 const Page = () => {
   const router = useRouter()

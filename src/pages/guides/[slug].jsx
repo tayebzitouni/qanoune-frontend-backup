@@ -1,7 +1,8 @@
 import Head from 'next/head'
-import Layout from 'src/Layouts/Layout'
-import BlogSingle from 'src/components/Blog/BlogSingle'
-import { getBlog } from 'src/stores/blog/services'
+
+import BlogSingle from '@/components/Blog/BlogSingle'
+import Layout from '@/Layouts/Layout'
+import { getBlog } from '@/stores/blog/services'
 
 const Page = ({ blog, url }) => {
   const subtitle = blog.subtitle.trim() || 'Guides juridiques'

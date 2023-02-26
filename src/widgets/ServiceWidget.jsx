@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { connect } from 'react-redux'
+
+import Features from '@/components/Features/Features'
+import PriceList from '@/components/Pricing/PriceList'
 import {
   mapStateToProps,
   mapDispatchToProps,
-} from 'src/stores/services/mapToProps'
-import Features from 'src/components/Features/Features'
-import PriceList from 'src/components/Pricing/PriceList'
+} from '@/stores/services/mapToProps'
 
 const Service = ({ onFetchClientPlans, clientPlans }) => {
   useEffect(() => {

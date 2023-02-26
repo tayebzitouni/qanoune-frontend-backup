@@ -1,5 +1,5 @@
-import Layout from 'src/Layouts/Layout'
-import LoginWidget from 'src/widgets/LoginWidget'
+import Layout from '@/Layouts/Layout'
+import LoginWidget from '@/widgets/LoginWidget'
 
 const Page = () => {
   return <LoginWidget />

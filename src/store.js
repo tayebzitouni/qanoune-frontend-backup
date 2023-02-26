@@ -2,11 +2,12 @@ import window from 'global'
 import { createWrapper } from 'next-redux-wrapper'
 import { applyMiddleware, compose, createStore } from 'redux'
 import createSagaMiddleware from 'redux-saga'
-import { watchServiceOffer } from './stores/services'
+
 import createReducer from './reducers'
 import { watchAuth } from './stores/auth'
 import { watchBlog } from './stores/blog'
 import { watchAccount } from './stores/directory'
+import { watchServiceOffer } from './stores/services'
 
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose
 const rootReducer = createReducer()

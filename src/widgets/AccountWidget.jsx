@@ -1,7 +1,8 @@
 import { connect } from 'react-redux'
+
+import Account from '@/components/Directory/Account'
 import {
   mapStateToProps,
   mapDispatchToProps,
-} from 'src/stores/directory/mapToProps'
-import Account from 'src/components/Directory/Account'
+} from '@/stores/directory/mapToProps'
 export default connect(mapStateToProps, mapDispatchToProps)(Account)

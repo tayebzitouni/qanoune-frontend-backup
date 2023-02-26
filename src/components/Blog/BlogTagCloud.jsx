@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react'
 import Link from 'next/link'
+import React, { useEffect } from 'react'
 
 const BlogTagCloud = ({ tags, fetchTags }) => {
   useEffect(() => {

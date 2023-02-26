@@ -1,7 +1,7 @@
+import Link from 'next/link'
 import React from 'react'
 import { Fade } from 'react-awesome-reveal'
 import { FaArrowRight } from 'react-icons/fa'
-import Link from 'next/link'
 const FeaturesGroup = ({
   rowClass,
   image,

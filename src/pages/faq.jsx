@@ -1,8 +1,9 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import Breadcrumb from 'src/components/Section/Breadcrumb'
-import FaqSection from 'src/components/Section/FaqSection'
-import Layout from 'src/Layouts/Layout'
+
+import Breadcrumb from '@/components/Section/Breadcrumb'
+import FaqSection from '@/components/Section/FaqSection'
+import Layout from '@/Layouts/Layout'
 
 const Page = () => {
   const router = useRouter()

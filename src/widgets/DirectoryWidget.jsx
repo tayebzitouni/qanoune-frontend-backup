@@ -1,8 +1,9 @@
 import { connect } from 'react-redux'
+
+import Directory from '@/stores/directory'
 import {
   mapStateToProps,
   mapDispatchToProps,
-} from 'src/stores/directory/mapToProps'
-import Directory from 'src/stores/directory'
+} from '@/stores/directory/mapToProps'
 
 export default connect(mapStateToProps, mapDispatchToProps)(Directory)
