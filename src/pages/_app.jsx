@@ -6,6 +6,7 @@ import { SSRProvider } from 'react-bootstrap'
 import CookieConsent from 'react-cookie-consent'
 
 import { wrapper } from '../store'
+import Popper from '@popperjs/core';
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'react-phone-input-2/lib/high-res.css'
@@ -19,13 +20,12 @@ import 'slick-carousel/slick/slick-theme.css'
 import '../assets/animate.css'
 import '../assets/main.css'
 import '../assets/responsive.css'
-import 'popper.js'
 
 const MyApp = ({ Component, ...rest }) => {
   // Use the layout defined at the page level, if available
   const getLayout = Component.getLayout || ((page) => page)
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_GA_KEY && process.env.NODE_ENV !== 'dev') {
+    if (process.env.NEXT_PUBLIC_GA_KEY && process.env.NODE_ENV === 'production') {
       ReactGA.initialize(process.env.NEXT_PUBLIC_GA_KEY)
       ReactGA.pageview(window.location.pathname + window.location.search)
     }

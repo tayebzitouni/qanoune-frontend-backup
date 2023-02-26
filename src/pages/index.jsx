@@ -4,7 +4,6 @@ import Layout from 'src/Layouts/Layout'
 import SectionAction from 'src/components/Section/SectionAction'
 import AdvantagesSection from 'src/components/Service/AdvantagesSection'
 
-import { useRouter } from 'next/router'
 import SectionPresentation from 'src/components/Section/SectionPresentation'
 import Testimonial from 'src/components/Testimonial/Testimonial'
 import HomeBannerWidget from 'src/widgets/HomeBannerWidget'

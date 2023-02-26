@@ -3,20 +3,12 @@
     "es6": true,
     "browser": true
   },
-  "extends": [
-    "eslint:recommended",
-    "react-app"
-  ],
+  "extends": ["eslint:recommended", "next"],
   "settings": {
     "import/resolver": {
       "node": {
-        "paths": [
-          "src"
-        ],
-        "extensions": [
-          ".js",
-          ".jsx"
-        ]
+        "paths": ["src"],
+        "extensions": [".js", ".jsx"]
       }
     }
   },
