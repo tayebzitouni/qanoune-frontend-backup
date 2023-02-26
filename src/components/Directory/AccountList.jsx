@@ -1,0 +1,54 @@
+import React, { useEffect } from 'react'
+import { FaArrowLeft, FaArrowRight } from 'react-icons/fa'
+import ReactPaginate from 'react-paginate'
+
+import AccountItem from './AccountItem'
+
+const AccountList = ({
+  setFilters,
+  fetchAccounts,
+  totalAccounts,
+  filters,
+  accounts,
+  topRef,
+}) => {
+  useEffect(() => {
+    fetchAccounts(filters)
+  }, [fetchAccounts, filters])
+  const pageCount = Math.ceil(totalAccounts / filters.pageSize)
+
+  const handlePageClick = ({ selected }) => {
+    setFilters({ ...filters, page: selected })
+    window.scrollTo(0, 0)
+  }
+  return (
+    <section className='directory_result' ref={topRef}>
+      <div className='container'>
+        <div className='row p_service_info'>
+          {accounts.length
+            ? accounts.map((account) => {
+                return <AccountItem key={account.id} account={account} />
+              })
+            : null}
+          {accounts.length ? (
+            <ReactPaginate
+              previousLabel={<FaArrowLeft />}
+              nextLabel={<FaArrowRight />}
+              breakLabel={'...'}
+              breakClassName={'break-me'}
+              pageCount={pageCount}
+              marginPagesDisplayed={2}
+              forcePage={filters.page}
+              pageRangeDisplayed={4}
+              onPageChange={handlePageClick}
+              containerClassName={'custom_pagination text-center'}
+              activeClassName={'active'}
+            />
+          ) : null}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default AccountList
