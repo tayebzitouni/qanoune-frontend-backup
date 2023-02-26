@@ -1,3 +1,14 @@
+## v1.1.1 (2023-02-26)
+
+### Fix
+
+- remove index
+
+### Refactor
+
+- major cleanup
+- major cleanup
+
 ## v1.1.0 (2023-01-14)
 
 ### Feat
