@@ -51,6 +51,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "lint": "next lint",
     "commit": "git-cz",
     "postinstall": "husky install"
   },
@@ -79,6 +80,8 @@
     "commitizen": "^4.3.0",
     "cz-conventional-changelog": "^3.3.0",
     "eslint": "^8.26.0",
+    "eslint-config-next": "13.2.1",
+    "eslint-config-prettier": "^8.6.0",
     "eslint-plugin-import": "^2.25.4",
     "eslint-plugin-react": "^7.29.2",
     "husky": "^8.0.3",
@@ -86,9 +89,5 @@
     "lint-staged": ">=10",
     "prettier": "^2.5.1"
   },
-  "packageManager": "yarn@3.4.1",
-  "lint-staged": {
-    "*.js": "eslint --cache --fix",
-    "*.{js,css,md}": "prettier --write"
-  }
+  "packageManager": "yarn@3.4.1"
 }
