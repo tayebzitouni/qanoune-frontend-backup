@@ -1,3 +1,9 @@
+## v1.1.2 (2023-03-02)
+
+### Fix
+
+- don't use token in the frontend
+
 ## v1.1.1 (2023-02-26)
 
 ### Fix
