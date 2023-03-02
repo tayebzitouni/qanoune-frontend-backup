@@ -7,8 +7,5 @@ export const axiosAPI = () => {
     baseURL: `${baseURL}/public/api/v1`,
     validateStatus: (status) =>
       status === 200 || status === 201 || status === 204,
-        headers: {
-          token: localStorage.getItem('token'),
-      }
   })
 }
