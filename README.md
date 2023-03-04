@@ -1,12 +1,11 @@
+[![CI](https://github.com/Qanoune-platefome/frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/Qanoune-platefome/frontend/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Qanoune-platefome/frontend/actions/workflows/production.yml/badge.svg)](https://github.com/Qanoune-platefome/frontend/actions/workflows/production.yml)
+
 # Qanoune frontend
 
+- Next.js
 - React
 - Node 16.x
-
-### Outils
-
-Installer [pre-commit](https://pre-commit.com/#install)
-Installer [commitizen](https://commitizen-tools.github.io/commitizen/)
 
 ### Installation
 
