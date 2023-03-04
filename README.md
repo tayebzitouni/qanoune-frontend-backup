@@ -39,11 +39,6 @@ NODE_ENV=dev
 npm run frontend
 ```
 
-### Deployer le site en production
-
-Creer une release sur Github.
-Le CD se chargera de mettre automatiquement la production à jour.
-
 ## Conventions
 
 Pour faciliter l'organisation du code, quelques conventions sont à mettre en
@@ -92,6 +87,9 @@ Ces widgets sont ensuite utilisables par les pages.
   qui fera qu'on considère le ticket comme résolu)
 - Une PR par ticket. Ne pas combiner plusieurs tickets dans la même PR. Si des
   tickets sont liés, alors il faut combiner les tickets plutôt.
+- Toutes les branches qui corrigent un bug en production doivent être basée sur
+  la branche `main`. Ne pas créer de PR sur `main` d'une branche qui est basée
+  sur une autre.
 - Ne pas faire d'autres taches dans une PR que celle qui est prévue dans le ticket.
   Si il y a une amélioration à faire qui est hors-contexte, il faut lui faire un
   ticket, pour la programmer.
@@ -101,3 +99,16 @@ Ces widgets sont ensuite utilisables par les pages.
   Non, vraiment. **JAMAIS**!!.
 - Ne jamais merger une PR/branche qui ne passe pas les tests, _jamais_.
   Non, vraiment. **JAMAIS**!!.
+
+## Recommendations
+
+- N'hésitez pas à faire des commits dans vos branches. En fait, je recommande
+  de committer à chaque fois que vous allez passer à une autre fonction. Vos
+  commits vous serviront d'historique, même dans la PR; et ils seront compressés
+  en un seul commit au moment du merge de toute façon, donc allez-y.
+- Travaillez de façon itérative. N'essayez pas de faire du code parfait du premier
+  coup. Commencez d'abord par régler le problème, _ensuite_ analysez comment
+  améliorer votre code.
+- ne faite pas d'abstraction prématurée. Le même code dans deux modules est un
+  hasard. C'est à partir de **trois** modules que ça devient un pattern qu'il faut
+  songer à réutiliser.
