@@ -47,7 +47,7 @@ const PriceData = {
         'Carte de résident',
         'Naturalisation',
         'Demande d&apos;asile',
-        'Vise/procédure consulaire',
+        'Visa/procédure consulaire',
       ],
       btn: `e-consult`,
       isPopular: false,

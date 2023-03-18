@@ -6725,8 +6725,6 @@ a .h_head:hover {
   border: 4px solid #fff;
   box-shadow: 0 3px 5px 1px rgba(27, 46, 98, 0.05);
 
-  position: static;
-
   left: 0px;
   top: 0px;
 
@@ -6741,8 +6739,6 @@ a .h_head:hover {
   flex-direction: column;
   align-items: flex-start;
   padding: 0 5px;
-
-  position: static;
 
   flex: none;
   order: 1;
@@ -6826,7 +6822,6 @@ a .h_head:hover {
   padding-top: 15px;
 }
 .h_blog_item .h_blog_content .devider {
-  position: static;
   width: 100%;
 
   border: 0.3px solid rgba(153, 159, 175, 0.2);
@@ -11042,6 +11037,8 @@ html {
 /*========== h_action_area css ========*/
 /*========== h_blog_area css ========*/
 .webinar_area {
+  position: relative;
+  z-index: 500;
   margin-top: -20%;
 }
 .webinar_area.single {
@@ -11165,8 +11162,6 @@ html {
   border: 4px solid #fff;
   box-shadow: 0 3px 5px 1px rgba(27, 46, 98, 0.05);
 
-  position: static;
-
   left: 0px;
   top: 0px;
 
@@ -11181,8 +11176,6 @@ html {
   flex-direction: column;
   align-items: flex-start;
   padding: 0 5px;
-
-  position: static;
 
   flex: none;
   order: 1;
@@ -11205,6 +11198,10 @@ html {
 
 .webinar_item .h_blog_content {
   padding: 30px 27px 25px;
+}
+.webinar_item .h_blog_content .webinar-subtitle {
+  padding-bottom: 5px;
+  border-bottom: 1px solid #ccc;
 }
 
 .webinar_item .h_blog_admin .content i {
@@ -11265,7 +11262,6 @@ html {
 }
 
 .webinar_item .h_blog_content .devider {
-  position: static;
   width: 100%;
 
   border: 0.3px solid rgba(153, 159, 175, 0.2);
@@ -11327,6 +11323,9 @@ html {
 .webinar_item .bottom_side button {
   height: 50px;
   margin: 10px 10px 0 0;
+}
+.webinar_area h1 {
+  color: #fff;
 }
 
 .b_radius {

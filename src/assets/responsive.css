@@ -1267,7 +1267,7 @@
   }
   .menu > .nav-item.submenu.mega_menu .mega_menu_inner {
     box-shadow: none;
-    position: static;
+    position: relative;
   }
   .menu
     > .nav-item.submenu

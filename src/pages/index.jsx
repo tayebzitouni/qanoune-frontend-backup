@@ -10,7 +10,7 @@ import HomeBannerWidget from '@/widgets/HomeBannerWidget'
 import HomeBlogWidget from '@/widgets/HomeBlogWidget'
 
 const Page = () => {
-  const basePath = process.env.NEXT_PUBLIC_HOST
+  const basePath = process.env.HOSTNAME
   const imgPath = `${basePath}/img/logo_preview_h3eywm.png`
   return (
     <>

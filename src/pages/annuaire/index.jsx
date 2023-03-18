@@ -7,7 +7,7 @@ import SearchWidget from '@/widgets/SearchWidget'
 
 const Page = () => {
   const router = useRouter()
-  const URL = `${process.env.NEXT_PUBLIC_HOST}${router.asPath}`
+  const URL = `${process.env.HOSTNAME}${router.asPath}`
   const classes = {
     form: 'row search_form text-center',
     group: 'form-group',

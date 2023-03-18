@@ -27,7 +27,7 @@ const AccountItem = ({ account }) => {
     ? [address.street, address.city].filter((x) => !!x).join(', ')
     : null
 
-  const URL = `/pro/${id}`
+  const URL = `/annuaire/${id}`
   return (
     <div className='f_300 account_item'>
       <div className='account_item_avatar'>

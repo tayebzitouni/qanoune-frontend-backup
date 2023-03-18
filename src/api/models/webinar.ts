@@ -1,0 +1,31 @@
+import { Model, UUID } from './common'
+import { Tag } from './tag'
+import { Upload } from './upload'
+import Countries from '../enums/country.enum'
+
+
+
+export interface Webinar extends Model {
+  title: string
+  slug?: string
+  subtitle: string
+  content: string
+  startsAt: string
+  endsAt: string
+  country: Countries
+  publishedAt?: string
+  price?: number
+  calendlyEvent?: string
+  videoUrl?: string
+  tags: Tag[]
+  coverId?: UUID
+  /** @deprecated */
+  imageUrl?: string
+  cover?: Upload
+}
+
+export interface WebinarSearch {
+  name?: string
+  country?: Countries
+  tag?: string
+}

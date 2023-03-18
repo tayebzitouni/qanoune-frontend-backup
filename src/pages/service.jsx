@@ -7,7 +7,7 @@ import MainServiceSection from '@/widgets/ServiceWidget'
 
 const Page = () => {
   const router = useRouter()
-  const URL = `${process.env.NEXT_PUBLIC_HOST}${router.asPath}`
+  const URL = `${process.env.HOSTNAME}${router.asPath}`
   return (
     <>
       <Head>

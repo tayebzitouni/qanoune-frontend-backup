@@ -67,7 +67,7 @@ export async function getServerSideProps({ req, params, resolvedUrl }) {
   const { slug } = params
   const response = await getBlog(slug)
   const blog = response.data
-  const url = `${process.env.NEXT_PUBLIC_HOST}${resolvedUrl}`
+  const url = `${process.env.HOSTNAME}${resolvedUrl}`
   return {
     props: { blog, url }, // will be passed to the page component as props
   }

@@ -54,7 +54,7 @@ const IsProfessional = ({
 }) => {
   return (
     <div className='media post_author mt_60'>
-      <Link href={`/pro/${id}`}>
+      <Link href={`/annuaire/${id}`}>
         <img
           className='rounded-circle'
           src={avatar || '/img/portrait-placeholder.jpg'}

@@ -7,7 +7,7 @@ import ServiceOffer from '@/Layouts/ServiceOffer/ServiceOffer'
 
 const Page = () => {
   const router = useRouter()
-  const URL = `${process.env.NEXT_PUBLIC_HOST}${router.asPath}`
+  const URL = `${process.env.HOSTNAME}${router.asPath}`
   const title = 'Qanoune.com: Offre de service'
   const description =
     'Chez Qanoune, tous nos clients sont considérés et profitent de services 100% en ligne de qualité, habituellement trop coûteux.<br/> <b>Des prestations en moyenne 40% moins élevées qu’ailleurs. </br>'

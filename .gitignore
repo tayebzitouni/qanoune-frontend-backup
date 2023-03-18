@@ -37,3 +37,4 @@ fixtures/dom/public/react.js
 test/the-files-to-test.generated.js
 *.log*
 data/
+next-env.d.ts

@@ -341,7 +341,7 @@
 }
 
 .menu > .nav-item.submenu.mega_menu {
-  position: static;
+  position: relative;
 }
 
 .menu > .nav-item.submenu.mega_menu .mega_menu_inner {

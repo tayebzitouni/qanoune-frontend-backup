@@ -28,10 +28,12 @@ body {
   color: var(--main-text);
   padding: 0px;
   overflow-x: hidden;
+  position: relative;
   z-index: 0;
 }
 
 .body_wrapper {
+  position: relative;
   z-index: 20;
   overflow: hidden;
   background: url('/img/bg_10.svg');

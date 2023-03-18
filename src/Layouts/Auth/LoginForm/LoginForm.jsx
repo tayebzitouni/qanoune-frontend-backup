@@ -11,7 +11,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
   const router = useRouter()
   const { status } = router.query
 
-  const DASHBOARD_URL = process.env.NEXT_PUBLIC_DASH_URL
+  const DASHBOARD_URL = process.env.DASHBOARD_URL
 
   const handleLogin = (loginValues) => {
     onLogin(loginValues)

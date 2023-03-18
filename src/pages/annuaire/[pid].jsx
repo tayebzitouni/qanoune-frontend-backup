@@ -7,7 +7,7 @@ import AccountWidget from '@/widgets/AccountWidget'
 
 const Page = () => {
   const router = useRouter()
-  const URL = `${process.env.NEXT_PUBLIC_HOST}${router.asPath}`
+  const URL = `${process.env.HOSTNAME}${router.asPath}`
   const { pid } = router.query
   return (
     <>
