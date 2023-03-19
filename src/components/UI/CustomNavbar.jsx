@@ -92,9 +92,11 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
                   </NavLink>
                 </li>
               </ul>
-              <a className={`btn_get btn_hover ${hbtnClass}`} href='/login'>
+              <Link  href='/login'>
+                <a className={`btn_get btn_hover ${hbtnClass}`}>
                 Vous êtes un <b>professionnel ?</b>
-              </a>
+                </a>
+              </Link>
             </Navbar.Collapse>
           </div>
         </Navbar>

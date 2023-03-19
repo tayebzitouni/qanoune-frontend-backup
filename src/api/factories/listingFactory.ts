@@ -14,7 +14,6 @@ import RestrictedField from '../enums/restricted.fields.enum'
 import { Specialities } from '../enums/specialities.enum'
 import { Listing } from '../models/listing'
 
-
 export default Factory.Sync.makeFactory<Listing>({
   id: Factory.each(() => faker.datatype.uuid()),
   firstName: Factory.each(() => faker.name.firstName()),
@@ -27,8 +26,10 @@ export default Factory.Sync.makeFactory<Listing>({
   speciality: Factory.each(() =>
     faker.helpers.arrayElement(Object.values(Specialities)),
   ),
-  skills: Factory.each(() => skillFactory.buildList(faker.datatype.number({min:2, max:7}))),
-  image: Factory.each(() => avatarFactory.build()),
+  skills: Factory.each(() =>
+    skillFactory.buildList(faker.datatype.number({ min: 2, max: 7 })),
+  ),
+  avatar: Factory.each(() => avatarFactory.build()),
   card: Factory.each(() =>
     imageFactory.build({ namespace: FileNamespace.CARD }),
   ),

@@ -1,5 +1,6 @@
 import { Account } from './account'
-import { Model, Person, UUID } from './common'
+import { Model, UUID } from './common'
+import { Person } from './person'
 import { GlobalStatus } from '../enums/global.status.enum'
 import { PaymentProvider } from '../enums/payment.provider.enum'
 

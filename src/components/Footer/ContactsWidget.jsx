@@ -27,7 +27,7 @@ const ContactsWidget = (props) => {
             <a href='mailto:contact@qanoune.com'>contact@qanoune.com</a>{' '}
           </li>
           <li>
-            <IoLocationOutline /> <a href='/'>EURO_Maghreb</a>{' '}
+            <IoLocationOutline /> EURO_Maghreb{' '}
           </li>
         </ul>
       </div>

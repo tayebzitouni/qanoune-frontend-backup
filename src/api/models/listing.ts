@@ -1,6 +1,6 @@
-import { Account, AccountSearch } from './account'
+import { AccountSearch } from './account'
 import { Address } from './address'
-import { FlatCity, FlatCountry, FlatProfession, FlatSkill,  UUID } from './common'
+import { FlatCity, FlatCountry, FlatProfession, FlatSkill, UUID } from './common'
 import { Coordinate } from './coordinate'
 import { Person } from './person'
 import { ProductRestriction } from './product'
