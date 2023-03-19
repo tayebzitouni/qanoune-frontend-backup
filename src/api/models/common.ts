@@ -1,3 +1,4 @@
+import AppContext from '../enums/app.context'
 import { EventType } from '../enums/event.type.enum'
 
 /**
@@ -27,9 +28,22 @@ export interface Person extends Model {
   phoneNumber: string
 }
 
+export interface Contexted extends Model {
+  slug?: string
+  displayName: string
+  context: AppContext
+  contextCount?: number
+}
+
+
+export interface ContexSearch {
+  name?: string
+  context?: AppContext
+}
+
 export interface Named {
   displayName: string
-  name: string
+  slug: string
 }
 
 export type City = Named
@@ -48,5 +62,5 @@ export interface Profession extends Named {
 }
 
 export interface FlatSkill extends Named {
-  profession: string
+  speciality: string
 }

@@ -1,13 +1,5 @@
-import { Model } from './common'
-import AppContext from '../enums/app.context'
+import { ContexSearch, Contexted } from './common'
 
-export interface Tag extends Model {
-  slug?: string
-  displayName: string
-  context: AppContext
-}
+export interface Tag extends Contexted {}
 
-export interface TagSearch {
-  name?: string
-  context?: AppContext
-}
+export interface TagSearch extends ContexSearch {}

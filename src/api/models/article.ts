@@ -1,13 +1,14 @@
 import { Category } from './category'
 import { Comment } from './comment'
-import { Model, UUID } from './common'
+import { Model, Person, UUID } from './common'
 import { Tag } from './tag'
 import { Upload } from './upload'
 import ArticleStatus from '../enums/article.status.enum'
 import Countries from '../enums/country.enum'
 
 export interface Article extends Model {
-  authorId: string
+  authorId?: string
+  author: Person
   title: string
   slug?: string
   subtitle: string
@@ -15,10 +16,13 @@ export interface Article extends Model {
   country: Countries
   viewCount?: number
   status: ArticleStatus
-  publishedAt?: Date
+  publishedAt?: string
   categories?: Category[]
   tags?: Tag[]
+  commentsCount?: number
   comments?: Comment[]
+  /** @deprecated */
+  imageUrl?: string
   coverId?: UUID
   cover?: Upload
 }

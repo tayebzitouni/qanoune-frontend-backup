@@ -1,10 +1,11 @@
 const Avatar = ({ account }) => {
-  let { avatar, firstName, lastName, profession } = account
+  const { image, avatar, firstName, lastName, speciality } = account
+  const imageUrl = image.url || avatar
   return (
     <div className='job_info account_info'>
       <div className='sec_title text-center'>
         <img
-          src={avatar}
+          src={imageUrl}
           className='img_rounded'
           height='170'
           width='170'
@@ -14,7 +15,7 @@ const Avatar = ({ account }) => {
         <h5>
           <em>{firstName}</em>
         </h5>
-        <h6> {profession} </h6>
+        <h6> {speciality} </h6>
       </div>
     </div>
   )

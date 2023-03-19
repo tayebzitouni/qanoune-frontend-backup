@@ -1,6 +1,6 @@
-import { AccountSearch } from './account'
+import { Account, AccountSearch } from './account'
 import { Address } from './address'
-import { UUID } from './common'
+import { FlatCity, FlatCountry, FlatProfession, FlatSkill, Person, UUID } from './common'
 import { Coordinate } from './coordinate'
 import { ProductRestriction } from './product'
 import { Skill } from './skill'
@@ -14,7 +14,7 @@ export interface ListingSettings {
   addons: Addon[]
 }
 
-export interface Listing {
+export interface Listing extends Person{
   id: UUID
   speciality: Specialities
   description?: string
@@ -25,7 +25,8 @@ export interface Listing {
   coordinates?: Coordinate[]
   addresses?: Address[]
   avatarId?: UUID
-  avatar?: Upload
+  avatar?: string
+  image?: Upload
   cardId?: UUID
   card?: Upload
   ProCardId?: UUID
@@ -39,4 +40,15 @@ export interface ListingSearch extends AccountSearch {
   skill?: string
   country?: Countries
   city?: string
+}
+
+
+export type CountriesList = {
+  countries: FlatCountry[]
+  cities: FlatCity[]
+}
+
+export type SpecialitiesList = {
+  professions: FlatProfession[]
+  skills: FlatSkill[]
 }

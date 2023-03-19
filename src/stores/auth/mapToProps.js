@@ -7,19 +7,12 @@ import {
   toggleResetSuccessModal,
   toggleSignupSuccessModal,
 } from './actions'
-import {
-  fetchCountriesStart,
-  fetchProfessionsStart,
-} from '../directory/actions'
 
 export const mapStateToProps = (state) => {
   return {
     signupSuccessModal: state.auth.signupSuccessModal,
     resetSuccessModal: state.auth.resetSuccessModal,
     proPlans: state.auth.plans,
-    countries: state.directory.countries,
-    cities: state.directory.cities,
-    professions: state.directory.professions,
     registerStatus: state.auth.registerStatus,
     loginStatus: state.auth.loginStatus,
     resetPasswordStatus: state.auth.resetPasswordStatus,
@@ -33,8 +26,6 @@ export const mapDispatchToProps = (dispatch) => {
   return {
     onRegister: (registerData) => dispatch(registerStart(registerData)),
     onLogin: (loginData) => dispatch(loginStart(loginData)),
-    fetchCountries: () => dispatch(fetchCountriesStart()),
-    fetchProfessions: () => dispatch(fetchProfessionsStart()),
     toggleSignupSuccessModal: (value) =>
       dispatch(toggleSignupSuccessModal(value)),
     toggleResetSuccessModal: (value) =>

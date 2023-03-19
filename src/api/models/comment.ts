@@ -6,7 +6,8 @@ export interface Comment extends Model {
   email: string
   message: string
   likesCount?: number
-  articleId: UUID
+  createdAt: string
+  articleId?: UUID
 }
 
 export interface CommentSearch {

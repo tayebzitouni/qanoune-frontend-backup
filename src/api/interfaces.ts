@@ -1,6 +1,21 @@
-import { ListResponse } from "./models/filters";
-import { Webinar } from "./models/webinar";
+import { Article, ArticleSearch } from "./models/article";
+import { Category, CategorySearch } from "./models/category";
+import { Comment } from "./models/comment";
+import { ListResponse, Pager } from "./models/filters";
+import { Listing, ListingSearch, SpecialitiesList } from "./models/listing";
+import { Skill, SkillSearch } from "./models/skill";
+import { Tag, TagSearch } from "./models/tag";
+import { Webinar, WebinarSearch } from "./models/webinar";
 
 export interface IAPI {
-    getWebinars: () => Promise<ListResponse<Webinar>>
+    getCategories: (query: CategorySearch & Pager) => Promise<Category[]>;
+    getSkills: (query: SkillSearch & Pager) => Promise<Skill[]>;
+    getTags: (query: TagSearch & Pager) => Promise<Tag[]>;
+    getProfessions: () => Promise<SpecialitiesList>
+    makeComment: (comment: Comment) => Promise<Comment>
+    getArticles: (query: ArticleSearch & Pager) => Promise<ListResponse<Article>>
+    getArticle: (id: string) => Promise<Article>
+    getWebinars: (query: WebinarSearch & Pager) => Promise<ListResponse<Webinar>>
+    getListings: (query: ListingSearch & Pager) => Promise<ListResponse<Listing>>
+    getListing: (id: string) => Promise<Listing>
 }

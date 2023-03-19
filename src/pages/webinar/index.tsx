@@ -1,12 +1,16 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
+import { GetServerSideProps } from 'next/types'
 import { FaSearch } from 'react-icons/fa'
 
 import api from '@/api'
+import { ListResponse, Pager } from '@/api/models/filters'
+import { Webinar, WebinarSearch } from '@/api/models/webinar'
+import WebinarItem from '@/components/Webinar/WebinarItem'
 import Layout from '@/Layouts/Layout'
-import WebinarItem from '@/Layouts/Webinar/WebinarItem'
 
-const Page = ({ posts }) => {
+
+const Page = ({ items: posts, pageCount, count }: ListResponse<Webinar>) => {
   const router = useRouter()
   const URL = `${process.env.HOSTNAME}${router.asPath}`
   return (
@@ -86,14 +90,11 @@ const Page = ({ posts }) => {
   )
 }
 
-export async function getServerSideProps(context) {
-  // Fetch data from external API
-  // const res = await fetch(`https://.../data`)
-  // const data = await res.json()
-  const data = await api.getWebinars()
-
+export const getServerSideProps: GetServerSideProps = async (context) => {
+  const { query } = context
+  const props = await api.getWebinars(query as unknown as WebinarSearch & Pager)
   return {
-    props: { posts: data.items }, // will be passed to the page component as props
+    props, // will be passed to the page component as props
   }
 }
 

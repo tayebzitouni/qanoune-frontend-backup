@@ -10,4 +10,5 @@ export default Factory.Sync.makeFactory<Tag>({
   context: Factory.each(() =>
     faker.helpers.arrayElement(Object.values(AppContext)),
   ),
+  contextCount: Factory.each(() => faker.datatype.number({min:2, max:7}))
 })

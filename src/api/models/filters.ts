@@ -1,8 +1,8 @@
 import Operator from '../enums/operator.enum'
 
 export interface Pager {
-  size: number
-  page: number
+  size?: number
+  page?: number
   orderBy?: string
   order?: 'asc' | 'desc'
 }
@@ -33,5 +33,5 @@ export interface QueryParams {
 export interface ListResponse<T> {
   items: T[]
   count: number
-  totalPage: number
+  pageCount: number
 }

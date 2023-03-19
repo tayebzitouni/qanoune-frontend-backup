@@ -8,9 +8,9 @@ import { Account } from '../models/account'
 
 
 export default Factory.Sync.makeFactory<Account>({
-  email: Factory.each(() => faker.internet.email()),
   firstName: Factory.each(() => faker.name.firstName()),
   lastName: Factory.each(() => faker.name.lastName()),
+  email: Factory.each(() => faker.internet.email()),
   phoneNumber: Factory.each(() => faker.phone.number('### ### ###')),
   sex: Factory.each(() => faker.name.gender()),
   coordinates: Factory.each(() => phoneFactory.buildList(2)),

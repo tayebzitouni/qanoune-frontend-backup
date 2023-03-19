@@ -1,0 +1,58 @@
+import Link from 'next/link'
+
+import { Article } from '@/api/models/article'
+
+type Props = {
+  post: Article
+}
+const BlogItem = ({ post }: Props) => {
+  const { publishedAt, cover, imageUrl, author, title, slug } = post
+  const articleDate = new Date(publishedAt).toLocaleDateString('fr-FR', {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+  const image = cover ? cover.url : imageUrl
+  const authorName = `${author.firstName} ${author.lastName}`
+  return (
+    <div className='media post_item'>
+      {image ? (
+        <img src={image} alt={title}  />
+      ) : (
+        <img src='https://dummyimage.com/640x500/eee/aaa' alt={title} />
+      )}
+      <div className='media-body'>
+        <Link href={`/guides/${slug}`}>
+          <a>
+            <h3 className='f_size_16 f_p f_400'>{title}</h3>
+          </a>
+        </Link>
+        <div className='entry_post_info'>
+          <span>
+            {authorName} | {articleDate}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+type ListProps = {
+  articles: Article[]
+}
+const BlogRecentPosts =  ({ articles }: ListProps) => {
+  const recent = articles.slice(0, 3)
+  return (
+    <div className='widget sidebar_widget widget_recent_post mt_60'>
+      <div className='widget_title'>
+        <h3 className='f_p f_size_20 t_color3'>Articles récents</h3>
+        <div className='border_bottom'></div>
+      </div>
+      {recent.map((post) => (
+        <BlogItem post={post} key={post.id} />
+      ))}
+    </div>
+  )
+}
+export default BlogRecentPosts

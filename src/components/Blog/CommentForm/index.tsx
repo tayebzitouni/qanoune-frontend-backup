@@ -1,0 +1,122 @@
+import { Formik } from 'formik'
+
+import { Comment } from '@/api/models/comment'
+
+
+import validationSchema from './validationSchema'
+
+type Props = {
+  blogId: string
+  onAddComment: (p: Partial<Comment>) => Promise<void>
+}
+
+const CommentForm = ({ blogId, onAddComment }: Props) => {
+  const handleAddComment = async (data) => {
+    onAddComment(data)
+  }
+
+  const commentInitialValue = {
+    articleId: blogId,
+    firstName: '',
+    lastName: '',
+    email: '',
+    message: '',
+  }
+
+  return (
+    <div>
+      <Formik
+        initialValues={commentInitialValue}
+        validationSchema={validationSchema}
+        onSubmit={(values, actions) => {
+          handleAddComment(values)
+          actions.resetForm()
+        }}
+      >
+        {({
+          values,
+          errors,
+          touched,
+          handleChange,
+          handleBlur,
+          handleSubmit,
+        }) => (
+          <form onSubmit={handleSubmit} className='get_quote_form row'>
+            <input
+              type='hidden'
+              className='form-control'
+              name='articleId'
+              onChange={handleChange}
+              onBlur={handleBlur}
+              value={values.articleId}
+            />
+            <div className='col-md-6 form-group'>
+              <input
+                type='text'
+                className='form-control'
+                name='firstName'
+                placeholder='Pénom'
+                onChange={handleChange}
+                onBlur={handleBlur}
+                value={values.firstName}
+              />
+              {errors.firstName && touched.firstName ? (
+                <div className='error_msg_input'>{errors.firstName}</div>
+              ) : null}
+            </div>
+            <div className='col-md-6 form-group'>
+              <input
+                type='text'
+                className='form-control'
+                name='lastName'
+                placeholder='Nom'
+                onChange={handleChange}
+                onBlur={handleBlur}
+                value={values.lastName}
+              />
+              {errors.lastName && touched.lastName ? (
+                <div className='error_msg_input'>{errors.lastName}</div>
+              ) : null}
+            </div>
+            <div className='col-md-12 form-group'>
+              <input
+                type='email'
+                className='form-control'
+                name='email'
+                placeholder='Email'
+                onChange={handleChange}
+                onBlur={handleBlur}
+                value={values.email}
+              />
+              {errors.email && touched.email ? (
+                <div className='error_msg_input'>{errors.email}</div>
+              ) : null}
+            </div>
+            <div className='col-md-12 form-group'>
+              <textarea
+                className='form-control message'
+                name='message'
+                placeholder='Message...'
+                onChange={handleChange}
+                onBlur={handleBlur}
+                value={values.message}
+              ></textarea>
+              {errors.message && touched.message ? (
+                <div className='error_msg_input'>{errors.message}</div>
+              ) : null}
+            </div>
+            <div className='col-md-12 text-right'>
+              <button
+                className='btn btn_four btn_hover f_size_15 f_500'
+                type='submit'
+              >
+                Commenter
+              </button>
+            </div>
+          </form>
+        )}
+      </Formik>
+    </div>
+  )
+}
+export default  CommentForm

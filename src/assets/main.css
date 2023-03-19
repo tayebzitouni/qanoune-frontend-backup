@@ -265,14 +265,14 @@ Table of Content:
   background: #fafafa;
   position: fixed;
   z-index: 11;
-  padding: 115px 0px 0px;
+  padding: 80px 0px 0px;
   overflow: hidden;
   width: 100%;
 }
 
 .directory_result {
   margin-top: 50px;
-  padding: 150px 0px 175px;
+  padding: 170px 0px 175px;
   position: relative;
   z-index: 0;
 }
@@ -3415,7 +3415,6 @@ Table of Content:
   background-color: white;
   -webkit-box-shadow: 0px 2px 4px 0px rgba(12, 0, 46, 0.04);
   box-shadow: 0px 2px 4px 0px rgba(12, 0, 46, 0.04);
-  /* padding: 50px; */
 }
 
 .job_info .info_head {
@@ -3434,15 +3433,6 @@ Table of Content:
 .job_info .info_item {
   position: relative;
   padding-left: 30px;
-  margin-top: 25px;
-}
-
-.job_info .info_item i {
-  color: var(--main-color-purple);
-  font-size: 18px;
-  position: absolute;
-  left: 0;
-  top: 5px;
 }
 
 .job_info .info_item h6 {
@@ -9210,11 +9200,7 @@ html {
 }
 
 /* account item */
-.account_item {
-  width: auto;
-  min-height: 220px;
-  max-height: 255px;
-  width: 100%;
+.listing_item {
   background-color: #fff;
   color: #293b65;
   box-shadow: 0px 3px 20px 1px rgba(36, 40, 78, 0.1);
@@ -9222,62 +9208,62 @@ html {
   padding: 20px 30px 5px;
   display: flex;
   flex-direction: row;
-  margin: 10px 0;
+  margin-bottom: 10px;
 }
 
-.account_item .account_item_avatar,
-.account_item .fa {
+.listing_item .listing_item_avatar {
   margin-right: 20px;
 }
 
-.account_item .account_item_avatar img {
+.listing_item .listing_item_avatar img {
   border-radius: 100%;
   width: 180px;
   height: 180px;
   object-fit: cover;
 }
 
-.account_item .account_item_content {
+.listing_item .listing_item_content {
   display: flex;
   flex-direction: column;
   padding: 10px 15px;
   width: 100%;
 }
-.account_item p.desc {
+.listing_item p.desc {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.account_item .account_item_content .account_item_footer {
+.listing_item .listing_item_content .listing_item_footer {
   display: flex;
   flex-flow: row wrap;
   justify-content: space-between;
 }
 
-.account_skills {
+.listing_skills {
   list-style: none;
   display: inline-flex;
   padding: 0;
   flex-wrap: wrap;
 }
 
-.account_skills li {
+.listing_skills li {
   background: var(--main-color-purple);
   border-radius: 50px;
-  padding: 5px 25px;
+  padding: 3px 15px;
   margin: 0px 12px 10px 0;
   color: #fff;
   width: auto;
+  font-size: 0.8rem;
 }
 
 .account_skills.margin_skill li {
   margin: 5px 12px 5px 0;
 }
 
-.account_item .learn_btn_two {
+.listing_item .learn_btn_two {
   color: #051441;
   font-size: 15px;
   display: inline-block;
@@ -9288,7 +9274,7 @@ html {
   transition: color 0.2s ease;
 }
 
-.account_item .learn_btn_two:before {
+.listing_item .learn_btn_two:before {
   content: '';
   height: 1px;
   width: 0;
@@ -9301,21 +9287,21 @@ html {
   transition: width 0.2s ease;
 }
 
-.account_item .learn_btn_two i {
+.listing_item .learn_btn_two i {
   font-size: 13px;
   padding-left: 5px;
   vertical-align: middle;
 }
 
-.account_item .learn_btn_two:hover {
+.listing_item .learn_btn_two:hover {
   color: var(--main-color-purple);
 }
 
-.account_item .learn_btn_two:hover:before {
+.listing_item .learn_btn_two:hover:before {
   width: 100%;
 }
 
-.account_item .learn_btn_two:hover i {
+.listing_item .learn_btn_two:hover i {
   padding-left: 10px;
   -webkit-transition: all 0.2s ease;
   -o-transition: all 0.2s ease;
@@ -9328,7 +9314,7 @@ html {
   margin-bottom: 20px;
 }
 .account_info .sec_title .row {
-  padding: 50px;
+  padding: 20px 50px;
 }
 
 .account_info .info_head {

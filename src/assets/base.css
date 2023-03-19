@@ -68,13 +68,15 @@ button:focus {
 }
 
 @media (min-width: 1250px) {
-  .container {
+  .container,
+  .list-pager {
     max-width: 1200px;
   }
 }
 
 @media (max-width: 767px) {
-  .container {
+  .container,
+  .list-pager {
     max-width: 100%;
   }
 }

@@ -5,8 +5,6 @@ import createSagaMiddleware from 'redux-saga'
 
 import createReducer from './reducers'
 import { watchAuth } from './stores/auth'
-import { watchBlog } from './stores/blog'
-import { watchAccount } from './stores/directory'
 import { watchServiceOffer } from './stores/services'
 
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose
@@ -19,8 +17,6 @@ const configureStore = () => {
     composeEnhancers(applyMiddleware(sagaMiddleware)),
   )
 
-  sagaMiddleware.run(watchBlog)
-  sagaMiddleware.run(watchAccount)
   sagaMiddleware.run(watchAuth)
   sagaMiddleware.run(watchServiceOffer)
   return store
