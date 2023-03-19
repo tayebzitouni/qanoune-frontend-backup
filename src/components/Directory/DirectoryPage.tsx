@@ -20,7 +20,7 @@ const DirectoryPage = ({ listing }: Props) => {
       <div className='container'>
         <div className='row'>
           <div className='col-lg-4 pr_30'>
-            <Avatar account={listing} />
+            <Avatar listing={listing} />
             {description &&  <Description description={description} /> }
           </div>
           <div className='col-lg-8'>

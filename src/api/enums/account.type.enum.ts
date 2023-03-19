@@ -1,8 +1,6 @@
 export enum AccountType {
-  ADMIN = 'ADMIN',
   PRO = 'PRO',
-  PERSONAL = 'PERSONAL',
-  STARTUP = 'STARTUP',
+  CLIENT = 'CLIENT',
 }
 
 export default AccountType

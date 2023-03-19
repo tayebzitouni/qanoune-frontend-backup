@@ -4,11 +4,13 @@ import { Category, CategorySearch } from "./models/category";
 import { Comment } from "./models/comment";
 import { ListResponse, Pager } from "./models/filters";
 import { CountriesList, Listing, ListingSearch, SpecialitiesList } from "./models/listing";
+import { PlanSearch, Plan } from "./models/plan";
 import { Skill, SkillSearch } from "./models/skill";
 import { Tag, TagSearch } from "./models/tag";
 import { Webinar, WebinarSearch } from "./models/webinar";
 
 export default class LegacyAPI implements IAPI {
+    getPlans: (query: PlanSearch & Pager) => Promise<ListResponse<Plan>>;
     getCategories: (query: CategorySearch & Pager) => Promise<Category[]>;
     getSkills: (query: SkillSearch & Pager) => Promise<Skill[]>;
     getTags: (query: TagSearch & Pager) => Promise<Tag[]>;

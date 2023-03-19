@@ -1,17 +1,19 @@
-import React from 'react'
-import ReactCardFlipper from 'react-card-flipper'
+import React, { useState } from 'react'
+import ReactCardFlip from 'react-card-flip';
 import { FaCheck } from 'react-icons/fa'
 
 const ProPriceItem = ({ title, subtitle, services, index }) => {
+
+  const [flipped, setFlipped] = useState<boolean>(false)
   title = title.split(' ')
+  
+  const onFlip = () => {
+    setFlipped(!flipped)
+  }
+
   return (
     <div className='col-lg-4 col-sm-12 col-sm-12'>
-      <ReactCardFlipper
-        height='800px'
-        width='100%'
-        behavior='hover'
-        levitate={true}
-      >
+      <ReactCardFlip isFlipped={flipped} flipDirection="horizontal">
         <div className='price_item_pro price_item_bg_blue'>
           <div className='price_item_big_title'>
             <div className='number'>{index + 1}</div>
@@ -39,7 +41,7 @@ const ProPriceItem = ({ title, subtitle, services, index }) => {
             ))}
           </ul>
         </div>
-      </ReactCardFlipper>
+      </ReactCardFlip>
     </div>
   )
 }

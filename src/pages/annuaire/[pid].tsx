@@ -16,10 +16,10 @@ type Props = {
 
 const Page = ({ listing, url }: Props) => {
   const {
-    image,
-    avatarUrl: avatar,
+    avatar,
+    avatarUrl,
   } = listing
-  const imageUrl = image.url || avatar
+  const imageUrl = avatar.url || avatarUrl
   return (
     <>
       <Head>

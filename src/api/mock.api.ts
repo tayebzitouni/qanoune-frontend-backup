@@ -4,6 +4,7 @@ import articleFactory from './factories/articleFactory'
 import categoryFactory from './factories/categoryFactory'
 import commentFactory from './factories/commentFactory'
 import listingFactory from './factories/listingFactory'
+import planFactory from './factories/planFactory'
 import skillFactory from './factories/skillFactory'
 import tagFactory from './factories/tagFactory'
 import webinarFactory from './factories/webinarFactory'
@@ -16,13 +17,24 @@ import {
   Listing,
   ListingSearch
 } from './models/listing'
+import { PlanSearch, Plan } from './models/plan'
 import { SkillSearch } from './models/skill'
 import { TagSearch } from './models/tag'
 import { WebinarSearch } from './models/webinar'
 import { flatCities, flatCountries, flatProfessions, flatSkills } from './utils'
 
 export default class MockAPI implements IAPI {
-  getCategories = async (query: CategorySearch & Pager) =>categoryFactory.buildList(5)
+  getPlans = async (query: PlanSearch & Pager): Promise<ListResponse<Plan>> => {
+      const rand = faker.datatype.number({min:2, max:7})
+      const { size = 6, page = 1} = query
+      return {
+        count: size * rand,
+        pageCount: size * rand,
+        items: planFactory.buildList(size, {market: query.market}),
+      }
+    }
+
+  getCategories = async (query: CategorySearch & Pager) => categoryFactory.buildList(5)
   getSkills = async (query: SkillSearch & Pager) => skillFactory.buildList(6)
   getTags = async (query: TagSearch & Pager) => tagFactory.buildList(5)
   makeComment = async (comment: Partial<Comment>) =>  commentFactory.build({...comment})
