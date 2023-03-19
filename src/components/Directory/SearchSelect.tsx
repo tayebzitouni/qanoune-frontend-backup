@@ -41,9 +41,10 @@ const SearchSelect = (props: Props) => {
     if (onChangeEvent) {
       onChangeEvent(e)
     } else {
+      const value = e.target.value === 'ALL' ? undefined : e.target.value 
       const payload = reset
-        ? { [name]: e.target.value, [reset]: '' }
-        : { [name]: e.target.value }
+        ? { [name]: value, [reset]: '' }
+        : { [name]: value }
       onChange(payload)
     }
   }
@@ -55,11 +56,12 @@ const SearchSelect = (props: Props) => {
         name={name}
         onChange={doOnChange}
         value={value}
+        defaultValue=''
       >
-        <option selected value='' disabled hidden>
+        <option value='' disabled hidden>
           {label}
         </option>
-        <option value=''>Tout</option>
+        <option value='ALL'>Tout</option>
         {localItems?.map((item) => (
           <option key={item.slug} value={item.slug}>
             {item.displayName}

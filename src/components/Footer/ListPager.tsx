@@ -26,7 +26,6 @@ const ListPager = (props: Props) => {
     pager.page = 1
   }
 
-  console.log({ initPager: pager, pageCount })
 
   const handlePageClick = ({ selected }) => {
     const full = { ...query, page: selected + 1 }

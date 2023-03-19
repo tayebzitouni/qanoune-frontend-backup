@@ -5,6 +5,7 @@ import AppContext from '../enums/app.context'
 import { Tag } from '../models/tag'
 
 export default Factory.Sync.makeFactory<Tag>({
+  id: Factory.each(() => faker.datatype.uuid()),
   slug: Factory.each(() => faker.lorem.slug()),
   displayName: Factory.each(() => faker.lorem.words(3)),
   context: Factory.each(() =>

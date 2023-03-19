@@ -30,7 +30,14 @@ const BlogSearch = ({
     <Formik
       initialValues={{ ...filters }}
       onSubmit={(values) => {
-        const full = { ...query,  ...values, page: 1 }
+        // filter out `ALL`
+        const filtered = {}
+        for(const key in values) {
+          if(values[key] !== `ALL`){
+            filtered[key] == values[key]
+          }
+        }
+        const full = { ...query,  ...filtered, page: 1 }
         router.push({
           pathname: router.pathname,
           query: full,
@@ -66,10 +73,10 @@ const BlogSearch = ({
               onBlur={handleBlur}
               value={values.country}
             >
-              <option selected value='' disabled hidden>
+              <option  value='' disabled hidden>
                 Pays
               </option>
-              <option value=''>Tout</option>
+              <option value='ALL'>Tout</option>
               {countries.map((country) => (
                 <option key={country.slug} value={country.slug}>
                   {country.displayName}

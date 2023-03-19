@@ -41,7 +41,6 @@ const SearchBar = (props: Props) => {
     }
   }
   const [filters, setFilters] = useState<ListingSearch>(initFilters)
-  console.log(filters)
 
   const handleSubmit = (event: any) => {
     const full = {...query, ...filters}

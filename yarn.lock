@@ -58,13 +58,13 @@ __metadata:
   linkType: hard
 
 "@babel/types@npm:^7.18.6":
-  version: 7.21.2
-  resolution: "@babel/types@npm:7.21.2"
+  version: 7.21.3
+  resolution: "@babel/types@npm:7.21.3"
   dependencies:
     "@babel/helper-string-parser": ^7.19.4
     "@babel/helper-validator-identifier": ^7.19.1
     to-fast-properties: ^2.0.0
-  checksum: a45a52acde139e575502c6de42c994bdbe262bafcb92ae9381fb54cdf1a3672149086843fda655c7683ce9806e998fd002bbe878fa44984498d0fdc7935ce7ff
+  checksum: b750274718ba9cefd0b81836c464009bb6ba339fccce51b9baff497a0a2d96c044c61dc90cf203cec0adc770454b53a9681c3f7716883c802b85ab84c365ba35
   languageName: node
   linkType: hard
 
@@ -340,7 +340,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@emotion/react@npm:^11.4.0":
+"@emotion/react@npm:^11.10.6":
   version: 11.10.6
   resolution: "@emotion/react@npm:11.10.6"
   dependencies:
@@ -645,6 +645,7 @@ __metadata:
   dependencies:
     "@commitlint/cli": ^17.4.4
     "@commitlint/config-conventional": ^17.4.4
+    "@emotion/react": ^11.10.6
     "@faker-js/faker": ^7.6.0
     "@next/eslint-plugin-next": ^13.2.1
     "@popperjs/core": ^2.11.6
@@ -677,7 +678,7 @@ __metadata:
     prop-types: ^15.8.1
     query-string: ^7.1.1
     react: ^17.0.2
-    react-awesome-reveal: ^3.8.1
+    react-awesome-reveal: ^4.2.3
     react-bootstrap: ^2.1.2
     react-calendly: ^2.2.3
     react-card-flipper: ^1.0.1
@@ -5109,16 +5110,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-awesome-reveal@npm:^3.8.1":
-  version: 3.8.1
-  resolution: "react-awesome-reveal@npm:3.8.1"
+"react-awesome-reveal@npm:^4.2.3":
+  version: 4.2.3
+  resolution: "react-awesome-reveal@npm:4.2.3"
   dependencies:
-    "@emotion/react": ^11.4.0
-    react-intersection-observer: ^8.32.0
-    react-is: ^17.0.2
+    react-intersection-observer: ^9.4.1
+    react-is: ^18.2.0
   peerDependencies:
+    "@emotion/react": ^11.0.0
     react: ">=16.14.0"
-  checksum: be8a1c595fb9e3ca4a2b11f75f39dd5d8ae376a52baa853d2a6dd3631e67f0a64c02fa52f90daa0903406b84f7cfd5551ec2e1356d1ad79173f4331908968554
+  checksum: 3edd5d8f616392755fc98f580ef44d87f70f7fe5eb35a72bc2563c3e30853f95458fe097cb904dea7db2cd7dda94cab6633a2cd9e895b4dcd1db6c8a04c99f85
   languageName: node
   linkType: hard
 
@@ -5233,12 +5234,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-intersection-observer@npm:^8.32.0":
-  version: 8.34.0
-  resolution: "react-intersection-observer@npm:8.34.0"
+"react-intersection-observer@npm:^9.4.1":
+  version: 9.4.3
+  resolution: "react-intersection-observer@npm:9.4.3"
   peerDependencies:
-    react: ^15.0.0 || ^16.0.0 || ^17.0.0|| ^18.0.0
-  checksum: 7713fecfd1512c7f5a60f9f0bf15403b8f8bbd4110bcafaeaea6de36a0e0eb60368c3638f99e9c97b75ad8fc787ea48c241dcb5c694f821d7f2976f709082cc5
+    react: ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0
+  checksum: ac31c6c76ce72019a1fb50fe6b53ef6429d98b9e9b937f92d16635ef8586392c7058bb61526a8fe6bea6ce36c006015fe2d8893bac43eda6157b9e6b17ad9b68
   languageName: node
   linkType: hard
 
@@ -5253,6 +5254,13 @@ __metadata:
   version: 17.0.2
   resolution: "react-is@npm:17.0.2"
   checksum: 9d6d111d8990dc98bc5402c1266a808b0459b5d54830bbea24c12d908b536df7883f268a7868cfaedde3dd9d4e0d574db456f84d2e6df9c4526f99bb4b5344d8
+  languageName: node
+  linkType: hard
+
+"react-is@npm:^18.2.0":
+  version: 18.2.0
+  resolution: "react-is@npm:18.2.0"
+  checksum: e72d0ba81b5922759e4aff17e0252bd29988f9642ed817f56b25a3e217e13eea8a7f2322af99a06edb779da12d5d636e9fda473d620df9a3da0df2a74141d53e
   languageName: node
   linkType: hard
 

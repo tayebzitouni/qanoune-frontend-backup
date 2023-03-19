@@ -6,6 +6,7 @@
     "yarn": "3.x"
   },
   "dependencies": {
+    "@emotion/react": "^11.10.6",
     "@popperjs/core": "^2.11.6",
     "@stripe/react-stripe-js": "^1.7.0",
     "@stripe/stripe-js": "^1.23.0",
@@ -20,7 +21,7 @@
     "prop-types": "^15.8.1",
     "query-string": "^7.1.1",
     "react": "^17.0.2",
-    "react-awesome-reveal": "^3.8.1",
+    "react-awesome-reveal": "^4.2.3",
     "react-bootstrap": "^2.1.2",
     "react-calendly": "^2.2.3",
     "react-card-flipper": "^1.0.1",

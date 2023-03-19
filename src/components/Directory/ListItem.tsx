@@ -12,8 +12,8 @@ type Props = {
 const ListItem = ({ listing }: Props) => {
   const {
     id,
-    image,
-    avatarUrl: avatar,
+    avatar,
+    avatarUrl,
     firstName,
     lastName,
     description,
@@ -35,7 +35,7 @@ const ListItem = ({ listing }: Props) => {
   }
   const country = addresses?.[0].country
 
-  const imageUrl = image.url || avatar
+  const imageUrl = avatar.url || avatarUrl
 
   const fullName = `${lastName}  ${firstName}`
 

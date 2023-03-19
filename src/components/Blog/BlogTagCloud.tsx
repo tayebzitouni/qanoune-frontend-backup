@@ -22,7 +22,7 @@ const BlogTagCloud = ({ tags }: Props) => {
               pathname: router.pathname,
               query: { ...router.query, tag: tag.slug },
             }}
-            key={tag.id}
+            key={tag.slug}
           >
             {tag.displayName}
           </Link>

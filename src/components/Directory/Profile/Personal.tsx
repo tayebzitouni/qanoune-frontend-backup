@@ -1,6 +1,7 @@
 import { FaUser } from 'react-icons/fa'
 
-import { Person } from '@/api/models/common'
+import { Person } from '@/api/models/person'
+
 
 type Props = {
   person: Person
