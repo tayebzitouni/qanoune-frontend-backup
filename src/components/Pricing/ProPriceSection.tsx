@@ -3,7 +3,14 @@ import React from 'react'
 import ProPriceItem from './ProPriceItem'
 import SectionTitle from '../Section/SectionTitle'
 
-const ProPriceSection = ({ title, subtitle, PriceData, tClass }) => {
+type Props = {
+  title: string
+  subtitle?: string
+  priceData?: Record<string,any>[]
+  tClass?: string
+}
+
+const ProPriceSection = ({ title, subtitle, priceData, tClass }: Props) => {
   return (
     <section className='price_area sec_pad'>
       <div className='container custom_container p0'>
@@ -15,7 +22,7 @@ const ProPriceSection = ({ title, subtitle, PriceData, tClass }) => {
         />
         <div className='price_content'>
           <div className='row m-5'>
-            {PriceData?.ProPlans.map((item, index) => (
+            {priceData?.map((item, index) => (
               <ProPriceItem
                 key={item.id}
                 index={index}

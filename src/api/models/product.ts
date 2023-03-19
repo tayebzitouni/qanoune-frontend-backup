@@ -24,7 +24,8 @@ export interface ProductAddon {
 }
 
 export interface Product extends Model {
-  title: string
+  displayName: string
+  slug: string
   subtitle: string
   description: string
   price: number
@@ -32,7 +33,7 @@ export interface Product extends Model {
   type: ProductType
   payment: PaymentProvider
   market: AccountType
-  priority: number
+  rank: number
   coverId?: UUID
   cover?: Upload
   children?: ProductChild[]

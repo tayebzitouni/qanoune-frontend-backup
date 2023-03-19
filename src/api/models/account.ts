@@ -14,7 +14,7 @@ export interface Account extends Person {
   // TODO: create a `settings` object and move some this stuff in it
   // also add a `lang` preference in there btw
   user?: User
-  type: AccountType
+  type?: AccountType
   sex?: string
   calendlyEvent?: string
   confirmedAt?: Date

@@ -2,7 +2,6 @@ import { useRouter } from 'next/router'
 import { useRef } from 'react'
 import { connect } from 'react-redux'
 
-import Footer from '@/components/Footer/Footer'
 import PriceData from '@/components/Pricing/PriceData'
 import ProPriceSection from '@/components/Pricing/ProPriceSection'
 import SectionMedia from '@/components/Section/SectionMedia'
@@ -38,14 +37,12 @@ const Signup = ({ toggleSignupSuccessModal, signupSuccessModal }) => {
       <CustomModal
         status='success'
         title='Inscription enregistrée'
-        subtitle={``}
         content={` Votre inscription a bien été enregistrée. 
         Veuillez patienter jusqu'à la validation de vos informations par l&apos;administrateur. 
         Un e-mail de confirmation vous sera envoyé une fois votre compte validé. `}
         open={signupSuccessModal}
         onClose={onCloseModal}
       />
-      <Footer />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { openPopupWidget, CalendlyEventListener } from 'react-calendly'
+import { PopupButton } from 'react-calendly'
 import { FaCalendarCheck, FaClock } from 'react-icons/fa'
 import { IoPricetag } from 'react-icons/io5'
 import { RiShareFill } from 'react-icons/ri'
@@ -21,23 +21,6 @@ const WebinarPage = (props) => {
   const handleCalendlyEvent = async (calendlyUrl) => {
     openPopupWidget({
       url: calendlyUrl,
-      utm: {
-        utmCampaign: 'Spring Sale 2019',
-        utmContent: 'Shoe and Shirts',
-        utmMedium: 'Ad',
-        utmSource: 'Facebook',
-        utmTerm: 'Spring',
-      },
-      prefill: {
-        customAnswers: {},
-      },
-      pageSettings: {
-        backgroundColor: 'ffffff',
-        hideEventTypeDetails: true,
-        hideLandingPageDetails: true,
-        primaryColor: '070f8b',
-        textColor: '4d5055',
-      },
     })
   }
 
@@ -161,8 +144,7 @@ const WebinarPage = (props) => {
           </div>
         </div>
       </div>
-      <CalendlyEventListener />
-    </div>
+   </div>
   )
 }
 

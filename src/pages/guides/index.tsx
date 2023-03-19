@@ -89,7 +89,7 @@ const Page = (props: Props) => {
                 <BlogSearch countries={countries} categories={categories} />
                 <BlogRecentPosts articles={articles} />
                 <BlogCategories categories={categories} />
-                <BlogTagCloud tags={tags}/>
+                <BlogTagCloud tags={tags} />
               </div>
             </div>
           </div>
@@ -105,12 +105,20 @@ export const getServerSideProps: GetServerSideProps = async ({
   resolvedUrl,
 }) => {
   const countriesSet = await api.getCountries()
-  const categories = await api.getCategories({context: AppContext.ARTICLE})
-  const tags = await api.getTags({context: AppContext.ARTICLE})
+  const catList = await api.getCategories({ context: AppContext.ARTICLE })
+  const tagList = await api.getTags({ context: AppContext.ARTICLE })
   const results = await api.getArticles(
     query as unknown as ArticleSearch & Pager,
   )
-  return { props: { results, ...countriesSet, categories, tags, url: resolvedUrl } }
+  return {
+    props: {
+      results,
+      ...countriesSet,
+      categories: catList.items,
+      tags: tagList.items,
+      url: resolvedUrl,
+    },
+  }
 }
 
 Page.getLayout = (page) => {

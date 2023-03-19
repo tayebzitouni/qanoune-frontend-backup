@@ -11,7 +11,7 @@ import {
 } from '@/api/models/common'
 import { ListingSearch } from '@/api/models/listing'
 
-import SearchSelect from './SearchSelect'
+import SelectField from '../SelectField'
 
 type SearchClasses = {
   form?: string
@@ -57,7 +57,7 @@ const SearchBar = (props: Props) => {
 
   return (
     <form onSubmit={handleSubmit} className={classes.form}>
-      <SearchSelect
+      <SelectField
         label='Profession'
         name='speciality'
         reset='skill'
@@ -67,7 +67,7 @@ const SearchBar = (props: Props) => {
         items={professions}
         value={filters?.speciality}
       />
-      <SearchSelect
+      <SelectField
         label='Compétence'
         name='skill'
         wrapperCls={classes.group}
@@ -78,7 +78,7 @@ const SearchBar = (props: Props) => {
         items={skills}
         value={filters?.skill}
       />
-      <SearchSelect
+      <SelectField
         label='Pays'
         name='country'
         wrapperCls={classes.group}
@@ -87,7 +87,7 @@ const SearchBar = (props: Props) => {
         items={countries}
         value={filters?.country}
       />
-      <SearchSelect
+      <SelectField
         label='Ville'
         name='city'
         wrapperCls={classes.group}

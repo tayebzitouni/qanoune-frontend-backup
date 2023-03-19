@@ -3,6 +3,8 @@ import { Named } from "@/api/models/common"
 type Props = {
   name:string
   label: string
+  valueField?: string
+  labelField?: string
   value?: string
   items: Named[]
   parent?: string
@@ -10,13 +12,15 @@ type Props = {
   reset?:string
   wrapperCls?: string
   inputCls?: string
-  onChange: (a: any) => void
+  onChange?: (a: any) => void
   onChangeEvent?: (p: any) => void
 }
-const SearchSelect = (props: Props) => {
+const SelectField = (props: Props) => {
   const {
     name,
     label,
+    valueField = 'slug',
+    labelField = 'displayName',
     value,
     items,
     parent,
@@ -56,20 +60,19 @@ const SearchSelect = (props: Props) => {
         name={name}
         onChange={doOnChange}
         value={value}
-        defaultValue=''
       >
         <option value='' disabled hidden>
           {label}
         </option>
         <option value='ALL'>Tout</option>
-        {localItems?.map((item) => (
-          <option key={item.slug} value={item.slug}>
-            {item.displayName}
+        {localItems?.map((item, idx) => (
+          <option key={`${valueField}-${idx}`} value={item[valueField]}>
+            {item[labelField]}
           </option>
         ))}
       </select>
     </div>
   )
 }
-export default SearchSelect
+export default SelectField
 

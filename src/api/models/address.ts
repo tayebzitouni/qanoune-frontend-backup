@@ -3,10 +3,10 @@ import Countries from '../enums/country.enum'
 
 export interface Address extends Model {
   street: string
-  postCode: string
   city: string
   country: Countries
-  priority: boolean
+  priority?: boolean
+  postCode?: string
   accountId?: UUID
 }
 

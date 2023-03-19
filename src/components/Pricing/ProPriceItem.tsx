@@ -5,7 +5,6 @@ import { FaCheck } from 'react-icons/fa'
 const ProPriceItem = ({ title, subtitle, services, index }) => {
 
   const [flipped, setFlipped] = useState<boolean>(false)
-  title = title.split(' ')
   
   const onFlip = () => {
     setFlipped(!flipped)
@@ -18,8 +17,8 @@ const ProPriceItem = ({ title, subtitle, services, index }) => {
           <div className='price_item_big_title'>
             <div className='number'>{index + 1}</div>
             <div className='title'>
-              <div>{title[0]}</div>
-              <div className='text-orange'>{title[1]}</div>
+              <div>Accès</div>
+              <div className='text-orange'>{title}</div>
             </div>
           </div>
         </div>

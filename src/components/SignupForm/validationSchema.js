@@ -10,7 +10,7 @@ export default Yup.object().shape({
   street: Yup.string().required('Ce champ est requis').min(3),
   acceptTerms: Yup.bool().oneOf(
     [true],
-    'Accept Terms & Conditions is required',
+    'Accepter les CGU et la charte est requis',
   ),
   planId: Yup.string()
     .required('Ce champ est requis')

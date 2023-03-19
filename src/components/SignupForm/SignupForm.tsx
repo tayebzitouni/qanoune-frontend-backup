@@ -1,0 +1,413 @@
+import { Formik } from 'formik'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { PopupModal, useCalendlyEventListener } from 'react-calendly'
+import { FaArrowDown, FaSpinner } from 'react-icons/fa'
+import PhoneInput from 'react-phone-input-2'
+
+import api from '@/api'
+import Countries from '@/api/enums/country.enum'
+import Specialities from '@/api/enums/specialities.enum'
+import { Registration } from '@/api/models/auth'
+import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
+import { Product } from '@/api/models/product'
+import SelectField from '@/components/SelectField'
+
+import validationSchema from './validationSchema'
+
+type FormValues = {
+  firstName: string
+  lastName: string
+  profession: string
+  email: string
+  phoneNumber: string
+  sex: 'homme' | 'femme'
+  country: string
+  city: string
+  street: string
+  planId: string
+  acceptTerms: boolean
+}
+
+const calenldyMaps = {
+  'plan-oustad': 'https://calendly.com/qanoune42/30min',
+  'plan-suits': 'https://calendly.com/qanoune42/20min',
+}
+
+const getCalendlyUrl = (plan: string): string | undefined => {
+  return calenldyMaps[plan]
+}
+
+type Props = {
+  countries: FlatCountry[]
+  cities: FlatCity[]
+  professions: FlatProfession[]
+  plans: Product[]
+  onSuccess?: () => Promise<void>
+}
+
+const SignupForm = ({
+  onSuccess,
+  plans,
+  countries,
+  cities,
+  professions,
+}: Props) => {
+  const [loading, setLoading] = useState<boolean>(false)
+  const [calendlyUrl, setCalendlyUrl] = useState<string>()
+  const [formVals, setFormVals] = useState<Registration>()
+
+  const [errorAlert, setErrorAlert] = useState<string>()
+  const [popup, setPopup] = useState<boolean>(false)
+
+  const doSubmit = async (payload: Registration) => {
+    
+    try {
+      await api.register(payload)
+    } catch (error) {
+      let msg = "Une erreur s'est produite. Veuillez contacter Qanoune"
+      if (error instanceof Error) msg = error.message
+      setErrorAlert(msg)
+    }
+    setLoading(false)
+  }
+
+  const onEventScheduled = async (event) => {
+    const payload = formVals
+    if (event.data.payload.event === 'calendly.event_scheduled') {
+      payload.calendlyEvent = event.data.payload.event.uri as string
+    }
+    doSubmit(payload)
+  }
+
+  useCalendlyEventListener({
+    onEventScheduled,
+  })
+
+  const handleCreateAccountClick = async (values: FormValues) => {
+    setLoading(true)
+    const {
+      email,
+      firstName,
+      lastName,
+      profession,
+      phoneNumber,
+      planId,
+      country,
+      city,
+      street,
+    } = values
+
+    const choosenPlan = plans.find((item) => {
+      return item.id === planId
+    })
+
+    setCalendlyUrl(getCalendlyUrl(choosenPlan.slug))
+
+    const payload = {
+      email,
+      firstName,
+      lastName,
+      speciality: profession as Specialities,
+      phoneNumber,
+      productId: planId,
+      addresses: [{ country: country as Countries, city, street }],
+    }
+    setFormVals(payload)
+
+    if (calendlyUrl) {
+      setPopup(true)
+      setLoading(false)
+    } else {
+      doSubmit(payload)
+    }
+  }
+
+  const signupInitialValue: FormValues = {
+    firstName: '',
+    lastName: '',
+    profession: '',
+    email: '',
+    phoneNumber: '',
+    sex: 'homme',
+    country: '',
+    city: '',
+    street: '',
+    planId: '',
+    acceptTerms: false,
+  }
+
+  return (
+    <div className='sign_info col-lg-8'>
+      <div className='login_info'>
+        <Formik
+          initialValues={signupInitialValue}
+          validationSchema={validationSchema}
+          enableReinitialize={true}
+          onSubmit={(values) => {
+            handleCreateAccountClick(values)
+          }}
+        >
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            setFieldValue,
+          }) => (
+            <form onSubmit={handleSubmit} className='login-form sign-in-form'>
+              <div className='row'>
+                <div className='col-md-6 col-sm-12 form-group text_box'>
+                  <input
+                    type='text'
+                    className='form-control'
+                    id='firstName'
+                    name='firstName'
+                    placeholder='Prénom'
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    value={values.firstName}
+                  />
+                  {errors.firstName && touched.firstName ? (
+                    <div className='error_msg_input'>{errors.firstName}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-6 col-sm-12 form-group text_box'>
+                  <input
+                    type='text'
+                    className='form-control'
+                    id='lastName'
+                    name='lastName'
+                    placeholder='Nom'
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    value={values.lastName}
+                  />
+                  {errors.lastName && touched.lastName ? (
+                    <div className='error_msg_input'>{errors.lastName}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-6 col-sm-12 form-group text_box'>
+                  <div className='switch-field'>
+                    <input
+                      type='radio'
+                      id='homme'
+                      name='sex'
+                      value='homme'
+                      onChange={() => setFieldValue('sex', 'homme')}
+                      checked={values.sex === 'homme'}
+                    />
+                    <label htmlFor='homme'>Homme</label>
+                    <input
+                      type='radio'
+                      id='femme'
+                      name='sex'
+                      value='femme'
+                      onChange={() => setFieldValue('sex', 'femme')}
+                      checked={values.sex === 'femme'}
+                    />
+                    <label htmlFor='femme'>Femme</label>
+                  </div>
+                </div>
+                <div className='col-md-6 col-sm-12 form-group text_box'>
+                  <SelectField
+                    label='Profession'
+                    name='profession'
+                    inputCls='form-control select-css'
+                    onChangeEvent={handleChange}
+                    items={professions}
+                    value={values.profession}
+                  />
+
+                  {errors.profession && touched.profession ? (
+                    <div className='error_msg_input'>{errors.profession}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-6 col-sm-6 form-group text_box'>
+                  <input
+                    type='text'
+                    className='form-control'
+                    id='email'
+                    placeholder='Email'
+                    name='email'
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    value={values.email}
+                  />
+                  {errors.email && touched.email ? (
+                    <div className='error_msg_input'>{errors.email}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-6 col-sm-12 '>
+                  <PhoneInput
+                    placeholder='Téléphone'
+                    inputProps={{
+                      name: 'phoneNumber',
+                    }}
+                    preferredCountries={['dz', 'fr', 'tn', 'ma']}
+                    onChange={(phone) => setFieldValue('phoneNumber', phone)}
+                    onBlur={handleBlur}
+                    value={values.phoneNumber}
+                  />
+                  {errors.phoneNumber && touched.phoneNumber ? (
+                    <div className='error_msg_input'>{errors.phoneNumber}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-6 col-sm-6 form-group text_box'>
+                  <SelectField
+                    label='Pays'
+                    name='country'
+                    inputCls='form-control select-css'
+                    onChangeEvent={handleChange}
+                    items={countries}
+                    value={values.country}
+                  />
+                  {errors.country && touched.country ? (
+                    <div className='error_msg_input'>{errors.country}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-6 col-sm-6 form-group text_box'>
+                  <SelectField
+                    label='Ville'
+                    name='city'
+                    inputCls='form-control select-css'
+                    parent='country'
+                    parentValue={values.country}
+                    onChangeEvent={handleChange}
+                    items={cities}
+                    value={values.city}
+                  />
+                  {errors.city && touched.city ? (
+                    <div className='error_msg_input'>{errors.city}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-12 col-sm-12 form-group text_box'>
+                  <input
+                    type='text'
+                    className='form-control'
+                    id='street'
+                    placeholder='Adresse'
+                    name='street'
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    value={values.street}
+                  />
+                  {errors.street && touched.street ? (
+                    <div className='error_msg_input'>{errors.street}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-12 col-sm-12 form-group text_box'>
+                  <SelectField
+                    label='Choisissez un plan'
+                    name='planId'
+                    valueField='id'
+                    inputCls='form-control select-css'
+                    onChangeEvent={handleChange}
+                    items={plans}
+                    value={values.planId}
+                  />
+                  {errors.planId && touched.planId ? (
+                    <div className='error_msg_input'>{errors.planId}</div>
+                  ) : null}
+                </div>
+                <div className='col-md-12 col-sm-12 form-group text_box'>
+                  <div className=' remember'>
+                    <label className='checkbox'>
+                      <input
+                        type='checkbox'
+                        name='acceptTerms'
+                        className='checkmark'
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        checked={values.acceptTerms}
+                      />
+                      <span className='checkmark'></span>
+                      <span className='label_text'>
+                        J&apos;accepte les&nbsp;
+                        <Link href='Conditions'>
+                          conditions d&apos;utilisation
+                        </Link>
+                        &nbsp;et&nbsp;
+                        <Link href='Terms'>la charte professionnelle</Link>
+                      </span>
+                      {errors.acceptTerms && touched.acceptTerms ? (
+                        <div className='error_msg_input'>
+                          {errors.acceptTerms}
+                        </div>
+                      ) : null}
+                    </label>
+                  </div>
+                </div>
+
+                <hr />
+                {errorAlert && (
+                  <div
+                    className='col-md-12 col-sm-12 form-group text_box'
+                    style={{ color: 'red', fontWeight: 'bold' }}
+                  >
+                    {errorAlert}
+                  </div>
+                )}
+              </div>
+              <div className='text-right '>
+                <button type='submit' className='btn_three'>
+                  {loading ? (
+                    <>
+                      <FaSpinner />
+                      <span className='sr-only'>Chargement...</span>
+                    </>
+                  ) : (
+                    `S'inscrire`
+                  )}
+                </button>
+
+                <div className='text-center mt-5 d-flex justify-content-center'>
+                  <div>
+                    Avez-vous déjà un compte ?&nbsp;
+                    <Link href='/login' className='ml-2'>
+                      Connectez-vous
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </form>
+          )}
+        </Formik>
+      </div>
+      <PopupModal
+        url={calendlyUrl}
+        pageSettings={{
+          backgroundColor: 'ffffff',
+          hideEventTypeDetails: true,
+          hideLandingPageDetails: true,
+          primaryColor: '070f8b',
+          textColor: '4d5055',
+        }}
+        utm={{
+          utmCampaign: 'Qanoune Pro',
+          utmContent: 'Pro registration',
+          utmMedium: 'web',
+          utmSource: 'Website',
+        }}
+        prefill={{
+          email: formVals?.email,
+          firstName: formVals?.firstName,
+          lastName: formVals?.lastName,
+          name: `${formVals?.firstName} ${formVals?.lastName}`,
+          customAnswers: {},
+        }}
+        onModalClose={() => setPopup(false)}
+        open={popup}
+        rootElement={
+          typeof window !== 'undefined'
+            ? document.getElementById('__next')
+            : null
+        }
+      />
+    </div>
+  )
+}
+
+export default SignupForm

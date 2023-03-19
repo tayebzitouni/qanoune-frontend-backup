@@ -10,12 +10,14 @@ import { Product } from '../models/product'
 
 
 export default Factory.Sync.makeFactory<Product>({
+  id: Factory.each(() => faker.datatype.uuid()),
+  slug: Factory.each(() => faker.lorem.slug()),
   description: Factory.each(() => faker.lorem.sentences(2)),
-  title: Factory.each(() => faker.lorem.sentence()),
+  displayName: Factory.each(() => faker.lorem.word()),
   subtitle: Factory.each(() => faker.lorem.sentences(2)),
   category: Factory.each(() => faker.lorem.word()),
-  price: Factory.each(() => faker.datatype.number()),
-  priority: Factory.each(() => faker.datatype.number()),
+  price: Factory.each(() => faker.datatype.number({min: 20, max: 300})),
+  rank: Factory.each(() => faker.datatype.number({min:1, max:10})),
   type: Factory.each(() =>
     faker.helpers.arrayElement(Object.values(ProductType)),
   ),
