@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import React from 'react'
 
-const AdminView = ({ account }) => {
+const Author = ({ account }) => {
   if (account.profession) {
     return (
       <IsProfessional
@@ -74,4 +74,4 @@ const IsProfessional = ({
   )
 }
 
-export default AdminView
+export default Author

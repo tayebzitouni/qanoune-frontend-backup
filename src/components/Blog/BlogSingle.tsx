@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid'
 import api from '@/api'
 import { Article } from '@/api/models/article'
 import { Comment } from '@/api/models/comment'
-import AdminView from '@/components/Blog/AdminView'
+import Author from '@/components/Blog/Author'
 import BlogComments from '@/components/Blog/BlogComments'
 import BlogShare from '@/components/Blog/BlogShare'
 import Breadcrumb from '@/components/Section/Breadcrumb'
@@ -97,7 +97,7 @@ const BlogSingle = ({ blog, url }: Props) => {
                   />
                   <BlogShare articleUrl={url} slug={slug} />
 
-                  <AdminView account={author} />
+                  <Author account={author} />
                 </div>
               </div>
               <BlogComments comments={comments} />

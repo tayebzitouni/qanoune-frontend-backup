@@ -1,6 +1,6 @@
 import { Address } from './address'
-import { Person } from './common'
 import { Coordinate } from './coordinate'
+import { Person } from './person'
 import { User } from './user'
 import AccountType from '../enums/account.type.enum'
 import Countries from '../enums/country.enum'

@@ -1,5 +1,4 @@
 import AppContext from '../enums/app.context'
-import { EventType } from '../enums/event.type.enum'
 
 /**
  * Stringified UUIDv4.
@@ -21,12 +20,6 @@ export interface Model {
   id?: UUID
 }
 
-export interface Person extends Model {
-  firstName: string
-  lastName: string
-  email: string
-  phoneNumber: string
-}
 
 export interface Contexted extends Model {
   slug?: string

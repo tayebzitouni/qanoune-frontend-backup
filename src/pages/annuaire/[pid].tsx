@@ -17,7 +17,7 @@ type Props = {
 const Page = ({ listing, url }: Props) => {
   const {
     image,
-    avatar,
+    avatarUrl: avatar,
   } = listing
   const imageUrl = image.url || avatar
   return (

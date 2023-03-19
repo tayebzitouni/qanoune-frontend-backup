@@ -13,7 +13,7 @@ const ListItem = ({ listing }: Props) => {
   const {
     id,
     image,
-    avatar,
+    avatarUrl: avatar,
     firstName,
     lastName,
     description,
