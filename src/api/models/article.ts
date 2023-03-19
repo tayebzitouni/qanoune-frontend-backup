@@ -1,6 +1,7 @@
 import { Category } from './category'
 import { Comment } from './comment'
-import { Model, Person, UUID } from './common'
+import { Model, UUID } from './common'
+import { Person } from './person'
 import { Tag } from './tag'
 import { Upload } from './upload'
 import ArticleStatus from '../enums/article.status.enum'
