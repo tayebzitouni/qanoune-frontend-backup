@@ -10,7 +10,6 @@ import { Product } from '@/api/models/product'
 import ProPriceSection from '@/components/Pricing/ProPriceSection'
 import SectionMedia from '@/components/Section/SectionMedia'
 import SignupForm from '@/components/SignupForm/SignupForm'
-import CustomModal from '@/components/UI/CustomModal'
 import Layout from '@/Layouts/Layout'
 
 type Props = {
@@ -22,7 +21,6 @@ type Props = {
 
 const Page = (props: Props) => {
   const { cities, professions, plans, countries } = props
-  const [modal, setModal] = useState<boolean>(false)
   const down = useRef(null)
 
   const scrollDown = () => {
@@ -71,17 +69,7 @@ const Page = (props: Props) => {
         title="Plans d'adhésion à destination des professionnels du droit et du chiffre"
         tClass={'no_word_break'}
       />
-      <CustomModal
-        status='success'
-        title='Inscription enregistrée'
-        content={` Votre inscription a bien été enregistrée. 
-        Veuillez patienter jusqu'à la validation de vos informations par l&apos;administrateur. 
-        Un e-mail de confirmation vous sera envoyé une fois votre compte validé. `}
-        open={modal}
-        onClose={() => {
-          setModal(true)
-        }}
-      />
+     
     </>
   )
 }

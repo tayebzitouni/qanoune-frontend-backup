@@ -4,7 +4,7 @@ import Modal from 'react-responsive-modal'
 import 'react-responsive-modal/styles.css'
 
 const CustomModal = (props) => {
-  const { open, onClose, title, content, status } = props
+  const { open, onClose, title, status, children } = props
   return (
     <Modal
       open={open}
@@ -32,7 +32,9 @@ const CustomModal = (props) => {
         <h2 className='modal_title'> {title} </h2>
       </section>
       <section className='custom_modal_body'>
-        <p> {content} </p>
+        <div>
+          {children}
+        </div>
       </section>
     </Modal>
   )

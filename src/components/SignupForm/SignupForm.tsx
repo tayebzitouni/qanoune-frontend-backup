@@ -1,5 +1,6 @@
 import { Formik } from 'formik'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import { PopupModal, useCalendlyEventListener } from 'react-calendly'
 import { FaArrowDown, FaSpinner } from 'react-icons/fa'
@@ -12,6 +13,7 @@ import { Registration } from '@/api/models/auth'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
 import SelectField from '@/components/SelectField'
+import CustomModal from '@/components/UI/CustomModal'
 
 import validationSchema from './validationSchema'
 
@@ -43,22 +45,27 @@ type Props = {
   cities: FlatCity[]
   professions: FlatProfession[]
   plans: Product[]
-  onSuccess?: () => Promise<void>
 }
 
 const SignupForm = ({
-  onSuccess,
   plans,
   countries,
   cities,
   professions,
 }: Props) => {
+  const [modal, setModal] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [calendlyUrl, setCalendlyUrl] = useState<string>()
   const [formVals, setFormVals] = useState<Registration>()
 
   const [errorAlert, setErrorAlert] = useState<string>()
   const [popup, setPopup] = useState<boolean>(false)
+const router = useRouter()
+
+  const onSuccess = () => {
+    setModal(false)
+    router.push('/login')
+  }
 
   const doSubmit = async (payload: Registration) => {
     
@@ -406,6 +413,20 @@ const SignupForm = ({
             : null
         }
       />
+       <CustomModal
+        status='success'
+        title='Inscription enregistrée'
+        open={modal}
+        onClose={() => {
+          onSuccess()
+        }}
+      >
+        <p>Votre inscription a bien été enregistrée. 
+        Veuillez patienter jusqu&apos;à la validation de vos informations par l&apos;administrateur. 
+        Un e-mail de confirmation vous sera envoyé une fois votre compte validé.</p>
+        <Link href={{pathname: '/'}}>Retour à l&apos;accueil</Link>
+
+      </CustomModal>
     </div>
   )
 }
