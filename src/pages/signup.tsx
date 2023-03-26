@@ -1,5 +1,5 @@
-
 import { GetServerSideProps } from 'next'
+import Head from 'next/head'
 import { useRef, useState } from 'react'
 import { FaArrowDown } from 'react-icons/fa'
 
@@ -29,6 +29,15 @@ const Page = (props: Props) => {
 
   return (
     <>
+      <Head>
+        <title>Rejoindre Qanoune</title>
+        <meta property='og:title' content='Rejoindre Qanoune' />
+        <meta
+          property='og:description'
+          content='Inscription pour les professionnels du droit et du chiffre'
+          key='ogDescription'
+        />
+      </Head>
       <section className='sign_up_area pad_top_100'>
         <div className='container'>
           <div className='row'>
@@ -69,7 +78,6 @@ const Page = (props: Props) => {
         title="Plans d'adhésion à destination des professionnels du droit et du chiffre"
         tClass={'no_word_break'}
       />
-     
     </>
   )
 }

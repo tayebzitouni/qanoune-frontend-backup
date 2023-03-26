@@ -8,6 +8,7 @@ import PhoneInput from 'react-phone-input-2'
 
 import api from '@/api'
 import Countries from '@/api/enums/country.enum'
+import Gender from '@/api/enums/gender.enum'
 import Specialities from '@/api/enums/specialities.enum'
 import { Registration } from '@/api/models/auth'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
@@ -20,10 +21,10 @@ import validationSchema from './validationSchema'
 type FormValues = {
   firstName: string
   lastName: string
-  profession: string
+  speciality: string
   email: string
   phoneNumber: string
-  sex: 'homme' | 'femme'
+  gender: Gender
   country: string
   city: string
   street: string
@@ -68,9 +69,10 @@ const router = useRouter()
   }
 
   const doSubmit = async (payload: Registration) => {
-    
+    setErrorAlert('')
     try {
       await api.register(payload)
+      setModal(true)
     } catch (error) {
       let msg = "Une erreur s'est produite. Veuillez contacter Qanoune"
       if (error instanceof Error) msg = error.message
@@ -97,9 +99,10 @@ const router = useRouter()
       email,
       firstName,
       lastName,
-      profession,
+      speciality,
       phoneNumber,
       planId,
+      gender,
       country,
       city,
       street,
@@ -115,7 +118,8 @@ const router = useRouter()
       email,
       firstName,
       lastName,
-      speciality: profession as Specialities,
+      speciality: speciality as Specialities ,
+      gender,
       phoneNumber,
       productId: planId,
       addresses: [{ country: country as Countries, city, street }],
@@ -133,10 +137,10 @@ const router = useRouter()
   const signupInitialValue: FormValues = {
     firstName: '',
     lastName: '',
-    profession: '',
+    speciality: '',
     email: '',
     phoneNumber: '',
-    sex: 'homme',
+    gender: Gender.MALE,
     country: '',
     city: '',
     street: '',
@@ -151,8 +155,9 @@ const router = useRouter()
           initialValues={signupInitialValue}
           validationSchema={validationSchema}
           enableReinitialize={true}
-          onSubmit={(values) => {
-            handleCreateAccountClick(values)
+          onSubmit={async (values, actions) => {
+            await handleCreateAccountClick(values)
+            actions.resetForm()
           }}
         >
           {({
@@ -200,20 +205,20 @@ const router = useRouter()
                   <div className='switch-field'>
                     <input
                       type='radio'
-                      id='homme'
-                      name='sex'
-                      value='homme'
-                      onChange={() => setFieldValue('sex', 'homme')}
-                      checked={values.sex === 'homme'}
+                      name='gender'
+                      value={Gender.MALE}
+                      id={Gender.MALE}
+                      onChange={() => setFieldValue('gender', Gender.MALE)}
+                      checked={values.gender === Gender.MALE}
                     />
                     <label htmlFor='homme'>Homme</label>
                     <input
                       type='radio'
-                      id='femme'
-                      name='sex'
-                      value='femme'
-                      onChange={() => setFieldValue('sex', 'femme')}
-                      checked={values.sex === 'femme'}
+                      name='gender'
+                      value={Gender.FEMALE}
+                      id={Gender.FEMALE}
+                      onChange={() => setFieldValue('gender', Gender.FEMALE)}
+                      checked={values.gender === Gender.FEMALE}
                     />
                     <label htmlFor='femme'>Femme</label>
                   </div>
@@ -221,15 +226,15 @@ const router = useRouter()
                 <div className='col-md-6 col-sm-12 form-group text_box'>
                   <SelectField
                     label='Profession'
-                    name='profession'
+                    name='speciality'
                     inputCls='form-control select-css'
                     onChangeEvent={handleChange}
                     items={professions}
-                    value={values.profession}
+                    value={values.speciality}
                   />
 
-                  {errors.profession && touched.profession ? (
-                    <div className='error_msg_input'>{errors.profession}</div>
+                  {errors.speciality && touched.speciality ? (
+                    <div className='error_msg_input'>{errors.speciality}</div>
                   ) : null}
                 </div>
                 <div className='col-md-6 col-sm-6 form-group text_box'>

@@ -28,8 +28,8 @@ const CommentForm = ({ blogId, onAddComment }: Props) => {
       <Formik
         initialValues={commentInitialValue}
         validationSchema={validationSchema}
-        onSubmit={(values, actions) => {
-          handleAddComment(values)
+        onSubmit={async (values, actions) => {
+          await handleAddComment(values)
           actions.resetForm()
         }}
       >

@@ -60,7 +60,6 @@ const SelectField = (props: Props) => {
         name={name}
         onChange={doOnChange}
         value={value}
-        defaultValue=''
       >
         <option value='' disabled hidden>
           {label}

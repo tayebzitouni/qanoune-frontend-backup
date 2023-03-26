@@ -56,15 +56,6 @@ export default class MockAPI implements IAPI {
       items: categoryFactory.buildList(size),
     }
   }
-  getSkills = async (query: SkillSearch & Pager) => {
-    const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 6, page = 1 } = query
-    return {
-      count: size * rand,
-      pageCount: size * rand,
-      items: skillFactory.buildList(size),
-    }
-  }
   getTags = async (query: TagSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
     const { size = 6, page = 1 } = query

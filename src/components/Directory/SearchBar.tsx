@@ -64,7 +64,7 @@ const SearchBar = (props: Props) => {
         inputCls={classes.select}
         onChange={onChange}
         items={professions}
-        value={filters?.speciality}
+        value={filters?.speciality || ''}
       />
       <SelectField
         label='Compétence'
@@ -75,7 +75,7 @@ const SearchBar = (props: Props) => {
         parentValue={filters?.speciality}
         onChange={onChange}
         items={skills}
-        value={filters?.skill}
+        value={filters?.skill || ''}
       />
       <SelectField
         label='Pays'
@@ -84,7 +84,7 @@ const SearchBar = (props: Props) => {
         inputCls={classes.select}
         onChange={onChange}
         items={countries}
-        value={filters?.country}
+        value={filters?.country || ''}
       />
       <SelectField
         label='Ville'
@@ -95,7 +95,7 @@ const SearchBar = (props: Props) => {
         parentValue={filters?.country}
         onChange={onChange}
         items={cities}
-        value={filters?.city}
+        value={filters?.city || ''}
       />
       <div className={classes.btnWrap}>
         <button type='submit' className='btn_search'>

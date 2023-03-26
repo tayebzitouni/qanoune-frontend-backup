@@ -1,0 +1,1 @@
+- [ ] move plan type of `Suits` to `pro`

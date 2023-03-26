@@ -12,7 +12,6 @@ import { Webinar, WebinarSearch } from "./models/webinar";
 export interface IAPI {
     getProducts: (query: ProductSearch & Pager) => Promise<ListResponse<Product>>;
     getCategories: (query: CategorySearch & Pager) => Promise<ListResponse<Category>>;
-    getSkills: (query: SkillSearch & Pager) => Promise<ListResponse<Skill>>;
     getTags: (query: TagSearch & Pager) => Promise<ListResponse<Tag>>;
     getProfessions: () => Promise<SpecialitiesList>
     getCountries:  () => Promise<CountriesList>
