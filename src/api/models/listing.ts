@@ -25,7 +25,9 @@ export interface Listing extends Person {
   addressesViewCount?: number
   coordinates?: Coordinate[]
   addresses?: Address[]
-
+  avatar?: Upload
+  /** @deprecated */
+  avatarUrl?:string
   cardId?: UUID
   card?: Upload
   ProCardId?: UUID

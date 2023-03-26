@@ -2,6 +2,7 @@ import React from 'react'
 import { FaBriefcase } from 'react-icons/fa'
 
 import { Listing } from '@/api/models/listing'
+import { capitalise } from '@/utils'
 
 type Props = {
   listing: Listing
@@ -17,12 +18,12 @@ const Professional = ({ listing }: Props) => {
       </div>
       <div className='row'>
         <div className='col-md-6 info_item'>
-          <p>Profile</p>
-          <h6>{speciality} </h6>
+          <span>Profile: </span>
+          <span className='f_600 f_size_18'>{capitalise(speciality)} </span>
         </div>
         <div className='col-md-12 info_item'>
           <p>Compétences</p>
-          <ul className='account_skills margin_skill'>
+          <ul className='listing_skills margin_skill'>
             {skills.map((skill, index) => (
               <li key={index}>{skill.displayName}</li>
             ))}

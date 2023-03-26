@@ -2,7 +2,6 @@ import { useRouter } from 'next/router'
 import { useState } from 'react'
 import { FaSearch } from 'react-icons/fa'
 
-
 import {
   FlatCity,
   FlatCountry,
@@ -37,13 +36,13 @@ const SearchBar = (props: Props) => {
   const initFilters = {}
   for (const key of ['speciality', 'skill', 'country', 'city']) {
     if (key in query) {
-      initFilters[key] = query[key] 
+      initFilters[key] = query[key]
     }
   }
   const [filters, setFilters] = useState<ListingSearch>(initFilters)
 
   const handleSubmit = (event: any) => {
-    const full = {...query, ...filters}
+    const full = { ...query, ...filters, page: 1 }
     event.preventDefault()
     router.push({
       pathname: '/annuaire',

@@ -1,5 +1,4 @@
 const SkillList = ({ skills }) => (
-  <>
     <ul className='account_skills'>
       {skills && skills.length
         ? skills.map((skill, index) => (
@@ -7,7 +6,6 @@ const SkillList = ({ skills }) => (
           ))
         : ''}
     </ul>
-  </>
 )
 
 export default SkillList

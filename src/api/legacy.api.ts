@@ -1,3 +1,5 @@
+import { DEFAULT_PAGE_SIZE } from '@/utils'
+
 import { IAPI } from './interfaces'
 import { ArticleSearch, Article } from './models/article'
 import { Registration } from './models/auth'
@@ -17,6 +19,27 @@ import { Tag, TagSearch } from './models/tag'
 import { Webinar, WebinarSearch } from './models/webinar'
 
 const baseURL = process.env.NEXT_PUBLIC_BACKEND_URL
+
+const lRegex = /maitre/i
+const mapListing = (listing): Listing => ({
+  email: listing.user?.email || null,
+  gender: listing.user?.account.sex || null,
+  phoneNumber: listing.phoneNumber || null,
+  id: listing.id,
+  firstName: listing.firstName,
+  lastName: listing.lastName.replace(lRegex, ''),
+  description: listing.description,
+  speciality: listing.profession.toLowerCase(),
+  avatarUrl: listing.avatar,
+  addresses: listing.addresses.filter(x=> x.street || x.city || x.country).map((y) => ({
+    ...y,
+    postCode: listing.zipcode || null,
+  })),
+  coordinates: listing.coordinates,
+  skills: listing.skills.map((y) => ({ ...y, slug: y.name })),
+})
+
+const mapArticle = (x): Article => ({ ...x, author: x.user.account })
 
 export default class LegacyAPI implements IAPI {
   getProducts: (query: ProductSearch & Pager) => Promise<ListResponse<Product>>
@@ -81,7 +104,14 @@ export default class LegacyAPI implements IAPI {
   getArticles = async (
     query: ArticleSearch & Pager,
   ): Promise<ListResponse<Article>> => {
-    const body = JSON.stringify({ pageSize: query.size })
+    const pageSize = query.size || DEFAULT_PAGE_SIZE
+    const page = query.page ? query.page - 1 : 0
+    const body = JSON.stringify({
+      ...query,
+      pageSize,
+      page,
+      search: query.name,
+    })
 
     const res = await fetch(`${baseURL}/articles/search`, {
       method: 'POST',
@@ -93,30 +123,53 @@ export default class LegacyAPI implements IAPI {
     const data = await res.json()
     return {
       count: data.count,
-      items: data.list,
-      pageCount: 0,
+      items: data.list.map(mapArticle),
+      pageCount: data.count / pageSize,
     }
   }
+
   getArticle = async (id: string): Promise<Article> => {
     const res = await fetch(`${baseURL}/articles/${id}`)
     const data = await res.json()
-    return { ...data, author: data.user.account }
+    return mapArticle(data)
   }
 
-  getListing: (id: string) => Promise<Listing>
+  getListing = async (id: string): Promise<Listing> => {
+    const res = await fetch(`${baseURL}/accounts/${id}`)
+    const data = await res.json()
+    return mapListing(data)
+  }
 
   getListings = async (
     query: ListingSearch & Pager,
   ): Promise<ListResponse<Listing>> => {
-    const rest = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_URL}/public/api/v1/directory`,
-    )
-    return rest.json() as unknown as ListResponse<Listing>
+    const pageSize = query.size || DEFAULT_PAGE_SIZE
+    const page = query.page ? query.page - 1 : 0
+    const body = JSON.stringify({
+      ...query,
+      pageSize,
+      page,
+      profession: query.speciality,
+    })
+    const res = await fetch(`${baseURL}/accounts/search`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body,
+    })
+    const data = await res.json()
+    return {
+      count: data.count,
+      items: data.list.map(mapListing),
+      pageCount: data.count / pageSize,
+    }
   }
 
   getWebinars = async (
     query: WebinarSearch & Pager,
   ): Promise<ListResponse<Webinar>> => {
+    const pageSize = query.size || DEFAULT_PAGE_SIZE
     const res = await fetch(`${baseURL}/events`)
     const data = await res.json()
     return {
@@ -126,7 +179,7 @@ export default class LegacyAPI implements IAPI {
         startsAt: x.startAt,
         endsAt: x.endAt,
       })),
-      pageCount: 0,
+      pageCount: data.count / pageSize,
     }
   }
 }

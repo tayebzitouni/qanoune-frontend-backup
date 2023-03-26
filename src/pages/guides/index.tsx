@@ -27,7 +27,7 @@ type Props = {
 
 const Page = (props: Props) => {
   const { results, countries, categories, tags, url } = props
-  const { items: articles, pageCount } = results
+  const { items: articles, count } = results
   return (
     <>
       <Head>
@@ -95,7 +95,7 @@ const Page = (props: Props) => {
           </div>
         </div>
       </section>
-      <ListPager pageCount={pageCount} />
+      <ListPager itemCount={count} />
     </>
   )
 }

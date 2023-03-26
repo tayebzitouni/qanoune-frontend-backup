@@ -3,20 +3,24 @@ import { FaArrowLeft, FaArrowRight } from 'react-icons/fa'
 import ReactPaginate from 'react-paginate'
 
 import { Pager } from '@/api/models/filters'
+import { DEFAULT_PAGE_SIZE } from '@/utils'
 
 type Props = {
-  pageCount: number
+  itemCount: number
 }
 const ListPager = (props: Props) => {
-  const { pageCount } = props
+  
+  const {  itemCount: totalCount } = props
   const router = useRouter()
   const { query } = router
-  const pager: Pager = {}
+  const pager: Pager = {
+    size: DEFAULT_PAGE_SIZE
+  }
 
   for (const key of ['page', 'size', 'orderBy', 'order']) {
     if (key in query) {
       if (['page', 'size'].includes(key)) {
-        pager[key] = parseFloat(query[key] as string)
+        pager[key] = parseInt(query[key] as string)
       } else {
         pager[key] = query[key]
       }
@@ -25,6 +29,8 @@ const ListPager = (props: Props) => {
   if (!pager.page) {
     pager.page = 1
   }
+  const pageCount = totalCount / pager.size 
+  console.log({...props, ...pager, pageCount});
 
 
   const handlePageClick = ({ selected }) => {

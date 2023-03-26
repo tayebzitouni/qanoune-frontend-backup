@@ -4,7 +4,7 @@ import { GetServerSideProps } from 'next/types'
 
 import api from '@/api'
 import { Listing } from '@/api/models/listing'
-import ListingWidget from '@/components/Directory/DirectoryPage'
+import ListingPage from '@/components/Directory/DirectoryPage'
 import Breadcrumb from '@/components/Section/Breadcrumb'
 import Layout from '@/Layouts/Layout'
 
@@ -19,7 +19,7 @@ const Page = ({ listing, url }: Props) => {
     avatar,
     avatarUrl,
   } = listing
-  const imageUrl = avatar.url || avatarUrl
+  const imageUrl = avatar?avatar.url : avatarUrl
   return (
     <>
       <Head>
@@ -35,7 +35,7 @@ const Page = ({ listing, url }: Props) => {
         breadcrumbClass='breadcrumb_area'
         title='Détails du profile'
       />
-      <ListingWidget listing={listing} />
+      <ListingPage listing={listing} />
     </>
   )
 }

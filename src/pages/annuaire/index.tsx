@@ -25,7 +25,7 @@ type Props = {
 }
 
 const Page = ({ results, countries, cities, professions, skills }: Props) => {
-  const { items: listings, count, pageCount } = results
+  const { items: listings, count } = results
   const router = useRouter()
   const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
   const classes = {
@@ -90,13 +90,12 @@ const Page = ({ results, countries, cities, professions, skills }: Props) => {
           </div>
         </div>
       </section>
-      <ListPager pageCount={pageCount}  />
+      <ListPager itemCount={count} />
     </>
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const { query } = context
+export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   const countries = await api.getCountries()
   const professions = await api.getProfessions()
   const results = await api.getListings(

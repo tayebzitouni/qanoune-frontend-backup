@@ -9228,12 +9228,21 @@ html {
   padding: 10px 15px;
   width: 100%;
 }
+.listing_item .listing_item_content listing_header {
+  font-family: Poppins, sans-serif;
+}
+
+.listing_item .listing_item_content listing_header h5 {
+  display: inline;
+}
+
 .listing_item p.desc {
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex-grow: 1;
 }
 
 .listing_item .listing_item_content .listing_item_footer {

@@ -15,6 +15,8 @@ const DirectoryPage = ({ listing }: Props) => {
     description,
     addresses,
   } = listing
+  console.log({listing});
+  
   return (
     <section className='service_details_area sec_pad'>
       <div className='container'>
