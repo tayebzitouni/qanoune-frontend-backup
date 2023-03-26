@@ -10429,7 +10429,7 @@ html {
   list-style: decimal;
 }
 
-.plan_client_title {
+.product_client_title {
   color: #fff;
   position: absolute;
   width: 100%;
@@ -10441,18 +10441,18 @@ html {
   align-items: center;
   justify-content: center;
 }
-.plan_client_title h4,
-.plan_client_title h2 {
+.product_client_title h4,
+.product_client_title h2 {
   color: #fff;
 }
-.plan_client_title h2 {
+.product_client_title h2 {
   position: absolute;
   left: 15%;
   top: 10px;
   font-size: 50px;
   color: var(--main-orange);
 }
-.plan_client_title h4 {
+.product_client_title h4 {
   max-width: 170px;
 }
 
@@ -11475,13 +11475,13 @@ html {
   color: #b3afcc;
 }
 
-.plan_group_title {
+.product_group_title {
   text-align: left;
   font-weight: 600;
   position: relative;
   margin-bottom: 10px;
 }
-.plan_group_title::after {
+.product_group_title::after {
   content: '';
   background: var(--main-orange);
   width: 30px;

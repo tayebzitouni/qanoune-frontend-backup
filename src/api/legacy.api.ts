@@ -1,5 +1,8 @@
 import { DEFAULT_PAGE_SIZE } from '@/utils'
 
+import AccountType from './enums/account.type.enum'
+import PaymentProvider from './enums/payment.provider.enum'
+import ProductType from './enums/product.type.enum'
 import { IAPI } from './interfaces'
 import { ArticleSearch, Article } from './models/article'
 import { Registration } from './models/auth'
@@ -12,7 +15,6 @@ import {
   ListingSearch,
   SpecialitiesList,
 } from './models/listing'
-import { PlanSearch, Plan } from './models/plan'
 import { ProductSearch, Product } from './models/product'
 import { Skill, SkillSearch } from './models/skill'
 import { Tag, TagSearch } from './models/tag'
@@ -31,18 +33,64 @@ const mapListing = (listing): Listing => ({
   description: listing.description,
   speciality: listing.profession.toLowerCase(),
   avatarUrl: listing.avatar,
-  addresses: listing.addresses.filter(x=> x.street || x.city || x.country).map((y) => ({
-    ...y,
-    postCode: listing.zipcode || null,
-  })),
+  addresses: listing.addresses
+    .filter((x) => x.street || x.city || x.country)
+    .map((y) => ({
+      ...y,
+      postCode: listing.zipcode || null,
+    })),
   coordinates: listing.coordinates,
   skills: listing.skills.map((y) => ({ ...y, slug: y.name })),
 })
 
+type Plan = {
+  id: string
+  name: string
+  description: string
+  price: number
+  rank: number
+  category?: string
+  type: AccountType
+  displayName: string
+  planGroups?: { displayName: string; planFeatures: Plan[] }[]
+  isPublished?: boolean
+}
+
 const mapArticle = (x): Article => ({ ...x, author: x.user.account })
+const mapProduct = (x: Plan): Product => ({
+  id: x.id,
+  type: ProductType.PRESTATION,
+  slug: x.name,
+  displayName: x.displayName,
+  description: x.description || null,
+  price: x.price,
+  category: x.category || null,
+  payment: x.price ? PaymentProvider.STRIPE : PaymentProvider.FREE,
+  market: x.type,
+  rank: x.rank,
+  live: x.isPublished,
+  features:
+    x.planGroups
+      ?.map((g) =>
+        g.planFeatures.map((f) => ({
+          ...f,
+          category: g.displayName,
+          type: x.type,
+          isPublished: x.isPublished,
+        })),
+      )
+      .reduce((acc, inst) => {
+        for (const i of inst) {
+          acc.push(mapProduct(i))
+        }
+        return acc
+      }, [] as Product[]) || null,
+})
 
 export default class LegacyAPI implements IAPI {
-  getProducts: (query: ProductSearch & Pager) => Promise<ListResponse<Product>>
+  getSkills: (query: SkillSearch & Pager) => Promise<ListResponse<Skill>>
+  register: (payload: Registration) => Promise<void>
+
   getCategories = async (
     query: CategorySearch & Pager,
   ): Promise<ListResponse<Category>> => {
@@ -58,7 +106,7 @@ export default class LegacyAPI implements IAPI {
       pageCount: 0,
     }
   }
-  getSkills: (query: SkillSearch & Pager) => Promise<ListResponse<Skill>>
+
   getTags = async (query: TagSearch & Pager): Promise<ListResponse<Tag>> => {
     const res = await fetch(`${baseURL}/tags`)
     const data = await res.json()
@@ -71,8 +119,7 @@ export default class LegacyAPI implements IAPI {
       pageCount: 0,
     }
   }
-  register: (payload: Registration) => Promise<void>
-  getPlans: (query: PlanSearch & Pager) => Promise<ListResponse<Plan>>
+
   makeComment = async (comment: Comment): Promise<Comment> => {
     const body = JSON.stringify(comment)
     const res = await fetch(`${baseURL}/comments/add/to/article`, {
@@ -85,10 +132,12 @@ export default class LegacyAPI implements IAPI {
     })
     return res.json()
   }
+
   getCountries = async (): Promise<CountriesList> => {
     const res = await fetch(`${baseURL}/countries`)
     return res.json()
   }
+
   getProfessions = async (): Promise<SpecialitiesList> => {
     const res = await fetch(`${baseURL}/professions`)
     const data = await res.json()
@@ -101,6 +150,30 @@ export default class LegacyAPI implements IAPI {
       professions: data.professions.map((x) => ({ ...x, slug: x.name })),
     }
   }
+
+  getProducts = async (
+    query: ProductSearch & Pager,
+  ): Promise<ListResponse<Product>> => {
+    const pageSize = query.size || DEFAULT_PAGE_SIZE
+    const body = JSON.stringify({
+      ...query,
+      type: query.market.toLowerCase()
+    })
+    const res = await fetch(`${baseURL}/plans/client`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body,
+    })
+    const data = await res.json()
+    return {
+      count: data.length,
+      items: data.map(mapProduct),
+      pageCount: data.length / pageSize,
+    }
+  }
+
   getArticles = async (
     query: ArticleSearch & Pager,
   ): Promise<ListResponse<Article>> => {

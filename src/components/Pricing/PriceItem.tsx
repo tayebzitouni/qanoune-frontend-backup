@@ -1,29 +1,32 @@
 import Link from 'next/link'
 import { FaCheck } from 'react-icons/fa'
 
-import { Plan } from '@/api/models/plan'
+import { Product } from '@/api/models/product'
+import { groupBy } from '@/utils'
 
 type Props = {
-  plan: Plan
+  product: Product
   sClass?: string
 }
 
-const PriceItem = ({ plan, sClass = null }: Props) => {
+const PriceItem = ({ product, sClass = null }: Props) => {
+  const features = groupBy(product.features, (p) => p.category)
+
   return (
     <div className='col-lg-4 col-md-6 col-sm-12 mb-3'>
       <div className={`price_item`}>
         <div className='bg_header_rounded'>
-          <div className='plan_client_title'>
+          <div className='product_client_title'>
             <div className='text-center'>
               <div className='text-orange f_600 text-uppercase'>
-                {plan.title}
+                {product.displayName}
               </div>
-              {plan.subtitle && (
+              {product.subtitle && (
                 <div className='text-orange'>
-                  <i className='f_size_18 f_300'>{plan.subtitle}</i>
+                  <i className='f_size_18 f_300'>{product.subtitle}</i>
                 </div>
               )}
-              <h5 className='text-pink'>{` ${plan.price} € / 12 Mois `}</h5>
+              <h5 className='text-pink'>{` ${product.price} € / 12 Mois `}</h5>
             </div>
           </div>
         </div>
@@ -36,39 +39,30 @@ const PriceItem = ({ plan, sClass = null }: Props) => {
 
         <div className={sClass ? `${sClass} noselect` : ''}>
           <p className='f_p text-left t_color2 mt_20 mb-3 text-orange'>
-            {plan.description}
+            {product.description}
           </p>
-          {plan.features.map((group, idx) => {
-            if (group.children) {
-              return (
-                <div key={idx}>
-                  <div className='plan_group_title'>
-                    <p>{group.title}</p>
-                  </div>
-                  <ul className='list-unstyled p_list'>
-                    {group.children.map((child, cidx) => (
-                      <li key={cidx}>
-                        <FaCheck />
-                        {child.title}
-                      </li>
-                    ))}
-                  </ul>
+          {Object.entries(features).map(([category, features], idx) => {
+            return (
+              <div key={idx}>
+                <div className='product_group_title'>
+                  <p>{category.toUpperCase()}</p>
                 </div>
-              )
-            } else {
-              return (
-                <div key={idx}>
-                  <FaCheck />
-                  {group.title}
-                </div>
-              )
-            }
+                <ul className='list-unstyled p_list'>
+                  {features.map((child, cidx) => (
+                    <li key={cidx}>
+                      <FaCheck /> &nbsp;
+                      {child.displayName}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
           })}
-          {plan.live && (
+          {product.live && (
             <Link
               href={{
                 pathname: '/offre-de-service',
-                query: { plan: plan.slug },
+                query: { product: product.slug },
               }}
             >
               <a

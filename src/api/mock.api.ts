@@ -4,8 +4,7 @@ import articleFactory from './factories/articleFactory'
 import categoryFactory from './factories/categoryFactory'
 import commentFactory from './factories/commentFactory'
 import listingFactory from './factories/listingFactory'
-import planFactory from './factories/planFactory'
-import productFactory from './factories/productFactory'
+import productFactory, {productWithFeatures} from './factories/productFactory'
 import skillFactory from './factories/skillFactory'
 import tagFactory from './factories/tagFactory'
 import webinarFactory from './factories/webinarFactory'
@@ -16,7 +15,6 @@ import { CategorySearch } from './models/category'
 import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
 import { Listing, ListingSearch } from './models/listing'
-import { PlanSearch, Plan } from './models/plan'
 import { ProductSearch, Product } from './models/product'
 import { SkillSearch } from './models/skill'
 import { TagSearch } from './models/tag'
@@ -36,8 +34,9 @@ export default class MockAPI implements IAPI {
     return {
       count: size * rand,
       pageCount: size * rand,
-      items: productFactory.buildList(size, {
+      items: productWithFeatures.buildList(size, {
         market: query.market,
+        live:true,
         slug: faker.helpers.arrayElement([
           'plan-oustad',
           'plan-suits',
@@ -46,15 +45,7 @@ export default class MockAPI implements IAPI {
       }),
     }
   }
-  getPlans = async (query: PlanSearch & Pager): Promise<ListResponse<Plan>> => {
-    const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 6, page = 1 } = query
-    return {
-      count: size * rand,
-      pageCount: size * rand,
-      items: planFactory.buildList(size, { market: query.market }),
-    }
-  }
+  
 
   getCategories = async (query: CategorySearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })

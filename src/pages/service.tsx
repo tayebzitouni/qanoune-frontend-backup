@@ -6,19 +6,19 @@ import { useRouter } from 'next/router'
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
 import { ListResponse } from '@/api/models/filters'
-import { Plan } from '@/api/models/plan'
+import { Product } from '@/api/models/product'
 import Features from '@/components/Features/Features'
 import PriceList from '@/components/Pricing/PriceList'
 import Breadcrumb from '@/components/Section/Breadcrumb'
 import Layout from '@/Layouts/Layout'
 
 type Props = {
-  results: ListResponse<Plan>
+  results: ListResponse<Product>
   url: string
 }
 const Page = (props: Props) => {
   const { results, url } = props
-  const { items: plans } = results
+  const { items: products } = results
   return (
     <>
       <Head>
@@ -38,7 +38,7 @@ const Page = (props: Props) => {
               Abonnements <b>Qanoune</b>
             </h2>
           </div>
-          <PriceList plans={plans} />
+          <PriceList products={products} />
         </div>
       </section>
     </>
@@ -48,8 +48,7 @@ const Page = (props: Props) => {
 export const getServerSideProps: GetServerSideProps = async ({
   resolvedUrl,
 }) => {
-  const results = await api.getPlans({
-    size: 3,
+  const results = await api.getProducts({
     market: AccountType.CLIENT,
     orderBy: 'rank',
     order: 'asc'

@@ -1,20 +1,20 @@
-import { Plan } from '@/api/models/plan'
+import { Product } from '@/api/models/product'
 
 import PriceItem from './PriceItem'
 
 type Props = {
-  plans: Plan[]
+  products: Product[]
 }
 
-const PriceList = ({ plans }: Props) => {
+const PriceList = ({ products }: Props) => {
   return (
     <div className='row m-5'>
-      {plans && plans.length
-        ? plans.map((plan, index) => (
+      {products && products.length
+        ? products.map((product, index) => (
             <PriceItem
-              key={`plan-${index}`}
-              plan={plan}
-              sClass={plan.live ? '' : 'blur'}
+              key={`product-${index}`}
+              product={product}
+              sClass={product.live ? '' : 'blur'}
             />
           ))
         : null}

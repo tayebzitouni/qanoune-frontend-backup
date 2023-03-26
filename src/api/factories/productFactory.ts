@@ -8,16 +8,15 @@ import { PaymentProvider } from '../enums/payment.provider.enum'
 import ProductType from '../enums/product.type.enum'
 import { Product } from '../models/product'
 
-
-export default Factory.Sync.makeFactory<Product>({
+const productFactory = Factory.Sync.makeFactory<Product>({
   id: Factory.each(() => faker.datatype.uuid()),
-  slug: Factory.each(() => faker.lorem.slug()),
-  description: Factory.each(() => faker.lorem.sentences(2)),
+  slug: Factory.each(() => faker.lorem.slug(3)),
+  description: Factory.each(() => faker.lorem.sentences(1)),
   displayName: Factory.each(() => faker.lorem.word()),
-  subtitle: Factory.each(() => faker.lorem.sentences(2)),
+  subtitle: Factory.each(() => faker.lorem.word(2)),
   category: Factory.each(() => faker.lorem.word()),
-  price: Factory.each(() => faker.datatype.number({min: 20, max: 300})),
-  rank: Factory.each(() => faker.datatype.number({min:1, max:10})),
+  price: Factory.each(() => faker.datatype.number({ min: 20, max: 300 })),
+  rank: Factory.each(() => faker.datatype.number({ min: 1, max: 10 })),
   type: Factory.each(() =>
     faker.helpers.arrayElement(Object.values(ProductType)),
   ),
@@ -31,3 +30,9 @@ export default Factory.Sync.makeFactory<Product>({
     imageFactory.build({ namespace: FileNamespace.PRODUCT }),
   ),
 })
+export default productFactory
+export const productWithFeatures = productFactory.withDerivation1(
+  ['market'],
+  'features',
+  (market) => productFactory.buildList(faker.datatype.number({ min: 1, max: 7 }), {market}),
+)

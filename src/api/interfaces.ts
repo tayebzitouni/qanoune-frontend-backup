@@ -4,7 +4,6 @@ import { Category, CategorySearch } from "./models/category";
 import { Comment } from "./models/comment";
 import { ListResponse, Pager } from "./models/filters";
 import { CountriesList, Listing, ListingSearch, SpecialitiesList } from "./models/listing";
-import { Plan, PlanSearch } from "./models/plan";
 import { Product, ProductSearch } from "./models/product";
 import { Skill, SkillSearch } from "./models/skill";
 import { Tag, TagSearch } from "./models/tag";
@@ -15,10 +14,6 @@ export interface IAPI {
     getCategories: (query: CategorySearch & Pager) => Promise<ListResponse<Category>>;
     getSkills: (query: SkillSearch & Pager) => Promise<ListResponse<Skill>>;
     getTags: (query: TagSearch & Pager) => Promise<ListResponse<Tag>>;
-    
-    // Plans are just syntactic sugar for products
-    getPlans: (query: PlanSearch & Pager) => Promise<ListResponse<Plan>>;
-    
     getProfessions: () => Promise<SpecialitiesList>
     getCountries:  () => Promise<CountriesList>
     makeComment: (comment: Comment) => Promise<Comment>
