@@ -27,7 +27,7 @@ type Props = {
 const Page = ({ results, countries, cities, professions, skills }: Props) => {
   const { items: listings, count, pageCount } = results
   const router = useRouter()
-  const URL = `${process.env.HOSTNAME}${router.asPath}`
+  const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
   const classes = {
     form: 'row search_form text-center',
     group: 'form-group',

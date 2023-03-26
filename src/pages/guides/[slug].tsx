@@ -76,7 +76,7 @@ Page.getLayout = (page) => {
 export const getServerSideProps: GetServerSideProps =  async ({ params, resolvedUrl }) => {
   const { slug } = params
   const article = await api.getArticle(slug as string)
-  const url = `${process.env.HOSTNAME}${resolvedUrl}`
+  const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`
   return {
     props: { article, url }, // will be passed to the page component as props
   }

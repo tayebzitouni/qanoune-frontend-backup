@@ -28,7 +28,7 @@ const Page = (props: Props) => {
   const { blogList, countries, cities, professions, skills } = props
   console.log({skills, professions});
   
-  const basePath = process.env.HOSTNAME
+  const basePath = process.env.NEXT_PUBLIC_HOSTNAME
   const imgPath = `${basePath}/img/logo_preview_h3eywm.png`
   return (
     <>

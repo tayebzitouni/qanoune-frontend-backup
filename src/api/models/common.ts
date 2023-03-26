@@ -22,7 +22,7 @@ export interface Model {
 
 
 export interface Contexted extends Model {
-  slug?: string
+  slug: string
   displayName: string
   context: AppContext
   contextCount?: number

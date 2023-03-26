@@ -6,7 +6,7 @@ import Layout from '@/Layouts/Layout'
 
 const Page = () => {
   const router = useRouter()
-  const URL = `${process.env.HOSTNAME}${router.asPath}`
+  const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
   return (
     <>
       <Head>

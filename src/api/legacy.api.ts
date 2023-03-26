@@ -39,16 +39,21 @@ export default class LegacyAPI implements IAPI {
   getTags = async (query: TagSearch & Pager): Promise<ListResponse<Tag>> => {
     const res = await fetch(`${baseURL}/tags`)
     const data = await res.json()
-    return { count: data.count, items: data.list.map((x) => ({
-      slug: x.name,
-      displayName: x.displayName
-    })), pageCount: 0 }
+    return {
+      count: data.count,
+      items: data.list.map((x) => ({
+        slug: x.name,
+        displayName: x.displayName,
+      })),
+      pageCount: 0,
+    }
   }
   register: (payload: Registration) => Promise<void>
   getPlans: (query: PlanSearch & Pager) => Promise<ListResponse<Plan>>
   makeComment = async (comment: Comment): Promise<Comment> => {
     const body = JSON.stringify(comment)
-    const res = await fetch(`${baseURL}/comments/add/to/article`, { //😳
+    const res = await fetch(`${baseURL}/comments/add/to/article`, {
+      //😳
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -93,9 +98,9 @@ export default class LegacyAPI implements IAPI {
     }
   }
   getArticle = async (id: string): Promise<Article> => {
-   const res = await fetch(`${baseURL}/articles/${id}`)
-    const data = await res.json() 
-    return {...data, author: data.user.account}
+    const res = await fetch(`${baseURL}/articles/${id}`)
+    const data = await res.json()
+    return { ...data, author: data.user.account }
   }
 
   getListing: (id: string) => Promise<Listing>
@@ -112,7 +117,16 @@ export default class LegacyAPI implements IAPI {
   getWebinars = async (
     query: WebinarSearch & Pager,
   ): Promise<ListResponse<Webinar>> => {
-    const rest = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/public/api/v1/events`)
-    return rest.json() as unknown as ListResponse<Webinar>
+    const res = await fetch(`${baseURL}/events`)
+    const data = await res.json()
+    return {
+      count: data.count,
+      items: data.list.map((x) => ({
+        ...x,
+        startsAt: x.startAt,
+        endsAt: x.endAt,
+      })),
+      pageCount: 0,
+    }
   }
 }

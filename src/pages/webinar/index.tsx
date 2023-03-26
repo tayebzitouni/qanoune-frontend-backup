@@ -9,15 +9,18 @@ import { Webinar, WebinarSearch } from '@/api/models/webinar'
 import WebinarItem from '@/components/Webinar/WebinarItem'
 import Layout from '@/Layouts/Layout'
 
+type Props = {
+  results: ListResponse<Webinar>
+  url: string
+}
 
-const Page = ({ items: posts, pageCount, count }: ListResponse<Webinar>) => {
-  const router = useRouter()
-  const URL = `${process.env.HOSTNAME}${router.asPath}`
+const Page = ({ results, url }: Props) => {
+  const { items: webinars, pageCount, count } = results
   return (
     <>
       <Head>
-        <meta property='twitter:url' content={URL} />
-        <meta property='og:url' content={URL} />
+        <meta property='twitter:url' content={url} />
+        <meta property='og:url' content={url} />
         <title>Webinaires & Podcasts</title>
         <meta
           name='description'
@@ -64,8 +67,8 @@ const Page = ({ items: posts, pageCount, count }: ListResponse<Webinar>) => {
             <div className='row'>
               <div className='col-lg-12 blog_grid_info'>
                 <div className='row'>
-                  {posts && posts.length ? (
-                    posts.map((webinar) => (
+                  {webinars && webinars.length ? (
+                    webinars.map((webinar) => (
                       <WebinarItem
                         key={webinar.id}
                         webinar={webinar}
@@ -90,11 +93,18 @@ const Page = ({ items: posts, pageCount, count }: ListResponse<Webinar>) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const { query } = context
-  const props = await api.getWebinars(query as unknown as WebinarSearch & Pager)
+export const getServerSideProps: GetServerSideProps = async ({
+  query,
+  resolvedUrl,
+}) => {
+  const results = await api.getWebinars(
+    query as unknown as WebinarSearch & Pager,
+  )
   return {
-    props, // will be passed to the page component as props
+    props: {
+      url: resolvedUrl,
+      results,
+    },
   }
 }
 

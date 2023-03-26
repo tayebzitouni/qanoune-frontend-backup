@@ -43,7 +43,7 @@ const Page = ({ listing, url }: Props) => {
 export const getServerSideProps: GetServerSideProps = async ({params, resolvedUrl}) => {
   const pid = params.pid as string
   const listing = await api.getListing(pid)
-  const url = `${process.env.HOSTNAME}${resolvedUrl}`
+  const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`
   return { props: { listing, url } }
 }
 
