@@ -3,7 +3,7 @@ import Head from 'next/head'
 
 import api from '@/api'
 import { Article } from '@/api/models/article'
-import BlogSingle from '@/components/Blog/BlogSingle'
+import BlogPage from '@/components/Blog/BlogPage'
 import Layout from '@/Layouts/Layout'
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 const Page = ({ article, url }: Props) => {
   const {subtitle, title, author, cover, imageUrl, publishedAt, tags} = article
   const authorName = `${author.firstName} ${author.lastName}`
-  const image = cover.url || imageUrl
+  const image = cover ? cover.url : imageUrl
 
   return (
     <>
@@ -60,7 +60,7 @@ const Page = ({ article, url }: Props) => {
         <meta name='twitter:card' content='summary_large_image' />
       </Head>
 
-      <BlogSingle blog={article} url={url} />
+      <BlogPage blog={article} url={url} />
     </>
   )
 }

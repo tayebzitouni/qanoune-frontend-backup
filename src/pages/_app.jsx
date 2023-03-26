@@ -26,10 +26,10 @@ const MyApp = ({ Component, ...rest }) => {
   const getLayout = Component.getLayout || ((page) => page)
   useEffect(() => {
     if (
-      process.env.GA_KEY &&
+      process.env.NEXT_PUBLIC_GA_KEY &&
       process.env.NODE_ENV === 'production'
     ) {
-      ReactGA.initialize(process.env.GA_KEY)
+      ReactGA.initialize(process.env.NEXT_PUBLIC_GA_KEY)
       ReactGA.pageview(window.location.pathname + window.location.search)
     }
   })

@@ -3,6 +3,7 @@
     "module": "commonJS",
     "target": "es6",
     "jsx": "react",
+    "sourceMap": true,
     "moduleResolution": "node",
     "lib": ["dom", "dom.iterable", "esnext"],
     "baseUrl": ".",

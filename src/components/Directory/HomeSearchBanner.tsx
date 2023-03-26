@@ -2,7 +2,7 @@ import React from 'react'
 import { TextLoop } from 'react-text-loop-next'
 
 import { FlatCountry, FlatCity, FlatProfession, FlatSkill } from '@/api/models/common'
-import SearchBar from '@/components/Directory/SearchBar'
+import DirectorySearchBar from '@/components/Directory/SearchBar'
 
 type Props = {
   countries: FlatCountry[]
@@ -60,7 +60,7 @@ const HomeSearchBanner =  (props: Props) => {
               </span>
             </h5>
             <div className='homepage-search'>
-              <SearchBar
+              <DirectorySearchBar
                 countries={props.countries}
                 cities={props.cities}
                 professions={props.professions}

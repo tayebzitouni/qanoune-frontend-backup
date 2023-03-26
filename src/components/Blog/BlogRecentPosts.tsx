@@ -14,7 +14,7 @@ const BlogItem = ({ post }: Props) => {
     day: 'numeric',
   })
   const image = cover ? cover.url : imageUrl
-  const authorName = `${author.firstName} ${author.lastName}`
+  const authorName =  author ? `${author.firstName} ${author.lastName}` : 'Admin'
   return (
     <div className='media post_item'>
       {image ? (

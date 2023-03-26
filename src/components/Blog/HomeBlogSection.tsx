@@ -8,6 +8,7 @@ type Props = {
   articles: Article[]
 }
 const HomeBlogSection = ({ articles }:Props) => {
+  if(!articles) return (<></>)
   return (
     <section className='h_blog_area sec_pad'>
       <div className='container'>

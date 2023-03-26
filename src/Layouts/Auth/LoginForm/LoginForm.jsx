@@ -11,7 +11,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
   const router = useRouter()
   const { status } = router.query
 
-  const DASHBOARD_URL = process.env.DASHBOARD_URL
+  const NEXT_PUBLIC_DASHBOARD_URL = process.env.NEXT_PUBLIC_DASHBOARD_URL
 
   const handleLogin = (loginValues) => {
     onLogin(loginValues)
@@ -34,7 +34,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
       }
 
       setErrorAlert('')
-      window.location.assign(`${DASHBOARD_URL}/user/login/${auth.token}`)
+      window.location.assign(`${NEXT_PUBLIC_DASHBOARD_URL}/user/login/${auth.token}`)
     } else if (loginStatus === false) {
       setErrorAlert(
         <span className='alert alert-danger error_form'>
@@ -42,7 +42,7 @@ const LoginForm = ({ onLogin, loginStatus, token, user }) => {
         </span>,
       )
     }
-  }, [onLogin, loginStatus, token, user, DASHBOARD_URL, status])
+  }, [onLogin, loginStatus, token, user, NEXT_PUBLIC_DASHBOARD_URL, status])
 
   const loginInitialValue = {
     password: '',
