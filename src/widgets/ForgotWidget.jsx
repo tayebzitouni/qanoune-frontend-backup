@@ -29,11 +29,12 @@ const Forgot = ({ onForgotPassword, forgotPasswordStatus, loading }) => {
       <CustomModal
         status='success'
         title='Réinitialisation de mot de passe'
-        subtitle={``}
-        content={`Un e-mail a été envoyé à votre adresse mail. suivez les instructions fournies pour réinitialiser votre mot de passe`}
         open={open}
         onClose={onCloseModal}
-      />
+      >
+        <p>Un e-mail a été envoyé à votre adresse mail. suivez les instructions fournies pour réinitialiser votre mot de passe</p>
+
+      </CustomModal>
     </>
   )
 }

@@ -4,20 +4,22 @@ import { Person } from './person'
 import { GlobalStatus } from '../enums/global.status.enum'
 import { PaymentProvider } from '../enums/payment.provider.enum'
 
-export interface PaymentInfo extends Model {
-  productId: UUID
+export interface JobRequest extends Model {
+  productId?: UUID
+  productSlug?: string
   amount: number
+  message: string
   meta: { [name: string]: unknown }
 }
 
 export interface ProductRequest {
   client: Person
-  payment: PaymentInfo
+  payment: JobRequest
 }
 
 export interface PaymentRequest {
   account: Account
-  payment: PaymentInfo
+  payment: JobRequest
   paylogId: UUID
 }
 

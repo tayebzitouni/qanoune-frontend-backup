@@ -58,10 +58,17 @@ const mapProduct = (x: Plan): Product => ({
   id: x.id,
   type: ProductType.PRESTATION,
   slug: x.name,
+  subtitle: x.name === 'e-consultation'
+  ? 'à partir de 29 EUR'
+  : x.name === 'plan-suits'
+  ? 'sur devis'
+  : x.price
+  ? `${x.price} EUR`
+  : 'gratuite',
   displayName: x.displayName,
-  description: x.description || null,
+  description: x.description || '',
   price: x.price,
-  category: x.category || null,
+  category: x.category || '',
   payment: x.price ? PaymentProvider.STRIPE : PaymentProvider.FREE,
   market: x.type,
   rank: x.rank,
@@ -81,7 +88,7 @@ const mapProduct = (x: Plan): Product => ({
           acc.push(mapProduct(i))
         }
         return acc
-      }, [] as Product[]) || null,
+      }, [] as Product[]) || [],
 })
 const mapRegistration = (x: Registration): LegacyRegistration => ({
   firstName: x.firstName,
@@ -98,9 +105,9 @@ const mapRegistration = (x: Registration): LegacyRegistration => ({
   planId: x.productId,
 })
 const mapListing = (listing): Listing => ({
-  email: listing.user?.email || null,
-  gender: listing.user?.account.sex || null,
-  phoneNumber: listing.phoneNumber || null,
+  email: listing.user?.email || '',
+  gender: listing.user?.account.sex || '',
+  phoneNumber: listing.phoneNumber || '',
   id: listing.id,
   firstName: listing.firstName,
   lastName: listing.lastName.replace(lRegex, ''),
@@ -111,7 +118,7 @@ const mapListing = (listing): Listing => ({
     .filter((x) => x.street || x.city || x.country)
     .map((y) => ({
       ...y,
-      postCode: listing.zipcode || null,
+      postCode: listing.zipcode || '',
     })),
   coordinates: listing.coordinates,
   skills: listing.skills.map((y) => ({ ...y, slug: y.name })),
@@ -180,7 +187,7 @@ export default class LegacyAPI implements IAPI {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const body = {
       ...query,
-      type: query.market.toLowerCase(),
+      type: query.market?.toLowerCase(),
     }
     const res = await client.post(`/plans/client`, body)
     const { data } = res
