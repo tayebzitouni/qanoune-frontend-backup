@@ -12,7 +12,7 @@ export default Yup.object().shape({
     [true],
     'Accepter les CGU et la charte est requis',
   ),
-  planId: Yup.string()
+  productId: Yup.string()
     .required('Ce champ est requis')
     .uuid('Ce champ est requis.'),
 

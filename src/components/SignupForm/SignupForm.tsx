@@ -28,7 +28,7 @@ type FormValues = {
   country: string
   city: string
   street: string
-  planId: string
+  productId: string
   acceptTerms: boolean
 }
 
@@ -101,7 +101,7 @@ const router = useRouter()
       lastName,
       speciality,
       phoneNumber,
-      planId,
+      productId,
       gender,
       country,
       city,
@@ -109,7 +109,7 @@ const router = useRouter()
     } = values
 
     const choosenPlan = plans.find((item) => {
-      return item.id === planId
+      return item.id === productId
     })
 
     setCalendlyUrl(getCalendlyUrl(choosenPlan.slug))
@@ -121,7 +121,7 @@ const router = useRouter()
       speciality: speciality as Specialities ,
       gender,
       phoneNumber,
-      productId: planId,
+      productId: productId,
       addresses: [{ country: country as Countries, city, street }],
     }
     setFormVals(payload)
@@ -144,7 +144,7 @@ const router = useRouter()
     country: '',
     city: '',
     street: '',
-    planId: '',
+    productId: '',
     acceptTerms: false,
   }
 
@@ -313,15 +313,15 @@ const router = useRouter()
                 <div className='col-md-12 col-sm-12 form-group text_box'>
                   <SelectField
                     label='Choisissez un plan'
-                    name='planId'
+                    name='productId'
                     valueField='id'
                     inputCls='form-control select-css'
                     onChangeEvent={handleChange}
                     items={plans}
-                    value={values.planId}
+                    value={values.productId}
                   />
-                  {errors.planId && touched.planId ? (
-                    <div className='error_msg_input'>{errors.planId}</div>
+                  {errors.productId && touched.productId ? (
+                    <div className='error_msg_input'>{errors.productId}</div>
                   ) : null}
                 </div>
                 <div className='col-md-12 col-sm-12 form-group text_box'>

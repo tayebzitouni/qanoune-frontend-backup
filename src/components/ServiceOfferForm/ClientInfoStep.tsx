@@ -1,52 +1,49 @@
-import { Form, Formik } from 'formik'
+import { Field, Form, Formik } from 'formik'
 import Link from 'next/link'
 import PhoneInput from 'react-phone-input-2'
 
+import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 
 import 'react-phone-input-2/lib/high-res.css'
-import { RequestData, validateClientInfo } from './validationSchema'
-
+import { validateClientInfo } from './validationSchema'
 
 type Props = {
   plans: Product[]
-  initialValues: RequestData
-  handleSubmit: (p: RequestData) => void
+  initialValues: ProductRequest
+  updateRequest: (p: ProductRequest) => void
 }
 const ClientInfoStep = (props: Props) => {
-  const { plans, initialValues, handleSubmit } = props
+  const { plans, initialValues, updateRequest } = props
 
   return (
     <Formik
       enableReinitialize
       initialValues={{ ...initialValues }}
       validationSchema={validateClientInfo}
-      onSubmit={(values: RequestData) => {
-        handleSubmit(values)
+      onSubmit={(values: ProductRequest) => {
+        const { client, job, acceptTerms } = values
+        updateRequest({
+          client,
+          job: { ...job, productId: '', meta: {} },
+          payment: { amount: 0 },
+          acceptTerms,
+        })
       }}
     >
-      {({
-        values,
-        errors,
-        handleChange,
-        handleBlur,
-        setFieldValue,
-      }) => (
+      {({ values, errors, handleChange, handleBlur, setFieldValue }) => (
         <Form>
           <div className='row'>
             <div className='col-lg-12'>
               <h4>Nos offres</h4>
               <p>
-                Veuillez sélectionner à travers ce formulaire le service qu&apos;il
-                vous faut
+                Veuillez sélectionner à travers ce formulaire le service
+                qu&apos;il vous faut
               </p>
               <div className='form-group text_box'>
-                <select
+                <Field as="select"
                   className='select-css'
-                  name='planSlug'
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  value={values.planSlug}
+                  name='job.productSlug'
                 >
                   <option value=''>
                     Sélectionnez la prestation souhaitée*
@@ -60,58 +57,55 @@ const ClientInfoStep = (props: Props) => {
                           </option>
                         ),
                     )}
-                </select>
-                {errors.planSlug ? (
-                  <div className='error_msg_input'>{errors.planSlug}</div>
-                ) : null}
+                </Field>
+                {errors.job?.productSlug && (
+                  <div className='error_msg_input'>
+                    {errors.job.productSlug}
+                  </div>
+                )}
               </div>
             </div>
             <div className='col-lg-6'>
               <div className='form-group text_box'>
-                <input
+                <Field
                   type='text'
                   id='firstName'
-                  name='firstName'
+                  name='client.firstName'
                   placeholder='Prénom'
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  value={values.firstName}
                 />
-                {errors.firstName ? (
-                  <div className='error_msg_input'>{errors.firstName}</div>
-                ) : null}
+                {errors.client?.firstName && (
+                  <div className='error_msg_input'>
+                    {errors.client.firstName}
+                  </div>
+                )}
               </div>
             </div>
             <div className='col-lg-6'>
               <div className='form-group text_box'>
-                <input
-                  type='text'
+                <Field
+                type='text'
                   id='lastName'
-                  name='lastName'
+                  name='client.lastName'
                   placeholder='Nom'
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  value={values.lastName}
                 />
-                {errors.lastName ? (
-                  <div className='error_msg_input'>{errors.lastName}</div>
-                ) : null}
+                {errors.client?.lastName && (
+                  <div className='error_msg_input'>
+                    {errors.client.lastName}
+                  </div>
+                )}
               </div>
             </div>
             <div className='col-lg-6'>
               <div className='form-group text_box'>
-                <input
+                <Field
                   type='text'
-                  name='email'
+                  name='client.email'
                   id='email'
                   placeholder='Email'
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  value={values.email}
                 />
-                {errors.email ? (
-                  <div className='error_msg_input'>{errors.email}</div>
-                ) : null}
+                {errors.client?.email && (
+                  <div className='error_msg_input'>{errors.client.email}</div>
+                )}
               </div>
             </div>
             <div className='col-lg-6'>
@@ -122,18 +116,20 @@ const ClientInfoStep = (props: Props) => {
                 }}
                 preferredCountries={['dz', 'fr', 'tn', 'ma']}
                 onChange={(phoneNumber) =>
-                  setFieldValue('phoneNumber', phoneNumber)
+                  setFieldValue('client.phoneNumber', phoneNumber)
                 }
                 onBlur={handleBlur}
-                value={values.phoneNumber}
+                value={values.client.phoneNumber}
               />
-              {errors.phoneNumber ? (
-                <div className='error_msg_input'>{errors.phoneNumber}</div>
-              ) : null}
+              {errors.client?.phoneNumber && (
+                <div className='error_msg_input'>
+                  {errors.client.phoneNumber}
+                </div>
+              )}
             </div>
 
             {['laide-juridictionnelle', 'e-consultation'].includes(
-              values.planSlug,
+              values.job.productSlug,
             ) && (
               <div className='col-lg-12'>
                 <div className='form-group text_box'>
@@ -141,20 +137,17 @@ const ClientInfoStep = (props: Props) => {
                     Votre question (1000 caractères, soit environ 10 lignes
                     maximum)
                   </p>
-                  <textarea
+                  <Field as='textarea'
                     className='message'
-                    name='message'
+                    name='job.message'
                     id='message'
                     cols={30}
                     rows={10}
                     placeholder='Votre Question...'
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    value={values.message}
-                  ></textarea>
-                  {errors.message ? (
-                    <div className='error_msg_input'>{errors.message}</div>
-                  ) : null}
+                  ></Field>
+                  {errors.job?.message && (
+                    <div className='error_msg_input'>{errors.job.message}</div>
+                  )}
                 </div>
               </div>
             )}
@@ -179,9 +172,9 @@ const ClientInfoStep = (props: Props) => {
                     et
                     <Link href='/termes'> la charte professionnelle </Link>
                   </span>
-                  {errors.acceptTerms ? (
+                  {errors.acceptTerms && (
                     <div className='error_msg_input'>{errors.acceptTerms}</div>
-                  ) : null}
+                  )}
                 </label>
               </div>
             </div>

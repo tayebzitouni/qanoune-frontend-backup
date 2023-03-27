@@ -1,23 +1,24 @@
 import { useState, useEffect } from 'react'
 
+import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 
-import { RequestData } from './validationSchema'
 
 type Props = {
   plans: Product[]
   back: () => void
   next: () => void
-  request: RequestData
+  request: ProductRequest
 }
 
 const RecapStep = ({ plans, request, next, back }: Props) => {
-  const currentPlan = plans.find((plan) => request.planSlug === plan.slug)
+  const {client, job, payment} = request
+  const currentPlan = plans.find((plan) => job.productSlug === plan.slug)
   const features = currentPlan.features.filter(
     (x) =>
-      x.id === request.planId || Object.keys(request.meta).includes(x.slug),
+      x.slug === job.meta?.feature || Object.keys(job.meta).includes(x.slug),
   )
-  const continueLabel = request.amount > 0 ? 'Continuer': 'Valider'
+  const continueLabel = payment.amount > 0 ? 'Continuer': 'Valider'
 
 
   return (
@@ -29,23 +30,23 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
         </div>
         <div className='col-md-6'>
           <p>Nom</p>
-          <h6>{request.lastName} </h6>
+          <h6>{client.lastName} </h6>
         </div>
         <div className='col-md-6'>
           <p>Prénom</p>
-          <h6> {request.firstName} </h6>
+          <h6> {client.firstName} </h6>
         </div>
         <div className='col-md-6'>
           <p>E-mail</p>
-          <h6> {request.email} </h6>
+          <h6> {client.email} </h6>
         </div>
         <div className='col-md-6'>
           <p>Phone</p>
-          <h6> {request.phoneNumber} </h6>
+          <h6> {client.phoneNumber} </h6>
         </div>
         <div className='col-md-12'>
           <p>Message</p>
-          <h6>{request.message}</h6>
+          <h6>{job.message}</h6>
         </div>
         <div className='col-md-12'>
           <p>Plan</p>
@@ -57,10 +58,7 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
             <h6>
               <ul>
                 {features.map((option) => (
-                  <li key={option.id}>
-                    {`${option.displayName} `}
-                    {option.price > 0 ? option.price : ''}{' '}
-                  </li>
+                  <li key={option.id}>{option.displayName}</li>
                 ))}
               </ul>
             </h6>
@@ -69,7 +67,7 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
 
         <div className='col-md-12'>
           <p>Montant</p>
-          <h6>{request.amount} €</h6>
+          <h6>{payment.amount} €</h6>
         </div>
       </div>
 

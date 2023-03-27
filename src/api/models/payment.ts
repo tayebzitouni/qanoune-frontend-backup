@@ -4,17 +4,33 @@ import { Person } from './person'
 import { GlobalStatus } from '../enums/global.status.enum'
 import { PaymentProvider } from '../enums/payment.provider.enum'
 
-export interface JobRequest extends Model {
-  productId?: UUID
-  productSlug?: string
-  amount: number
-  message: string
-  meta: { [name: string]: unknown }
+export interface StripeRequest {
+  clientSecretKey?: string
+  paymentOrderId?: string
+  with3Dsecure?: boolean
+  paymentIntentId?: string
+  cardId?: string
+}
+
+export interface PaymentInfo {
+  amount?: number
+  provider?: PaymentProvider
+  status?: GlobalStatus
+  meta?: StripeRequest | Record<string, any>
+}
+
+export interface JobRequest {
+  productId: UUID
+  productSlug: string
+  message?: string
+  meta?: Record<string, any>
 }
 
 export interface ProductRequest {
   client: Person
-  payment: JobRequest
+  job: JobRequest
+  payment: PaymentInfo
+  acceptTerms: boolean
 }
 
 export interface PaymentRequest {
@@ -23,11 +39,17 @@ export interface PaymentRequest {
   paylogId: UUID
 }
 
+interface StripeResponse {
+  clientSecretKey?: string
+  paymentIntentId?: string
+  paymentOrderId?: string
+}
+
 export interface PaymentResponse {
   provider: PaymentProvider
   providerCode: string
   status: GlobalStatus
   transactionId: UUID
-  accountId: UUID
-  providerMeta: { [name: string]: unknown }
+  accountId?: UUID
+  providerMeta: StripeResponse | Record<string,string>
 }

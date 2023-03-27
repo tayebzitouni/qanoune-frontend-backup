@@ -1,32 +1,35 @@
 import { Field, Form, Formik } from 'formik'
 
+import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 import { capitalise, groupBy } from '@/utils'
-
-import { RequestData } from './validationSchema'
 
 type Props = {
   plan: Product
   back: () => void
-  request: RequestData
-  handleSubmit: (p: Partial<RequestData>) => void
+  request: ProductRequest
+  updateRequest: (p: Partial<ProductRequest>) => void
 }
-const SelectSingleFeature = ({
-  plan,
-  back,
-  request,
-  handleSubmit,
-}: Props) => {
+const SelectSingleFeature = ({ plan, back, request, updateRequest }: Props) => {
   const features = groupBy(plan.features, (p) => p.category)
   return (
     <div>
       <h4>{plan.displayName}</h4>
       <p>{plan.description}</p>
-      <p>Veuillez cocher les options qui vous interessent.</p>
+      <p>Veuillez cocher l&apos;option qui vous intéresse.</p>
       <Formik
-        initialValues={{ planId: request.planId }}
-        onSubmit={(values) => {
-          handleSubmit(values)
+        initialValues={{ ...request.job.meta }}
+        onSubmit={(meta) => {
+          let price = plan.price
+          const match = plan.features.find((x) => x.slug === meta.feature)
+          if (match) {
+            price = match.price
+          }
+          updateRequest({
+            client: request.client,
+            job: { ...request.job, meta, productId: plan.id },
+            payment: { ...request.payment, amount: price },
+          })
         }}
       >
         {({ values }) => (
@@ -40,7 +43,11 @@ const SelectSingleFeature = ({
                       <label className='checkbox-container' key={feature.id}>
                         {feature.displayName}
                         {feature.price && ` (${feature.price} €)`}
-                        <Field type='radio' name='planId'  value={feature.id}/>
+                        <Field
+                          type='radio'
+                          name='feature'
+                          value={feature.slug}
+                        />
                         <span className='checkmark' />
                       </label>
                     ))}

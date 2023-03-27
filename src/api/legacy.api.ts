@@ -1,7 +1,10 @@
+import { StringLocale } from 'yup/lib/locale'
+
 import client from '@/axios'
 import { DEFAULT_PAGE_SIZE } from '@/utils'
 
 import AccountType from './enums/account.type.enum'
+import { GlobalStatus } from './enums/global.status.enum'
 import PaymentProvider from './enums/payment.provider.enum'
 import ProductType from './enums/product.type.enum'
 import { IAPI } from './interfaces'
@@ -16,10 +19,11 @@ import {
   ListingSearch,
   SpecialitiesList,
 } from './models/listing'
+import { ProductRequest, PaymentResponse } from './models/payment'
+import { Person } from './models/person'
 import { Product, ProductSearch } from './models/product'
 import { Tag, TagSearch } from './models/tag'
 import { Webinar, WebinarSearch } from './models/webinar'
-
 
 const lRegex = /maitre/i
 
@@ -52,19 +56,42 @@ type LegacyRegistration = {
   zipcode?: string
   calendlyEvent?: string
 }
+type LegacyProductRequest = Person & {
+  planId: string
+  message: string
+  AMOUNT: number
+  CARD_ID?: string
+  PAYMENT_ORDER_ID?: string
+  PAYMENT_ENTENT_ID?: string
+  with3Dsecure?: boolean
+}
+
+type LegacyProductResponse = {
+  TRANSACTION_ID: string
+  ACTION_ID: string
+  PAYMENT_ORDER_ID?: string
+  CLIENT_SECRET_KEY?: string
+  ACTION: string
+  INTERNAL_STATUS: string
+  INTERNAL_ERROR_MESSAGE?: string
+  REMOTE_STATUS_CODE: number
+  REMOTE_STATUS: string
+  REMOTE_ERROR_MESSAGE?: string
+}
 
 const mapArticle = (x): Article => ({ ...x, author: x.user.account })
 const mapProduct = (x: Plan): Product => ({
   id: x.id,
   type: ProductType.PRESTATION,
   slug: x.name,
-  subtitle: x.name === 'e-consultation'
-  ? 'à partir de 29 EUR'
-  : x.name === 'plan-suits'
-  ? 'sur devis'
-  : x.price
-  ? `${x.price} EUR`
-  : 'gratuite',
+  subtitle:
+    x.name === 'e-consultation'
+      ? 'à partir de 29 EUR'
+      : x.name === 'plan-suits'
+      ? 'sur devis'
+      : x.price
+      ? `${x.price} EUR`
+      : 'gratuite',
   displayName: x.displayName,
   description: x.description || '',
   price: x.price,
@@ -123,8 +150,46 @@ const mapListing = (listing): Listing => ({
   coordinates: listing.coordinates,
   skills: listing.skills.map((y) => ({ ...y, slug: y.name })),
 })
+const mapProductRequest = (r: ProductRequest): LegacyProductRequest => ({
+  ...r.client,
+  planId: r.job.productId,
+  AMOUNT: r.payment.amount,
+  message: r.job.message,
+  CARD_ID: r.payment.meta.cardId,
+  PAYMENT_ORDER_ID: r.payment.meta.paymentOrderId,
+  PAYMENT_ENTENT_ID: r.payment.meta.paymentIntentId,
+  with3Dsecure: r.payment.meta.with3Dsecure,
+})
+
+const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({
+  provider: PaymentProvider.STRIPE,
+  providerCode: r.REMOTE_STATUS_CODE.toString(),
+  status:
+    r.REMOTE_STATUS_CODE != 2 ? GlobalStatus.FAILED : GlobalStatus.COMPLETED,
+  transactionId: r.TRANSACTION_ID,
+  providerMeta: {
+    clientSecretKey: r.CLIENT_SECRET_KEY,
+    paymentOrderId: r.PAYMENT_ORDER_ID,
+  },
+})
 
 export default class LegacyAPI implements IAPI {
+  submitRequest = async (request: ProductRequest): Promise<PaymentResponse|void> => {
+    try {
+      await client.post(
+        '/accounts/client',
+        mapProductRequest(request),
+      )
+    } catch (error) {
+      console.error(error);
+      if(error.response && error.response.status === 402){
+        return mapPaymentResponse(error.response.data)
+      }
+      throw error;
+    }
+    
+  }
+  
   register = async (payload: Registration): Promise<void> => {
     const data = mapRegistration(payload)
     await client.post('/accounts', data)
@@ -158,7 +223,7 @@ export default class LegacyAPI implements IAPI {
     }
   }
 
-  makeComment = async (comment: Comment): Promise<Comment> => {
+  submitComment = async (comment: Comment): Promise<Comment> => {
     const res = await client.post('/comments/add/to/article', comment)
     return res.data
   }

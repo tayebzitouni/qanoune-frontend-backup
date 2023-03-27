@@ -1,32 +1,33 @@
+import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 
 import SelectMultiFeature from './SelectMultiFeature'
 import SelectSingleFeature from './SelectSingleFeature'
-import { RequestData } from './validationSchema'
 
 type Props = {
   plans: Product[]
   back: () => void
-  request: RequestData
-  handleSubmit: (p: Partial<RequestData>) => void
+  request: ProductRequest
+  updateRequest: (p: Partial<ProductRequest>) => void
 }
 const PlanInfoStep = (props: Props) => {
-  const { plans,  back, request, handleSubmit,  } = props
+  const { plans,  back, request, updateRequest,  } = props
+  const {job} = request
 
-  const currentPlan = plans.find((plan) => plan.slug === request.planSlug)
-  const useSingle = ['e-consultation', 'e-orientation'].includes(request.planSlug)
+  const currentPlan = plans.find((plan) => plan.slug === job.productSlug)
+  const useSingle = ['e-consultation', 'e-orientation'].includes(job.productSlug)
 
   return useSingle ? (
     <SelectSingleFeature
       plan={currentPlan}
-      handleSubmit={handleSubmit}
+      updateRequest={updateRequest}
       back={back}
       request={request}
     />
   ) : (
     <SelectMultiFeature
       plan={currentPlan}
-      handleSubmit={handleSubmit}
+      updateRequest={updateRequest}
       back={back}
       request={request}
       limit={currentPlan.slug === 'abonnement-particulier' && 10}

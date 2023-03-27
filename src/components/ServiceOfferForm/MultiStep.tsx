@@ -1,39 +1,43 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
 import { useState } from 'react'
 
+import { ProductRequest } from '@/api/models/payment'
+import { Product } from '@/api/models/product'
+
 import ClientInfoStep from './ClientInfoStep'
 import CheckoutForm from './Payment'
 import PlanInfoStep from './PlanInfoStep'
 import RecapStep from './RecapStep'
-import { RequestData } from './validationSchema'
 
-const MultiStep = ({ plans, defaultPlan }) => {
+type Props = {
+  plans: Product[]
+  defaultPlan: string
+}
+const MultiStep = ({ plans, defaultPlan }: Props) => {
   const [step, setStep] = useState(1)
 
-  const [requestValues, setRequestValues] = useState<RequestData>({
-    planSlug: defaultPlan || '',
-    planId: '', // Set this before the end
-    firstName: '',
-    lastName: '',
-    email: '',
-    phoneNumber: '',
-    message: '',
+  const [requestValues, setRequestValues] = useState<ProductRequest>({
+    client: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phoneNumber: '',
+    },
+    job: {
+      productId: '',
+      productSlug: defaultPlan || '',
+      message: '',
+      meta: {},
+    },
+    payment: {
+      amount: 0,
+    },
     acceptTerms: false,
-    meta: {},
-    amount: 0,
   })
 
-  const updateFormData = (values: Partial<RequestData>) => {
+  const updateFormData = (values: Partial<ProductRequest>) => {
     console.log(values)
-    const extra: Partial<RequestData> = {}
-
-    if(values.planSlug) {
-      extra.planId = plans.find(x => x.slug === values.planSlug).id
-    }
-    if(extra.planId) {
-      extra.amount = plans.find(x => x.id === extra.planId).price
-    }
-    setRequestValues({ ...requestValues, ...values, ...extra })
+    setRequestValues({ ...requestValues, ...values })
     next()
   }
 
@@ -42,7 +46,7 @@ const MultiStep = ({ plans, defaultPlan }) => {
   }
 
   const back = () => {
-    setStep((step) => step - 1)
+    setStep((step) => (step - 1))
   }
 
   switch (step) {
@@ -51,7 +55,7 @@ const MultiStep = ({ plans, defaultPlan }) => {
         <ClientInfoStep
           plans={plans}
           initialValues={requestValues}
-          handleSubmit={updateFormData}
+          updateRequest={updateFormData}
         />
       )
     case 2:
@@ -61,7 +65,7 @@ const MultiStep = ({ plans, defaultPlan }) => {
           plans={plans}
           request={requestValues}
           back={back}
-          handleSubmit={updateFormData}
+          updateRequest={updateFormData}
         />
       )
 
@@ -77,17 +81,18 @@ const MultiStep = ({ plans, defaultPlan }) => {
     case 4:
       return (
         <CheckoutForm
-          clientPlans={plans}
-          values={requestValues}
-          next={next}
+          request={requestValues}
           back={back}
+          updateRequest={updateFormData}
         />
       )
     default:
       // TODO: put success (or final error) here
-      return (<div>
-         <div>Votre demande d&apos;aide juridique est envoyée avec succès</div>
-      </div>)
+      return (
+        <div>
+          <div>Votre demande d&apos;aide juridique est envoyée avec succès</div>
+        </div>
+      )
   }
 }
 export default MultiStep

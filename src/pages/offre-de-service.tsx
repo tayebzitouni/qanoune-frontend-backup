@@ -8,7 +8,6 @@ import Breadcrumb from '@/components/Section/Breadcrumb'
 import MultiStep from '@/components/ServiceOfferForm/MultiStep'
 import Layout from '@/Layouts/Layout'
 
-
 type Props = {
   results: ListResponse<Product>
   url: string
@@ -16,7 +15,6 @@ type Props = {
 }
 
 const Page = (props: Props) => {
-
   const { url, defaultPlan, results } = props
   const { items: plans } = results
 
@@ -63,7 +61,13 @@ export const getServerSideProps: GetServerSideProps = async ({
     order: 'asc',
   })
 
-  return { props: { results, url: resolvedUrl, defaultPlan: query.plan || null } }
+  return {
+    props: {
+      results,
+      url: resolvedUrl,
+      defaultPlan: query.plan || null,
+    },
+  }
 }
 
 Page.getLayout = (page) => {

@@ -4,14 +4,27 @@ import {
   useElements,
   useStripe,
 } from '@stripe/react-stripe-js'
-import { loadStripe } from '@stripe/stripe-js'
+import {
+  loadStripe,
+  StripeCardElementOptions,
+  StripeElementsOptions,
+} from '@stripe/stripe-js'
 import { useRouter } from 'next/router'
-import React, { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { FaCheckCircle } from 'react-icons/fa'
 
+import api from '@/api'
+import { GlobalStatus } from '@/api/enums/global.status.enum'
+import { ProductRequest } from '@/api/models/payment'
 import { axiosAPI } from '@/axios'
 
-const CARD_OPTIONS = {
+type Props = {
+  back: () => void
+  request: ProductRequest
+  updateRequest: (p: Partial<ProductRequest>) => void
+}
+
+const CARD_OPTIONS: StripeCardElementOptions = {
   iconStyle: 'solid',
   style: {
     base: {
@@ -71,22 +84,24 @@ const ErrorMessage = ({ children }) => (
   </div>
 )
 
-const CheckoutForm = ({ values, createClientStatus, onCreateClient, back }) => {
+const CheckoutForm = (props: Props) => {
+  const { request, updateRequest, back } = props
+  const values = { ...request }
+  const { client } = values
+
   const stripe = useStripe()
   const elements = useElements()
   const [error, setError] = useState(null)
-  const [cardComplete, setCardComplete] = useState(false)
-  const [processing, setProcessing] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState(null)
+  const [cardComplete, setCardComplete] = useState<boolean>(false)
+  const [processing, setProcessing] = useState<boolean>(false)
   const billingDetails = {
-    email: values.email,
-    phone: values.phone,
-    name: `${values.firstName} ${values.lastName}`,
+    email: client.email,
+    phone: client.phoneNumber,
+    name: `${client.firstName} ${client.lastName}`,
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-
     if (!stripe || !elements) {
       // Stripe.js has not loaded yet. Make sure to disable
       // form submission until Stripe.js has loaded.
@@ -111,121 +126,33 @@ const CheckoutForm = ({ values, createClientStatus, onCreateClient, back }) => {
     if (payload.error) {
       setError(payload.error)
     } else {
-      setPaymentMethod(payload.paymentMethod)
-
-      values.CARD_ID = payload.paymentMethod.id
-      values.AMOUNT = parseInt(values.price)
-
-      const response = await axiosAPI().post('/accounts/client', values)
-
-      const payResponse = response.data
-
-      if (payResponse && payResponse.REMOTE_STATUS_CODE === 2) {
-        onCreateClient(values)
+      values.payment.meta = {
+        ...values.payment.meta,
+        cardId: payload.paymentMethod.id,
       }
+      const response = await api.submitRequest(values)
 
-      if (payResponse && payResponse.REMOTE_STATUS_CODE === 12) {
-        const { paymentIntent, error: errorAction } =
-          await stripe.handleCardAction(payResponse.CLIENT_SECRET_KEY)
+      if (response && response.providerCode === '12') {
+        const { paymentIntent } =
+          await stripe.handleCardAction(response.providerMeta.clientSecretKey)
 
         if (paymentIntent) {
-          const confirmPayResponse = await axiosAPI().post('/accounts/client', {
-            PAYMENT_ORDER_ID: payResponse.PAYMENT_ORDER_ID,
-            PAYMENT_ENTENT_ID: paymentIntent.id,
+          values.payment.meta = {
+            ...values.payment.meta,
+            ...response.providerMeta,
+            paymentIntentId: paymentIntent.id,
             with3Dsecure: true,
-            ...values,
-          })
-
-          if (`${confirmPayResponse?.data?.transaction?.statusCode}` === '2') {
-            onCreateClient(values)
-          } else {
-            onCreateClient(null, errorAction)
           }
+          await api.submitRequest(values)
         }
       }
-      if (payResponse && payResponse.isPaid) {
-        onCreateClient(values)
-      }
+      updateRequest(values)
     }
 
     setProcessing(false)
   }
 
-  const router = useRouter()
-
-  const backToHome = () => {
-    router.push('/')
-    window.location.reload()
-  }
-
-  const [content, setContent] = useState(
-    <p>
-      Votre paiement est effectué avec succès <br /> Nous vous remercions de
-      votre confiance.
-    </p>,
-  )
-
-  const button = (
-    <button onClick={backToHome} className='btn btn_get mt-5'>
-      Retour à la page d&apos;accueil{' '}
-    </button>
-  )
-
-  useEffect(() => {
-    if (values.plan && values.plan.name === 'e-consultation') {
-      setContent(
-        <p>
-          Votre demande de rendez-vous e-consult, a bien été validée. Nous vous
-          remercions de votre confiance. <br /> Veuillez consulter vos e-mails.
-          Merci. <br />
-        </p>,
-      )
-    }
-    if (values.plan && values.plan.name === 'e-orientation') {
-      setContent(
-        <p>
-          Votre demande de rendez-vous e-orientation, a bien été validée. Nous
-          vous remercions de votre confiance. <br /> Veuillez consulter vos
-          e-mails. Merci. <br />
-        </p>,
-      )
-    }
-  }, [values])
-
-  let ResultComponent
-  if (createClientStatus === true) {
-    ResultComponent = (
-      <div className='Result alert-success'>
-        <FaCheckCircle />
-        <div className='ResultTitle' role='alert'>
-          Paiement réussi
-        </div>
-        <div className='ResultMessage'>{content}</div>
-        {button}
-      </div>
-    )
-  }
-  if (createClientStatus === false) {
-    ResultComponent = (
-      <div className='Result alert-danger'>
-        <div className='ResultTitle' role='alert'>
-          Paiement échoué
-        </div>
-        <div className='ResultMessage'>
-          Votre paiement n&apos;est pas traité avec succès veuillez réessayer !
-          <br />
-          <button onClick={backToHome} className='btn btn_get mt-5'>
-            {' '}
-            Retour à la page d&apos;accueil{' '}
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  return paymentMethod && ResultComponent ? (
-    ResultComponent
-  ) : (
+  return (
     <form className='Form' onSubmit={handleSubmit}>
       <fieldset className='FormGroup'>
         <CardField
@@ -237,7 +164,7 @@ const CheckoutForm = ({ values, createClientStatus, onCreateClient, back }) => {
       </fieldset>
       {error && <ErrorMessage>{error.message}</ErrorMessage>}
       <SubmitButton processing={processing} error={error} disabled={!stripe}>
-        Payer {values.price} €
+        Payer {values.payment.amount} €
       </SubmitButton>
       <button onClick={back} className='btn btn_back_max_width btn_default'>
         Retour
@@ -246,7 +173,7 @@ const CheckoutForm = ({ values, createClientStatus, onCreateClient, back }) => {
   )
 }
 
-const ELEMENTS_OPTIONS = {
+const ELEMENTS_OPTIONS: StripeElementsOptions = {
   fonts: [
     {
       cssSrc: 'https://fonts.googleapis.com/css?family=Poppins',
@@ -258,25 +185,15 @@ const ELEMENTS_OPTIONS = {
 // recreating the `Stripe` object on every render.
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY)
 
-const Payment = (props) => {
+const Payment = (props: Props) => {
+  const { back, updateRequest, request } = props
   return (
     <div className='AppWrapper'>
       <Elements stripe={stripePromise} options={ELEMENTS_OPTIONS}>
         <CheckoutForm
-          props={props}
-          clientPlans={props.clientPlans}
-          values={props.values}
-          errors={props.errors}
-          touched={props.touched}
-          handleChange={props.handleChange}
-          next={props.next}
-          back={props.back}
-          handleSubmit={props.handleSubmit}
-          handleBlur={props.handleBlur}
-          signupSuccess={props.signupSuccess}
-          onCreateClient={props.onCreateClient}
-          client={props.client}
-          createClientStatus={props.createClientStatus}
+          request={request}
+          back={back}
+          updateRequest={updateRequest}
         />
       </Elements>
     </div>

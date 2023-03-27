@@ -4,8 +4,7 @@ import articleFactory from './factories/articleFactory'
 import categoryFactory from './factories/categoryFactory'
 import commentFactory from './factories/commentFactory'
 import listingFactory from './factories/listingFactory'
-import productFactory, {productWithFeatures} from './factories/productFactory'
-import skillFactory from './factories/skillFactory'
+import { productWithFeatures } from './factories/productFactory'
 import tagFactory from './factories/tagFactory'
 import webinarFactory from './factories/webinarFactory'
 import { IAPI } from './interfaces'
@@ -15,37 +14,42 @@ import { CategorySearch } from './models/category'
 import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
 import { Listing, ListingSearch } from './models/listing'
-import { ProductSearch, Product } from './models/product'
-import { SkillSearch } from './models/skill'
+import { PaymentResponse, ProductRequest } from './models/payment'
+import { ProductSearch } from './models/product'
 import { TagSearch } from './models/tag'
 import { WebinarSearch } from './models/webinar'
 import { flatCities, flatCountries, flatProfessions, flatSkills } from './utils'
 
 export default class MockAPI implements IAPI {
+  submitRequest: (request: ProductRequest) => Promise<PaymentResponse>
+  getStripeKey = async () => process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY
   // TODO test false data
   register = async (payload: Registration) => {
     if (payload.firstName === 'error') {
       throw new Error('Destined to fail')
     }
   }
+  
   getProducts = async (query: ProductSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 3, page = 1 } = query
+    const { size = 6, page = 1 } = query
     return {
       count: size * rand,
       pageCount: size * rand,
       items: productWithFeatures.buildList(size, {
         market: query.market,
-        live:true,
+        live: true,
         slug: faker.helpers.arrayElement([
           'plan-oustad',
           'plan-suits',
-          'something-else',
+          'abonnement-particulier',
+          'e-consultation',
+          'e-orientation',
+          'laide-juridictionnelle',
         ]),
       }),
     }
   }
-  
 
   getCategories = async (query: CategorySearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
@@ -65,7 +69,7 @@ export default class MockAPI implements IAPI {
       items: tagFactory.buildList(size),
     }
   }
-  makeComment = async (comment: Partial<Comment>) =>
+  submitComment = async (comment: Partial<Comment>) =>
     commentFactory.build({ ...comment })
   getCountries = async () => ({ countries: flatCountries, cities: flatCities })
   getProfessions = async () => ({

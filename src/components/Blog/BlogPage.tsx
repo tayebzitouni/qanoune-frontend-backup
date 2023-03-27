@@ -60,7 +60,7 @@ const BlogPage = ({ blog, url }: Props) => {
   const [comments, setComments] = useState<Comment[]>(blog.comments || [])
 
   const onNewComment = async (comment: Comment) => {
-    const res = await api.makeComment(comment)
+    const res = await api.submitComment(comment)
     setComments([res, ...comments])
   }
 

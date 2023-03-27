@@ -1,25 +1,33 @@
 import { Field, Form, Formik } from 'formik'
 
+import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 import { capitalise, groupBy } from '@/utils'
 
-import { RequestData } from './validationSchema'
 
 type Props = {
   plan: Product
   back: () => void
   limit?: number
-  request: RequestData
-  handleSubmit: (p: Partial<RequestData>) => void
+  request: ProductRequest 
+  updateRequest: (p: Partial<ProductRequest>) => void
 }
 const SelectMultiFeature = ({
   plan,
   back,
   request,
-  handleSubmit,
+  updateRequest,
   limit,
 }: Props) => {
   const features = groupBy(plan.features, (p) => p.category)
+  const { job, client,  } = request
+  const {meta} = job
+  const isDisabled = (vals: Record<string, string>, slug: string): boolean => {
+    const selected = Object.entries(vals)
+      .filter(([k, v]) => v)
+      .map(([k, v]) => k)
+    return limit && selected.length >= limit && !selected.includes(slug)
+  }
 
   return (
     <div>
@@ -27,9 +35,9 @@ const SelectMultiFeature = ({
       <p>{plan.description}</p>
       <p>Veuillez cocher les options qui vous interessent.</p>
       <Formik
-        initialValues={{ ...request.meta }}
+        initialValues={{ ...meta }}
         onSubmit={(meta) => {
-          handleSubmit({ meta })
+          updateRequest({client: request.client, job: {...request.job, meta, productId: plan.id} })
         }}
       >
         {({ values }) => (
@@ -43,7 +51,11 @@ const SelectMultiFeature = ({
                       <label className='checkbox-container' key={feature.id}>
                         {feature.displayName}
                         {feature.price && ` (${feature.price} €)`}
-                        <Field type='checkbox' name={feature.slug} />
+                        <Field
+                          type='checkbox'
+                          name={feature.slug}
+                          disabled={isDisabled(values, feature.slug)}
+                        />
                         <span className='checkmark' />
                       </label>
                     ))}
