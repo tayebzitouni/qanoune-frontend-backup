@@ -18,6 +18,8 @@ RUN yarn install --network-timeout 100000
 COPY . .
 RUN yarn build
 
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD curl -f http://localhost:3000/ping || exit 1
 EXPOSE 3000
 
 CMD ["yarn", "start"]
