@@ -1,3 +1,30 @@
+## v1.1.3 (2023-03-27)
+
+### Fix
+
+- wrong factory
+- remove the duplication and prepare for new api
+
+### Refactor
+
+- complete
+- make stripe 3ds work
+- forms finished
+- finished legacy api migration
+- migrate services page to legacy api
+- migrate listings
+- move webinars to legacy
+- implement a few legacy endpoints
+- implement a few legacy endpoints
+- finish the signup page
+- signup page
+- migrate e-services to getserversideprops
+- fix wrong imports
+- fix wrong imports
+- move person to its own file
+- add missing pages
+- wip
+
 ## v1.1.2 (2023-03-02)
 
 ### Fix
