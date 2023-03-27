@@ -62,7 +62,7 @@ const PriceItem = ({ product, sClass = null }: Props) => {
             <Link
               href={{
                 pathname: '/offre-de-service',
-                query: { product: product.slug },
+                query: { plan: product.slug },
               }}
             >
               <a

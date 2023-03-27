@@ -45,9 +45,6 @@
   .action_img {
     margin-right: 0;
   }
-  .agency_featured_img img {
-    max-width: 100%;
-  }
   .about_content_left {
     padding: 0px 0px 0px 50px;
   }
@@ -1186,9 +1183,6 @@
   .faq_content h3.mt_100 {
     margin-top: 50px;
   }
-  /* .agency_featured_item .agency_featured_img{
-        text-align: left !important;
-    } */
   .agency_content {
     max-width: 500px;
   }
@@ -1956,9 +1950,6 @@
   .about_img .about_img_slider .about_item .about_text h5 {
     font-size: 15px;
   }
-  /* .agency_featured_item .agency_featured_img{
-        text-align: center !important;
-    } */
   .agency_featured_item .agency_featured_content {
     padding-left: 0;
     margin-top: 50px;

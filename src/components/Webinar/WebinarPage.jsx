@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { PopupButton } from 'react-calendly'
 import { FaCalendarCheck, FaClock } from 'react-icons/fa'
 import { IoPricetag } from 'react-icons/io5'
@@ -75,7 +76,8 @@ const WebinarPage = (props) => {
       <div className='webinar_item'>
         {country && country !== 'ALL' ? (
           <div className='blog_flag'>
-            <img src={`/img/flags/${country.toLowerCase()}.png`} alt='blog' />
+            <Image src={`/img/flags/${country.toLowerCase()}.png`} alt='blog' width='33'
+              height='23' />
           </div>
         ) : (
           ''

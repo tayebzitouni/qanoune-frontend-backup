@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import React from 'react'
 
 type Props = {
@@ -6,7 +7,7 @@ type Props = {
 const CountryFlag = ({ country }: Props) => {
   return (
     <span className='country_flag'>
-      <img src={`/img/flags/${country.toLowerCase()}.png`} alt={country} />
+      <Image src={`/img/flags/${country.toLowerCase()}.png`} alt={country} width="33" height="23"/>
     </span>
   )
 }

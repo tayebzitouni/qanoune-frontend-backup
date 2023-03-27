@@ -5,7 +5,7 @@ const AdvantageItem = ({ title, description, image }) => (
     <div className='service_item'>
       <h4 className='f_600 l_height28 mb_20'>
         <img
-          className='width_50'
+          className='illustration'
           src={`/img/icons/${image}`}
           width='50'
           alt={title}

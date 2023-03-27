@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { FaArrowRight, FaClock, FaCommentAlt } from 'react-icons/fa'
@@ -11,8 +12,16 @@ type Props = {
 
 const BlogItem = (props: Props) => {
   const { article, className } = props
-  const { cover, imageUrl, publishedAt, slug, country, title, subtitle, commentsCount } =
-    article
+  const {
+    cover,
+    imageUrl,
+    publishedAt,
+    slug,
+    country,
+    title,
+    subtitle,
+    commentsCount,
+  } = article
 
   const image = cover ? cover.url : imageUrl
 
@@ -31,14 +40,19 @@ const BlogItem = (props: Props) => {
       <div className='h_blog_item'>
         {country && (
           <div className='blog_flag'>
-            <img src={`/img/flags/${country.toLowerCase()}.png`} alt={country} />
+            <Image
+              src={`/img/flags/${country.toLowerCase()}.png`}
+              alt={country}
+              width='25'
+              height='25'
+            />
           </div>
         )}
 
         <Link href={URL}>
           <a>
             <div className='blog-cover'>
-              {image? (
+              {image ? (
                 <img src={image} alt={title} />
               ) : (
                 <img src='https://dummyimage.com/640x500/eee/aaa' alt={title} />
@@ -85,4 +99,4 @@ const BlogItem = (props: Props) => {
     </div>
   )
 }
-export default  BlogItem
+export default BlogItem
