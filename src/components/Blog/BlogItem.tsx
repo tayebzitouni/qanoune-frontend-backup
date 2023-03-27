@@ -31,7 +31,7 @@ const BlogItem = (props: Props) => {
       <div className='h_blog_item'>
         {country && (
           <div className='blog_flag'>
-            <img src={`/img/flags/${country}.png`} alt={country} />
+            <img src={`/img/flags/${country.toLowerCase()}.png`} alt={country} />
           </div>
         )}
 
