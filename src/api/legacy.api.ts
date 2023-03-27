@@ -79,7 +79,7 @@ type LegacyProductResponse = {
   REMOTE_ERROR_MESSAGE?: string
 }
 
-const mapArticle = (x): Article => ({ ...x, author: x.user.account })
+const mapArticle = (x): Article => ({ ...x, author: x.user.account || null })
 const mapProduct = (x: Plan): Product => ({
   id: x.id,
   type: ProductType.PRESTATION,
@@ -174,22 +174,19 @@ const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({
 })
 
 export default class LegacyAPI implements IAPI {
-  submitRequest = async (request: ProductRequest): Promise<PaymentResponse|void> => {
+  submitRequest = async (
+    request: ProductRequest,
+  ): Promise<PaymentResponse | void> => {
     try {
-      await client.post(
-        '/accounts/client',
-        mapProductRequest(request),
-      )
+      await client.post('/accounts/client', mapProductRequest(request))
     } catch (error) {
-      console.error(error);
-      if(error.response && error.response.status === 402){
+      if (error.response && error.response.status === 402) {
         return mapPaymentResponse(error.response.data)
       }
-      throw error;
+      throw error
     }
-    
   }
-  
+
   register = async (payload: Registration): Promise<void> => {
     const data = mapRegistration(payload)
     await client.post('/accounts', data)
@@ -212,7 +209,7 @@ export default class LegacyAPI implements IAPI {
   }
 
   getTags = async (query: TagSearch & Pager): Promise<ListResponse<Tag>> => {
-    const res = await client.get('/tags')
+    const res = await client.get('/tags', {params: {...query, limit: query.size}})
     return {
       count: res.data.count,
       items: res.data.list.map((x) => ({
@@ -230,7 +227,11 @@ export default class LegacyAPI implements IAPI {
 
   getCountries = async (): Promise<CountriesList> => {
     const res = await client.get('/countries')
-    return res.data
+    const {data} = res
+    return {
+      countries: data.countries.map((x) => ({ ...x, slug: x.name })),
+      cities: data.cities.map((x) => ({ ...x, slug: x.name })),
+    }
   }
 
   getProfessions = async (): Promise<SpecialitiesList> => {

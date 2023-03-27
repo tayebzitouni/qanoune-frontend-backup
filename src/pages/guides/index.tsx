@@ -47,12 +47,12 @@ const Page = (props: Props) => {
               <h5 className='blog_subtitle text-center'>
                 Parce que{' '}
                 <b>« La loi ne protège pas ceux qui l&apos;ignorent »</b> et que{' '}
-                <b>« nul n’est censé ignorer la loi »</b>
+                <b>« nul n&apos;est censé ignorer la loi »</b>
               </h5>
               <div className='mtb-50'>
                 <p className='f_400 f_size_18 mb-0 text-left'>
                   Qanoune met à disposition régulièrement des guides juridiques,
-                  permettant d’informer sur les procédures juridiques
+                  permettant d&apos;informer sur les procédures juridiques
                   applicables dans les différentes juridictions françaises,
                   algériennes, marocaines, et tunisiennes. Et ce, de manière
                   simple et interactive.
@@ -61,7 +61,7 @@ const Page = (props: Props) => {
                 <span className='f_300  text-left text-orange'>*</span> Les
                 lecteurs peuvent échanger leurs expériences, ou poser leurs
                 questions directement aux Experts rédacteurs du guide si besoin
-                d’avantages d’éclairage !
+                d&apos;avantages d&apos;éclairage !
               </div>
             </div>
             <div className='col-lg-8'>
@@ -106,7 +106,7 @@ export const getServerSideProps: GetServerSideProps = async ({
 }) => {
   const countriesSet = await api.getCountries()
   const catList = await api.getCategories({ context: AppContext.ARTICLE })
-  const tagList = await api.getTags({ context: AppContext.ARTICLE })
+  const tagList = await api.getTags({ context: AppContext.ARTICLE, size:20 })
   const results = await api.getArticles(
     query as unknown as ArticleSearch & Pager,
   )

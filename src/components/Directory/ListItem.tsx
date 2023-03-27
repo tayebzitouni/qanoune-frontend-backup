@@ -41,7 +41,6 @@ const ListItem = ({ listing }: Props) => {
     speciality,
     addresses,
   } = listing
-  console.log({ listing })
 
   const country = addresses?.[0]?.country
 

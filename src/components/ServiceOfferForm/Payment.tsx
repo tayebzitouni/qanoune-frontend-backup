@@ -2,24 +2,21 @@ import {
   CardElement,
   Elements,
   useElements,
-  useStripe,
+  useStripe
 } from '@stripe/react-stripe-js'
 import {
   loadStripe,
   StripeCardElementOptions,
-  StripeElementsOptions,
+  StripeElementsOptions
 } from '@stripe/stripe-js'
-import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
-import { FaCheckCircle } from 'react-icons/fa'
+import { useState } from 'react'
 
 import api from '@/api'
-import { GlobalStatus } from '@/api/enums/global.status.enum'
 import { ProductRequest } from '@/api/models/payment'
-import { axiosAPI } from '@/axios'
 
 type Props = {
   back: () => void
+  next: () => void
   request: ProductRequest
   updateRequest: (p: Partial<ProductRequest>) => void
 }
@@ -133,8 +130,9 @@ const CheckoutForm = (props: Props) => {
       const response = await api.submitRequest(values)
 
       if (response && response.providerCode === '12') {
-        const { paymentIntent } =
-          await stripe.handleCardAction(response.providerMeta.clientSecretKey)
+        const { paymentIntent } = await stripe.handleCardAction(
+          response.providerMeta.clientSecretKey,
+        )
 
         if (paymentIntent) {
           values.payment.meta = {
@@ -186,13 +184,18 @@ const ELEMENTS_OPTIONS: StripeElementsOptions = {
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY)
 
 const Payment = (props: Props) => {
-  const { back, updateRequest, request } = props
+  const { back,next, updateRequest, request } = props
+  if(request.payment.amount <= 0){
+    next()
+  }
+
   return (
     <div className='AppWrapper'>
       <Elements stripe={stripePromise} options={ELEMENTS_OPTIONS}>
         <CheckoutForm
           request={request}
           back={back}
+          next={next}
           updateRequest={updateRequest}
         />
       </Elements>

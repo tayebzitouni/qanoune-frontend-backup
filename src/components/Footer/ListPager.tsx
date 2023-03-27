@@ -9,12 +9,11 @@ type Props = {
   itemCount: number
 }
 const ListPager = (props: Props) => {
-  
-  const {  itemCount: totalCount } = props
+  const { itemCount: totalCount } = props
   const router = useRouter()
   const { query } = router
   const pager: Pager = {
-    size: DEFAULT_PAGE_SIZE
+    size: DEFAULT_PAGE_SIZE,
   }
 
   for (const key of ['page', 'size', 'orderBy', 'order']) {
@@ -29,9 +28,7 @@ const ListPager = (props: Props) => {
   if (!pager.page) {
     pager.page = 1
   }
-  const pageCount = totalCount / pager.size 
-  console.log({...props, ...pager, pageCount});
-
+  const pageCount = Math.ceil(totalCount / pager.size)
 
   const handlePageClick = ({ selected }) => {
     const full = { ...query, page: selected + 1 }

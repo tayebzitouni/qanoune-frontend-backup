@@ -1,4 +1,5 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
+import Link from 'next/link'
 import { useState } from 'react'
 
 import { ProductRequest } from '@/api/models/payment'
@@ -14,7 +15,7 @@ type Props = {
   defaultPlan: string
 }
 const MultiStep = ({ plans, defaultPlan }: Props) => {
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(0)
 
   const [requestValues, setRequestValues] = useState<ProductRequest>({
     client: {
@@ -36,7 +37,6 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
   })
 
   const updateFormData = (values: Partial<ProductRequest>) => {
-    console.log(values)
     setRequestValues({ ...requestValues, ...values })
     next()
   }
@@ -46,11 +46,11 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
   }
 
   const back = () => {
-    setStep((step) => (step - 1))
+    setStep((step) => step - 1)
   }
 
   switch (step) {
-    case 1:
+    case 0:
       return (
         <ClientInfoStep
           plans={plans}
@@ -58,7 +58,7 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
           updateRequest={updateFormData}
         />
       )
-    case 2:
+    case 1:
       // TODO: handle suits when we understand how it works
       return (
         <PlanInfoStep
@@ -69,7 +69,7 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
         />
       )
 
-    case 3:
+    case 2:
       return (
         <RecapStep
           plans={plans}
@@ -78,11 +78,12 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
           back={back}
         />
       )
-    case 4:
+    case 3:
       return (
         <CheckoutForm
           request={requestValues}
           back={back}
+          next={next}
           updateRequest={updateFormData}
         />
       )
@@ -90,7 +91,12 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
       // TODO: put success (or final error) here
       return (
         <div>
-          <div>Votre demande d&apos;aide juridique est envoyée avec succès</div>
+          <h4>Requête complête!</h4>
+          <div>Votre demande a été envoyée avec succès. Merci de votre confiance.</div>
+          <div>Veuillez consulter votre courriel.</div>
+          <Link href='/'>
+            <button className='btn_three btn_blue mt-5'>Accueil</button>
+          </Link>
         </div>
       )
   }
