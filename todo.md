@@ -2,3 +2,4 @@
 - [ ] move price explanations to the product `subtitle`
 - [ ] build components for form entries
 - [ ] move product descriptions to the database
+- [ ] make a factory and mock api with error handling for the ProductRequest model
