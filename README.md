@@ -34,12 +34,12 @@ yarn install
 
 ### Demarrer le site en dev
 
-Créer un fichier `.env.local` à la racine du projet.
+Créer un fichier `.env` à la racine du projet.
 Vous pouvez utiliser le fichier `.env.example` comme base et modifier à votre guise
 
-> **_Note_**
-> Le frontend devrait rouler sur le port 3000 par défault
-> Vous pouvez modifier le port avec la variable d'environnement `PORT`
+> **Note**
+> Le frontend devrait rouler sur le port 3000 par défault.
+> Vous pouvez modifier le port en exportant la variable d'environnement `PORT`
 
 Pour lancer le serveur en mode developpement,
 
@@ -51,7 +51,7 @@ yarn dev
 
 Le frontend peut utiliser une API de démo, pour rendre le développement autonome.
 Cette option est activée avec la variable d'environnement `USE_MOCK_API`
-dans le fichier `.env.local`.
+dans le fichier `.env`.
 
 ```sh
 USE_MOCK_API=true
@@ -75,25 +75,31 @@ Le répertoire `components` contient les composants statiques et fonctionels.
 Tous les composants créés ici doivent être "dumb" et n'avoir aucune dépendance
 logique.
 
-#### pages
+#### api
 
-Le répertoire `Pages` contient les pages et le routage interne. Il ne doit pas
-y avoir de logique dans ces pages, juste de l'assemblage de widgets.
+Le répertoire `api` contient toute la logique de connexion au backend.
+Il y a actuellement 2 clients
 
-#### stores
-
-Le répertoire `stores` contient toute la logique Redux, groupée par feature.
+- `LegacyAPI` qui se connecte à la version `v1` du backend
+- `MockAPI` qui simule les requêtes API avec de la donnée de `fakerJS`.
+  En fonction de l'environnement (`USE_MOCK_API`), le système va automatiquement
+  utiliser l'un ou l'autre.
 
 #### widgets
 
 Le répertoire `widgets` contient des [HoC](https://reactjs.org/docs/higher-order-components.html)
-qui associent des composants et de la logique (redux ou autre).
-Ces widgets sont ensuite utilisables par les pages.
+qui associent des composants et de la logique (généralement des requêtes API).
+
+#### pages
+
+Le répertoire `pages` contient les pages et le routage interne.
+Les pages dynamiques vont utiliser `getServerSideProps` pour récuperer
+la donnée coté serveur en mode `SSR` en utilisant le client API.
 
 ## Style de code
 
 - La langue de travail est l'anglais.
-- Préférer les composants arrow fonctions.
+- Préférer les composants arrow fonctionspour les fonction anonymes.
 - Créer (beaucoup) de petits composants et combiner les composants dans des
   widgets.
 - Utiliser des constantes pour les chaines de caractères.
