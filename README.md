@@ -5,7 +5,14 @@
 
 - Next.js
 - React
-- Node 16.x
+- NodeJS
+
+## Setup
+
+### Recommendations
+
+- [NVM](https://github.com/nvm-sh/nvm) est un outil fait pour cela.
+- [Visual Studio Code](https://code.visualstudio.com/) est un excellent IDE pour le développement Typescript
 
 ### Installation
 
@@ -15,6 +22,8 @@ Cloner le repositoire
 git clone git@github.com:Qanoune-platefome/frontend.git
 cd frontend
 ```
+
+La version de `NodeJS` requise est définie dans le fichier `.nvmrc`.
 
 Installer les dépendances
 
