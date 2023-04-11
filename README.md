@@ -11,8 +11,9 @@
 
 ### Recommendations
 
-- [NVM](https://github.com/nvm-sh/nvm) est un outil fait pour cela.
-- [Visual Studio Code](https://code.visualstudio.com/) est un excellent IDE pour le développement Typescript
+- [NVM](https://github.com/nvm-sh/nvm) est un outil fait pour gérer plusieurs
+  versions de `NodeJS`.
+- [Visual Studio Code](https://code.visualstudio.com/) est un excellent IDE pour le développement Typescript.
 
 ### Installation
 
