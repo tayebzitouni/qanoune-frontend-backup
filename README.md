@@ -24,19 +24,32 @@ yarn install
 
 ### Demarrer le site en dev
 
-Créer un fichier `.env` à la racine du projet.
+Créer un fichier `.env.local` à la racine du projet.
+Vous pouvez utiliser le fichier `.env.example` comme base et modifier à votre guise
 
-```
-NEXT_PUBLIC_API_URL="http://localhost:5000"
-NEXT_PUBLIC_DASH_URL="http://localhost:4000"
-NEXT_PUBLIC_STRIPE_PUBLIC_KEY="my_stripe_key"
-FAST_REFRESH=false
-NODE_ENV=dev
-```
+> **_Note_**
+> Le frontend devrait rouler sur le port 3000 par défault
+> Vous pouvez modifier le port avec la variable d'environnement `PORT`
+
+Pour lancer le serveur en mode developpement,
 
 ```shell
-npm run frontend
+yarn dev
 ```
+
+### API
+
+Le frontend peut utiliser une API de démo, pour rendre le développement autonome.
+Cette option est activée avec la variable d'environnement `USE_MOCK_API`
+dans le fichier `.env.local`.
+
+```sh
+USE_MOCK_API=true
+```
+
+Si cette variable n'est pas présente, le serveur backend doit être défini dans
+la variable `NEXT_PUBLIC_BACKEND_URL` et accessible, sinon l'application va
+crasher.
 
 ## Conventions
 
