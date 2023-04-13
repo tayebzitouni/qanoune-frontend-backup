@@ -106,7 +106,6 @@ la donnée coté serveur en mode `SSR` en utilisant le client API.
 - Utiliser des constantes pour les chaines de caractères.
 - utiliser des noms de variable et fonction explicite plutot que mettre des
   commentaires.
-- Supprimer systématiquement tout code inutilisé.
 
 ## Pull Requests
 
@@ -163,3 +162,4 @@ Voici les procédures à respecter par rapport aux PR:
   songer à réutiliser.
 - Ne stockez jamais de data dans le frontend. Le backend est la
   **seule source de vérité**.
+- Supprimez systématiquement tout code inutilisé (code commenté aussi).
