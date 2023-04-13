@@ -98,38 +98,59 @@ la donnée coté serveur en mode `SSR` en utilisant le client API.
 
 ## Style de code
 
-- La langue de travail est l'anglais.
-- Préférer les composants arrow fonctionspour les fonction anonymes.
+- La langue de travail est l'anglais (y compris pour les commentaires à
+  l'intérieur du code).
+- Préférer les composants `arrow functions` aux classes.
 - Créer (beaucoup) de petits composants et combiner les composants dans des
   widgets.
 - Utiliser des constantes pour les chaines de caractères.
-- Ne jamais stocker de data dans le frontend. Le backend est la seule source de
-  vérité
 - utiliser des noms de variable et fonction explicite plutot que mettre des
   commentaires.
 - Supprimer systématiquement tout code inutilisé.
 
-## Workflow
+## Pull Requests
 
-- Ne pas commencer un ticket si on n'a pas validé le livrable du ticket (e.g: ce
-  qui fera qu'on considère le ticket comme résolu)
+Pour livrer du code, voici les étapes à suivre:
+
+1. dans le projet associé, changer le status du ticket à `En cours`
+2. créer une nouvelle branche locale pour le livrable
+3. faire le développement dans la branche
+4. tester localement les changements
+5. faire un push vers Github
+6. créer [une PR](https://docs.github.com/fr/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request) pour la nouvelle branche
+7. mettre un texte de description du travail fait
+8. attendre que les test automatiques passent
+9. envoyer une [demande de revue](https://docs.github.com/fr/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/requesting-a-pull-request-review)
+10. effectuer et faire un push des corrections demandées, s'il y en a (sinon chapeau! :tada:)
+11. Si la PR est validé, fusionner la PR. Mission accomplie! Sinon, retour à l'étape `10`.
+
+Voici les procédures à respecter par rapport aux PR:
+
+- Toutes les PR qui passent en revue doivent être basée sur `main`, ou `next`.
+  Vous pouvez créer des PR temporaires pendant le developpement, mais faites en
+  sorte de faire un `rebase` sur la branche de destination _avant_ de demander
+  une revue.
+- Les branches de **correctifs** doivent être basées sur la branche `main`.
+- Les branches de **nouvelles fonctionnalités** sont à baser sur la branche `next`.
 - Une PR par ticket. Ne pas combiner plusieurs tickets dans la même PR. Si des
   tickets sont liés, alors il faut combiner les tickets plutôt.
-- Toutes les branches qui corrigent un bug en production doivent être basée sur
-  la branche `main`. Ne pas créer de PR sur `main` d'une branche qui est basée
-  sur une autre.
 - Ne pas faire d'autres taches dans une PR que celle qui est prévue dans le ticket.
   Si il y a une amélioration à faire qui est hors-contexte, il faut lui faire un
   ticket, pour la programmer.
 - Une PR qui contient un test, même sommaire, prendra toujours la priorité sur
   une PR sans test.
 - Ne jamais travailler/committer directement dans `main`, _jamais_.
-  Non, vraiment. **JAMAIS**!!.
+  Non, vraiment. **JAMAIS**!!
 - Ne jamais merger une PR/branche qui ne passe pas les tests, _jamais_.
-  Non, vraiment. **JAMAIS**!!.
+  Non, vraiment. **JAMAIS**!!
 
 ## Recommendations
 
+- De préférence, utilisez la fonction `create a branch` sous la section
+  `Development` dans la barre de menu à droite des tickets. Cela permettra de lier
+  la PR au ticket correspondant, et de le fermer automatiquement au merge de la PR.
+- Ne commencez pas un ticket sans avoir validé le livrable du ticket (e.g: ce
+  qui fera qu'on considère le ticket comme résolu).
 - N'hésitez pas à faire des commits dans vos branches. En fait, je recommande
   de committer à chaque fois que vous allez passer à une autre fonction. Vos
   commits vous serviront d'historique, même dans la PR; et ils seront compressés
@@ -137,6 +158,8 @@ la donnée coté serveur en mode `SSR` en utilisant le client API.
 - Travaillez de façon itérative. N'essayez pas de faire du code parfait du premier
   coup. Commencez d'abord par régler le problème, _ensuite_ analysez comment
   améliorer votre code.
-- ne faite pas d'abstraction prématurée. Le même code dans deux modules est un
+- Ne faite pas d'abstraction prématurée. Le même code dans deux modules est un
   hasard. C'est à partir de **trois** modules que ça devient un pattern qu'il faut
   songer à réutiliser.
+- Ne stockez jamais de data dans le frontend. Le backend est la
+  **seule source de vérité**.
