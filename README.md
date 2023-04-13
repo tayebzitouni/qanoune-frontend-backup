@@ -138,7 +138,7 @@ Voici les procédures à respecter par rapport aux PR:
   ticket, pour la programmer.
 - Une PR qui contient un test, même sommaire, prendra toujours la priorité sur
   une PR sans test.
-- Ne jamais travailler/committer directement dans `main`, `staging` ou
+- Ne jamais travailler/committer directement dans `main`, `staging`, `next` ou
   `production`, _jamais_. Non, vraiment. **JAMAIS**!!
 - Ne jamais merger une PR/branche qui ne passe pas les tests, _jamais_.
   Non, vraiment. **JAMAIS**!!
