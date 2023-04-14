@@ -47,6 +47,7 @@ export interface Product extends Model {
   restrictions?: ProductRestriction[]
   addons?: ProductAddon[]
   live?: boolean
+  expectMessage?: boolean
 }
 
 export interface ProductSearch {

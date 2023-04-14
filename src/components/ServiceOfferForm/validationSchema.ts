@@ -10,11 +10,14 @@ export const validateClientInfo = Yup.object().shape({
     phoneNumber: Yup.string().required('Ce champ est requis').min(3),
   }),
   job: Yup.object().shape({
-    productSlug: Yup.string().required('Ce champ est requis'),
+    productId: Yup.string().required('Ce champ est requis'),
   }),
   acceptTerms: Yup.bool().oneOf([true], 'Accepter les CGU/CP est requis'),
 })
 
 export const validateSingleFeature = Yup.object().shape({
-  productId: Yup.string().required('Ce champ est requis'),
+  message: Yup.string().optional(),
+  meta: Yup.object().shape({
+    feature: Yup.string().required('Ce champ est requis'),
+  }),
 })

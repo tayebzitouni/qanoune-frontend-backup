@@ -9,6 +9,7 @@ import ClientInfoStep from '@/components/ServiceOfferForm/ClientInfoStep'
 import CheckoutForm from '@/components/ServiceOfferForm/Payment'
 import PlanInfoStep from '@/components/ServiceOfferForm/PlanInfoStep'
 import RecapStep from '@/components/ServiceOfferForm/RecapStep'
+import Result from '@/components/ServiceOfferForm/Result'
 
 type Props = {
   plans: Product[]
@@ -16,6 +17,7 @@ type Props = {
 }
 const MultiStep = ({ plans, defaultPlan }: Props) => {
   const [step, setStep] = useState(0)
+  const defaultProduct = plans.find(x => x.slug === defaultPlan)
 
   const [requestValues, setRequestValues] = useState<ProductRequest>({
     client: {
@@ -25,8 +27,7 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
       phoneNumber: '',
     },
     job: {
-      productId: '',
-      productSlug: defaultPlan || '',
+      productId: defaultProduct?.id || '',
       message: '',
       meta: {},
     },
@@ -38,15 +39,14 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
 
   const updateFormData = (values: Partial<ProductRequest>) => {
     setRequestValues({ ...requestValues, ...values })
-    next()
   }
 
-  const next = () => {
-    setStep((step) => step + 1)
+  const next = (to?:number) => {
+    setStep((step) => to|| step + 1)
   }
 
-  const back = () => {
-    setStep((step) => step - 1)
+  const back = (to?: number) => {
+      setStep((step) => to || step - 1)
   }
 
   switch (step) {
@@ -55,6 +55,7 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
         <ClientInfoStep
           plans={plans}
           initialValues={requestValues}
+          next={next}
           updateRequest={updateFormData}
         />
       )
@@ -65,6 +66,7 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
           plans={plans}
           request={requestValues}
           back={back}
+          next={next}
           updateRequest={updateFormData}
         />
       )
@@ -90,14 +92,11 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
       )
     default:
       return (
-        <div>
-          <h4>Requête complête!</h4>
-          <div>Votre demande a été envoyée avec succès. Merci de votre confiance.</div>
-          <div>Veuillez consulter votre courriel.</div>
-          <Link href='/'>
-            <button className='btn_three btn_blue mt-5'>Accueil</button>
-          </Link>
-        </div>
+        <Result
+          request={requestValues}
+          back={back}
+          submitRequest={api.submitRequest}
+        />
       )
   }
 }

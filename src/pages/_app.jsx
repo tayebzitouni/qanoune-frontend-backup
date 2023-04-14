@@ -32,7 +32,7 @@ const defaultLayout = (page) => {
   )
 }
 
-const MyApp = ({ Component }) => {
+const MyApp = ({ Component, ...props }) => {
   // Use the layout defined at the page level, if available
   const getLayout = Component.getLayout || defaultLayout
   useEffect(() => {
@@ -48,7 +48,7 @@ const MyApp = ({ Component }) => {
   return (
     <SSRProvider>
       <CookiesProvider>
-          {getLayout(<Component />)}
+          {getLayout(<Component {...props.pageProps} />)}
           <CookieConsent
             location='bottom'
             buttonText="J'accepte"

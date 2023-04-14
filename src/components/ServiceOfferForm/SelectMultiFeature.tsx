@@ -1,47 +1,58 @@
 import { Field, Form, Formik } from 'formik'
+import { useEffect } from 'react'
 
-import { ProductRequest } from '@/api/models/payment'
+import { JobRequest, ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 import { capitalise, groupBy } from '@/utils'
 
 
 type Props = {
   plan: Product
+  next: () => void
   back: () => void
   limit?: number
-  request: ProductRequest 
+  request: ProductRequest
   updateRequest: (p: Partial<ProductRequest>) => void
 }
 const SelectMultiFeature = ({
   plan,
   back,
+  next,
   request,
   updateRequest,
   limit,
 }: Props) => {
-  const features = groupBy(plan.features, (p) => p.category)
   const { job } = request
-  const {meta} = job
-  const isDisabled = (vals: Record<string, string>, slug: string): boolean => {
+ 
+  const { meta } = job
+  const features = groupBy(plan.features, (p) => p.category)
+  const isDisabled = (vals: Record<string, string>, id: string): boolean => {
     const selected = Object.entries(vals)
       .filter(([_k, v]) => v)
       .map(([k, _v]) => k)
-    return limit && selected.length >= limit && !selected.includes(slug)
+    return limit && selected.length >= limit && !selected.includes(id)
+  }
+
+  const handleSubmit = (meta: JobRequest["meta"]) => {
+    updateRequest({
+      client: request.client,
+      job: { ...request.job, meta, productId: plan.id },
+      payment: { ...request.payment, amount: plan.price }
+    })
+    next()
   }
 
   return (
     <div>
-      <h4>{plan.displayName}</h4>
+      <h4>{plan.displayName} - {plan.price}  €</h4>
       <p>{plan.description}</p>
-      <p>Veuillez cocher les options qui vous interessent.</p>
       <Formik
         initialValues={{ ...meta }}
-        onSubmit={(meta) => {
-          updateRequest({client: request.client, job: {...request.job, meta, productId: plan.id} })
-        }}
+        onSubmit={handleSubmit}
       >
         {({ values }) => (
           <Form>
+            {features.length && (<p>Veuillez cocher les options qui vous intéressent.</p>)}
             {Object.entries(features).map(([category, features], idx) => {
               return (
                 <div key={idx}>
@@ -50,11 +61,10 @@ const SelectMultiFeature = ({
                     {features.map((feature) => (
                       <label className='checkbox-container' key={feature.id}>
                         {feature.displayName}
-                        {feature.price && ` (${feature.price} €)`}
                         <Field
                           type='checkbox'
-                          name={feature.slug}
-                          disabled={isDisabled(values, feature.slug)}
+                          name={feature.id}
+                          disabled={isDisabled(values, feature.id)}
                         />
                         <span className='checkmark' />
                       </label>
@@ -64,7 +74,7 @@ const SelectMultiFeature = ({
               )
             })}
             <div className='text-right'>
-              <button onClick={back} className='btn btn_default'>
+              <button onClick={() => back()} className='btn btn_default'>
                 Retour
               </button>
               <button type='submit' className='btn_blue btn_three'>

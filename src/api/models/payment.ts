@@ -21,7 +21,6 @@ export interface PaymentInfo {
 
 export interface JobRequest {
   productId: UUID
-  productSlug: string
   message?: string
   meta?: Record<string, any>
 }

@@ -8,13 +8,12 @@ import {
   FlatSkill
 } from '@/api/models/common'
 import { ListResponse } from '@/api/models/filters'
-import HomeBlogWidget from '@/components/Blog/HomeBlogSection'
+import HomeBlog from '@/components/Blog/HomeBlogSection'
 import HomeSearchBanner from '@/components/Directory/HomeSearchBanner'
 import SectionAction from '@/components/Section/SectionAction'
 import SectionPresentation from '@/components/Section/SectionPresentation'
 import AdvantagesSection from '@/components/Service/AdvantagesSection'
 import Testimonial from '@/components/Testimonial/Testimonial'
-import Layout from '@/Layouts/Layout'
 
 type Props = {
   blogList: ListResponse<Article>
@@ -53,7 +52,7 @@ const Page = (props: Props) => {
       <SectionPresentation />
       <Testimonial />
       <SectionAction />
-      <HomeBlogWidget articles={blogList.items} />
+      <HomeBlog articles={blogList.items} />
     </>
   )
 }
@@ -64,13 +63,4 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const blogList = await api.getArticles({ size: 3 })
   return { props: { ...countries, ...professions, blogList } }
 }
-
-Page.getLayout = (page) => {
-  return (
-    <Layout mClass='menu_four hosting_menu' nClass='w_menu' slogo='sticky_logo'>
-      {page}
-    </Layout>
-  )
-}
-
 export default Page

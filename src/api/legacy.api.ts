@@ -79,22 +79,36 @@ type LegacyProductResponse = {
   REMOTE_ERROR_MESSAGE?: string
 }
 
-const mapArticle = (x): Article => ({ ...x, author: x.user.account || null })
+const mapArticle = (x: any): Article => ({ ...x, author: x.user.account || null })
+
+const getProductType = (x: Plan): ProductType => 
+  ['e-consultation', 'e-orientation'].includes(x.name) 
+  ? ProductType.PRESTATION
+  : ProductType.PACK
+
+  const getProductSubtitle = (x: Plan): string => {
+    let v = 'gratuite'
+    if (x.name === 'e-consultation') {
+      v = `à partir de ${x.price} €`
+    }
+    if (x.name === 'plan-suits') {
+      v = `sur devis`
+    }
+    if (x.price) {
+      v = `${x.price} €`
+    }
+    return v
+  }
+
 const mapProduct = (x: Plan): Product => ({
   id: x.id,
-  type: ProductType.PRESTATION,
+  type: getProductType(x),
   slug: x.name,
-  subtitle:
-    x.name === 'e-consultation'
-      ? 'à partir de 29 EUR'
-      : x.name === 'plan-suits'
-        ? 'sur devis'
-        : x.price
-          ? `${x.price} EUR`
-          : 'gratuite',
+  subtitle: getProductSubtitle(x),
   displayName: x.displayName,
   description: x.description || '',
   price: x.price,
+  expectMessage: ['laide-juridictionnelle', 'e-consultation'].includes(x.name),
   category: x.category || '',
   payment: x.price ? PaymentProvider.STRIPE : PaymentProvider.FREE,
   market: x.type,
@@ -155,10 +169,10 @@ const mapProductRequest = (r: ProductRequest): LegacyProductRequest => ({
   planId: r.job.productId,
   AMOUNT: r.payment.amount,
   message: r.job.message,
-  CARD_ID: r.payment.meta.cardId,
-  PAYMENT_ORDER_ID: r.payment.meta.paymentOrderId,
-  PAYMENT_ENTENT_ID: r.payment.meta.paymentIntentId,
-  with3Dsecure: r.payment.meta.with3Dsecure,
+  CARD_ID: r.payment.meta?.cardId,
+  PAYMENT_ORDER_ID: r.payment.meta?.paymentOrderId,
+  PAYMENT_ENTENT_ID: r.payment.meta?.paymentIntentId,
+  with3Dsecure: r.payment.meta?.with3Dsecure,
 })
 
 const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({

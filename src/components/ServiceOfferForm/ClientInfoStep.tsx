@@ -10,28 +10,34 @@ import { validateClientInfo } from './validationSchema'
 
 type Props = {
   plans: Product[]
+  next: () => void
   initialValues: ProductRequest
   updateRequest: (p: ProductRequest) => void
 }
 const ClientInfoStep = (props: Props) => {
-  const { plans, initialValues, updateRequest } = props
+  const { plans, next, initialValues, updateRequest } = props
+ 
+  const handleSubmit = async (values:ProductRequest) => {
+    const { client, job, acceptTerms } = values
+  
+    const currentPlan = plans.find((plan) => plan.id === job.productId)
+    updateRequest({
+      client,
+      job: { ...job, meta: {} },
+      payment: { amount: currentPlan.price || 0 },
+      acceptTerms,
+    })
+    next()
+  }
 
   return (
     <Formik
       enableReinitialize
       initialValues={{ ...initialValues }}
       validationSchema={validateClientInfo}
-      onSubmit={(values: ProductRequest) => {
-        const { client, job, acceptTerms } = values
-        updateRequest({
-          client,
-          job: { ...job, productId: '', meta: {} },
-          payment: { amount: 0 },
-          acceptTerms,
-        })
-      }}
+      onSubmit={handleSubmit}
     >
-      {({ values, errors, handleChange, handleBlur, setFieldValue }) => (
+      {({ values, errors, handleBlur, setFieldValue }) => (
         <Form>
           <div className='row'>
             <div className='col-lg-12'>
@@ -43,7 +49,7 @@ const ClientInfoStep = (props: Props) => {
               <div className='form-group text_box'>
                 <Field as="select"
                   className='select-css'
-                  name='job.productSlug'
+                  name='job.productId'
                 >
                   <option value=''>
                     Sélectionnez la prestation souhaitée*
@@ -52,15 +58,15 @@ const ClientInfoStep = (props: Props) => {
                     plans.map(
                       (plan) =>
                         plan.live && (
-                          <option value={plan.slug} key={plan.id}>
+                          <option value={plan.id} key={plan.id}>
                             {plan.displayName} - {plan.subtitle}
                           </option>
                         ),
                     )}
                 </Field>
-                {errors.job?.productSlug && (
+                {errors.job?.productId && (
                   <div className='error_msg_input'>
-                    {errors.job.productSlug}
+                    {errors.job.productId}
                   </div>
                 )}
               </div>
@@ -127,40 +133,13 @@ const ClientInfoStep = (props: Props) => {
                 </div>
               )}
             </div>
-
-            {['laide-juridictionnelle', 'e-consultation'].includes(
-              values.job.productSlug,
-            ) && (
-              <div className='col-lg-12'>
-                <div className='form-group text_box'>
-                  <p>
-                    Votre question (1000 caractères, soit environ 10 lignes
-                    maximum)
-                  </p>
-                  <Field as='textarea'
-                    className='message'
-                    name='job.message'
-                    id='message'
-                    cols={30}
-                    rows={10}
-                    placeholder='Votre Question...'
-                  ></Field>
-                  {errors.job?.message && (
-                    <div className='error_msg_input'>{errors.job.message}</div>
-                  )}
-                </div>
-              </div>
-            )}
-
             <div className='col-md-12 col-sm-12 form-group text_box'>
               <div className=' remember'>
                 <label className='checkbox'>
-                  <input
+                  <Field
                     type='checkbox'
                     name='acceptTerms'
                     className='checkmark'
-                    onChange={handleChange}
-                    onBlur={handleBlur}
                     checked={values.acceptTerms}
                   />
                   <span className='checkmark'></span>

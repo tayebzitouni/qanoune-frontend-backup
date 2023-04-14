@@ -13,10 +13,11 @@ type Props = {
 
 const RecapStep = ({ plans, request, next, back }: Props) => {
   const {client, job, payment} = request
-  const currentPlan = plans.find((plan) => job.productSlug === plan.slug)
+  const currentPlan = plans.find((plan) => job.productId === plan.id)
   const features = currentPlan.features.filter(
-    (x) =>
-      x.slug === job.meta?.feature || Object.keys(job.meta).includes(x.slug),
+    (x) => {
+      return x.id === job.meta?.feature || (x.id in job.meta && job.meta[x.id])
+    },
   )
   const continueLabel = payment.amount > 0 ? 'Continuer': 'Valider'
 
@@ -29,44 +30,46 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
           <p>Confirmez vos informations</p>
         </div>
         <div className='col-md-6'>
-          <p>Nom</p>
-          <h6>{client.lastName} </h6>
+          <div>Nom:</div>
+          <p><strong><em>{client.lastName}</em></strong></p>
         </div>
         <div className='col-md-6'>
-          <p>Prénom</p>
-          <h6> {client.firstName} </h6>
+          <div>Prénom:</div>
+          <p><strong><em>{client.firstName}</em></strong></p>
         </div>
         <div className='col-md-6'>
-          <p>E-mail</p>
-          <h6> {client.email} </h6>
+          <div>E-mail:</div>
+          <p><strong><em>{client.email}</em></strong></p>
         </div>
         <div className='col-md-6'>
-          <p>Phone</p>
-          <h6> {client.phoneNumber} </h6>
+          <div>Phone:</div>
+          <p><strong><em>{client.phoneNumber}</em></strong></p>
         </div>
         <div className='col-md-12'>
-          <p>Message</p>
-          <h6>{job.message}</h6>
+          <div>Message:</div>
+          <p><strong><em>{job.message}</em></strong></p>
         </div>
         <div className='col-md-12'>
-          <p>Plan</p>
-          <h6>{currentPlan ? currentPlan.displayName : 'null'}</h6>
+          <div>Plan:</div>
+          <p><strong><em>
+            {currentPlan ? currentPlan.displayName : 'null'}
+          </em></strong></p>
         </div>
         {features && (
           <div className='col-md-12'>
-            <p>Options</p>
-            <h6>
+            <p>Options:</p>
+            <div>
               <ul>
                 {features.map((option) => (
-                  <li key={option.id}>{option.displayName}</li>
+                  <li key={option.id}><strong><em>{option.displayName}</em></strong></li>
                 ))}
               </ul>
-            </h6>
+            </div>
           </div>
         )}
 
         <div className='col-md-12'>
-          <p>Montant</p>
+          <div>Montant:</div>
           <h6>{payment.amount} €</h6>
         </div>
       </div>

@@ -38,16 +38,8 @@ const MockAPI: IAPI = {
       count: size * rand,
       pageCount: size * rand,
       items: productWithFeatures.buildList(size, {
-        market: query.market,
         live: true,
-        slug: faker.helpers.arrayElement([
-          'plan-oustad',
-          'plan-suits',
-          'abonnement-particulier',
-          'e-consultation',
-          'e-orientation',
-          'laide-juridictionnelle',
-        ]),
+        
       }),
     }
   },
