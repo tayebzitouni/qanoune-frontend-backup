@@ -673,7 +673,6 @@ __metadata:
     jquery: ^3.6.0
     lint-staged: ">=10"
     next: ^12.3.1
-    next-redux-wrapper: ^8.0.0
     node-html-parser: ^6.1.1
     prettier: ^2.5.1
     prop-types: ^15.8.1
@@ -4209,17 +4208,6 @@ __metadata:
   version: 1.4.0
   resolution: "natural-compare@npm:1.4.0"
   checksum: 23ad088b08f898fc9b53011d7bb78ec48e79de7627e01ab5518e806033861bef68d5b0cd0e2205c2f36690ac9571ff6bcb05eb777ced2eeda8d4ac5b44592c3d
-  languageName: node
-  linkType: hard
-
-"next-redux-wrapper@npm:^8.0.0":
-  version: 8.1.0
-  resolution: "next-redux-wrapper@npm:8.1.0"
-  peerDependencies:
-    next: ">=9"
-    react: "*"
-    react-redux: "*"
-  checksum: 74fa21355094cf678a7aa24e3baa98328746e42fe41d3e2a779d7d06d025bf980b71f313805300d854c320904ee7e72a3772842e2b023df70d2571dfa998c2e7
   languageName: node
   linkType: hard
 
