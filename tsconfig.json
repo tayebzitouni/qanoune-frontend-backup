@@ -28,7 +28,7 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx"
-, "src/pages/faq.jsx"  ],
+  ],
   "exclude": [
     "node_modules"
   ]
