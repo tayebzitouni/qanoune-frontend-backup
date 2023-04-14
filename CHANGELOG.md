@@ -1,3 +1,13 @@
+## v1.1.7 (2023-04-14)
+
+### Refactor
+
+- remove redux deps
+- fix service pages
+- cleanup
+- revert tsonfig change
+- remove redux
+
 ## v1.1.6 (2023-04-11)
 
 ### Refactor
