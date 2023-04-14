@@ -1,8 +1,19 @@
+import Head from 'next/head'
+
+import api from '@/api'
+import ForgotForm from '@/components/ForgotForm/ForgotForm'
 import Layout from '@/Layouts/Layout'
-import LoginWidget from '@/widgets/LoginWidget'
+
 
 const Page = () => {
-  return <LoginWidget />
+  return (
+    <>
+      <Head>
+        <title>Mot de passe oublié</title>
+      </Head>
+      <ForgotForm requestReset={api.requestReset} />
+    </>
+  )
 }
 
 Page.getLayout = (page) => {

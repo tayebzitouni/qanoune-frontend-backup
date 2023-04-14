@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import React from 'react'
 import { FaCalendarCheck, FaClock } from 'react-icons/fa'
 import { IoPricetag } from 'react-icons/io5'
@@ -53,7 +52,7 @@ const WebinarItem = ({ webinar, className }: Props) => {
       <div className='webinar_item'>
         {country && (
           <div className='blog_flag'>
-            <Image
+            <img
               src={`/img/flags/${country.toLowerCase()}.png`}
               alt={country}
               width='25'

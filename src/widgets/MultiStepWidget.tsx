@@ -2,13 +2,13 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
+import api from '@/api'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
-
-import ClientInfoStep from './ClientInfoStep'
-import CheckoutForm from './Payment'
-import PlanInfoStep from './PlanInfoStep'
-import RecapStep from './RecapStep'
+import ClientInfoStep from '@/components/ServiceOfferForm/ClientInfoStep'
+import CheckoutForm from '@/components/ServiceOfferForm/Payment'
+import PlanInfoStep from '@/components/ServiceOfferForm/PlanInfoStep'
+import RecapStep from '@/components/ServiceOfferForm/RecapStep'
 
 type Props = {
   plans: Product[]
@@ -85,10 +85,10 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
           back={back}
           next={next}
           updateRequest={updateFormData}
+          submitRequest={api.submitRequest}
         />
       )
     default:
-      // TODO: put success (or final error) here
       return (
         <div>
           <h4>Requête complête!</h4>

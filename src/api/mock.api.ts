@@ -9,7 +9,7 @@ import tagFactory from './factories/tagFactory'
 import webinarFactory from './factories/webinarFactory'
 import { IAPI } from './interfaces'
 import { Article, ArticleSearch } from './models/article'
-import { Registration } from './models/auth'
+import { Creds, NewPassword, Registration, Reset } from './models/auth'
 import { CategorySearch } from './models/category'
 import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
@@ -20,17 +20,18 @@ import { TagSearch } from './models/tag'
 import { WebinarSearch } from './models/webinar'
 import { flatCities, flatCountries, flatProfessions, flatSkills } from './utils'
 
-export default class MockAPI implements IAPI {
-  submitRequest: (request: ProductRequest) => Promise<PaymentResponse>
-  getStripeKey = async () => process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY
-  // TODO test false data
-  register = async (payload: Registration) => {
+const waitFor = (seconds: number): Promise<void> => {
+  return new Promise(resolve => setTimeout(resolve, seconds * 1000));
+}
+
+const MockAPI: IAPI = {
+  register: async (payload: Registration) => {
     if (payload.firstName === 'error') {
       throw new Error('Destined to fail')
     }
-  }
-  
-  getProducts = async (query: ProductSearch & Pager) => {
+  },
+
+  getProducts: async (query: ProductSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
     const { size = 6, page = 1 } = query
     return {
@@ -49,9 +50,9 @@ export default class MockAPI implements IAPI {
         ]),
       }),
     }
-  }
+  },
 
-  getCategories = async (query: CategorySearch & Pager) => {
+  getCategories: async (query: CategorySearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
     const { size = 6, page = 1 } = query
     return {
@@ -59,8 +60,8 @@ export default class MockAPI implements IAPI {
       pageCount: size * rand,
       items: categoryFactory.buildList(size),
     }
-  }
-  getTags = async (query: TagSearch & Pager) => {
+  },
+  getTags: async (query: TagSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
     const { size = 6, page = 1 } = query
     return {
@@ -68,17 +69,16 @@ export default class MockAPI implements IAPI {
       pageCount: size * rand,
       items: tagFactory.buildList(size),
     }
-  }
-  submitComment = async (comment: Partial<Comment>) =>
-    commentFactory.build({ ...comment })
-  getCountries = async () => ({ countries: flatCountries, cities: flatCities })
-  getProfessions = async () => ({
+  },
+  submitComment: async (comment: Partial<Comment>) => commentFactory.build({ ...comment }),
+  getCountries: async () => ({ countries: flatCountries, cities: flatCities }),
+  getProfessions: async () => ({
     professions: flatProfessions,
     skills: flatSkills,
-  })
-  getArticle = async (id: string) => articleFactory.build()
-  getArticles = async (
-    query: ArticleSearch & Pager,
+  }),
+  getArticle: async (id: string) => articleFactory.build(),
+  getArticles: async (
+    query: ArticleSearch & Pager
   ): Promise<ListResponse<Article>> => {
     {
       const rand = faker.datatype.number({ min: 2, max: 7 })
@@ -89,10 +89,10 @@ export default class MockAPI implements IAPI {
         items: articleFactory.buildList(size),
       }
     }
-  }
-  getListing = async (id: string) => listingFactory.build()
-  getListings = async (
-    query: ListingSearch & Pager,
+  },
+  getListing: async (id: string) => listingFactory.build(),
+  getListings: async (
+    query: ListingSearch & Pager
   ): Promise<ListResponse<Listing>> => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
     const { size = 6, page = 1 } = query
@@ -101,8 +101,8 @@ export default class MockAPI implements IAPI {
       pageCount: size * rand,
       items: listingFactory.buildList(size),
     }
-  }
-  getWebinars = async (query: WebinarSearch & Pager) => {
+  },
+  getWebinars: async (query: WebinarSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
     const { size = 6, page = 1 } = query
     return {
@@ -110,5 +110,27 @@ export default class MockAPI implements IAPI {
       pageCount: size * rand,
       items: webinarFactory.buildList(size),
     }
+  },
+  submitRequest: async (request: ProductRequest): Promise<void | PaymentResponse> => {
+    throw new Error('Function not implemented.')
+  },
+  login: async (payload: Creds): Promise<void> => {
+    await waitFor(1)
+    if (payload.email !== 'admin@test.com') {
+      throw new Error('Function not implemented.')
+    }
+  },
+  validate: async (payload: NewPassword): Promise<void> => {
+    await waitFor(1)
+    if (payload.newPassword !== 'changeme') {
+      throw new Error('Function not implemented.')
+    }
+  },
+  requestReset: async (payload: Reset): Promise<void> => {
+    await waitFor(1)
+    if (payload.email !== 'admin@test.com') {
+      throw new Error('Function not implemented.')
+    }
   }
 }
+export default MockAPI

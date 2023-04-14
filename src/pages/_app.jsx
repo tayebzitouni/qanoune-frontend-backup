@@ -1,29 +1,40 @@
-import Popper from '@popperjs/core'
 import { useEffect } from 'react'
 import { SSRProvider } from 'react-bootstrap'
 import { CookiesProvider } from 'react-cookie'
 import CookieConsent from 'react-cookie-consent'
 import ReactGA from 'react-ga'
-import { Provider } from 'react-redux'
 
-import { wrapper } from '../store'
+import Layout from '@/Layouts/Layout'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'react-phone-input-2/lib/high-res.css'
 
-import '../assets/themify-icon/themify-icons.css'
-import '../assets/simple-line-icon/simple-line-icons.css'
-import '../assets/font-awesome/css/all.css'
-import '../assets/elagent/style.css'
-import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
+import 'slick-carousel/slick/slick.css'
 import '../assets/animate.css'
+import '../assets/elagent/style.css'
+import '../assets/font-awesome/css/all.css'
 import '../assets/main.css'
 import '../assets/responsive.css'
+import '../assets/simple-line-icon/simple-line-icons.css'
+import '../assets/themify-icon/themify-icons.css'
 
-const MyApp = ({ Component, ...rest }) => {
+
+const defaultLayout = (page) => {
+  return (
+    <Layout
+      slogo='sticky_logo'
+      mClass='menu_four'
+      nClass='w_menu ml-auto mr-auto'
+    >
+      {page}
+    </Layout>
+  )
+}
+
+const MyApp = ({ Component }) => {
   // Use the layout defined at the page level, if available
-  const getLayout = Component.getLayout || ((page) => page)
+  const getLayout = Component.getLayout || defaultLayout
   useEffect(() => {
     if (
       process.env.NEXT_PUBLIC_GA_KEY &&
@@ -33,13 +44,11 @@ const MyApp = ({ Component, ...rest }) => {
       ReactGA.pageview(window.location.pathname + window.location.search)
     }
   })
-  const { store, props } = wrapper.useWrappedStore(rest)
 
   return (
     <SSRProvider>
       <CookiesProvider>
-        <Provider store={store}>
-          {getLayout(<Component {...props.pageProps} />)}
+          {getLayout(<Component />)}
           <CookieConsent
             location='bottom'
             buttonText="J'accepte"
@@ -51,10 +60,10 @@ const MyApp = ({ Component, ...rest }) => {
             Ce site utilise des cookies pour améliorer l&apos;expérience
             utilisateur.&nbsp;
           </CookieConsent>
-        </Provider>
       </CookiesProvider>
     </SSRProvider>
   )
 }
+
 
 export default MyApp

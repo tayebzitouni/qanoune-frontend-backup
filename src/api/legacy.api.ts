@@ -9,7 +9,7 @@ import PaymentProvider from './enums/payment.provider.enum'
 import ProductType from './enums/product.type.enum'
 import { IAPI } from './interfaces'
 import { Article, ArticleSearch } from './models/article'
-import { Registration } from './models/auth'
+import { Creds, NewPassword, Registration, Reset } from './models/auth'
 import { Category, CategorySearch } from './models/category'
 import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
@@ -88,10 +88,10 @@ const mapProduct = (x: Plan): Product => ({
     x.name === 'e-consultation'
       ? 'à partir de 29 EUR'
       : x.name === 'plan-suits'
-      ? 'sur devis'
-      : x.price
-      ? `${x.price} EUR`
-      : 'gratuite',
+        ? 'sur devis'
+        : x.price
+          ? `${x.price} EUR`
+          : 'gratuite',
   displayName: x.displayName,
   description: x.description || '',
   price: x.price,
@@ -173,9 +173,9 @@ const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({
   },
 })
 
-export default class LegacyAPI implements IAPI {
-  submitRequest = async (
-    request: ProductRequest,
+const LegacyAPI: IAPI = {
+  submitRequest: async (
+    request: ProductRequest
   ): Promise<PaymentResponse | void> => {
     try {
       await client.post('/accounts/client', mapProductRequest(request))
@@ -185,15 +185,15 @@ export default class LegacyAPI implements IAPI {
       }
       throw error
     }
-  }
+  },
 
-  register = async (payload: Registration): Promise<void> => {
+  register: async (payload: Registration): Promise<void> => {
     const data = mapRegistration(payload)
     await client.post('/accounts', data)
-  }
+  },
 
-  getCategories = async (
-    query: CategorySearch & Pager,
+  getCategories: async (
+    query: CategorySearch & Pager
   ): Promise<ListResponse<Category>> => {
     const res = await client.get('/categories')
 
@@ -206,10 +206,10 @@ export default class LegacyAPI implements IAPI {
       })),
       pageCount: 0,
     }
-  }
+  },
 
-  getTags = async (query: TagSearch & Pager): Promise<ListResponse<Tag>> => {
-    const res = await client.get('/tags', {params: {...query, limit: query.size}})
+  getTags: async (query: TagSearch & Pager): Promise<ListResponse<Tag>> => {
+    const res = await client.get('/tags', { params: { ...query, limit: query.size } })
     return {
       count: res.data.count,
       items: res.data.list.map((x) => ({
@@ -218,23 +218,23 @@ export default class LegacyAPI implements IAPI {
       })),
       pageCount: 0,
     }
-  }
+  },
 
-  submitComment = async (comment: Comment): Promise<Comment> => {
+  submitComment: async (comment: Comment): Promise<Comment> => {
     const res = await client.post('/comments/add/to/article', comment)
     return res.data
-  }
+  },
 
-  getCountries = async (): Promise<CountriesList> => {
+  getCountries: async (): Promise<CountriesList> => {
     const res = await client.get('/countries')
-    const {data} = res
+    const { data } = res
     return {
       countries: data.countries.map((x) => ({ ...x, slug: x.name })),
       cities: data.cities.map((x) => ({ ...x, slug: x.name })),
     }
-  }
+  },
 
-  getProfessions = async (): Promise<SpecialitiesList> => {
+  getProfessions: async (): Promise<SpecialitiesList> => {
     const res = await client.get('/professions')
     const { data } = res
     return {
@@ -245,10 +245,10 @@ export default class LegacyAPI implements IAPI {
       })),
       professions: data.professions.map((x) => ({ ...x, slug: x.name })),
     }
-  }
+  },
 
-  getProducts = async (
-    query: ProductSearch & Pager,
+  getProducts: async (
+    query: ProductSearch & Pager
   ): Promise<ListResponse<Product>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const body = {
@@ -262,10 +262,10 @@ export default class LegacyAPI implements IAPI {
       items: data.map(mapProduct),
       pageCount: data.length / pageSize,
     }
-  }
+  },
 
-  getArticles = async (
-    query: ArticleSearch & Pager,
+  getArticles: async (
+    query: ArticleSearch & Pager
   ): Promise<ListResponse<Article>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const page = query.page ? query.page - 1 : 0
@@ -283,22 +283,22 @@ export default class LegacyAPI implements IAPI {
       items: data.list.map(mapArticle),
       pageCount: data.count / pageSize,
     }
-  }
+  },
 
-  getArticle = async (id: string): Promise<Article> => {
+  getArticle: async (id: string): Promise<Article> => {
     const res = await client.get(`/articles/${id}`)
     const { data } = res
     return mapArticle(data)
-  }
+  },
 
-  getListing = async (id: string): Promise<Listing> => {
+  getListing: async (id: string): Promise<Listing> => {
     const res = await client.get(`/accounts/${id}`)
     const { data } = res
     return mapListing(data)
-  }
+  },
 
-  getListings = async (
-    query: ListingSearch & Pager,
+  getListings: async (
+    query: ListingSearch & Pager
   ): Promise<ListResponse<Listing>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const page = query.page ? query.page - 1 : 0
@@ -315,10 +315,10 @@ export default class LegacyAPI implements IAPI {
       items: data.list.map(mapListing),
       pageCount: data.count / pageSize,
     }
-  }
+  },
 
-  getWebinars = async (
-    query: WebinarSearch & Pager,
+  getWebinars: async (
+    query: WebinarSearch & Pager
   ): Promise<ListResponse<Webinar>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const res = await client.get(`/events`)
@@ -332,5 +332,26 @@ export default class LegacyAPI implements IAPI {
       })),
       pageCount: data.count / pageSize,
     }
+  },
+  login: async (payload: Creds): Promise<void> => {
+    const res = await client.post(`/auth/login`, payload)
+    const token = res.data.token
+    const dash = process.env.NEXT_PUBLIC_DASHBOARD_URL
+    const dashboardUrl = `${dash}/user/login/${token}`
+    location.assign(dashboardUrl)
+  },
+  validate: async (payload: NewPassword): Promise<void> => {
+    const { token, newPassword, confirmPassword } = payload
+
+    client.post(`/auth/reset-password`, { password: newPassword, passwordConfirm: confirmPassword }, {
+      headers: {
+        'reset-password': `Bearer ${token}`,
+      }
+    })
+
+  },
+  requestReset: async (payload: Reset): Promise<void> => {
+    client.post(`/auth/forgot-password`, payload)
   }
 }
+export default LegacyAPI

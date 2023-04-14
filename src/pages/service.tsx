@@ -57,16 +57,4 @@ export const getServerSideProps: GetServerSideProps = async ({
   return { props: { results, url: resolvedUrl } }
 }
 
-Page.getLayout = (page) => {
-  return (
-    <Layout
-      slogo='sticky_logo'
-      mClass='menu_four'
-      nClass='w_menu ml-auto mr-auto'
-    >
-      {page}
-    </Layout>
-  )
-}
-
 export default Page

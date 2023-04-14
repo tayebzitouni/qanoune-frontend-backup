@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { FaArrowRight, FaClock, FaCommentAlt } from 'react-icons/fa'
@@ -40,7 +39,7 @@ const BlogItem = (props: Props) => {
       <div className='h_blog_item'>
         {country && (
           <div className='blog_flag'>
-            <Image
+            <img
               src={`/img/flags/${country.toLowerCase()}.png`}
               alt={country}
               width='25'

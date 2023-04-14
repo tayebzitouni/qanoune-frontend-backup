@@ -1,11 +1,11 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { FaArrowDown } from 'react-icons/fa'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
-import { FlatCountry, FlatCity, FlatProfession } from '@/api/models/common'
+import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
 import ProPriceSection from '@/components/Pricing/ProPriceSection'
 import SectionMedia from '@/components/Section/SectionMedia'
@@ -63,7 +63,6 @@ const Page = (props: Props) => {
                 </div>
               </div>
             </div>
-            {/* Form Comes HERE */}
             <SignupForm
               plans={plans}
               professions={professions}

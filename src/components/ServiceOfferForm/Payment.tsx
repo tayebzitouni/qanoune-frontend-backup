@@ -11,14 +11,14 @@ import {
 } from '@stripe/stripe-js'
 import { useState } from 'react'
 
-import api from '@/api'
-import { ProductRequest } from '@/api/models/payment'
+import { ProductRequest, PaymentResponse } from '@/api/models/payment'
 
 type Props = {
   back: () => void
   next: () => void
   request: ProductRequest
   updateRequest: (p: Partial<ProductRequest>) => void
+  submitRequest: (request: ProductRequest) => Promise<PaymentResponse | void>
 }
 
 const CARD_OPTIONS: StripeCardElementOptions = {
@@ -82,7 +82,7 @@ const ErrorMessage = ({ children }) => (
 )
 
 const CheckoutForm = (props: Props) => {
-  const { request, updateRequest, back } = props
+  const { request, updateRequest, submitRequest, back } = props
   const values = { ...request }
   const { client } = values
 
@@ -127,7 +127,7 @@ const CheckoutForm = (props: Props) => {
         ...values.payment.meta,
         cardId: payload.paymentMethod.id,
       }
-      const response = await api.submitRequest(values)
+      const response = await submitRequest(values)
 
       if (response && response.providerCode === '12') {
         const { paymentIntent } = await stripe.handleCardAction(
@@ -141,7 +141,7 @@ const CheckoutForm = (props: Props) => {
             paymentIntentId: paymentIntent.id,
             with3Dsecure: true,
           }
-          await api.submitRequest(values)
+          await submitRequest(values)
         }
       }
       updateRequest(values)
@@ -184,8 +184,8 @@ const ELEMENTS_OPTIONS: StripeElementsOptions = {
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY)
 
 const Payment = (props: Props) => {
-  const { back,next, updateRequest, request } = props
-  if(request.payment.amount <= 0){
+  const { back, next, updateRequest, submitRequest, request } = props
+  if (request.payment.amount <= 0) {
     next()
   }
 
@@ -197,6 +197,7 @@ const Payment = (props: Props) => {
           back={back}
           next={next}
           updateRequest={updateRequest}
+          submitRequest={submitRequest}
         />
       </Elements>
     </div>

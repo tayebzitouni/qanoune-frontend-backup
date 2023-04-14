@@ -3782,61 +3782,6 @@ Table of Content:
   padding-top: 0px;
 }
 
-.login-form .extra {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-pack: justify;
-  -ms-flex-pack: justify;
-  justify-content: space-between;
-  font: 400 14px/30px 'Poppins', sans-serif;
-  margin-top: 45px;
-}
-
-.login-form .extra .checkbox label {
-  margin-bottom: 0px;
-  color: #161341;
-}
-
-.login-form .extra .checkbox input[type='checkbox'] {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  margin-right: 10px;
-}
-
-.login-form .extra .checkbox input[type='checkbox']:before {
-  content: '';
-  display: block;
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  top: 0;
-  left: 0;
-  border: 1px solid #7348ef;
-  border-radius: 2px;
-  background-color: white;
-}
-
-.login-form .extra .checkbox input[type='checkbox']:checked:after {
-  content: '';
-  display: block;
-  width: 14px;
-  height: 18px;
-  border: solid #7348ef;
-  border-width: 0 2px 2px 0;
-  -webkit-transform: rotate(45deg);
-  -ms-transform: rotate(45deg);
-  transform: rotate(45deg);
-  position: absolute;
-  top: 0px;
-  left: 3px;
-}
-
-.login-form .extra .forgotten-password a {
-  color: var(--main-text);
-}
-
 .login-form .btn_three {
   width: 100%;
   background: var(--main-purple);
@@ -3867,6 +3812,11 @@ Table of Content:
 
 .login_img img {
   max-width: 100%;
+}
+
+.login-form .d-flex {
+  align-items: center;
+  justify-content: space-between;
 }
 
 /*==================== sign_in_area css ==================*/

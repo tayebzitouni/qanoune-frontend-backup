@@ -20,12 +20,12 @@ const SelectMultiFeature = ({
   limit,
 }: Props) => {
   const features = groupBy(plan.features, (p) => p.category)
-  const { job, client,  } = request
+  const { job } = request
   const {meta} = job
   const isDisabled = (vals: Record<string, string>, slug: string): boolean => {
     const selected = Object.entries(vals)
-      .filter(([k, v]) => v)
-      .map(([k, v]) => k)
+      .filter(([_k, v]) => v)
+      .map(([k, _v]) => k)
     return limit && selected.length >= limit && !selected.includes(slug)
   }
 

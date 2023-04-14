@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { Fade } from 'react-awesome-reveal'
@@ -29,7 +28,7 @@ const FeaturesGroup = ({
       <div className='col-lg-5 text-center align_vert_center'>
         <Fade direction='left'>
           <div className='agency_featured_img '>
-            <Image src={`/img/service/${image}`} width="320" height="310" />
+            <img src={`/img/service/${image}`} width="320" height="310" />
           </div>
         </Fade>
       </div>

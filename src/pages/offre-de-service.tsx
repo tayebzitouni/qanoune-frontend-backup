@@ -5,8 +5,8 @@ import api from '@/api'
 import { ListResponse } from '@/api/models/filters'
 import { Product } from '@/api/models/product'
 import Breadcrumb from '@/components/Section/Breadcrumb'
-import MultiStep from '@/components/ServiceOfferForm/MultiStep'
 import Layout from '@/Layouts/Layout'
+import MultiStep from '@/widgets/MultiStepWidget'
 
 type Props = {
   results: ListResponse<Product>

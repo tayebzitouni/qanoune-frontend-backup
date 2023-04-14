@@ -1,5 +1,5 @@
 import { Article, ArticleSearch } from "./models/article";
-import { Registration } from "./models/auth";
+import { Creds, NewPassword, Registration, Reset } from "./models/auth";
 import { Category, CategorySearch } from "./models/category";
 import { Comment } from "./models/comment";
 import { ListResponse, Pager } from "./models/filters";
@@ -14,8 +14,8 @@ export interface IAPI {
     getCategories: (query: CategorySearch & Pager) => Promise<ListResponse<Category>>;
     getTags: (query: TagSearch & Pager) => Promise<ListResponse<Tag>>;
     getProfessions: () => Promise<SpecialitiesList>
-    getCountries:  () => Promise<CountriesList>
-    submitRequest: (request: ProductRequest) => Promise<PaymentResponse|void>
+    getCountries: () => Promise<CountriesList>
+    submitRequest: (request: ProductRequest) => Promise<PaymentResponse | void>
     submitComment: (comment: Comment) => Promise<Comment>
     getArticles: (query: ArticleSearch & Pager) => Promise<ListResponse<Article>>
     getArticle: (id: string) => Promise<Article>
@@ -23,4 +23,19 @@ export interface IAPI {
     getListings: (query: ListingSearch & Pager) => Promise<ListResponse<Listing>>
     getListing: (id: string) => Promise<Listing>
     register: (payload: Registration) => Promise<void>
+    /** 
+    * @deprecated
+    * Redirect to `my.qanoune.com` instead
+    */
+    login: (payload: Creds) => Promise<void>
+    /** 
+     * @deprecated
+     * Redirect to `my.qanoune.com` instead
+     */
+    validate: (payload: NewPassword) => Promise<void>
+    /** 
+     * @deprecated
+     * Redirect to `my.qanoune.com` instead
+     */
+    requestReset: (creds: Reset) => Promise<void>
 }

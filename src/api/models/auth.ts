@@ -10,6 +10,16 @@ export type Creds = {
   password: string
 }
 
+export type Reset = {
+  email: string
+}
+
+export type NewPassword = {
+  token: string
+  newPassword: string
+  confirmPassword: string
+}
+
 export enum Permission {
   MANAGE = 'manage',
   OWN = 'own',

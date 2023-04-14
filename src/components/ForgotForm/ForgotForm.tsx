@@ -1,49 +1,40 @@
-import { Formik } from 'formik'
+import { Field, Form, Formik } from 'formik'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { FaArrowLeft, FaSpinner } from 'react-icons/fa'
+
+import { Reset } from '@/api/models/auth'
 
 import validationSchema from './validationSchema'
 
-const ForgotForm = ({
-  onForgotPassword,
-  onOpenModal,
-  forgotPasswordStatus,
-  loading,
-}) => {
-  const [errorAlert, setErrorAlert] = useState('')
+type Props = {
+  requestReset: (creds: Reset) => Promise<void>
+}
 
-  const router = useRouter()
-  const { status } = router.query
+const ForgotForm = (props: Props) => {
+  const { requestReset } = props
+  const [error, setError] = useState<string>('')
+  const [success, setSuccess] = useState<string>('')
+  const [loading, setLoading] = useState<boolean>(false)
 
-  const handleForgot = (loginValues) => {
-    onForgotPassword(loginValues)
+  const handleSubmit = async (creds: Reset) => {
+    setLoading(true)
+    setSuccess('')
+    setError('')
+    try {
+      setLoading(true)
+      await requestReset(creds)
+      setSuccess('Requête envoyée')
+    } catch (error) {
+      console.error(error);
+      setError(`Une erreur s'est produite`)
+    }
+    setLoading(false)
   }
 
-  useEffect(() => {
-    if (status) {
-      setErrorAlert(
-        <span className='alert alert-danger error_form'>
-          Une erreur s&apos;est produite !
-        </span>,
-      )
-    }
 
-    if (forgotPasswordStatus === 'success') {
-      setErrorAlert('')
-      onOpenModal()
-    } else if (forgotPasswordStatus === 'failed') {
-      setErrorAlert(
-        <span className='alert alert-danger error_form'>
-          Votre email n&apos;est pas valide.
-        </span>,
-      )
-    }
-  }, [onForgotPassword, forgotPasswordStatus, onOpenModal, status])
-
-  const loginInitialValue = {
-    email: '',
+  const initial: Reset = {
+    email: ''
   }
 
   return (
@@ -61,33 +52,37 @@ const ForgotForm = ({
                 <h2 className='f_p f_600 f_size_24 t_color3 mb_40 mt-3'>
                   Mot de passe oublié
                 </h2>
+                {error && (
+                  <span className='alert alert-danger error_form'>
+                    {error}
+                  </span>
+                )}
+                {success && (
+                  <span className='alert alert-success error_form'>
+                    {success}
+                  </span>
+                )}
                 <Formik
-                  initialValues={loginInitialValue}
+                  initialValues={initial}
                   validationSchema={validationSchema}
-                  onSubmit={(values) => {
-                    handleForgot(values)
+                  onSubmit={async (values) => {
+                    handleSubmit(values)
                   }}
                 >
                   {({
                     values,
                     errors,
                     touched,
-                    handleChange,
-                    handleBlur,
-                    handleSubmit,
                   }) => (
-                    <form
-                      onSubmit={handleSubmit}
+                    <Form
                       className='login-form sign-in-form'
                     >
                       <div className='form-group text_box'>
                         <label className='f_p text_c f_400'>Email</label>
-                        <input
+                        <Field
                           type='text'
                           placeholder='Email'
                           name='email'
-                          onChange={handleChange}
-                          onBlur={handleBlur}
                           value={values.email}
                         />
                         {errors.email && touched.email ? (
@@ -95,7 +90,6 @@ const ForgotForm = ({
                         ) : null}
                       </div>
 
-                      {errorAlert}
                       <div className='text-right'>
                         <button
                           type='submit'
@@ -104,8 +98,8 @@ const ForgotForm = ({
                         >
                           {loading ? (
                             <>
-                              <FaSpinner fa-spin fa-1x fa-fw />
-                              <span class='sr-only'>Chargement...</span>
+                              <FaSpinner />
+                              <span className='sr-only'>Chargement...</span>
                             </>
                           ) : (
                             'Envoyer'
@@ -113,12 +107,12 @@ const ForgotForm = ({
                         </button>
                       </div>
                       <div className='text-center mt-5 d-flex justify-content-center'>
-                        <p>Vous n&apos;avez pas encore de compte? </p>
+                        <span>Vous n&apos;avez pas encore de compte? </span>
                         <Link href='/signup'>
                           <a className='ml-2'>&nbsp; Inscrivez-vous</a>
                         </Link>
                       </div>
-                    </form>
+                    </Form>
                   )}
                 </Formik>
               </div>

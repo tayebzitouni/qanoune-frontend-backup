@@ -1,8 +1,19 @@
+import Head from 'next/head'
+
+import api from '@/api'
+import LoginForm from '@/components/LoginForm/LoginForm'
 import Layout from '@/Layouts/Layout'
-import ForgotWidget from '@/widgets/ForgotWidget'
+
 
 const Page = () => {
-  return <ForgotWidget />
+  return (
+    <>
+      <Head>
+        <title>Connexion</title>
+      </Head>
+      <LoginForm login={api.login} />
+    </>
+  )
 }
 
 Page.getLayout = (page) => {

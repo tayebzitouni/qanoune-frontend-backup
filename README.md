@@ -50,11 +50,11 @@ yarn dev
 ### API
 
 Le frontend peut utiliser une API de démo, pour rendre le développement autonome.
-Cette option est activée avec la variable d'environnement `USE_MOCK_API`
+Cette option est activée avec la variable d'environnement `NEXT_PUBLIC_USE_MOCK_API`
 dans le fichier `.env`.
 
 ```sh
-USE_MOCK_API=true
+NEXT_PUBLIC_USE_MOCK_API=true
 ```
 
 Si cette variable n'est pas présente, le serveur backend doit être défini dans
@@ -82,7 +82,7 @@ Il y a actuellement 2 clients
 
 - `LegacyAPI` qui se connecte à la version `v1` du backend
 - `MockAPI` qui simule les requêtes API avec de la donnée de `fakerJS`.
-  En fonction de l'environnement (`USE_MOCK_API`), le système va automatiquement
+  En fonction de l'environnement (`NEXT_PUBLIC_USE_MOCK_API`), le système va automatiquement
   utiliser l'un ou l'autre.
 
 #### widgets

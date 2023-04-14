@@ -1,12 +1,21 @@
+import Head from 'next/head'
 import { useRouter } from 'next/router'
 
+import api from '@/api'
+import ResetForm from '@/components/ResetPassword/ResetForm'
 import Layout from '@/Layouts/Layout'
-import ResetPasswordWidget from '@/widgets/ResetPasswordWidget'
 
 const Page = () => {
   const router = useRouter()
   const { token } = router.query
-  return <ResetPasswordWidget resetToken={token} />
+  return (
+    <>
+      <Head>
+        <title>Nouveau mot de passe</title>
+      </Head>
+      <ResetForm validate={api.validate} token={token as string} />
+    </>
+  )
 }
 
 Page.getLayout = (page) => {

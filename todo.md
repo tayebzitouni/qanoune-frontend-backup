@@ -3,3 +3,5 @@
 - [ ] build components for form entries
 - [ ] move product descriptions to the database
 - [ ] make a factory and mock api with error handling for the ProductRequest model
+- [ ] move from nextjs to [vite-plugin-ssr]()
+- [] move FAQ data to the backend

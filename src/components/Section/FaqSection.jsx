@@ -5,7 +5,7 @@ import { FaMinus, FaPlus } from 'react-icons/fa'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import { FAQ_DATA } from './FaqData'
 
-function CustomToggle({ children, eventKey, handleClick, active }) {
+const CustomToggle = ({ children, eventKey, handleClick, active }) => {
   const decoratedOnClick = useAccordionButton(eventKey, () => {
     handleClick()
   })
