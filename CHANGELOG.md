@@ -1,3 +1,13 @@
+## v1.1.8 (2023-04-19)
+
+### Fix
+
+- handle not found in getserversideprops
+
+### Refactor
+
+- add missing files and revert unneeded change
+
 ## v1.1.7 (2023-04-14)
 
 ### Refactor
