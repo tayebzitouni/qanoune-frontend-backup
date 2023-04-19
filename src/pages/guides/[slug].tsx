@@ -12,7 +12,7 @@ type Props = {
 }
 
 const Page = ({ article, url }: Props) => {
-  const {subtitle, title, author, cover, imageUrl, publishedAt, tags} = article
+  const { subtitle, title, author, cover, imageUrl, publishedAt, tags } = article
   const authorName = `${author.firstName} ${author.lastName}`
   const image = cover ? cover.url : imageUrl
 
@@ -73,12 +73,16 @@ Page.getLayout = (page) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps =  async ({ params, resolvedUrl }) => {
+export const getServerSideProps: GetServerSideProps = async ({ params, resolvedUrl }) => {
   const { slug } = params
-  const article = await api.getArticle(slug as string)
-  const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`
-  return {
-    props: { article, url }, // will be passed to the page component as props
+  try {
+    const article = await api.getArticle(slug as string)
+    const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`
+    return {
+      props: { article, url }, // will be passed to the page component as props
+    }
+  } catch (error) {
+    return { notFound: true }
   }
 }
 

@@ -19,7 +19,7 @@ const Page = ({ listing, url }: Props) => {
     avatar,
     avatarUrl,
   } = listing
-  const imageUrl = avatar?avatar.url : avatarUrl
+  const imageUrl = avatar ? avatar.url : avatarUrl
   return (
     <>
       <Head>
@@ -40,11 +40,15 @@ const Page = ({ listing, url }: Props) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async ({params, resolvedUrl}) => {
+export const getServerSideProps: GetServerSideProps = async ({ params, resolvedUrl }) => {
   const pid = params.pid as string
-  const listing = await api.getListing(pid)
-  const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`
-  return { props: { listing, url } }
+  try {
+    const listing = await api.getListing(pid)
+    const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`
+    return { props: { listing, url } }
+  } catch (error) {
+    return { notFound: true }
+  }
 }
 
 Page.getLayout = (page) => {
