@@ -81,24 +81,24 @@ type LegacyProductResponse = {
 
 const mapArticle = (x: any): Article => ({ ...x, author: x.user.account || null })
 
-const getProductType = (x: Plan): ProductType =>
-  ['e-consultation', 'e-orientation'].includes(x.name)
-    ? ProductType.PRESTATION
-    : ProductType.PACK
+const getProductType = (x: Plan): ProductType => 
+  ['e-consultation', 'e-orientation'].includes(x.name) 
+  ? ProductType.PRESTATION
+  : ProductType.PACK
 
-const getProductSubtitle = (x: Plan): string => {
-  let v = 'gratuite'
-  if (x.name === 'e-consultation') {
-    v = `à partir de ${x.price} €`
+  const getProductSubtitle = (x: Plan): string => {
+    let v = 'gratuite'
+    if (x.name === 'e-consultation') {
+      v = `à partir de ${x.price} €`
+    }
+    if (x.name === 'plan-suits') {
+      v = `sur devis`
+    }
+    if (x.price) {
+      v = `${x.price} €`
+    }
+    return v
   }
-  if (x.name === 'plan-suits') {
-    v = `sur devis`
-  }
-  if (x.price) {
-    v = `${x.price} €`
-  }
-  return v
-}
 
 const mapProduct = (x: Plan): Product => ({
   id: x.id,
@@ -300,15 +300,9 @@ const LegacyAPI: IAPI = {
   },
 
   getArticle: async (id: string): Promise<Article> => {
-    try {
-      const res = await client.get(`/articles/${id}`)
-      const { data } = res
-      return mapArticle(data)
-    } catch (error) {
-      console.log(error)
-    }
-    throw new Error("Something");
-    
+    const res = await client.get(`/articles/${id}`)
+    const { data } = res
+    return mapArticle(data)
   },
 
   getListing: async (id: string): Promise<Listing> => {
