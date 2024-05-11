@@ -40,7 +40,7 @@ const BlogItem = (props: Props) => {
         {country && (
           <div className='blog_flag'>
             <img
-              src={`/img/flags/${country.toLowerCase()}.png`}
+              src={`/img/flags/${country}.png`}
               alt={country}
               width='25'
               height='25'
