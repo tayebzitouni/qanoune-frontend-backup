@@ -1,3 +1,9 @@
+## v1.1.9 (2024-05-11)
+
+### Refactor
+
+- continuation de la conversion vers typescript (#116)
+
 ## v1.1.8 (2023-04-19)
 
 ### Fix
