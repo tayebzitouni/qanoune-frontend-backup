@@ -2307,7 +2307,20 @@
 }
 
 @media (max-width: 650px) {
-  .webinar_area.single {
+  .navbar-collapse,
+  .menu_four .navbar-collapse {
+    overflow-y: hidden;
+    margin-left: 0px;
+    margin-right: 0px;
+    height: 100vh;
+    background: #fff;
+    max-height: fit-content;
+  }
+  .menu > .nav-item {
+    padding-top: 30px;
+    padding-bottom: 25px;
+  }
+  .m .webinar_area.single {
     margin-top: -250px;
   }
   .breadcrumb_area.big_area.signup_area {

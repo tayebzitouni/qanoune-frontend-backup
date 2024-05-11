@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid'
 import api from '@/api'
 import { Article } from '@/api/models/article'
 import { Comment } from '@/api/models/comment'
+import Header from '@/api/models/header'
 import Author from '@/components/Blog/Author'
 import BlogComments from '@/components/Blog/BlogComments'
 import BlogShare from '@/components/Blog/BlogShare'
@@ -12,6 +13,7 @@ import Breadcrumb from '@/components/Section/Breadcrumb'
 
 import CommentForm from './CommentForm'
 import ContentTable from './ContentTable'
+
 
 type Props = {
   blog: Article
@@ -44,7 +46,7 @@ const BlogPage = ({ blog, url }: Props) => {
 
   const rawContent = parse(content)
 
-  const [headers, setHeaders] = useState<string[]>([])
+  const [headers, setHeaders] = useState<Header[]>([])
 
   useEffect(() => {
     const h = []
@@ -101,7 +103,7 @@ const BlogPage = ({ blog, url }: Props) => {
                   />
                   <BlogShare articleUrl={url} slug={slug} />
 
-                  <Author account={author} />
+                  <Author {...author} />
                 </div>
               </div>
               <BlogComments comments={comments} />
