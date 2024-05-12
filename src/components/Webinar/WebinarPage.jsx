@@ -74,7 +74,7 @@ const WebinarPage = (props) => {
       <div className='webinar_item'>
         {country && country !== 'ALL' ? (
           <div className='blog_flag'>
-            <img src={`/img/flags/${country}.png`} alt='blog' width='33'
+            <img src={`/img/flags/${country.toLowerCase()}.png`} alt='blog' width='33'
               height='23' />
           </div>
         ) : (
