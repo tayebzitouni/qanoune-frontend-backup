@@ -696,12 +696,6 @@ __metadata:
     slick-carousel: ^1.8.1
     typescript: ^5.0.2
     uuid: ^9.0.0
-    webworker: ^0.8.4
-    workbox-core: ^7.1.0
-    workbox-expiration: ^7.1.0
-    workbox-precaching: ^7.1.0
-    workbox-routing: ^7.1.0
-    workbox-strategies: ^7.1.0
     yup: ^0.32.11
   languageName: unknown
   linkType: soft
@@ -3194,13 +3188,6 @@ __metadata:
   dependencies:
     safer-buffer: ">= 2.1.2 < 3"
   checksum: bd9f120f5a5b306f0bc0b9ae1edeb1577161503f5f8252a20f1a9e56ef8775c9959fd01c55f2d3a39d9a8abaf3e30c1abeb1895f367dcbbe0a8fd1c9ca01c4f6
-  languageName: node
-  linkType: hard
-
-"idb@npm:^7.0.1":
-  version: 7.1.1
-  resolution: "idb@npm:7.1.1"
-  checksum: 1973c28d53c784b177bdef9f527ec89ec239ec7cf5fcbd987dae75a16c03f5b7dfcc8c6d3285716fd0309dd57739805390bd9f98ce23b1b7d8849a3b52de8d56
   languageName: node
   linkType: hard
 
@@ -6168,13 +6155,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webworker@npm:^0.8.4":
-  version: 0.8.4
-  resolution: "webworker@npm:0.8.4"
-  checksum: 6f06eeecef1d18383a2a6cec0fbb6ed687398282c279e262efe4f83b98071d7bfd49d856dc015aa3cdeb06021a7b396d7af4bdacb4bd49f31c1790b4f6f603d1
-  languageName: node
-  linkType: hard
-
 "which-boxed-primitive@npm:^1.0.2":
   version: 1.0.2
   resolution: "which-boxed-primitive@npm:1.0.2"
@@ -6240,52 +6220,6 @@ __metadata:
   version: 1.2.3
   resolution: "word-wrap@npm:1.2.3"
   checksum: 30b48f91fcf12106ed3186ae4fa86a6a1842416df425be7b60485de14bec665a54a68e4b5156647dec3a70f25e84d270ca8bc8cd23182ed095f5c7206a938c1f
-  languageName: node
-  linkType: hard
-
-"workbox-core@npm:7.1.0, workbox-core@npm:^7.1.0":
-  version: 7.1.0
-  resolution: "workbox-core@npm:7.1.0"
-  checksum: df2f4ce59cd1295ea524ffe00ec470e8ed811d8608b212d2097a3e1f6dbd06bc2001411ca76c483b2e749d57ba997fbfaafe5292ca4b7920cdac1bcacc8c3d1a
-  languageName: node
-  linkType: hard
-
-"workbox-expiration@npm:^7.1.0":
-  version: 7.1.0
-  resolution: "workbox-expiration@npm:7.1.0"
-  dependencies:
-    idb: ^7.0.1
-    workbox-core: 7.1.0
-  checksum: 685daab471ccbe39146f9247d3255999403f91e89e942138404ba0e6a87ca72a6270cb703ea2584bdef5bf3dff2cdbe3df804ea70c3ca55d0e02ff682f4ad18b
-  languageName: node
-  linkType: hard
-
-"workbox-precaching@npm:^7.1.0":
-  version: 7.1.0
-  resolution: "workbox-precaching@npm:7.1.0"
-  dependencies:
-    workbox-core: 7.1.0
-    workbox-routing: 7.1.0
-    workbox-strategies: 7.1.0
-  checksum: 60b08fe7f8de1b161a107ef9b178f8f558125fde7d9fa92acf11aed9d8d1fb9cf3aed8f9e2b51b47bd9bb76f121ee96e02c973ce818479255201a8d102be72c3
-  languageName: node
-  linkType: hard
-
-"workbox-routing@npm:7.1.0, workbox-routing@npm:^7.1.0":
-  version: 7.1.0
-  resolution: "workbox-routing@npm:7.1.0"
-  dependencies:
-    workbox-core: 7.1.0
-  checksum: b95314a2507d9caa5e9b686583a2b107d660c725988ad1ffd9e56e4e36231187934e6f567cf91e2fb34b99bf43e89285946d8fca882b04015070c36c24c56da0
-  languageName: node
-  linkType: hard
-
-"workbox-strategies@npm:7.1.0, workbox-strategies@npm:^7.1.0":
-  version: 7.1.0
-  resolution: "workbox-strategies@npm:7.1.0"
-  dependencies:
-    workbox-core: 7.1.0
-  checksum: 9bc2a51d09815f40fb968a1a2e0b5521ef7a7ba9db67951b3a9dc67eaf2281160183466194efccb9923d24965a5e9881ffbf88a0297ed269ce0cf9fb0cefe5eb
   languageName: node
   linkType: hard
 
