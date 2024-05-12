@@ -1889,19 +1889,6 @@
 }
 
 @media (max-width: 768px) {
-  .navbar-collapse,
-  .menu_four .navbar-collapse {
-    overflow-y: hidden;
-    margin-left: 0px;
-    margin-right: 0px;
-    height: 100vh;
-    background: #fff;
-    max-height: 100vh;
-  }
-  .menu > .nav-item {
-    padding-top: 30px;
-    padding-bottom: 25px;
-  }
   .webinar_area.single {
     margin-top: -550px;
   }
