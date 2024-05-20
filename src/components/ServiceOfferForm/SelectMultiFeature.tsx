@@ -1,10 +1,9 @@
 import { Field, Form, Formik } from 'formik'
-import { useEffect } from 'react'
+import React from 'react'
 
 import { JobRequest, ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 import { capitalise, groupBy } from '@/utils'
-
 
 type Props = {
   plan: Product
@@ -23,36 +22,37 @@ const SelectMultiFeature = ({
   limit,
 }: Props) => {
   const { job } = request
- 
+
   const { meta } = job
   const features = groupBy(plan.features, (p) => p.category)
   const isDisabled = (vals: Record<string, string>, id: string): boolean => {
     const selected = Object.entries(vals)
-      .filter(([_k, v]) => v)
-      .map(([k, _v]) => k)
+      .filter(([k_, v]) => v)
+      .map(([k, v_]) => k)
     return limit && selected.length >= limit && !selected.includes(id)
   }
 
-  const handleSubmit = (meta: JobRequest["meta"]) => {
+  const handleSubmit = (meta: JobRequest['meta']) => {
     updateRequest({
       client: request.client,
       job: { ...request.job, meta, productId: plan.id },
-      payment: { ...request.payment, amount: plan.price }
+      payment: { ...request.payment, amount: plan.price },
     })
     next()
   }
 
   return (
     <div>
-      <h4>{plan.displayName} - {plan.price}  €</h4>
+      <h4>
+        {plan.displayName} - {plan.price} €
+      </h4>
       <p>{plan.description}</p>
-      <Formik
-        initialValues={{ ...meta }}
-        onSubmit={handleSubmit}
-      >
+      <Formik initialValues={{ ...meta }} onSubmit={handleSubmit}>
         {({ values }) => (
           <Form>
-            {features.length && (<p>Veuillez cocher les options qui vous intéressent.</p>)}
+            {features.length && (
+              <p>Veuillez cocher les options qui vous intéressent.</p>
+            )}
             {Object.entries(features).map(([category, features], idx) => {
               return (
                 <div key={idx}>

@@ -4,7 +4,6 @@ import ReactPaginate from 'react-paginate'
 
 import BlogItem from '@/components/Blog/BlogItem'
 
-
 const ArticleList = ({
   filters,
   setFilters,

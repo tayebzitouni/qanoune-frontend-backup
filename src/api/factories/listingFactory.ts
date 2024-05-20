@@ -1,6 +1,5 @@
 import { faker } from '@faker-js/faker'
 import * as Factory from 'factory.ts'
-import { factory } from 'typescript'
 
 import addressFactory from './addressFactory'
 import avatarFactory from './avatarFactory'

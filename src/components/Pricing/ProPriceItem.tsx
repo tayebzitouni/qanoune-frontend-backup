@@ -1,18 +1,21 @@
 import React, { useState } from 'react'
-import ReactCardFlip from 'react-card-flip';
+import ReactCardFlip from 'react-card-flip'
 import { FaCheck } from 'react-icons/fa'
 
-const ProPriceItem = ({ title, subtitle, services, index }) => {
+type Props = {
+  title: string[]
+  subtitle: string
+  services: string[]
+  index: number
+}
 
-  const [flipped, setFlipped] = useState<boolean>(false)
-  
-  const onFlip = () => {
-    setFlipped(!flipped)
-  }
+const ProPriceItem = (props: Props) => {
+  const { title, subtitle, services, index } = props
+  const [flipped, setFlipped_] = useState<boolean>(false)
 
   return (
     <div className='col-lg-4 col-sm-12 col-sm-12'>
-      <ReactCardFlip isFlipped={flipped} flipDirection="horizontal">
+      <ReactCardFlip isFlipped={flipped} flipDirection='horizontal'>
         <div className='price_item_pro price_item_bg_blue'>
           <div className='price_item_big_title'>
             <div className='number'>{index + 1}</div>
@@ -32,8 +35,8 @@ const ProPriceItem = ({ title, subtitle, services, index }) => {
             </div>
           </div>
           <ul className='list-unstyled p_list text-left'>
-            {services.map((service, index) => (
-              <li key={index}>
+            {services.map((service, idx) => (
+              <li key={idx}>
                 <FaCheck />
                 {service}
               </li>

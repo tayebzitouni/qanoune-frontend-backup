@@ -1,7 +1,7 @@
-import React, { Component } from 'react';
+import React, { Component } from 'react'
 
-import PriceList from './PriceList';
-import SectionTitle from '../Section/SectionTitle';
+import PriceList from './PriceList'
+import SectionTitle from '../Section/SectionTitle'
 
 class PriceSection extends Component {
   render() {
@@ -18,7 +18,7 @@ class PriceSection extends Component {
           </div>
         </div>
       </section>
-    );
+    )
   }
 }
-export default PriceSection;
+export default PriceSection

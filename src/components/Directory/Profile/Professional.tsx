@@ -8,7 +8,7 @@ type Props = {
   listing: Listing
 }
 const Professional = ({ listing }: Props) => {
-  let { speciality, skills } = listing
+  const { speciality, skills } = listing
   return (
     <>
       <div className='info_head'>

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import React from 'react'
 import { FaMapMarkerAlt, FaArrowRight } from 'react-icons/fa'
 
 import Specialities from '@/api/enums/specialities.enum'
@@ -46,9 +47,8 @@ const ListItem = ({ listing }: Props) => {
 
   const imageUrl = avatar ? avatar.url : avatarUrl
 
-  const honorifics = speciality === Specialities.AVOCAT ? 'Maître ' :''
+  const honorifics = speciality === Specialities.AVOCAT ? 'Maître ' : ''
   const fullName = `${honorifics}${lastName}  ${firstName}`
-
 
   const URL = `/annuaire/${id}`
 
@@ -59,14 +59,16 @@ const ListItem = ({ listing }: Props) => {
           <img
             src={imageUrl || '/img/portrait-placeholder.jpg'}
             alt={fullName}
-            className="pointer"
+            className='pointer'
           />
         </Link>
       </div>
 
       <div className='listing_item_content'>
         <div className='listing_header'>
-          <h5>{capitalise(fullName)}&nbsp;|&nbsp;{capitalise(speciality)}</h5>
+          <h5>
+            {capitalise(fullName)}&nbsp;|&nbsp;{capitalise(speciality)}
+          </h5>
           {country && <CountryFlag country={country} />}
         </div>
 

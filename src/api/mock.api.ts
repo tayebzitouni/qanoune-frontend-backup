@@ -21,7 +21,7 @@ import { WebinarSearch } from './models/webinar'
 import { flatCities, flatCountries, flatProfessions, flatSkills } from './utils'
 
 const waitFor = (seconds: number): Promise<void> => {
-  return new Promise(resolve => setTimeout(resolve, seconds * 1000));
+  return new Promise((resolve) => setTimeout(resolve, seconds * 1000))
 }
 
 const MockAPI: IAPI = {
@@ -33,20 +33,19 @@ const MockAPI: IAPI = {
 
   getProducts: async (query: ProductSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 6, page = 1 } = query
+    const { size = 6 } = query
     return {
       count: size * rand,
       pageCount: size * rand,
       items: productWithFeatures.buildList(size, {
         live: true,
-        
       }),
     }
   },
 
   getCategories: async (query: CategorySearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 6, page = 1 } = query
+    const { size = 6 } = query
     return {
       count: size * rand,
       pageCount: size * rand,
@@ -55,26 +54,27 @@ const MockAPI: IAPI = {
   },
   getTags: async (query: TagSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 6, page = 1 } = query
+    const { size = 6 } = query
     return {
       count: size * rand,
       pageCount: size * rand,
       items: tagFactory.buildList(size),
     }
   },
-  submitComment: async (comment: Partial<Comment>) => commentFactory.build({ ...comment }),
+  submitComment: async (comment: Partial<Comment>) =>
+    commentFactory.build({ ...comment }),
   getCountries: async () => ({ countries: flatCountries, cities: flatCities }),
   getProfessions: async () => ({
     professions: flatProfessions,
     skills: flatSkills,
   }),
-  getArticle: async (id: string) => articleFactory.build(),
+  getArticle: async (id_: string) => articleFactory.build(),
   getArticles: async (
-    query: ArticleSearch & Pager
+    query: ArticleSearch & Pager,
   ): Promise<ListResponse<Article>> => {
     {
       const rand = faker.datatype.number({ min: 2, max: 7 })
-      const { size = 6, page = 1 } = query
+      const { size = 6 } = query
       return {
         count: size * rand,
         pageCount: size * rand,
@@ -82,12 +82,12 @@ const MockAPI: IAPI = {
       }
     }
   },
-  getListing: async (id: string) => listingFactory.build(),
+  getListing: async (id_: string) => listingFactory.build(),
   getListings: async (
-    query: ListingSearch & Pager
+    query: ListingSearch & Pager,
   ): Promise<ListResponse<Listing>> => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 6, page = 1 } = query
+    const { size = 6 } = query
     return {
       count: size * rand,
       pageCount: size * rand,
@@ -96,14 +96,16 @@ const MockAPI: IAPI = {
   },
   getWebinars: async (query: WebinarSearch & Pager) => {
     const rand = faker.datatype.number({ min: 2, max: 7 })
-    const { size = 6, page = 1 } = query
+    const { size = 6 } = query
     return {
       count: size * rand,
       pageCount: size * rand,
       items: webinarFactory.buildList(size),
     }
   },
-  submitRequest: async (request: ProductRequest): Promise<void | PaymentResponse> => {
+  submitRequest: async (
+    request_: ProductRequest,
+  ): Promise<void | PaymentResponse> => {
     throw new Error('Function not implemented.')
   },
   login: async (payload: Creds): Promise<void> => {
@@ -123,6 +125,6 @@ const MockAPI: IAPI = {
     if (payload.email !== 'admin@test.com') {
       throw new Error('Function not implemented.')
     }
-  }
+  },
 }
 export default MockAPI

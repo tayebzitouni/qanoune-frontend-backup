@@ -1,3 +1,5 @@
+import React from 'react'
+
 import { Listing } from '@/api/models/listing'
 import { capitalise } from '@/utils'
 

@@ -9,7 +9,7 @@ export interface Upload extends Model {
   permission?: string
   filename?: string
   contentType?: string
-  meta?: Record<string, any>
+  meta?: Record<string, string>
   namespace?: FileNamespace
 }
 

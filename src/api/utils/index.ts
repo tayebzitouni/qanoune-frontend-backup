@@ -11,7 +11,6 @@ import {
 } from '../models/common'
 import { Skill } from '../models/skill'
 
-
 export const flatCountries: FlatCountry[] = countries.map((c) => ({
   slug: c.slug,
   displayName: c.displayName,

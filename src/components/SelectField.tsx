@@ -1,19 +1,21 @@
-import { Named } from "@/api/models/common"
+import React from 'react'
+
+import { Named } from '@/api/models/common'
 
 type Props = {
-  name:string
+  name: string
   label: string
   valueField?: string
   labelField?: string
   value?: string
   items: Named[]
   parent?: string
-  parentValue?:string
-  reset?:string
+  parentValue?: string
+  reset?: string
   wrapperCls?: string
   inputCls?: string
-  onChange?: (a: any) => void
-  onChangeEvent?: (p: any) => void
+  onChange?: (a: Record<string, unknown>) => void
+  onChangeEvent?: (p: Event) => void
 }
 const SelectField = (props: Props) => {
   const {
@@ -31,7 +33,7 @@ const SelectField = (props: Props) => {
     onChange,
     onChangeEvent,
   } = props
-  
+
   const localItems = parent
     ? parentValue !== undefined
       ? items.filter(
@@ -45,10 +47,8 @@ const SelectField = (props: Props) => {
     if (onChangeEvent) {
       onChangeEvent(e)
     } else {
-      const value = e.target.value === 'ALL' ? undefined : e.target.value 
-      const payload = reset
-        ? { [name]: value, [reset]: '' }
-        : { [name]: value }
+      const value = e.target.value === 'ALL' ? undefined : e.target.value
+      const payload = reset ? { [name]: value, [reset]: '' } : { [name]: value }
       onChange(payload)
     }
   }

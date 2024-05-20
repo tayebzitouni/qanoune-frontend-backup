@@ -1,5 +1,6 @@
 import { Field, Form, Formik } from 'formik'
 import Link from 'next/link'
+import React from 'react'
 import { useState } from 'react'
 import { FaArrowLeft, FaSpinner } from 'react-icons/fa'
 
@@ -26,15 +27,14 @@ const ForgotForm = (props: Props) => {
       await requestReset(creds)
       setSuccess('Requête envoyée')
     } catch (error) {
-      console.error(error);
+      console.error(error)
       setError(`Une erreur s'est produite`)
     }
     setLoading(false)
   }
 
-
   const initial: Reset = {
-    email: ''
+    email: '',
   }
 
   return (
@@ -53,9 +53,7 @@ const ForgotForm = (props: Props) => {
                   Mot de passe oublié
                 </h2>
                 {error && (
-                  <span className='alert alert-danger error_form'>
-                    {error}
-                  </span>
+                  <span className='alert alert-danger error_form'>{error}</span>
                 )}
                 {success && (
                   <span className='alert alert-success error_form'>
@@ -69,14 +67,8 @@ const ForgotForm = (props: Props) => {
                     handleSubmit(values)
                   }}
                 >
-                  {({
-                    values,
-                    errors,
-                    touched,
-                  }) => (
-                    <Form
-                      className='login-form sign-in-form'
-                    >
+                  {({ values, errors, touched }) => (
+                    <Form className='login-form sign-in-form'>
                       <div className='form-group text_box'>
                         <label className='f_p text_c f_400'>Email</label>
                         <Field

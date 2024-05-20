@@ -1,9 +1,9 @@
 import { Formik } from 'formik'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { PopupModal, useCalendlyEventListener } from 'react-calendly'
-import { FaArrowDown, FaSpinner } from 'react-icons/fa'
+import { FaSpinner } from 'react-icons/fa'
 import PhoneInput from 'react-phone-input-2'
 
 import api from '@/api'
@@ -48,12 +48,7 @@ type Props = {
   plans: Product[]
 }
 
-const SignupForm = ({
-  plans,
-  countries,
-  cities,
-  professions,
-}: Props) => {
+const SignupForm = ({ plans, countries, cities, professions }: Props) => {
   const [modal, setModal] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [calendlyUrl, setCalendlyUrl] = useState<string>()
@@ -61,7 +56,7 @@ const SignupForm = ({
 
   const [errorAlert, setErrorAlert] = useState<string>()
   const [popup, setPopup] = useState<boolean>(false)
-const router = useRouter()
+  const router = useRouter()
 
   const onSuccess = () => {
     setModal(false)
@@ -118,7 +113,7 @@ const router = useRouter()
       email,
       firstName,
       lastName,
-      speciality: speciality as Specialities ,
+      speciality: speciality as Specialities,
       gender,
       phoneNumber,
       productId: productId,
@@ -418,7 +413,7 @@ const router = useRouter()
             : null
         }
       />
-       <CustomModal
+      <CustomModal
         status='success'
         title='Inscription enregistrée'
         open={modal}
@@ -426,11 +421,13 @@ const router = useRouter()
           onSuccess()
         }}
       >
-        <p>Votre inscription a bien été enregistrée. 
-        Veuillez patienter jusqu&apos;à la validation de vos informations par l&apos;administrateur. 
-        Un e-mail de confirmation vous sera envoyé une fois votre compte validé.</p>
-        <Link href={{pathname: '/'}}>Retour à l&apos;accueil</Link>
-
+        <p>
+          Votre inscription a bien été enregistrée. Veuillez patienter
+          jusqu&apos;à la validation de vos informations par
+          l&apos;administrateur. Un e-mail de confirmation vous sera envoyé une
+          fois votre compte validé.
+        </p>
+        <Link href={{ pathname: '/' }}>Retour à l&apos;accueil</Link>
       </CustomModal>
     </div>
   )

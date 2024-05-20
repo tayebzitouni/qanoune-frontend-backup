@@ -1,5 +1,6 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
+import React from 'react'
 import { useRef } from 'react'
 import { FaArrowDown } from 'react-icons/fa'
 
@@ -81,7 +82,7 @@ const Page = (props: Props) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async ({ params }) => {
+export const getServerSideProps: GetServerSideProps = async () => {
   const countries = await api.getCountries()
   const professions = await api.getProfessions()
   const productResults = await api.getProducts({ market: AccountType.PRO })

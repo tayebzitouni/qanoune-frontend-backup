@@ -1,4 +1,4 @@
-import React from 'react';
+import React from 'react'
 
 const PhoneInput = ({
   placeholder,
@@ -6,7 +6,7 @@ const PhoneInput = ({
   handleChange,
   handleBlur,
   value,
-  indicative
+  indicative,
 }) => {
   return (
     <div className='phone_input'>
@@ -20,7 +20,7 @@ const PhoneInput = ({
       />
       <span>{indicative}</span>
     </div>
-  );
-};
+  )
+}
 
-export default PhoneInput;
+export default PhoneInput

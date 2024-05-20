@@ -1,11 +1,12 @@
 import { PropsWithChildren } from 'react'
+import React from 'react'
 import { FaCheckCircle } from 'react-icons/fa'
 import Modal from 'react-responsive-modal'
 import 'react-responsive-modal/styles.css'
 type Props = {
   open: boolean
   onClose: () => void
-  title: string,
+  title: string
   status: string
 }
 const CustomModal = (props: PropsWithChildren<Props>) => {
@@ -36,9 +37,7 @@ const CustomModal = (props: PropsWithChildren<Props>) => {
         </div>
         <h2 className='modal_title'> {title} </h2>
       </section>
-      <section className='custom_modal_body'>
-          {children}
-      </section>
+      <section className='custom_modal_body'>{children}</section>
     </Modal>
   )
 }

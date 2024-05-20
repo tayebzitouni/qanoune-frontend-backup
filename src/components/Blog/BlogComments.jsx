@@ -1,3 +1,5 @@
+import React from 'react'
+
 import Comment from '@/components/Blog/Comment'
 const BlogComments = ({ comments }) => {
   return (

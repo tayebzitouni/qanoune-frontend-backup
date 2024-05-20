@@ -1,4 +1,5 @@
 import { Field, Form, Formik } from 'formik'
+import React from 'react'
 
 import { JobRequest, ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
@@ -16,7 +17,7 @@ type Props = {
 const SelectSingleFeature = (props: Props) => {
   const { plan, back, next, request, updateRequest } = props
   const features = groupBy(plan.features, (p) => p.category)
-  
+
   const handleSubmit = (job: JobRequest) => {
     let price = plan.price
     const match = plan.features.find((x) => x.id === job.meta.feature)
@@ -42,7 +43,9 @@ const SelectSingleFeature = (props: Props) => {
       >
         {({ values, errors }) => (
           <Form>
-            {features.length && (<p>Veuillez cocher l&apos;option qui vous intéresse.</p>)}
+            {features.length && (
+              <p>Veuillez cocher l&apos;option qui vous intéresse.</p>
+            )}
             {Object.entries(features).map(([category, features], idx) => {
               return (
                 <div key={idx}>
@@ -61,7 +64,6 @@ const SelectSingleFeature = (props: Props) => {
                       </label>
                     ))}
                   </ul>
-
                 </div>
               )
             })}
@@ -72,7 +74,8 @@ const SelectSingleFeature = (props: Props) => {
                     Votre question (1000 caractères, soit environ 10 lignes
                     maximum)
                   </p>
-                  <Field as='textarea'
+                  <Field
+                    as='textarea'
                     className='message'
                     name='message'
                     id='message'

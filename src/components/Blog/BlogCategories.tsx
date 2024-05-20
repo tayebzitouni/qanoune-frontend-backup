@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import React from 'react'
 
 import { Category } from '@/api/models/category'
 
@@ -39,4 +40,4 @@ const BlogCategories = ({ categories }: Props) => {
   )
 }
 
-export default  BlogCategories
+export default BlogCategories

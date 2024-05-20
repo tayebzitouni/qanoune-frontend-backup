@@ -9,7 +9,7 @@ export interface PayLog extends Model {
   reference: UUID
   provider: PaymentProvider
   providerId?: string
-  providerPayload?: Record<string, any>
+  providerPayload?: Record<string, object>
   status?: GlobalStatus
 }
 

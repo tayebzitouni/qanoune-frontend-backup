@@ -1,6 +1,6 @@
 import Head from 'next/head'
-import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
+import React from 'react'
 
 import api from '@/api'
 import { Listing } from '@/api/models/listing'
@@ -8,17 +8,13 @@ import ListingPage from '@/components/Directory/DirectoryPage'
 import Breadcrumb from '@/components/Section/Breadcrumb'
 import Layout from '@/Layouts/Layout'
 
-
 type Props = {
-  listing: Listing,
+  listing: Listing
   url: string
 }
 
 const Page = ({ listing, url }: Props) => {
-  const {
-    avatar,
-    avatarUrl,
-  } = listing
+  const { avatar, avatarUrl } = listing
   const imageUrl = avatar ? avatar.url : avatarUrl
   return (
     <>
@@ -40,7 +36,10 @@ const Page = ({ listing, url }: Props) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async ({ params, resolvedUrl }) => {
+export const getServerSideProps: GetServerSideProps = async ({
+  params,
+  resolvedUrl,
+}) => {
   const pid = params.pid as string
   try {
     const listing = await api.getListing(pid)

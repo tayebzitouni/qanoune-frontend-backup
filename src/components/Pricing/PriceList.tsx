@@ -1,3 +1,5 @@
+import React from 'react'
+
 import { Product } from '@/api/models/product'
 
 import PriceItem from './PriceItem'

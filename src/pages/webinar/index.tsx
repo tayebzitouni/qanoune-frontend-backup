@@ -1,6 +1,6 @@
 import Head from 'next/head'
-import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
+import React from 'react'
 import { FaSearch } from 'react-icons/fa'
 
 import api from '@/api'
@@ -15,7 +15,7 @@ type Props = {
 }
 
 const Page = ({ results, url }: Props) => {
-  const { items: webinars, pageCount, count } = results
+  const { items: webinars } = results
   return (
     <>
       <Head>

@@ -10,14 +10,16 @@ import { Product } from '../models/product'
 
 const productFactory = Factory.Sync.makeFactory<Product>({
   id: Factory.each(() => faker.datatype.uuid()),
-  slug: Factory.each(() => faker.helpers.arrayElement([
-    'plan-oustad',
-    'plan-suits',
-    'abonnement-particulier',
-    'e-consultation',
-    'e-orientation',
-    'laide-juridictionnelle',
-  ]),),
+  slug: Factory.each(() =>
+    faker.helpers.arrayElement([
+      'plan-oustad',
+      'plan-suits',
+      'abonnement-particulier',
+      'e-consultation',
+      'e-orientation',
+      'laide-juridictionnelle',
+    ]),
+  ),
   expectMessage: Factory.each(() => faker.datatype.boolean()),
   description: Factory.each(() => faker.lorem.sentences(1)),
   displayName: Factory.each(() => faker.lorem.word()),
@@ -42,5 +44,8 @@ export default productFactory
 export const productWithFeatures = productFactory.withDerivation1(
   ['market'],
   'features',
-  (market) => productFactory.buildList(faker.datatype.number({ min: 1, max: 7 }), { market }),
+  (market) =>
+    productFactory.buildList(faker.datatype.number({ min: 1, max: 7 }), {
+      market,
+    }),
 )

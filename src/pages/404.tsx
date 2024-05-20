@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import React from 'react'
 
 import Breadcrumb from '@/components/Section/Breadcrumb'
 
@@ -18,7 +19,6 @@ const Page = () => (
             <h5 className='blog_subtitle text-center'>
               Cette page n&apos;existe pas
             </h5>
-
           </div>
         </div>
       </div>

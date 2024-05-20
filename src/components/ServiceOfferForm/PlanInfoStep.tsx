@@ -1,3 +1,5 @@
+import React from 'react'
+
 import ProductType from '@/api/enums/product.type.enum'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
@@ -13,7 +15,7 @@ type Props = {
   updateRequest: (p: Partial<ProductRequest>) => void
 }
 const PlanInfoStep = (props: Props) => {
-  const { plans, back, next, request, updateRequest, } = props
+  const { plans, back, next, request, updateRequest } = props
   const { job } = request
 
   const currentPlan = plans.find((plan) => plan.id === job.productId)

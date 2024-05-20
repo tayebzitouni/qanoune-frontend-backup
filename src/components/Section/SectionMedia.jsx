@@ -1,4 +1,6 @@
 // TODO: this is not a component, it's a widget. Move it
+import React from 'react'
+
 import FeatureItem from '../Features/FeatureItem'
 import FeaturesGroup from '../Features/FeaturesGroup'
 
@@ -12,7 +14,7 @@ const SectionMedia = ({ scrollDown }) => {
             image='pro1.svg'
             btnTitle="Je m'inscris gratuitement"
             redirectUrl='/signup?plan=plan-marhaba'
-            title="Vous avez besoin d&apos;être <b>accessible via le web?</b>"
+            title="Vous avez besoin d'être <b>accessible via le web?</b>"
           >
             <FeatureItem
               iconName='arrow'

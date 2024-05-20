@@ -1,9 +1,9 @@
-import React from 'react';
+import React from 'react'
 
-import AdjectifItem from './AdjectifItem';
-import ServiceData from './ServiceData';
+import AdjectifItem from './AdjectifItem'
+import ServiceData from './ServiceData'
 
-const AdjectifSection = (props) => {
+const AdjectifSection = () => {
   return (
     <section className='prototype_service_info mb-5'>
       <div className='container '>
@@ -24,11 +24,11 @@ const AdjectifSection = (props) => {
                 iclass={item.iclass}
                 key={item.id}
               />
-            );
+            )
           })}
         </div>
       </div>
     </section>
-  );
-};
-export default AdjectifSection;
+  )
+}
+export default AdjectifSection

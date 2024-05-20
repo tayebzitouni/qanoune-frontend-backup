@@ -1,6 +1,12 @@
 import { AccountSearch } from './account'
 import { Address } from './address'
-import { FlatCity, FlatCountry, FlatProfession, FlatSkill, UUID } from './common'
+import {
+  FlatCity,
+  FlatCountry,
+  FlatProfession,
+  FlatSkill,
+  UUID,
+} from './common'
 import { Coordinate } from './coordinate'
 import { Person } from './person'
 import { ProductRestriction } from './product'
@@ -27,7 +33,7 @@ export interface Listing extends Person {
   addresses?: Address[]
   avatar?: Upload
   /** @deprecated */
-  avatarUrl?:string
+  avatarUrl?: string
   cardId?: UUID
   card?: Upload
   ProCardId?: UUID
@@ -42,7 +48,6 @@ export interface ListingSearch extends AccountSearch {
   country?: Countries
   city?: string
 }
-
 
 export type CountriesList = {
   countries: FlatCountry[]

@@ -1,7 +1,7 @@
 import { Formik } from 'formik'
+import React from 'react'
 
 import { Comment } from '@/api/models/comment'
-
 
 import validationSchema from './validationSchema'
 
@@ -119,4 +119,4 @@ const CommentForm = ({ blogId, onAddComment }: Props) => {
     </div>
   )
 }
-export default  CommentForm
+export default CommentForm

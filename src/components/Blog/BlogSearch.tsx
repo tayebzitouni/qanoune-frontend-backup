@@ -1,5 +1,6 @@
 import { Field, Form, Formik } from 'formik'
 import { useRouter } from 'next/router'
+import React from 'react'
 import { FaSearch } from 'react-icons/fa'
 
 import { ArticleSearch } from '@/api/models/article'
@@ -12,8 +13,8 @@ type Props = {
 }
 
 const BlogSearch = ({ categories, countries }: Props) => {
-  console.log({ categories, countries });
-  
+  console.log({ categories, countries })
+
   const router = useRouter()
   const { query } = router
   const filters: ArticleSearch = {}

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { SSRProvider } from 'react-bootstrap'
+import React from 'react'
 import { CookiesProvider } from 'react-cookie'
 import CookieConsent from 'react-cookie-consent'
 import ReactGA from 'react-ga'
@@ -18,7 +18,6 @@ import '../assets/main.css'
 import '../assets/responsive.css'
 import '../assets/simple-line-icon/simple-line-icons.css'
 import '../assets/themify-icon/themify-icons.css'
-
 
 const defaultLayout = (page) => {
   return (
@@ -46,24 +45,21 @@ const MyApp = ({ Component, ...props }) => {
   })
 
   return (
-    <SSRProvider>
-      <CookiesProvider>
-          {getLayout(<Component {...props.pageProps} />)}
-          <CookieConsent
-            location='bottom'
-            buttonText="J'accepte"
-            cookieName='qanouneAcceptCookie'
-            className='cookies_banner'
-            style={{ background: '#fff', color: '#333' }}
-            expires={150}
-          >
-            Ce site utilise des cookies pour améliorer l&apos;expérience
-            utilisateur.&nbsp;
-          </CookieConsent>
-      </CookiesProvider>
-    </SSRProvider>
+    <CookiesProvider>
+      {getLayout(<Component {...props.pageProps} />)}
+      <CookieConsent
+        location='bottom'
+        buttonText="J'accepte"
+        cookieName='qanouneAcceptCookie'
+        className='cookies_banner'
+        style={{ background: '#fff', color: '#333' }}
+        expires={150}
+      >
+        Ce site utilise des cookies pour améliorer l&apos;expérience
+        utilisateur.&nbsp;
+      </CookieConsent>
+    </CookiesProvider>
   )
 }
-
 
 export default MyApp

@@ -1,11 +1,11 @@
-import { PropsWithChildren } from 'react'
+import React, { PropsWithChildren } from 'react'
 
 import Footer from '@/components/Footer/Footer'
 import CustomNavbar from '@/components/UI/CustomNavbar'
 
 type Props = {
   mClass?: string
-  nClass?:string
+  nClass?: string
   cClass?: string
   slogo?: string
   hbtnClass?: string
@@ -13,16 +13,8 @@ type Props = {
 }
 
 const Layout = (props: PropsWithChildren<Props>) => {
-  const {
-    children,
-    mClass,
-    nClass,
-    cClass,
-    slogo,
-    hbtnClass,
-    bgClass,
-  } = props
-  
+  const { children, mClass, nClass, cClass, slogo, hbtnClass, bgClass } = props
+
   return (
     <div className={`body_wrapper ${bgClass}`}>
       <CustomNavbar

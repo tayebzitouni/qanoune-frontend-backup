@@ -3,10 +3,16 @@ import React from 'react'
 import ProPriceItem from './ProPriceItem'
 import SectionTitle from '../Section/SectionTitle'
 
+type PriceData = {
+  id: string
+  title: string[]
+  subtitle: string
+  services: string[]
+}
 type Props = {
   title: string
   subtitle?: string
-  priceData?: Record<string,any>[]
+  priceData?: PriceData[]
   tClass?: string
 }
 

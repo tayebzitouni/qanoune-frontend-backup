@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import React from 'react'
 import { FaCheck } from 'react-icons/fa'
 
 import { Product } from '@/api/models/product'

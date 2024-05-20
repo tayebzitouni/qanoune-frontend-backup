@@ -1,5 +1,6 @@
 import { Field, Form, Formik } from 'formik'
 import { useState } from 'react'
+import React from 'react'
 import { FaCheck, FaSpinner } from 'react-icons/fa'
 
 import { NewPassword } from '@/api/models/auth'
@@ -26,7 +27,7 @@ const ResetForm = (props: Props) => {
       await validate(values)
       setSuccess('Votre mot de passe a été changé avec succès!')
     } catch (error) {
-      console.error(error);
+      console.error(error)
       setError(`Une erreur s'est produite`)
     }
     setLoading(false)
@@ -69,9 +70,7 @@ const ResetForm = (props: Props) => {
                   Mot de passe
                 </h2>
                 {error && (
-                  <span className='alert alert-danger error_form'>
-                    {error}
-                  </span>
+                  <span className='alert alert-danger error_form'>{error}</span>
                 )}
                 {success && (
                   <span className='alert alert-success error_form'>
@@ -85,14 +84,8 @@ const ResetForm = (props: Props) => {
                     await handleSubmit(values)
                   }}
                 >
-                  {({
-                    values,
-                    errors,
-                    touched,
-                  }) => (
-                    <Form
-                      className='login-form sign-in-form'
-                    >
+                  {({ values, errors, touched }) => (
+                    <Form className='login-form sign-in-form'>
                       <div className='form-group text_box'>
                         <label className='f_p text_c f_400'>
                           Nouveau Mot de passe
@@ -141,7 +134,6 @@ const ResetForm = (props: Props) => {
                   )}
                 </Formik>
               </div>
-
             </div>
           </div>
         </div>

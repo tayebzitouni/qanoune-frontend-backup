@@ -3,8 +3,6 @@ import { Tag } from './tag'
 import { Upload } from './upload'
 import Countries from '../enums/country.enum'
 
-
-
 export interface Webinar extends Model {
   title: string
   slug?: string

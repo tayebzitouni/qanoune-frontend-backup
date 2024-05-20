@@ -7,7 +7,6 @@ import AccountType from '../enums/account.type.enum'
 import { Specialities } from '../enums/specialities.enum'
 import { Registration } from '../models/auth'
 
-
 export default Factory.Sync.makeFactoryWithRequired<Registration, 'productId'>({
   addresses: Factory.each(() => addressFactory.buildList(2)),
   calendlyEvent: Factory.each(() => faker.internet.url()),

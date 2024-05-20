@@ -1,5 +1,6 @@
 import { parse } from 'node-html-parser'
 import { useEffect, useState } from 'react'
+import React from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
 import api from '@/api'
@@ -20,7 +21,7 @@ type Props = {
 
 // https://stackoverflow.com/questions/7394748/whats-the-right-way-to-decode-a-string-that-has-special-html-entities-in-it?lq=1
 const decodeHtml = (html: string) => {
-  var txt = document?.createElement('textarea')
+  const txt = document?.createElement('textarea')
   txt.innerHTML = html
   return txt.value
 }

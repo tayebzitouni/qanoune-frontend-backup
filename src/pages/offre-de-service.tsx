@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import { GetServerSideProps } from 'next/types'
+import React from 'react'
 
 import api from '@/api'
 import { ListResponse } from '@/api/models/filters'
@@ -40,10 +41,7 @@ const Page = (props: Props) => {
         <div className='container'>
           <div className='row justify-content-center'>
             <div className='contact_form col-lg-offset-2 col-lg-8 '>
-              <MultiStep
-                plans={plans}
-                defaultPlan={defaultPlan}
-              />
+              <MultiStep plans={plans} defaultPlan={defaultPlan} />
             </div>
           </div>
         </div>

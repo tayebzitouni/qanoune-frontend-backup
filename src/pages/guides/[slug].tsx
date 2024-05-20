@@ -1,5 +1,6 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
+import React from 'react'
 
 import api from '@/api'
 import { Article } from '@/api/models/article'
@@ -7,12 +8,13 @@ import BlogPage from '@/components/Blog/BlogPage'
 import Layout from '@/Layouts/Layout'
 
 type Props = {
-  article: Article,
+  article: Article
   url: string
 }
 
 const Page = ({ article, url }: Props) => {
-  const { subtitle, title, author, cover, imageUrl, publishedAt, tags } = article
+  const { subtitle, title, author, cover, imageUrl, publishedAt, tags } =
+    article
   const authorName = `${author.firstName} ${author.lastName}`
   const image = cover ? cover.url : imageUrl
 
@@ -47,11 +49,11 @@ const Page = ({ article, url }: Props) => {
         <meta property='article:author' content={authorName} />
         <meta name='author' content={authorName} />
 
+        <meta property='article:published_time' content={publishedAt} />
         <meta
-          property='article:published_time'
-          content={publishedAt}
+          name='keywords'
+          content={tags.map((x) => x.displayName).join(',')}
         />
-        <meta name='keywords' content={tags.map((x) => x.displayName).join(',')} />
         <meta
           property='article:tag'
           content={tags.map((x) => x.displayName).join(',')}
@@ -73,7 +75,10 @@ Page.getLayout = (page) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async ({ params, resolvedUrl }) => {
+export const getServerSideProps: GetServerSideProps = async ({
+  params,
+  resolvedUrl,
+}) => {
   const { slug } = params
   try {
     const article = await api.getArticle(slug as string)

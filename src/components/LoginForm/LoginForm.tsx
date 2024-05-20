@@ -1,6 +1,7 @@
 import { Field, Form, Formik } from 'formik'
 import Link from 'next/link'
 import { useState } from 'react'
+import React from 'react'
 import { FaSpinner } from 'react-icons/fa'
 
 import { Creds } from '@/api/models/auth'
@@ -22,12 +23,11 @@ const LoginForm = (props: Props) => {
     try {
       await login(creds)
     } catch (error) {
-      console.error(error);
+      console.error(error)
       setError(`Une erreur s'est produite`)
     }
     setLoading(false)
   }
-
 
   const initial: Creds = {
     password: '',
@@ -45,9 +45,7 @@ const LoginForm = (props: Props) => {
                   Se connecter
                 </h2>
                 {error && (
-                  <span className='alert alert-danger error_form'>
-                    {error}
-                  </span>
+                  <span className='alert alert-danger error_form'>{error}</span>
                 )}
                 <Formik
                   initialValues={initial}
@@ -84,7 +82,11 @@ const LoginForm = (props: Props) => {
                         ) : null}
                       </div>
                       <div className='d-flex'>
-                        <button type='submit' className='btn_three' disabled={loading}>
+                        <button
+                          type='submit'
+                          className='btn_three'
+                          disabled={loading}
+                        >
                           {loading ? (
                             <>
                               <FaSpinner />

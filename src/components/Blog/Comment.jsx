@@ -1,3 +1,4 @@
+import React from 'react'
 const Comment = ({ comment }) => {
   const commentDate = new Date(comment.createdAt).toLocaleDateString('fr-FR', {
     weekday: 'short',

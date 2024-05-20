@@ -1,13 +1,12 @@
+import React from 'react'
 import { FaUser } from 'react-icons/fa'
 
 import { Person } from '@/api/models/person'
 
-
 type Props = {
   person: Person
 }
-const Personal = ({person}: Props) => {
-  
+const Personal = ({ person }: Props) => {
   return (
     <>
       <div className='info_head first'>
@@ -19,7 +18,9 @@ const Personal = ({person}: Props) => {
       <div className='row'>
         <div className='col-md-6 info_item'>
           <p>Nom Complet</p>
-          <h6>{person.firstName} {person.lastName} </h6>
+          <h6>
+            {person.firstName} {person.lastName}{' '}
+          </h6>
         </div>
         <div className='col-md-6 info_item'>
           <p>Email</p>

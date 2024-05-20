@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import React from 'react'
 import { Navbar, NavDropdown } from 'react-bootstrap'
 import Sticky from 'react-stickynode'
 
@@ -92,9 +93,9 @@ const CustomNavbar = ({ mClass, nClass, cClass, slogo, hbtnClass }) => {
                   </NavLink>
                 </li>
               </ul>
-              <Link  href='/login'>
+              <Link href='/login'>
                 <a className={`btn_get btn_hover ${hbtnClass}`}>
-                Vous êtes un <b>professionnel ?</b>
+                  Vous êtes un <b>professionnel ?</b>
                 </a>
               </Link>
             </Navbar.Collapse>

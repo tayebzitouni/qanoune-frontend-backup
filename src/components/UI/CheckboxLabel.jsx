@@ -1,4 +1,4 @@
-import React from 'react';
+import React from 'react'
 
 const CheckboxLabel = ({ text, handleChange, handleBlur, values, name }) => {
   return (
@@ -14,7 +14,7 @@ const CheckboxLabel = ({ text, handleChange, handleBlur, values, name }) => {
       <span className='checkmark'></span>
       <span className='label_text'>{text}</span>
     </label>
-  );
-};
+  )
+}
 
-export default CheckboxLabel;
+export default CheckboxLabel

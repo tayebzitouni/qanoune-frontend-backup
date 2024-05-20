@@ -1,9 +1,9 @@
 import Head from 'next/head'
+import React from 'react'
 
 import api from '@/api'
 import ForgotForm from '@/components/ForgotForm/ForgotForm'
 import Layout from '@/Layouts/Layout'
-
 
 const Page = () => {
   return (

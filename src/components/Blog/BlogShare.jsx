@@ -1,3 +1,4 @@
+import React from 'react'
 import { FaFacebook, FaLinkedin, FaTwitter } from 'react-icons/fa'
 const BlogShare = ({ slug, articleUrl }) => (
   <div className='post_share'>

@@ -7,7 +7,6 @@ import Countries from '../enums/country.enum'
 import FileNamespace from '../enums/file.namespace.enum'
 import { Webinar } from '../models/webinar'
 
-
 export default Factory.Sync.makeFactory<Webinar>({
   id: Factory.each(() => faker.datatype.uuid()),
   tags: Factory.each(() => tagFactory.buildList(2)),
@@ -15,7 +14,7 @@ export default Factory.Sync.makeFactory<Webinar>({
   slug: Factory.each(() => faker.lorem.slug(5)),
   subtitle: Factory.each(() => faker.lorem.sentences(2)),
   content: Factory.each(() => faker.lorem.text()),
-  price: Factory.each(() => faker.datatype.number({min: 0, max: 50})),
+  price: Factory.each(() => faker.datatype.number({ min: 0, max: 50 })),
   country: Factory.each(() =>
     faker.helpers.arrayElement(Object.values(Countries)),
   ),

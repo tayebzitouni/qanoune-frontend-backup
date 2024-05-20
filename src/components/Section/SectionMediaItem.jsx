@@ -3,7 +3,7 @@ import { FaBars } from 'react-icons/fa'
 
 class SectionMediaItem extends Component {
   render() {
-    let { rowClass, roundClass } = this.props
+    let { rowClass } = this.props
     return (
       <div className={`row erp_item_features ${rowClass}`}>
         <div className='col-lg-6'>

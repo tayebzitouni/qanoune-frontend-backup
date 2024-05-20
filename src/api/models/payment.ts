@@ -1,5 +1,5 @@
 import { Account } from './account'
-import { Model, UUID } from './common'
+import { UUID } from './common'
 import { Person } from './person'
 import { GlobalStatus } from '../enums/global.status.enum'
 import { PaymentProvider } from '../enums/payment.provider.enum'
@@ -16,13 +16,13 @@ export interface PaymentInfo {
   amount?: number
   provider?: PaymentProvider
   status?: GlobalStatus
-  meta?: StripeRequest | Record<string, any>
+  meta?: StripeRequest | Record<string, string>
 }
 
 export interface JobRequest {
   productId: UUID
   message?: string
-  meta?: Record<string, any>
+  meta?: Record<string, string>
 }
 
 export interface ProductRequest {
@@ -50,5 +50,5 @@ export interface PaymentResponse {
   status: GlobalStatus
   transactionId: UUID
   accountId?: UUID
-  providerMeta: StripeResponse | Record<string,string>
+  providerMeta: StripeResponse | Record<string, string>
 }

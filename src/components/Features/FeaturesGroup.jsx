@@ -28,7 +28,12 @@ const FeaturesGroup = ({
       <div className='col-lg-5 text-center align_vert_center'>
         <Fade direction='left'>
           <div className='agency_featured_img '>
-            <img src={`/img/service/${image}`} width="320" height="310" alt={title} />
+            <img
+              src={`/img/service/${image}`}
+              width='320'
+              height='310'
+              alt={title}
+            />
           </div>
         </Fade>
       </div>

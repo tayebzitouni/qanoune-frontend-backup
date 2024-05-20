@@ -11,14 +11,21 @@ import Countries from '../enums/country.enum'
 import FileNamespace from '../enums/file.namespace.enum'
 import { Article } from '../models/article'
 
-
 export default Factory.Sync.makeFactory<Article>({
   id: Factory.each(() => faker.datatype.uuid()),
-  tags: Factory.each(() => tagFactory.buildList(faker.datatype.number({min:2, max:7}))),
-  categories: Factory.each(() => categoryFactory.buildList(faker.datatype.number({min:2, max:7}))),
+  tags: Factory.each(() =>
+    tagFactory.buildList(faker.datatype.number({ min: 2, max: 7 })),
+  ),
+  categories: Factory.each(() =>
+    categoryFactory.buildList(faker.datatype.number({ min: 2, max: 7 })),
+  ),
   author: Factory.each(() => personFactory.build()),
-  comments: Factory.each(() => commentFactory.buildList(faker.datatype.number({min:2, max:7}))),
-  title: Factory.each(() => faker.lorem.sentence(faker.datatype.number({min:5, max:20}))),
+  comments: Factory.each(() =>
+    commentFactory.buildList(faker.datatype.number({ min: 2, max: 7 })),
+  ),
+  title: Factory.each(() =>
+    faker.lorem.sentence(faker.datatype.number({ min: 5, max: 20 })),
+  ),
   slug: Factory.each(() => faker.lorem.slug(5)),
   subtitle: Factory.each(() => faker.lorem.sentences(2)),
   content: Factory.each(() => faker.lorem.paragraphs(5, '<br/><br/>')),

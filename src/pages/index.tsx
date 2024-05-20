@@ -1,11 +1,14 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
+import React from 'react'
 
 import api from '@/api'
 import { Article } from '@/api/models/article'
 import {
-  FlatCity, FlatCountry, FlatProfession,
-  FlatSkill
+  FlatCity,
+  FlatCountry,
+  FlatProfession,
+  FlatSkill,
 } from '@/api/models/common'
 import { ListResponse } from '@/api/models/filters'
 import HomeBlog from '@/components/Blog/HomeBlogSection'
@@ -25,7 +28,7 @@ type Props = {
 
 const Page = (props: Props) => {
   const { blogList, countries, cities, professions, skills } = props
-  
+
   const basePath = process.env.NEXT_PUBLIC_HOSTNAME
   const imgPath = `${basePath}/img/logo_preview_h3eywm.png`
   return (
@@ -57,7 +60,7 @@ const Page = (props: Props) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async (context) => {
+export const getServerSideProps: GetServerSideProps = async () => {
   const countries = await api.getCountries()
   const professions = await api.getProfessions()
   const blogList = await api.getArticles({ size: 3 })

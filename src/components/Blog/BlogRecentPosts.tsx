@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import React from 'react'
 
 import { Article } from '@/api/models/article'
 
@@ -14,11 +15,11 @@ const BlogItem = ({ post }: Props) => {
     day: 'numeric',
   })
   const image = cover ? cover.url : imageUrl
-  const authorName =  author ? `${author.firstName} ${author.lastName}` : 'Admin'
+  const authorName = author ? `${author.firstName} ${author.lastName}` : 'Admin'
   return (
     <div className='media post_item'>
       {image ? (
-        <img src={image} alt={title}  />
+        <img src={image} alt={title} />
       ) : (
         <img src='https://dummyimage.com/640x500/eee/aaa' alt={title} />
       )}
@@ -41,7 +42,7 @@ const BlogItem = ({ post }: Props) => {
 type ListProps = {
   articles: Article[]
 }
-const BlogRecentPosts =  ({ articles }: ListProps) => {
+const BlogRecentPosts = ({ articles }: ListProps) => {
   const recent = articles.slice(0, 3)
   return (
     <div className='widget sidebar_widget widget_recent_post mt_60'>

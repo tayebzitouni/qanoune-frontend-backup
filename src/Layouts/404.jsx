@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import React from 'react'
 import { FaArrowLeft } from 'react-icons/fa'
 
 import Footer from '../components/Footer/Footer'

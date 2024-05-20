@@ -20,14 +20,12 @@ export interface Model {
   id?: UUID
 }
 
-
 export interface Contexted extends Model {
   slug: string
   displayName: string
   context: AppContext
   contextCount?: number
 }
-
 
 export interface ContexSearch {
   name?: string

@@ -2,13 +2,14 @@ import {
   CardElement,
   Elements,
   useElements,
-  useStripe
+  useStripe,
 } from '@stripe/react-stripe-js'
 import {
   loadStripe,
   StripeCardElementOptions,
-  StripeElementsOptions
+  StripeElementsOptions,
 } from '@stripe/stripe-js'
+import React from 'react'
 import { useState } from 'react'
 
 import { ProductRequest, PaymentResponse } from '@/api/models/payment'
@@ -164,7 +165,10 @@ const CheckoutForm = (props: Props) => {
       <SubmitButton processing={processing} error={error} disabled={!stripe}>
         Payer {values.payment.amount} €
       </SubmitButton>
-      <button onClick={() => back()} className='btn btn_back_max_width btn_default'>
+      <button
+        onClick={() => back()}
+        className='btn btn_back_max_width btn_default'
+      >
         Retour
       </button>
     </form>

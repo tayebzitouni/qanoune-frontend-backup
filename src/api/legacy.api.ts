@@ -1,5 +1,3 @@
-import { StringLocale } from 'yup/lib/locale'
-
 import client from '@/axios'
 import { DEFAULT_PAGE_SIZE } from '@/utils'
 
@@ -46,7 +44,7 @@ type LegacyRegistration = {
   email: string
   profession: string
   sex: string
-  type: any
+  type: string
   cardId?: string
   cardPro?: string
   planId: string
@@ -79,26 +77,35 @@ type LegacyProductResponse = {
   REMOTE_ERROR_MESSAGE?: string
 }
 
-const mapArticle = (x: any): Article => ({ ...x, author: x.user.account || null })
-
-const getProductType = (x: Plan): ProductType => 
-  ['e-consultation', 'e-orientation'].includes(x.name) 
-  ? ProductType.PRESTATION
-  : ProductType.PACK
-
-  const getProductSubtitle = (x: Plan): string => {
-    let v = 'gratuite'
-    if (x.name === 'e-consultation') {
-      v = `à partir de ${x.price} €`
-    }
-    if (x.name === 'plan-suits') {
-      v = `sur devis`
-    }
-    if (x.price) {
-      v = `${x.price} €`
-    }
-    return v
+type LegacyArticle = Article & {
+  user: {
+    account: Person
   }
+}
+
+const mapArticle = (x: LegacyArticle): Article => ({
+  ...x,
+  author: x.user.account || null,
+})
+
+const getProductType = (x: Plan): ProductType =>
+  ['e-consultation', 'e-orientation'].includes(x.name)
+    ? ProductType.PRESTATION
+    : ProductType.PACK
+
+const getProductSubtitle = (x: Plan): string => {
+  let v = 'gratuite'
+  if (x.name === 'e-consultation') {
+    v = `à partir de ${x.price} €`
+  }
+  if (x.name === 'plan-suits') {
+    v = `sur devis`
+  }
+  if (x.price) {
+    v = `${x.price} €`
+  }
+  return v
+}
 
 const mapProduct = (x: Plan): Product => ({
   id: x.id,
@@ -172,7 +179,7 @@ const mapProductRequest = (r: ProductRequest): LegacyProductRequest => ({
   CARD_ID: r.payment.meta?.cardId,
   PAYMENT_ORDER_ID: r.payment.meta?.paymentOrderId,
   PAYMENT_ENTENT_ID: r.payment.meta?.paymentIntentId,
-  with3Dsecure: r.payment.meta?.with3Dsecure,
+  with3Dsecure: r.payment.meta?.with3Dsecure as boolean,
 })
 
 const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({
@@ -189,7 +196,7 @@ const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({
 
 const LegacyAPI: IAPI = {
   submitRequest: async (
-    request: ProductRequest
+    request: ProductRequest,
   ): Promise<PaymentResponse | void> => {
     try {
       await client.post('/accounts/client', mapProductRequest(request))
@@ -207,7 +214,7 @@ const LegacyAPI: IAPI = {
   },
 
   getCategories: async (
-    query: CategorySearch & Pager
+    query_: CategorySearch & Pager,
   ): Promise<ListResponse<Category>> => {
     const res = await client.get('/categories')
 
@@ -223,7 +230,9 @@ const LegacyAPI: IAPI = {
   },
 
   getTags: async (query: TagSearch & Pager): Promise<ListResponse<Tag>> => {
-    const res = await client.get('/tags', { params: { ...query, limit: query.size } })
+    const res = await client.get('/tags', {
+      params: { ...query, limit: query.size },
+    })
     return {
       count: res.data.count,
       items: res.data.list.map((x) => ({
@@ -262,7 +271,7 @@ const LegacyAPI: IAPI = {
   },
 
   getProducts: async (
-    query: ProductSearch & Pager
+    query: ProductSearch & Pager,
   ): Promise<ListResponse<Product>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const body = {
@@ -279,7 +288,7 @@ const LegacyAPI: IAPI = {
   },
 
   getArticles: async (
-    query: ArticleSearch & Pager
+    query: ArticleSearch & Pager,
   ): Promise<ListResponse<Article>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const page = query.page ? query.page - 1 : 0
@@ -312,7 +321,7 @@ const LegacyAPI: IAPI = {
   },
 
   getListings: async (
-    query: ListingSearch & Pager
+    query: ListingSearch & Pager,
   ): Promise<ListResponse<Listing>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const page = query.page ? query.page - 1 : 0
@@ -332,7 +341,7 @@ const LegacyAPI: IAPI = {
   },
 
   getWebinars: async (
-    query: WebinarSearch & Pager
+    query: WebinarSearch & Pager,
   ): Promise<ListResponse<Webinar>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
     const res = await client.get(`/events`)
@@ -357,15 +366,18 @@ const LegacyAPI: IAPI = {
   validate: async (payload: NewPassword): Promise<void> => {
     const { token, newPassword, confirmPassword } = payload
 
-    client.post(`/auth/reset-password`, { password: newPassword, passwordConfirm: confirmPassword }, {
-      headers: {
-        'reset-password': `Bearer ${token}`,
-      }
-    })
-
+    client.post(
+      `/auth/reset-password`,
+      { password: newPassword, passwordConfirm: confirmPassword },
+      {
+        headers: {
+          'reset-password': `Bearer ${token}`,
+        },
+      },
+    )
   },
   requestReset: async (payload: Reset): Promise<void> => {
     client.post(`/auth/forgot-password`, payload)
-  }
+  },
 }
 export default LegacyAPI

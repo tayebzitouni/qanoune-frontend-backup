@@ -1,3 +1,4 @@
+import React from 'react'
 import { FaCalendarCheck, FaClock } from 'react-icons/fa'
 import { IoPricetag } from 'react-icons/io5'
 import { RiShareFill } from 'react-icons/ri'
@@ -17,10 +18,11 @@ const WebinarPage = (props) => {
     endAt,
   } = props
 
-  const handleCalendlyEvent = async (calendlyUrl) => {
-    openPopupWidget({
-      url: calendlyUrl,
-    })
+  const handleCalendlyEvent = async (calendlyUrl_) => {
+    // TODO: handle this
+    // openPopupWidget({
+    //   url: calendlyUrl,
+    // })
   }
 
   const options = {
@@ -74,8 +76,12 @@ const WebinarPage = (props) => {
       <div className='webinar_item'>
         {country && country !== 'ALL' ? (
           <div className='blog_flag'>
-            <img src={`/img/flags/${country.toLowerCase()}.png`} alt='blog' width='33'
-              height='23' />
+            <img
+              src={`/img/flags/${country.toLowerCase()}.png`}
+              alt='blog'
+              width='33'
+              height='23'
+            />
           </div>
         ) : (
           ''

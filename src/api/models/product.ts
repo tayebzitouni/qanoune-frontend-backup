@@ -1,4 +1,3 @@
-
 import { Model, UUID } from './common'
 import { Upload } from './upload'
 import AccountType from '../enums/account.type.enum'

@@ -1,3 +1,4 @@
+import React from 'react'
 import { Fade } from 'react-awesome-reveal'
 
 import { Article } from '@/api/models/article'
@@ -7,8 +8,8 @@ import BlogItem from './BlogItem'
 type Props = {
   articles: Article[]
 }
-const HomeBlogSection = ({ articles }:Props) => {
-  if(!articles) return (<></>)
+const HomeBlogSection = ({ articles }: Props) => {
+  if (!articles) return <></>
   return (
     <section className='h_blog_area sec_pad'>
       <div className='container'>

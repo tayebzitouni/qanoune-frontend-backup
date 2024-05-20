@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
+import React from 'react'
 
 import api from '@/api'
 import {

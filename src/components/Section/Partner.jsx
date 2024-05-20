@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 
 class Partner extends Component {
   render() {
-    var { pClass, pClass } = this.props
+    var { pClass } = this.props
     return (
       <section className='bg_white'>
         <div className='container'>

@@ -1,7 +1,6 @@
-
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
-import { useRouter } from 'next/router'
+import React from 'react'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
@@ -10,7 +9,6 @@ import { Product } from '@/api/models/product'
 import Features from '@/components/Features/Features'
 import PriceList from '@/components/Pricing/PriceList'
 import Breadcrumb from '@/components/Section/Breadcrumb'
-import Layout from '@/Layouts/Layout'
 
 type Props = {
   results: ListResponse<Product>
@@ -51,7 +49,7 @@ export const getServerSideProps: GetServerSideProps = async ({
   const results = await api.getProducts({
     market: AccountType.CLIENT,
     orderBy: 'rank',
-    order: 'asc'
+    order: 'asc',
   })
 
   return { props: { results, url: resolvedUrl } }

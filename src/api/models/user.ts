@@ -1,4 +1,4 @@
-import { Model, UUID } from './common'
+import { UUID } from './common'
 
 /**
  * The User is a system entity used for authentication purposes.

@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
+import React from 'react'
 
 import Breadcrumb from '@/components/Section/Breadcrumb'
 import Layout from '@/Layouts/Layout'
@@ -537,6 +538,5 @@ Page.getLayout = (page) => {
     </Layout>
   )
 }
-
 
 export default Page

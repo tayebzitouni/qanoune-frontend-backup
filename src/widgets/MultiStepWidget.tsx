@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
-import Link from 'next/link'
+import React from 'react'
 import { useState } from 'react'
 
 import api from '@/api'
@@ -17,7 +17,7 @@ type Props = {
 }
 const MultiStep = ({ plans, defaultPlan }: Props) => {
   const [step, setStep] = useState(0)
-  const defaultProduct = plans.find(x => x.slug === defaultPlan)
+  const defaultProduct = plans.find((x) => x.slug === defaultPlan)
 
   const [requestValues, setRequestValues] = useState<ProductRequest>({
     client: {
@@ -41,12 +41,12 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
     setRequestValues({ ...requestValues, ...values })
   }
 
-  const next = (to?:number) => {
-    setStep((step) => to|| step + 1)
+  const next = (to?: number) => {
+    setStep((step) => to || step + 1)
   }
 
   const back = (to?: number) => {
-      setStep((step) => to || step - 1)
+    setStep((step) => to || step - 1)
   }
 
   switch (step) {

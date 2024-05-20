@@ -1,5 +1,6 @@
 import { useRouter } from 'next/router'
-import { useState } from 'react'
+import { FormEvent, useState } from 'react'
+import React from 'react'
 import { FaSearch } from 'react-icons/fa'
 
 import {
@@ -41,7 +42,7 @@ const SearchBar = (props: Props) => {
   }
   const [filters, setFilters] = useState<ListingSearch>(initFilters)
 
-  const handleSubmit = (event: any) => {
+  const handleSubmit = (event: FormEvent) => {
     const full = { ...query, ...filters, page: 1 }
     event.preventDefault()
     router.push({

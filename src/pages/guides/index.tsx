@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import { GetServerSideProps } from 'next/types'
+import React from 'react'
 
 import api from '@/api'
 import AppContext from '@/api/enums/app.context'
@@ -15,7 +16,6 @@ import BlogSearch from '@/components/Blog/BlogSearch'
 import BlogTagCloud from '@/components/Blog/BlogTagCloud'
 import ListPager from '@/components/Footer/ListPager'
 import Breadcrumb from '@/components/Section/Breadcrumb'
-import Layout from '@/Layouts/Layout'
 
 type Props = {
   results: ListResponse<Article>
@@ -106,7 +106,7 @@ export const getServerSideProps: GetServerSideProps = async ({
 }) => {
   const countriesSet = await api.getCountries()
   const catList = await api.getCategories({ context: AppContext.ARTICLE })
-  const tagList = await api.getTags({ context: AppContext.ARTICLE, size:20 })
+  const tagList = await api.getTags({ context: AppContext.ARTICLE, size: 20 })
   const results = await api.getArticles(
     query as unknown as ArticleSearch & Pager,
   )

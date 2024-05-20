@@ -1,5 +1,6 @@
 import { Field, Form, Formik } from 'formik'
 import Link from 'next/link'
+import React from 'react'
 import PhoneInput from 'react-phone-input-2'
 
 import { ProductRequest } from '@/api/models/payment'
@@ -16,10 +17,10 @@ type Props = {
 }
 const ClientInfoStep = (props: Props) => {
   const { plans, next, initialValues, updateRequest } = props
- 
-  const handleSubmit = async (values:ProductRequest) => {
+
+  const handleSubmit = async (values: ProductRequest) => {
     const { client, job, acceptTerms } = values
-  
+
     const currentPlan = plans.find((plan) => plan.id === job.productId)
     updateRequest({
       client,
@@ -47,10 +48,7 @@ const ClientInfoStep = (props: Props) => {
                 qu&apos;il vous faut
               </p>
               <div className='form-group text_box'>
-                <Field as="select"
-                  className='select-css'
-                  name='job.productId'
-                >
+                <Field as='select' className='select-css' name='job.productId'>
                   <option value=''>
                     Sélectionnez la prestation souhaitée*
                   </option>
@@ -65,9 +63,7 @@ const ClientInfoStep = (props: Props) => {
                     )}
                 </Field>
                 {errors.job?.productId && (
-                  <div className='error_msg_input'>
-                    {errors.job.productId}
-                  </div>
+                  <div className='error_msg_input'>{errors.job.productId}</div>
                 )}
               </div>
             </div>
@@ -89,7 +85,7 @@ const ClientInfoStep = (props: Props) => {
             <div className='col-lg-6'>
               <div className='form-group text_box'>
                 <Field
-                type='text'
+                  type='text'
                   id='lastName'
                   name='client.lastName'
                   placeholder='Nom'
