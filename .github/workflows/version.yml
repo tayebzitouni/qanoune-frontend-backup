@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Setup Node version
         uses: actions/setup-node@v4
         with:
           node-version: 20.x
-      - name: Install deps
-        run: yarn install --immutable
+
       - name: Cache dependencies
         uses: actions/cache@v4
         with:
@@ -26,9 +26,40 @@ jobs:
           key: ${{ runner.os }}-nextjs-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('**/yarn.lock') }}-
+
+      - name: Install deps
+        run: yarn install --immutable
+
+      - name: Run linter
+        run: yarn lint
+
+      - name: Run tests
+        run: yarn test:unit:coverage
+
       - name: Build package
         run: yarn build
 
+      - name: Generate coverage badge
+        uses: tj-actions/coverage-badge-js@v2
+      
+      - name: Verify Changed files
+        uses: tj-actions/verify-changed-files@v6.1
+        id: verify-changed-files
+        with:
+          files: |
+             test-app/coverage/badge.svg
+
+      - name: Create Pull Request
+        if: steps.verify-changed-files.outputs.files_changed == 'true'
+        uses: peter-evans/create-pull-request@v3
+        with:
+          base: "main"
+          title: "Updated coverage badge"
+          branch: "chore/update-coverage-badge"
+          commit-message: "Updated coverage badge."
+          body: "Updated coverage badge."
+          token: ${{ github.token }}
+  
   bump-version:
     needs: run-test
     if: "!startsWith(github.event.head_commit.message, 'bump:')"

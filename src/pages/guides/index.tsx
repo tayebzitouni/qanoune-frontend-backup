@@ -40,7 +40,7 @@ const Page = (props: GuideProps) => {
         breadcrumbClass='breadcrumb_area'
         title='Guides <b>juridiques</b>'
       />
-      <section className='blog_area_two sec_pad'>
+      <section className='blog_area_two sec_pad' id='guide_juridique'>
         <div className='container'>
           <div className='row'>
             <div className='col-12'>

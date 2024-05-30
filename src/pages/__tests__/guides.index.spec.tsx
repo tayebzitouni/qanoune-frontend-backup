@@ -1,12 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { render, queryByAttribute } from '@testing-library/react'
 import React from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import articleFactory from '@/api/factories/articleFactory'
 
 import Page, { GuideProps } from '../guides/index'
-
-vi.mock('next/router', () => vi.importActual('next-router-mock'))
 
 describe('Guides page', () => {
   it('renders properly', () => {
@@ -21,8 +19,9 @@ describe('Guides page', () => {
       tags: [],
       url: '',
     }
-    render(<Page {...props} />)
+    const getById = queryByAttribute.bind(null, 'id')
+    const dom = render(<Page {...props} />)
 
-    expect(screen.getByText('Qanoune.com')).toBeTruthy()
+    expect(getById(dom.container, 'guide_juridique')).toBeTruthy()
   })
 })

@@ -1,9 +1,8 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import PropTypes from 'prop-types'
 import React from 'react'
 
-const NavLink = ({ href, exact, children, ...props }) => {
+const NavLink = ({ href, exact = false, children, ...props }) => {
   const { pathname } = useRouter()
   const isActive = exact ? pathname === href : pathname.startsWith(href)
 
@@ -16,15 +15,6 @@ const NavLink = ({ href, exact, children, ...props }) => {
       <a {...props}>{children}</a>
     </Link>
   )
-}
-
-NavLink.propTypes = {
-  href: PropTypes.string.isRequired,
-  exact: PropTypes.bool,
-}
-
-NavLink.defaultProps = {
-  exact: false,
 }
 
 export default NavLink

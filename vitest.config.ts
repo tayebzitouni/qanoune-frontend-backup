@@ -19,6 +19,7 @@ export default defineConfig({
     },
     environment: 'jsdom',
     include: ['**/*.spec.tsx'],
+    setupFiles: ['./vitest.setup.ts'],
     reporters: ['basic'],
   },
 })

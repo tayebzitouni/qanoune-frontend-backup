@@ -1,6 +1,7 @@
 {
   "name": "@qanoune/frontend",
   "version": "1.1.9",
+  "type": "module",
   "engines": {
     "node": "16.x",
     "yarn": "3.x"
