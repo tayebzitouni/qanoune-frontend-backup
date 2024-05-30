@@ -1,6 +1,6 @@
-const path = require('path')
+import path from 'path'
 
-module.exports = {
+const config = {
   webpack: (config) => {
     config.plugins = config.plugins || []
 
@@ -14,3 +14,5 @@ module.exports = {
     return config
   },
 }
+
+export default config
