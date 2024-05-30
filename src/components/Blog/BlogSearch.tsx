@@ -13,8 +13,6 @@ type Props = {
 }
 
 const BlogSearch = ({ categories, countries }: Props) => {
-  console.log({ categories, countries })
-
   const router = useRouter()
   const { query } = router
   const filters: ArticleSearch = {}

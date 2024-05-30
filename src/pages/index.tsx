@@ -18,7 +18,7 @@ import SectionPresentation from '@/components/Section/SectionPresentation'
 import AdvantagesSection from '@/components/Service/AdvantagesSection'
 import Testimonial from '@/components/Testimonial/Testimonial'
 
-type Props = {
+export type HomeProps = {
   blogList: ListResponse<Article>
   countries: FlatCountry[]
   cities: FlatCity[]
@@ -26,7 +26,7 @@ type Props = {
   skills: FlatSkill[]
 }
 
-const Page = (props: Props) => {
+const Home = (props: HomeProps) => {
   const { blogList, countries, cities, professions, skills } = props
 
   const basePath = process.env.NEXT_PUBLIC_HOSTNAME
@@ -66,4 +66,4 @@ export const getServerSideProps: GetServerSideProps = async () => {
   const blogList = await api.getArticles({ size: 3 })
   return { props: { ...countries, ...professions, blogList } }
 }
-export default Page
+export default Home

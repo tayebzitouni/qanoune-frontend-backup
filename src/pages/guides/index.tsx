@@ -17,7 +17,7 @@ import BlogTagCloud from '@/components/Blog/BlogTagCloud'
 import ListPager from '@/components/Footer/ListPager'
 import Breadcrumb from '@/components/Section/Breadcrumb'
 
-type Props = {
+export type GuideProps = {
   results: ListResponse<Article>
   countries: FlatCountry[]
   categories: Category[]
@@ -25,7 +25,7 @@ type Props = {
   url: string
 }
 
-const Page = (props: Props) => {
+const Page = (props: GuideProps) => {
   const { results, countries, categories, tags, url } = props
   const { items: articles, count } = results
   return (

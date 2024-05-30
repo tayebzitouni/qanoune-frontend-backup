@@ -28,7 +28,7 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx"
-  ],
+, "src/pages/__tests__/home.spec.tss"  ],
   "exclude": [
     "node_modules"
   ]
