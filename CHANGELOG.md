@@ -1,3 +1,12 @@
+## v1.1.10 (2024-05-31)
+
+### Refactor
+
+- update readme
+- tests pass now
+- tests pass now
+- wip
+
 ## v1.1.9 (2024-05-11)
 
 ### Refactor
