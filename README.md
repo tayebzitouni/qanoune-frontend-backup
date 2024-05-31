@@ -107,10 +107,16 @@ Le répertoire `components` contient les composants statiques et fonctionels.
 Tous les composants créés ici doivent être "dumb" et n'avoir aucune dépendance
 logique.
 
-### **tests**
+### `tests`
 
-Pour rajouter des tests pour des composants, il faut creer un dossier `__tests__`
-dans le dossier qui contient les composants, et mettre les tests dedans.
+Pour rajouter des tests pour des composants, vous pouvez
+
+- créer un dossier `__tests__` dans le dossier qui contient les composants, et mettre les tests dedans, ou
+- mettre les tests dans le dossier `src/__tests__`.
+
+Un fichier de test doit porter l'extension `.spec.tsx` pour être reconnu par la suite de test.
+
+> [!WARNING] Ne mettez pas de fichiers de tests dans le dossier `pages`. Il est réservé aux fichiers de NextJS.
 
 #### api
 
@@ -119,7 +125,7 @@ Il y a actuellement 2 clients
 
 - `LegacyAPI` qui se connecte à la version `v1` du backend
 - `MockAPI` qui simule les requêtes API avec de la donnée de `fakerJS`.
-  En fonction de l'environnement (`NEXT_PUBLIC_USE_MOCK_API`), le système va automatiquement
+  En fonction de la variable d'environnement (`NEXT_PUBLIC_USE_MOCK_API`), le système va automatiquement
   utiliser l'un ou l'autre.
 
 #### widgets

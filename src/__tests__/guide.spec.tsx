@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import articleFactory from '@/api/factories/articleFactory'
 
-import Page, { GuideProps } from '../guides/index'
+import Page, { GuideProps } from '../pages/guides/index'
 
 describe('Guides page', () => {
   it('renders properly', () => {

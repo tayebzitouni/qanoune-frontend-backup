@@ -2,7 +2,7 @@ import { queryByAttribute, render } from '@testing-library/react'
 import React from 'react'
 import { expect, describe, it } from 'vitest'
 
-import Page, { HomeProps } from '../index'
+import Page, { HomeProps } from '../pages/index'
 
 describe('Home page', () => {
   it('renders properly', () => {
