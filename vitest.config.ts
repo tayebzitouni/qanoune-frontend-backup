@@ -16,7 +16,7 @@ export default defineConfig({
     coverage: {
       provider: 'istanbul',
       exclude: [...coverageConfigDefaults.exclude],
-      reporter: ['text-summary', 'json', 'html'],
+      reporter: ['text-summary', 'json-summary', 'html'],
     },
     environment: 'jsdom',
     include: ['**/*.spec.tsx'],
