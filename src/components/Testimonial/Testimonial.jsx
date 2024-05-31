@@ -82,7 +82,10 @@ class Testimonial extends Component {
       ],
     }
     return (
-      <section className='erp_testimonial_area sec_pad2'>
+      <section
+        className='erp_testimonial_area sec_pad2'
+        id='testimonial_section'
+      >
         <div className='container'>
           <div className='hosting_title erp_title text-center'>
             <Fade direction='up' duration={1300}>

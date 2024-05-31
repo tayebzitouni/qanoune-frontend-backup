@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { queryByAttribute, render } from '@testing-library/react'
 import React from 'react'
 import { expect, describe, it } from 'vitest'
 
-import Home, { HomeProps } from '../index'
+import Page, { HomeProps } from '../index'
 
 describe('Home page', () => {
   it('renders properly', () => {
@@ -18,8 +18,14 @@ describe('Home page', () => {
       skills: [],
     }
 
-    render(<Home {...props} />)
+    const getById = queryByAttribute.bind(null, 'id')
+    const dom = render(<Page {...props} />)
 
-    expect(screen.getByText('Qanoune.com')).toBeTruthy()
+    expect(getById(dom.container, 'home_search_banner')).toBeTruthy()
+    expect(getById(dom.container, 'advantage_section')).toBeTruthy()
+    expect(getById(dom.container, 'presentation_section')).toBeTruthy()
+    expect(getById(dom.container, 'testimonial_section')).toBeTruthy()
+    expect(getById(dom.container, 'action_section')).toBeTruthy()
+    expect(getById(dom.container, 'home_blog_section')).toBeTruthy()
   })
 })

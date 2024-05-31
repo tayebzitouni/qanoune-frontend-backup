@@ -5,7 +5,7 @@ import AdvantageItem from './AdvantageItem'
 
 const AdvantagesSection = () => {
   return (
-    <section className='hosting_service_area sec_pad'>
+    <section className='hosting_service_area sec_pad' id='advantage_section'>
       <div className='container'>
         <div className='hosting_title text-center'>
           <Fade direction='up' duration={1300}>

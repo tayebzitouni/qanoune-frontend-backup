@@ -4,7 +4,7 @@ import React, { Component } from 'react'
 class SectionAction extends Component {
   render() {
     return (
-      <section className='h_action_promo_area'>
+      <section className='h_action_promo_area' id='action_section'>
         <div
           className='overlay_bg'
           style={{

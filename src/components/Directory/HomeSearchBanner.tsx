@@ -25,7 +25,7 @@ const HomeSearchBanner = (props: Props) => {
   }
 
   return (
-    <section className='hosting_banner_area'>
+    <section className='hosting_banner_area' id='home_search_banner'>
       <div className='container'>
         <div className='row'>
           <div className='col-lg-12'>

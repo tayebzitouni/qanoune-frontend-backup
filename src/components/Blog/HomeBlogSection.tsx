@@ -11,7 +11,7 @@ type Props = {
 const HomeBlogSection = ({ articles }: Props) => {
   if (!articles) return <></>
   return (
-    <section className='h_blog_area sec_pad'>
+    <section className='h_blog_area sec_pad' id='home_blog_section'>
       <div className='container'>
         <div className={`hosting_title max_width text-center`}>
           <Fade direction='up' duration={1300}>
