@@ -63,8 +63,8 @@ jobs:
           base: "main"
           title: "Updated coverage badge"
           branch: "chore/update-coverage-badge"
-          commit-message: "Updated coverage badge."
-          body: "Updated coverage badge."
+          commit-message: "build: updated coverage badge."
+          body: "build: updated coverage badge."
           token: ${{ github.token }}
   
   bump-version:
