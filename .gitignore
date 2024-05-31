@@ -10,10 +10,6 @@
 .vite
 .vitest
 
-# production
-/build
-build2/
-
 # misc
 .DS_Store
 /.env.local
@@ -21,19 +17,11 @@ build2/
 /.env.test.local
 /.env.production.local
 .env
-
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
 .vscode
 
-remote-repo/
-coverage/
-.module-cache
-fixtures/dom/public/react-dom.js
-fixtures/dom/public/react.js
-test/the-files-to-test.generated.js
 *.log*
-data/
 next-env.d.ts
