@@ -61,7 +61,7 @@ Si cette variable n'est pas présente, le serveur backend doit être défini dan
 la variable `NEXT_PUBLIC_BACKEND_URL` et accessible, sinon l'application va
 crasher.
 
-### Tests
+### Tests unitaires
 
 Le code utilise [vitest](https://vitest.dev/) et [React Testing Library](https://www.npmjs.com/package/@testing-library/react) pour les tests unitaires.
 
@@ -78,6 +78,20 @@ yarn test:unit:tddTDD
 ```
 
 Si on veut travailler en [TDD](https://www.ionos.fr/digitalguide/sites-internet/developpement-web/quest-ce-que-le-test-driven-development/) (Fortement recommandé!!)
+
+#### Comment écrire de bons tests unitaires
+
+La fonction d'un bon test unitaire est de valider que le code en test fait bien le travail pour lequel
+il a été conçu. De plus, un bon test unitaire protege le code contre les régressions (code qui marchait avant mais ne marche plus à cause d'un changement récent).
+
+Pour écrire des tests unitaires utiles, appliquez les principes suivants
+
+- Ne testez pas les librairies, testez uniquement votre propre logique
+- Testez/inspectez le DOM, pas les props (utilisez les principes fondateur de React)
+- Appliquez le principe AAA: [Arrange-Act-Assert](https://www.hubvisory.com/fr/blog/le-aaa-cest-quoi)
+- Simulez les dépendances tant que possible
+
+Voir [cet article](https://medium.com/@lou.augey/faire-des-tests-unitaires-dans-les-applications-react-avec-jest-et-testing-library-cf6009401872) pour plus de contexte sur comment bien
 
 ## Conventions
 
