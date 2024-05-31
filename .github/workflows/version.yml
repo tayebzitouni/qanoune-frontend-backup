@@ -7,6 +7,7 @@ on:
 
 jobs:
   run-test:
+    if: "!startsWith(github.event.head_commit.message, 'bump:')"
     name: Install and Build
     runs-on: ubuntu-latest
     steps:
@@ -63,8 +64,8 @@ jobs:
           base: "main"
           title: "Updated coverage badge"
           branch: "chore/update-coverage-badge"
-          commit-message: "build: updated coverage badge"
-          body: "build: updated coverage badge"
+          commit-message: "bump: updated coverage badge"
+          body: "bump: updated coverage badge"
           token: ${{ github.token }}
   
   bump-version:
