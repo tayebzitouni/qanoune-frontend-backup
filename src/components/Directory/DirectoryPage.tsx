@@ -26,9 +26,7 @@ const DirectoryPage = ({ listing }: Props) => {
             <div className='job_info account_info'>
               <div className='sec_title'>
                 <Personal person={listing} />
-                {addresses?.map((x) => (
-                  <Localisation address={x} key={x.id} />
-                ))}
+                {addresses?.map((x) => <Localisation address={x} key={x.id} />)}
 
                 <Professional listing={listing} />
               </div>

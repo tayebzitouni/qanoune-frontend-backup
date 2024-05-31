@@ -10,7 +10,7 @@ env:
 
 jobs:
   run-test:
-    name: Install and Build
+    name: Install, lint, test and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
