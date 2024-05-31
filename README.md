@@ -61,6 +61,24 @@ Si cette variable n'est pas présente, le serveur backend doit être défini dan
 la variable `NEXT_PUBLIC_BACKEND_URL` et accessible, sinon l'application va
 crasher.
 
+### Tests
+
+Le code utilise [vitest](https://vitest.dev/) et [React Testing Library](https://www.npmjs.com/package/@testing-library/react) pour les tests unitaires.
+
+Pour rouler les tests, lancer
+
+```
+yarn test:unit
+```
+
+ou
+
+```
+yarn test:unit:tddTDD
+```
+
+Si on veut travailler en [TDD](https://www.ionos.fr/digitalguide/sites-internet/developpement-web/quest-ce-que-le-test-driven-development/) (Fortement recommandé!!)
+
 ## Conventions
 
 Pour faciliter l'organisation du code, quelques conventions sont à mettre en
@@ -74,6 +92,11 @@ contenu des répertoires, le style de code et le workflow de code.
 Le répertoire `components` contient les composants statiques et fonctionels.
 Tous les composants créés ici doivent être "dumb" et n'avoir aucune dépendance
 logique.
+
+### **tests**
+
+Pour rajouter des tests pour des composants, il faut creer un dossier `__tests__`
+dans le dossier qui contient les composants, et mettre les tests dedans.
 
 #### api
 
@@ -137,7 +160,7 @@ Voici les procédures à respecter par rapport aux PR:
   Si il y a une amélioration à faire qui est hors-contexte, il faut lui faire un
   ticket, pour la programmer.
 - Une PR qui contient un test, même sommaire, prendra toujours la priorité sur
-  une PR sans test.
+  une PR sans test. **_Un test bien écrit qui passe a plus de valeur que 1000 commentaires_**
 - Ne jamais travailler/committer directement dans `main`, `staging`, `next` ou
   `production`, _jamais_. Non, vraiment. **JAMAIS**!!
 - Ne jamais merger une PR/branche qui ne passe pas les tests, _jamais_.
@@ -145,21 +168,29 @@ Voici les procédures à respecter par rapport aux PR:
 
 ## Recommendations
 
+- Ecrivez des tests
 - De préférence, utilisez la fonction `create a branch` sous la section
   `Development` dans la barre de menu à droite des tickets. Cela permettra de lier
   la PR au ticket correspondant, et de le fermer automatiquement au merge de la PR.
+- Ecrivez des tests
 - Ne commencez pas un ticket sans avoir validé le livrable du ticket (e.g: ce
   qui fera qu'on considère le ticket comme résolu).
+- Ecrivez des tests
 - N'hésitez pas à faire des commits dans vos branches. En fait, je recommande
   de committer à chaque fois que vous allez passer à une autre fonction. Vos
   commits vous serviront d'historique, même dans la PR; et ils seront compressés
   en un seul commit au moment du merge de toute façon, donc allez-y.
+- Ecrivez des tests
 - Travaillez de façon itérative. N'essayez pas de faire du code parfait du premier
   coup. Commencez d'abord par régler le problème, _ensuite_ analysez comment
   améliorer votre code.
+- Ecrivez des tests
 - Ne faite pas d'abstraction prématurée. Le même code dans deux modules est un
   hasard. C'est à partir de **trois** modules que ça devient un pattern qu'il faut
   songer à réutiliser.
+- Ecrivez des tests
 - Ne stockez jamais de data dans le frontend. Le backend est la
   **seule source de vérité**.
+- Ecrivez des tests
 - Supprimez systématiquement tout code inutilisé (code commenté aussi).
+- Ecrivez des tests

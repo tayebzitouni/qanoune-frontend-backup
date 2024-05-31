@@ -48,7 +48,7 @@
     "lint:fix": "next lint --fix",
     "test:unit": "vitest run",
     "test:unit:coverage": "vitest run --coverage",
-    "test:unit:watch": "vitest",
+    "test:unit:tdd": "vitest",
     "commit": "git-cz",
     "postinstall": "husky install"
   },
