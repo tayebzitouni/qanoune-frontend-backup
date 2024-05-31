@@ -41,6 +41,8 @@ jobs:
 
       - name: Generate coverage badge
         uses: tj-actions/coverage-badge-js@v2
+        with:
+          output-path: coverage-badge.svg
       
       - name: Verify Changed files
         uses: tj-actions/verify-changed-files@v6.1
