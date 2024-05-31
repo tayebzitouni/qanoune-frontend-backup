@@ -96,6 +96,7 @@
     "next-router-mock": "^0.9.13",
     "prettier": "^3.2.5",
     "typescript": "^5.4.5",
+    "vite": "^5.2.12",
     "vitest": "^1.6.0"
   },
   "packageManager": "yarn@4.2.2"
