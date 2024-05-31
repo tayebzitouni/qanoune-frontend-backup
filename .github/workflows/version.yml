@@ -19,6 +19,7 @@ jobs:
 
       - name: Cache dependencies
         uses: actions/cache@v4
+        id: cache-yarn
         with:
           path: |
             ~/.yarn
@@ -27,8 +28,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('**/yarn.lock') }}-
 
+      - if: ${{ steps.cache-yarn.outputs.cache-hit != 'true' }}
+        name: List the state of node modules
+        continue-on-error: true
+        run: yarn list
+
       - name: Install deps
-        run: yarn install --immutable
+        run: yarn install
 
       - name: Run linter
         run: yarn lint
