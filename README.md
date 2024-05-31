@@ -1,6 +1,6 @@
 [![CI](https://github.com/Qanoune-platefome/frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/Qanoune-platefome/frontend/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Qanoune-platefome/frontend/actions/workflows/production.yml/badge.svg)](https://github.com/Qanoune-platefome/frontend/actions/workflows/production.yml)
-[![Coverage](https://github.com/Qanoune-platefome/frontend/coverage/badge.svg)]
+![Coverage](./coverage/badge.svg)
 
 # Qanoune frontend
 

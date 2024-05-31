@@ -22,6 +22,8 @@ yarn-debug.log*
 yarn-error.log*
 
 .vscode
+coverage
+!coverage/badge.svg
 
 *.log*
 next-env.d.ts
