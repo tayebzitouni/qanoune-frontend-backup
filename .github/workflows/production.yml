@@ -1,6 +1,8 @@
 name: Deploy frontend
 
 on:
+  release:
+    types: [published]
   push:
     branches: [ production ]
   workflow_dispatch:
