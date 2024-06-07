@@ -1,3 +1,9 @@
+## v1.1.11 (2024-06-07)
+
+### Refactor
+
+- régler le problème des drapeaux (#142)
+
 ## v1.1.10 (2024-05-31)
 
 ### Refactor
