@@ -75,7 +75,7 @@ yarn test:unit
 ou
 
 ```
-yarn test:unit:tddTDD
+yarn test:unit:tdd
 ```
 
 Si on veut travailler en [TDD](https://www.ionos.fr/digitalguide/sites-internet/developpement-web/quest-ce-que-le-test-driven-development/) (Fortement recommandé!!)
