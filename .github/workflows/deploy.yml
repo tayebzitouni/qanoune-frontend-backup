@@ -1,0 +1,115 @@
+name: Deploy frontend
+
+# Deploys to the Hostinger VPS, where the whole Qanoune stack runs as a Docker
+# Compose project behind nginx. This replaces a workflow that pushed an image
+# to ECR and rolled an ECS/Fargate service — infrastructure the site left long
+# ago. Every deploy since has been a manual copy.
+#
+# `production` is deliberately not `main`: merging a pull request should not
+# put anything in front of users. Promote by merging main into production.
+
+on:
+  push:
+    branches: [production]
+  workflow_dispatch:
+
+concurrency:
+  # Two deploys writing the same directory would interleave. Never cancel one
+  # in flight: a half-copied source tree is worse than a queued deploy.
+  group: deploy-frontend
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Matches the Dockerfile (node:20-alpine). Both move together.
+          node-version: 20.x
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.yarn
+            ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: ${{ runner.os }}-nextjs-
+      - run: yarn install
+      - run: yarn lint
+      - run: yarn test:unit
+      - run: yarn build
+
+  deploy:
+    name: Deploy to the VPS
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ship the source and rebuild
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SHA: ${{ github.sha }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          # The VPS sshd is healthy but the path to port 22 intermittently
+          # drops SYNs, which surfaces as "dial tcp :22: i/o timeout". Force
+          # IPv4 (runners have no IPv6, the host publishes an AAAA record).
+          SSH="ssh -i $HOME/.ssh/deploy_key -4 \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+
+          deploy() {
+            # Env files are excluded, and rsync will not delete what it is told
+            # to ignore. This matters more here than anywhere: Next bakes
+            # NEXT_PUBLIC_* into the bundle at build time, and the
+            # .env.production committed in this repository still points at the
+            # retired Heroku API. Copying it up would send the live site's API
+            # calls to a dead host.
+            rsync -az --delete \
+              --exclude '.git' --exclude '.github' \
+              --exclude 'node_modules' --exclude '.next' \
+              --exclude '.env' --exclude '.env.*' \
+              -e "$SSH" ./ "$VPS_USER@$VPS_HOST:/opt/qanoune/frontend/"
+
+            $SSH "$VPS_USER@$VPS_HOST" "
+              set -e
+              cd /opt/qanoune
+              docker compose up -d --build frontend
+              # Outside the synced tree, so the next --delete cannot remove it.
+              echo '$SHA' > /opt/qanoune/.deployed-frontend-sha
+            "
+          }
+
+          for n in 1 2 3 4 5; do
+            echo "::group::Deploy attempt $n/5"
+            if deploy; then echo "::endgroup::"; echo "Deployed on attempt $n."; exit 0; fi
+            echo "::endgroup::"
+            if [ "$n" -lt 5 ]; then
+              echo "Attempt $n failed (transient SSH drop?); retrying in $((n * 15))s..."
+              sleep $((n * 15))
+            fi
+          done
+          echo "::error::Deploy failed after 5 attempts"; exit 1
+
+      - name: Health check
+        run: |
+          # A Next production build on the VPS takes a while; give it room.
+          for n in 1 2 3 4 5 6 7 8; do
+            sleep 15
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 \
+              https://qanoune.com/ping || echo 000)
+            echo "attempt $n: HTTP $STATUS"
+            [ "$STATUS" = "200" ] && exit 0
+          done
+          echo "::error::Front end did not come back healthy"
+          exit 1

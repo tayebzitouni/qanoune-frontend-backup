@@ -21,7 +21,9 @@ class LinkWidget extends Component {
 
             {mentionLegal ? (
               <li key='last'>
-                <a href='https://stg-qanoune-storage.s3.us-east-2.amazonaws.com/cadre_juridique_v5.pdf'>
+                {/* Served by the API host since the move off AWS; the old
+                    staging bucket is gone. */}
+                <a href='https://api.qanoune.com/cadre_juridique_v5.pdf'>
                   Mentions légales
                 </a>
               </li>
