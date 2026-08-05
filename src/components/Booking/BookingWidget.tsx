@@ -1,13 +1,16 @@
-import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
 import { FaCalendarAlt, FaSpinner } from 'react-icons/fa'
 
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import { ConsultationType, Slot } from '@/api/models/booking'
-import { signInHref, useSession } from '@/components/session/SessionProvider'
 
 import { PRACTICE_ZONE, formatDuration, formatPrice } from './format'
+import GuestDetailsForm, {
+  GuestDetails,
+  emptyGuest,
+  validateGuest,
+} from './GuestDetailsForm'
 import SlotPicker from './SlotPicker'
 import Summary from './Summary'
 
@@ -29,14 +32,16 @@ const weekWindow = (offset: number): { from: Date; to: Date } => {
 /**
  * Booking, on the professional's page.
  *
- * Choosing happens before signing in. A visitor picks a consultation and a
- * slot, and only then is asked for an account — and comes straight back to
- * the slot they chose, because `next` carries it in the URL. Being sent to a
- * login screen and losing the choice is the thing this avoids.
+ * No account, no sign-in, no detour: a visitor picks a consultation and a
+ * slot, gives the details needed to reach them, and is done. That is the
+ * bargain the previous Calendly flow struck, and putting a registration in
+ * front of it only cost bookings.
+ *
+ * The email matters more than it looks — it is where Google sends the
+ * invitation, and the only handle the client has on the booking afterwards.
  */
 const BookingWidget = ({ professionalId, professionalName }: Props) => {
   const router = useRouter()
-  const { session, loading: sessionLoading } = useSession()
 
   const [open, setOpen] = useState(false)
   const [types, setTypes] = useState<ConsultationType[]>([])
@@ -49,18 +54,10 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
   const [startAt, setStartAt] = useState<string | null>(null)
 
   const [note, setNote] = useState('')
+  const [guest, setGuest] = useState<GuestDetails>(emptyGuest)
+  const [guestErrors, setGuestErrors] = useState<Record<string, string>>({})
   const [booking, setBooking] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  // A choice made before signing in, handed back by the login round trip.
-  useEffect(() => {
-    const { rdv, prestation } = router.query
-    if (typeof prestation === 'string' && typeof rdv === 'string') {
-      setOpen(true)
-      setTypeId(prestation)
-      setStartAt(rdv)
-    }
-  }, [router.query])
 
   useEffect(() => {
     if (!open || typesLoaded) return
@@ -114,16 +111,24 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
   const confirm = async () => {
     if (!typeId || !startAt) return
 
+    const problems = validateGuest(guest)
+    setGuestErrors(problems)
+    if (Object.keys(problems).length) return
+
     setBooking(true)
     setError(null)
 
     const origin = window.location.origin
     try {
-      const held = await BookingAPI.hold({
+      const held = await BookingAPI.book({
         professionalId,
         consultationTypeId: typeId,
         startAt,
         timezone: PRACTICE_ZONE,
+        firstName: guest.firstName.trim(),
+        lastName: guest.lastName.trim(),
+        email: guest.email.trim(),
+        phone: guest.phone.trim() || undefined,
         clientNote: note || undefined,
         returnUrl: `${origin}/rendez-vous/confirmation`,
         failUrl: `${origin}/rendez-vous/echec`,
@@ -134,7 +139,13 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
         window.location.assign(held.redirectUrl)
         return
       }
-      router.push(`/rendez-vous/confirmation?rdv=${held.appointment.id}`)
+      // The token is the only handle on this booking — nobody signed in.
+      const token = held.cancellationToken
+        ? `&annulation=${encodeURIComponent(held.cancellationToken)}`
+        : ''
+      router.push(
+        `/rendez-vous/confirmation?rdv=${held.appointment.id}${token}`,
+      )
     } catch (e) {
       const err = e as BookingError
 
@@ -162,14 +173,6 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
       </div>
     )
   }
-
-  // The slot survives the detour through the login page.
-  const returnTo =
-    typeId && startAt
-      ? `/annuaire/${professionalId}?prestation=${encodeURIComponent(
-          typeId,
-        )}&rdv=${encodeURIComponent(startAt)}`
-      : `/annuaire/${professionalId}`
 
   return (
     <div className='job_info account_info mt-4'>
@@ -247,47 +250,31 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
             note={note}
             onNoteChange={setNote}
           >
-            {sessionLoading && (
-              <p>
-                <FaSpinner /> …
-              </p>
-            )}
+            <GuestDetailsForm
+              guest={guest}
+              errors={guestErrors}
+              onChange={setGuest}
+            />
 
-            {!sessionLoading && !session && (
-              <div>
-                <p className='f_p f_400'>
-                  La réservation demande un compte. Votre créneau est conservé.
-                </p>
-                <Link href={signInHref(returnTo)}>
-                  <a className='btn_three'>Se connecter pour réserver</a>
-                </Link>
-                <Link href={`/signup?next=${encodeURIComponent(returnTo)}`}>
-                  <a className='ml-3'>Créer un compte</a>
-                </Link>
-              </div>
-            )}
-
-            {!sessionLoading && session && (
-              <button
-                type='button'
-                className='btn_three'
-                onClick={confirm}
-                disabled={booking}
-              >
-                {booking ? (
-                  <>
-                    <FaSpinner /> &nbsp; Réservation…
-                  </>
-                ) : selectedType.priceAmount === 0 ? (
-                  'Confirmer le rendez-vous'
-                ) : (
-                  `Payer ${formatPrice(
-                    selectedType.priceAmount,
-                    selectedType.currency,
-                  )}`
-                )}
-              </button>
-            )}
+            <button
+              type='button'
+              className='btn_three'
+              onClick={confirm}
+              disabled={booking}
+            >
+              {booking ? (
+                <>
+                  <FaSpinner /> &nbsp; Réservation…
+                </>
+              ) : selectedType.priceAmount === 0 ? (
+                'Confirmer le rendez-vous'
+              ) : (
+                `Payer ${formatPrice(
+                  selectedType.priceAmount,
+                  selectedType.currency,
+                )}`
+              )}
+            </button>
           </Summary>
         )}
       </div>

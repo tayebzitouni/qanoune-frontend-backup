@@ -31,26 +31,24 @@ const Page = () => {
   const router = useRouter()
   const [state, setState] = useState<State>({ kind: 'checking' })
 
+  const cancellationToken = router.query.annulation as string | undefined
+  const cancelHref = cancellationToken
+    ? `${
+        typeof window === 'undefined' ? '' : window.location.origin
+      }/rendez-vous/annuler?token=${encodeURIComponent(cancellationToken)}`
+    : ''
+
   useEffect(() => {
     if (!router.isReady) return
 
     const orderReference = router.query.orderReference as string | undefined
     const appointmentId = router.query.rdv as string | undefined
 
-    // Free consultation: already confirmed, nothing to settle.
+    // Free consultation: already confirmed by the time we got here, and there
+    // is no account to read it back from. The widget passed what matters in
+    // the URL, so nothing needs fetching.
     if (!orderReference && appointmentId) {
-      BookingAPI.mine()
-        .then((list) => {
-          const appointment = list.find((a) => a.id === appointmentId) ?? null
-          setState({
-            kind: 'confirmed',
-            appointment,
-            meetLink: appointment?.meetLink ?? null,
-          })
-        })
-        .catch(() =>
-          setState({ kind: 'confirmed', appointment: null, meetLink: null }),
-        )
+      setState({ kind: 'confirmed', appointment: null, meetLink: null })
       return
     }
 
@@ -60,13 +58,11 @@ const Page = () => {
     }
 
     BookingAPI.settlePayment(orderReference)
-      .then(async (result) => {
+      .then((result) => {
         if (result.status === 'confirmed') {
-          const list = await BookingAPI.mine().catch(() => [])
           setState({
             kind: 'confirmed',
-            appointment:
-              list.find((a) => a.id === result.appointmentId) ?? null,
+            appointment: null,
             meetLink: result.meetLink,
           })
           return
@@ -147,9 +143,18 @@ const Page = () => {
                         professionnel.
                       </p>
 
-                      <Link href='/mes-rendez-vous'>
-                        <a className='btn_three'>Voir mes rendez-vous</a>
-                      </Link>
+                      {cancellationToken && (
+                        <div className='alert alert-light border'>
+                          <p className='mb-1 f_p f_600'>
+                            Conservez ce lien pour annuler
+                          </p>
+                          <p className='mb-2 f_p f_400'>
+                            Aucun compte n&apos;est nécessaire, mais c&apos;est
+                            le seul moyen d&apos;annuler vous-même.
+                          </p>
+                          <a href={cancelHref}>{cancelHref}</a>
+                        </div>
+                      )}
                     </>
                   )}
 
@@ -181,9 +186,6 @@ const Page = () => {
                       <p className='f_p f_400'>{state.message}</p>
                       <Link href='/annuaire'>
                         <a className='btn_three'>Reprendre la réservation</a>
-                      </Link>
-                      <Link href='/mes-rendez-vous'>
-                        <a className='ml-3'>Voir mes rendez-vous</a>
                       </Link>
                     </>
                   )}

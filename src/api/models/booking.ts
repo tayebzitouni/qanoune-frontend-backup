@@ -39,6 +39,7 @@ export type Appointment = {
   currency: string
   meetLink: string | null
   holdExpiresAt: string | null
+  cancellationToken?: string | null
   clientNote: string | null
   cancelledAt: string | null
   consultationType?: ConsultationType
@@ -51,6 +52,11 @@ export type HeldSlot = {
   /** Where to send the payer. Null when nothing is owed. */
   redirectUrl: string | null
   holdExpiresAt: string | null
+  /**
+   * The only way back to this booking. Nobody signed in, so there is no
+   * account to look it up from — this is what the cancellation link carries.
+   */
+  cancellationToken: string | null
 }
 
 /** Which gateway serves this account, decided from its country. */

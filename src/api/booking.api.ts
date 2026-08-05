@@ -156,20 +156,49 @@ const BookingAPI = {
     }
   },
 
-  /** Hold a slot and start payment. Requires an account. */
-  hold: async (params: {
+  /**
+   * Book a slot. No account needed.
+   *
+   * The visitor gives the details needed to reach them and nothing else —
+   * the same bargain the previous flow struck. Public, so this goes straight
+   * to the back end rather than through the authenticated proxy.
+   */
+  book: async (params: {
     professionalId: UUID
     consultationTypeId: UUID
     startAt: string
     timezone: string
+    firstName: string
+    lastName: string
+    email: string
+    phone?: string
     clientNote?: string
     returnUrl: string
     failUrl: string
-  }): Promise<HeldSlot> =>
-    proxied('appointments/hold', {
-      method: 'POST',
-      body: JSON.stringify(params),
-    }) as Promise<HeldSlot>,
+  }): Promise<HeldSlot> => {
+    try {
+      const { data } = await client.post('/appointments/book', params)
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'La réservation n’a pas abouti')
+    }
+  },
+
+  /** Cancel from the link given to whoever booked. No account needed. */
+  cancelByToken: async (
+    token: string,
+    reason?: string,
+  ): Promise<{ appointment: Appointment; refundDue: boolean }> => {
+    try {
+      const { data } = await client.post('/appointments/cancel', {
+        token,
+        reason,
+      })
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'L’annulation n’a pas abouti')
+    }
+  },
 
   /** The visitor's own bookings. Requires an account. */
   mine: async (): Promise<Appointment[]> => {
