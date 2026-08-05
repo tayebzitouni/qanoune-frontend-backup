@@ -1,3 +1,9 @@
+## v1.2.0 (2026-08-05)
+
+### Feat
+
+- **rendez-vous**: réserver sans compte (#180)
+
 ## v1.1.13 (2025-07-07)
 
 ### Refactor
