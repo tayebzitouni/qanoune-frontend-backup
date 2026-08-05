@@ -1,3 +1,9 @@
+## v1.4.0 (2026-08-05)
+
+### Feat
+
+- **rendez-vous**: demander le pays du client (#182)
+
 ## v1.3.0 (2026-08-05)
 
 ### Feat
