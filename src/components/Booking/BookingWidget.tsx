@@ -162,6 +162,7 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
         lastName: guest.lastName.trim(),
         email: guest.email.trim(),
         phone: guest.phone.trim() || undefined,
+        country: guest.country.trim() || undefined,
         clientNote: note || undefined,
         returnUrl: `${origin}/rendez-vous/confirmation`,
         failUrl: `${origin}/rendez-vous/echec`,

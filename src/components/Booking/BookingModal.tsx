@@ -235,6 +235,7 @@ const BookingModal = (props: Props) => {
                   <dd>
                     {guest.firstName} {guest.lastName}
                     <small>{guest.email}</small>
+                    {guest.country && <small>{guest.country}</small>}
                   </dd>
                 </div>
                 <div className='total'>

@@ -5,13 +5,25 @@ export type GuestDetails = {
   lastName: string
   email: string
   phone: string
+  country: string
 }
+
+/**
+ * Countries the payment routing recognises, plus a way out.
+ *
+ * The back end matches on these names, so they are sent as written rather
+ * than as codes. Anything not listed routes to Stripe in euros, which is the
+ * correct outcome — SATIM only serves Algeria.
+ */
+export const COUNTRIES = ['Algérie', 'France', 'Tunisie', 'Maroc', 'Autre pays']
 
 export const emptyGuest = (): GuestDetails => ({
   firstName: '',
   lastName: '',
   email: '',
   phone: '',
+  // Most clients are in Algeria, and it is the only country SATIM serves.
+  country: 'Algérie',
 })
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -27,6 +39,9 @@ export const validateGuest = (guest: GuestDetails): Record<string, string> => {
   // The address is the only way the invitation reaches them, so a typo here
   // costs the whole booking. Worth catching before the slot is held.
   else if (!EMAIL.test(guest.email.trim())) errors.email = 'Email invalide'
+
+  // Decides the gateway and the currency, so it cannot be left blank.
+  if (!guest.country.trim()) errors.country = 'Pays requis'
 
   return errors
 }
@@ -85,6 +100,31 @@ const GuestDetailsForm = ({ guest, errors, onChange }: Props) => {
         'C’est à cette adresse que part l’invitation.',
       )}
       {field('phone', 'Téléphone (facultatif)', 'tel')}
+
+      <div className='form-group col-md-6'>
+        <label className='f_p f_400' htmlFor='guest-country'>
+          Pays
+        </label>
+        <select
+          id='guest-country'
+          className={`form-control ${errors.country ? 'is-invalid' : ''}`}
+          value={guest.country}
+          onChange={(e) => set('country')(e.target.value)}
+        >
+          {COUNTRIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        {errors.country ? (
+          <div className='error_msg_input'>{errors.country}</div>
+        ) : (
+          <small className='form-text text-muted'>
+            Détermine le mode de paiement et la devise.
+          </small>
+        )}
+      </div>
     </div>
   )
 }

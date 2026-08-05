@@ -172,6 +172,8 @@ const BookingAPI = {
     lastName: string
     email: string
     phone?: string
+    /** Decides SATIM in dinars against Stripe in euros. */
+    country?: string
     clientNote?: string
     returnUrl: string
     failUrl: string
