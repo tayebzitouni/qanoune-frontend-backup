@@ -6,7 +6,12 @@ import BookingAPI, { BookingError } from '@/api/booking.api'
 import { ConsultationType, Slot } from '@/api/models/booking'
 
 import BookingModal from './BookingModal'
-import { PRACTICE_ZONE } from './format'
+import {
+  BOOKING_HORIZON_DAYS,
+  PRACTICE_ZONE,
+  practiceDayKey,
+  todayKey,
+} from './format'
 import { GuestDetails, emptyGuest, validateGuest } from './GuestDetailsForm'
 import { STEPS, StepKey } from './Stepper'
 
@@ -17,12 +22,25 @@ type Props = {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** The window shown at once: a week starting today, then a week at a time. */
-const weekWindow = (offset: number): { from: Date; to: Date } => {
+/**
+ * The slots to fetch for a month on screen, clamped to the bookable window.
+ *
+ * A month at a time rather than a week, because the calendar has to know
+ * which days are open before anyone picks one — that is the whole point of
+ * showing it. Asking for the past, or beyond the horizon, would only return
+ * slots the interface refuses to offer.
+ */
+const monthWindow = (year: number, month: number): { from: Date; to: Date } => {
   const now = new Date()
-  const from =
-    offset === 0 ? now : new Date(now.getTime() + offset * 7 * DAY_MS)
-  return { from, to: new Date(from.getTime() + 7 * DAY_MS) }
+  const horizon = new Date(now.getTime() + BOOKING_HORIZON_DAYS * DAY_MS)
+
+  const first = new Date(Date.UTC(year, month, 1))
+  const last = new Date(Date.UTC(year, month + 1, 1))
+
+  return {
+    from: first > now ? first : now,
+    to: last < horizon ? last : horizon,
+  }
 }
 
 /**
@@ -52,8 +70,14 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
 
   const [slots, setSlots] = useState<Slot[]>([])
   const [slotsLoading, setSlotsLoading] = useState(false)
-  const [weekOffset, setWeekOffset] = useState(0)
   const [startAt, setStartAt] = useState<string | null>(null)
+
+  // The month the calendar is showing, and the day the strip starts from.
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const now = new Date()
+    return { year: now.getFullYear(), month: now.getMonth() }
+  })
+  const [anchorDay, setAnchorDay] = useState(() => todayKey())
 
   const [note, setNote] = useState('')
   const [guest, setGuest] = useState<GuestDetails>(emptyGuest)
@@ -82,10 +106,17 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
   }, [open, typesLoaded, professionalId])
 
   const loadSlots = useCallback(
-    (consultationTypeId: string, offset: number) => {
+    (consultationTypeId: string, year: number, month: number) => {
+      const { from, to } = monthWindow(year, month)
+
+      // A month entirely outside the window has nothing to ask for.
+      if (from >= to) {
+        setSlots([])
+        return
+      }
+
       setSlotsLoading(true)
       setError(null)
-      const { from, to } = weekWindow(offset)
 
       BookingAPI.getAvailability({
         professionalId,
@@ -93,7 +124,18 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
         from,
         to,
       })
-        .then(setSlots)
+        .then((found) => {
+          setSlots(found)
+
+          // Land on a day that has something. Anchoring on today leaves the
+          // first column showing a bare dash whenever today is already over,
+          // which reads as "nothing available" rather than "look further on".
+          setAnchorDay((current) => {
+            const open = found.map((s) => practiceDayKey(s.start)).sort()
+            if (!open.length) return current
+            return open.includes(current) ? current : open[0]
+          })
+        })
         .catch((e) => {
           setSlots([])
           setError(e.message)
@@ -104,8 +146,8 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
   )
 
   useEffect(() => {
-    if (typeId) loadSlots(typeId, weekOffset)
-  }, [typeId, weekOffset, loadSlots])
+    if (typeId) loadSlots(typeId, visibleMonth.year, visibleMonth.month)
+  }, [typeId, visibleMonth, loadSlots])
 
   const goTo = (index: number) => {
     setStep(STEPS[index].key)
@@ -190,7 +232,7 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
       if (err.status === 409) {
         setStartAt(null)
         setStep('creneau')
-        if (typeId) loadSlots(typeId, weekOffset)
+        if (typeId) loadSlots(typeId, visibleMonth.year, visibleMonth.month)
       }
       setError(err.message)
       setBooking(false)
@@ -225,10 +267,13 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
         onTypeChange={selectType}
         slots={slots}
         slotsLoading={slotsLoading}
-        weekOffset={weekOffset}
         startAt={startAt}
         onSelectSlot={setStartAt}
-        onWeekChange={setWeekOffset}
+        year={visibleMonth.year}
+        month={visibleMonth.month}
+        anchorDay={anchorDay}
+        onAnchorChange={setAnchorDay}
+        onMonthChange={(year, month) => setVisibleMonth({ year, month })}
         guest={guest}
         guestErrors={guestErrors}
         onGuestChange={setGuest}

@@ -120,3 +120,102 @@ export const formatCountdown = (msRemaining: number): string => {
   const seconds = total % 60
   return `${minutes}:${String(seconds).padStart(2, '0')}`
 }
+
+/**
+ * How far ahead a slot can be booked.
+ *
+ * Sixty days, which is what Google's own appointment schedules default to and
+ * about as far as a consultation is worth pencilling in. Two limits fall out
+ * of it and must agree: which days the calendar offers, and how far the month
+ * arrows will travel. The back end enforces the same number, so a hand-made
+ * request cannot book into next year.
+ */
+export const BOOKING_HORIZON_DAYS = 60
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** YYYY-MM-DD for an instant, as the practice's calendar sees it. */
+export const practiceDayKey = (value: string | Date): string =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: PRACTICE_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(typeof value === 'string' ? new Date(value) : value)
+
+/** Today, as a day key in the practice's zone. */
+export const todayKey = (now: Date = new Date()): string => practiceDayKey(now)
+
+/** The last day that may be booked. */
+export const horizonKey = (now: Date = new Date()): string =>
+  practiceDayKey(new Date(now.getTime() + BOOKING_HORIZON_DAYS * DAY_MS))
+
+/** 'août 2026', for the calendar heading. */
+export const formatMonth = (year: number, month: number): string =>
+  new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(
+    new Date(Date.UTC(year, month, 1)),
+  )
+
+/** A day key's day-of-month, without re-parsing as a date. */
+export const dayOfMonth = (key: string): number => Number(key.slice(8, 10))
+
+export interface CalendarCell {
+  key: string
+  inMonth: boolean
+}
+
+/**
+ * Six weeks of day keys covering a month, Sunday first.
+ *
+ * Always six rows so the grid does not jump height between months, and built
+ * from UTC arithmetic on plain dates rather than from instants — a calendar
+ * square is a date, not a moment, and treating it as one is how off-by-one
+ * days creep in around midnight.
+ */
+export const monthGrid = (year: number, month: number): CalendarCell[][] => {
+  const first = new Date(Date.UTC(year, month, 1))
+  const start = new Date(first)
+  start.setUTCDate(1 - first.getUTCDay())
+
+  const weeks: CalendarCell[][] = []
+  const cursor = new Date(start)
+
+  for (let w = 0; w < 6; w += 1) {
+    const week: CalendarCell[] = []
+    for (let d = 0; d < 7; d += 1) {
+      week.push({
+        key: cursor.toISOString().slice(0, 10),
+        inMonth: cursor.getUTCMonth() === month,
+      })
+      cursor.setUTCDate(cursor.getUTCDate() + 1)
+    }
+    weeks.push(week)
+  }
+
+  return weeks
+}
+
+/** Day keys for the strip of days shown beside the calendar. */
+export const dayStrip = (fromKey: string, length: number): string[] => {
+  const [y, m, d] = fromKey.split('-').map(Number)
+  const cursor = new Date(Date.UTC(y, m - 1, d))
+
+  return Array.from({ length }, () => {
+    const key = cursor.toISOString().slice(0, 10)
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+    return key
+  })
+}
+
+/** 'jeu.' — the column heading for a day. */
+export const weekdayShort = (key: string): string => {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+
+/** Whether a day key falls inside the bookable window. */
+export const isBookableDay = (key: string, now: Date = new Date()): boolean =>
+  key >= todayKey(now) && key <= horizonKey(now)

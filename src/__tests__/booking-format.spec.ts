@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  BOOKING_HORIZON_DAYS,
   PRACTICE_ZONE,
+  dayStrip,
   formatCountdown,
   formatDay,
   formatDuration,
   formatPrice,
   formatTime,
   groupByDay,
+  isBookableDay,
+  monthGrid,
+  practiceDayKey,
   showsDifferentTime,
 } from '@/components/Booking/format'
 
@@ -114,5 +119,79 @@ describe('formatCountdown', () => {
   it('floors at zero rather than going negative', () => {
     // A tab left open past the hold must not show "-3:41".
     expect(formatCountdown(-1000)).toBe('0:00')
+  })
+})
+
+describe('the bookable window', () => {
+  it('reaches sixty days ahead', () => {
+    // Google's own appointment schedules default to sixty days, and both the
+    // calendar arrows and the back end are pinned to this same number.
+    expect(BOOKING_HORIZON_DAYS).toBe(60)
+  })
+
+  it('accepts today and the last day, and refuses either side', () => {
+    const now = new Date('2026-08-05T12:00:00Z')
+    expect(isBookableDay('2026-08-05', now)).toBe(true)
+    expect(isBookableDay('2026-10-04', now)).toBe(true)
+    expect(isBookableDay('2026-08-04', now)).toBe(false)
+    expect(isBookableDay('2026-10-05', now)).toBe(false)
+  })
+})
+
+describe('monthGrid', () => {
+  it('always returns six weeks, so the grid does not change height', () => {
+    // A month starting on a Saturday spills into six rows; one starting on a
+    // Sunday needs five. Rendering both as six stops the modal jumping.
+    expect(monthGrid(2026, 7)).toHaveLength(6)
+    expect(monthGrid(2026, 1)).toHaveLength(6)
+    monthGrid(2026, 7).forEach((week) => expect(week).toHaveLength(7))
+  })
+
+  it('starts on the Sunday before the first of the month', () => {
+    // 1 August 2026 is a Saturday, so the grid opens on 26 July.
+    expect(monthGrid(2026, 7)[0][0].key).toBe('2026-07-26')
+  })
+
+  it('marks which cells belong to the month', () => {
+    const grid = monthGrid(2026, 7)
+    expect(grid[0][0].inMonth).toBe(false)
+    expect(grid[0][6].key).toBe('2026-08-01')
+    expect(grid[0][6].inMonth).toBe(true)
+  })
+
+  it('handles a leap February without losing or inventing a day', () => {
+    const days = monthGrid(2028, 1)
+      .flat()
+      .filter((c) => c.inMonth)
+    expect(days).toHaveLength(29)
+    expect(days[28].key).toBe('2028-02-29')
+  })
+})
+
+describe('dayStrip', () => {
+  it('walks forward day by day', () => {
+    expect(dayStrip('2026-08-05', 3)).toEqual([
+      '2026-08-05',
+      '2026-08-06',
+      '2026-08-07',
+    ])
+  })
+
+  it('crosses a month boundary', () => {
+    // Plain-date arithmetic, so 31 August is followed by 1 September rather
+    // than by an hour-shifted instant that lands back on the 31st.
+    expect(dayStrip('2026-08-31', 2)).toEqual(['2026-08-31', '2026-09-01'])
+  })
+
+  it('crosses a year boundary', () => {
+    expect(dayStrip('2026-12-31', 2)).toEqual(['2026-12-31', '2027-01-01'])
+  })
+})
+
+describe('practiceDayKey', () => {
+  it('files a late-evening instant under the Algiers day', () => {
+    // 23:30 UTC is 00:30 the next morning in Algiers. Using the UTC date here
+    // would put the slot on the wrong calendar square.
+    expect(practiceDayKey('2026-08-05T23:30:00.000Z')).toBe('2026-08-06')
   })
 })

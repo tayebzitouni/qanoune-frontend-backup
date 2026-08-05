@@ -287,3 +287,221 @@
     padding: 11px 18px;
   }
 }
+
+/*===== Slot picker: month calendar + day columns =====*/
+
+.booking_picker .picker_zone {
+  font-size: 12px;
+  color: var(--main-text-light);
+  margin-bottom: 14px;
+}
+.booking_picker .picker_grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.booking_picker .picker_loading,
+.booking_picker .picker_empty {
+  color: var(--main-text-light);
+  font-size: 14px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* --- month --- */
+.booking_month .month_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.booking_month .month_name {
+  font-weight: 600;
+  color: var(--main-title);
+  text-transform: capitalize;
+}
+.booking_month .month_nav button {
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  color: var(--main-text);
+  cursor: pointer;
+  border-radius: 50%;
+  line-height: 0;
+}
+.booking_month .month_nav button:hover:not(:disabled) {
+  background: #f2f2f7;
+}
+.booking_month .month_nav button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.booking_month .month_grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.booking_month .weekday {
+  text-align: center;
+  font-size: 11px;
+  color: var(--main-text-light);
+  padding-bottom: 6px;
+}
+.booking_month .day {
+  aspect-ratio: 1;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  font-size: 13px;
+  color: var(--main-title);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* A day with nothing free is struck through, not hidden: the absence is the
+   answer, and a gap in the grid would read as a missing date. */
+.booking_month .day.is_closed {
+  color: var(--main-text-light);
+  text-decoration: line-through;
+  cursor: default;
+}
+.booking_month .day.is_outside {
+  opacity: 0.35;
+}
+.booking_month .day.is_open {
+  background: var(--main-purple-light1);
+  font-weight: 500;
+}
+.booking_month .day.is_open:hover {
+  filter: brightness(0.95);
+}
+.booking_month .day.is_selected {
+  background: #2907cc;
+  color: #fff;
+  font-weight: 600;
+}
+.booking_month .month_loading {
+  font-size: 12px;
+  color: var(--main-text-light);
+  margin: 8px 0 0;
+}
+
+/* --- day columns --- */
+.booking_days .days_head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.booking_days .days_arrow {
+  background: none;
+  border: 0;
+  padding: 6px;
+  color: var(--main-text);
+  cursor: pointer;
+  border-radius: 50%;
+  line-height: 0;
+  flex: 0 0 auto;
+}
+.booking_days .days_arrow:hover:not(:disabled) {
+  background: #f2f2f7;
+}
+.booking_days .days_arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.booking_days .days_labels,
+.booking_days .days_body {
+  display: grid;
+  grid-template-columns: repeat(var(--booking-cols, 1), minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+}
+.booking_days .day_label {
+  text-align: center;
+  line-height: 1.1;
+}
+.booking_days .day_label .dow {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--main-text-light);
+}
+.booking_days .day_label .dom {
+  display: block;
+  font-size: 18px;
+  color: var(--main-title);
+}
+.booking_days .day_label.is_anchor .dom {
+  color: #2907cc;
+  font-weight: 600;
+}
+.booking_days .days_body {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.booking_days .day_column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.booking_days .day_empty {
+  text-align: center;
+  color: #c9c9d6;
+  padding-top: 8px;
+}
+.booking_days .slot {
+  border: 1px solid #d9d9e6;
+  background: #fff;
+  color: #2907cc;
+  border-radius: 999px;
+  padding: 8px 6px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.booking_days .slot:hover {
+  border-color: #2907cc;
+  background: #f7f6ff;
+}
+.booking_days .slot.is_selected {
+  background: var(--main-purple);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .booking_picker .picker_grid {
+    /* Calendar fixed, times take the rest. */
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 28px;
+  }
+  .booking_days .days_body {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 767px) {
+  /*
+   * On a phone the calendar and the times are stacked, so a full-width grid
+   * of round cells pushes the times off screen entirely — the visitor sees a
+   * month and no way to pick an hour without scrolling blind. Capping the
+   * calendar keeps the first times in view.
+   */
+  .booking_month {
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  .booking_month .day {
+    font-size: 12px;
+  }
+  .booking_picker .picker_grid {
+    gap: 12px;
+  }
+  .booking_days .days_body {
+    max-height: none;
+  }
+}

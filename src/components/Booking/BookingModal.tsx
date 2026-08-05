@@ -36,10 +36,13 @@ type Props = {
 
   slots: Slot[]
   slotsLoading: boolean
-  weekOffset: number
   startAt: string | null
   onSelectSlot: (iso: string) => void
-  onWeekChange: (offset: number) => void
+  year: number
+  month: number
+  anchorDay: string
+  onAnchorChange: (dayKey: string) => void
+  onMonthChange: (year: number, month: number) => void
 
   guest: GuestDetails
   guestErrors: Record<string, string>
@@ -76,10 +79,13 @@ const BookingModal = (props: Props) => {
     onTypeChange,
     slots,
     slotsLoading,
-    weekOffset,
     startAt,
     onSelectSlot,
-    onWeekChange,
+    year,
+    month,
+    anchorDay,
+    onAnchorChange,
+    onMonthChange,
     guest,
     guestErrors,
     onGuestChange,
@@ -110,7 +116,7 @@ const BookingModal = (props: Props) => {
       classNames={{ modal: 'booking_modal' }}
       styles={{
         modal: {
-          maxWidth: 640,
+          maxWidth: step === 'creneau' ? 880 : 640,
           width: '100%',
           padding: 0,
           borderRadius: 16,
@@ -162,9 +168,12 @@ const BookingModal = (props: Props) => {
               slots={slots}
               selected={startAt}
               loading={slotsLoading}
-              weekOffset={weekOffset}
+              year={year}
+              month={month}
+              anchorDay={anchorDay}
               onSelect={onSelectSlot}
-              onWeekChange={onWeekChange}
+              onAnchorChange={onAnchorChange}
+              onMonthChange={onMonthChange}
             />
           )}
 
