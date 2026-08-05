@@ -1,18 +1,14 @@
 import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
-import { FaCalendarAlt, FaSpinner } from 'react-icons/fa'
+import { FaCalendarAlt } from 'react-icons/fa'
 
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import { ConsultationType, Slot } from '@/api/models/booking'
 
-import { PRACTICE_ZONE, formatDuration, formatPrice } from './format'
-import GuestDetailsForm, {
-  GuestDetails,
-  emptyGuest,
-  validateGuest,
-} from './GuestDetailsForm'
-import SlotPicker from './SlotPicker'
-import Summary from './Summary'
+import BookingModal from './BookingModal'
+import { PRACTICE_ZONE } from './format'
+import { GuestDetails, emptyGuest, validateGuest } from './GuestDetailsForm'
+import { STEPS, StepKey } from './Stepper'
 
 type Props = {
   professionalId: string
@@ -30,20 +26,26 @@ const weekWindow = (offset: number): { from: Date; to: Date } => {
 }
 
 /**
- * Booking, on the professional's page.
+ * Booking, from the professional's page.
  *
- * No account, no sign-in, no detour: a visitor picks a consultation and a
- * slot, gives the details needed to reach them, and is done. That is the
- * bargain the previous Calendly flow struck, and putting a registration in
- * front of it only cost bookings.
+ * No account, no sign-in: a visitor picks a consultation and a slot, gives
+ * the details needed to reach them, and is done — the bargain the previous
+ * Calendly flow struck. The email is the one field that really matters: it is
+ * where Google sends the invitation, and the only handle the client keeps on
+ * the booking afterwards.
  *
- * The email matters more than it looks — it is where Google sends the
- * invitation, and the only handle the client has on the booking afterwards.
+ * This component owns the state and the modal only renders it. Keeping the
+ * two apart is what lets someone step backwards without losing anything they
+ * have already chosen.
  */
 const BookingWidget = ({ professionalId, professionalName }: Props) => {
   const router = useRouter()
 
   const [open, setOpen] = useState(false)
+  const [step, setStep] = useState<StepKey>('prestation')
+  // How far they have got, so completed steps stay clickable.
+  const [furthest, setFurthest] = useState(0)
+
   const [types, setTypes] = useState<ConsultationType[]>([])
   const [typesLoaded, setTypesLoaded] = useState(false)
   const [typeId, setTypeId] = useState<string | null>(null)
@@ -67,10 +69,9 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
       .then((list) => {
         if (cancelled) return
         setTypes(list)
-        // One offering is not a choice: pick it and show the calendar.
-        setTypeId(
-          (current) => current ?? (list.length === 1 ? list[0].id : null),
-        )
+        // One offering is not a choice: pick it so the first step is not a
+        // list of one.
+        if (list.length === 1) setTypeId(list[0].id)
       })
       .catch((e) => !cancelled && setError(e.message))
       .finally(() => !cancelled && setTypesLoaded(true))
@@ -106,14 +107,46 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
     if (typeId) loadSlots(typeId, weekOffset)
   }, [typeId, weekOffset, loadSlots])
 
-  const selectedType = types.find((t) => t.id === typeId) ?? null
+  const goTo = (index: number) => {
+    setStep(STEPS[index].key)
+    setFurthest((f) => Math.max(f, index))
+  }
+
+  const next = () => {
+    const index = STEPS.findIndex((s) => s.key === step)
+
+    // Details are checked on the way out of their own step, so nobody reaches
+    // the summary with an address that cannot receive the invitation.
+    if (step === 'coordonnees') {
+      const problems = validateGuest(guest)
+      setGuestErrors(problems)
+      if (Object.keys(problems).length) return
+    }
+
+    goTo(Math.min(index + 1, STEPS.length - 1))
+  }
+
+  const back = () => {
+    const index = STEPS.findIndex((s) => s.key === step)
+    if (index > 0) setStep(STEPS[index - 1].key)
+  }
+
+  const selectType = (id: string) => {
+    setTypeId(id)
+    // A different consultation has a different duration, so the times already
+    // on screen no longer apply.
+    setStartAt(null)
+  }
 
   const confirm = async () => {
     if (!typeId || !startAt) return
 
     const problems = validateGuest(guest)
-    setGuestErrors(problems)
-    if (Object.keys(problems).length) return
+    if (Object.keys(problems).length) {
+      setGuestErrors(problems)
+      setStep('coordonnees')
+      return
+    }
 
     setBooking(true)
     setError(null)
@@ -139,6 +172,7 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
         window.location.assign(held.redirectUrl)
         return
       }
+
       // The token is the only handle on this booking — nobody signed in.
       const token = held.cancellationToken
         ? `&annulation=${encodeURIComponent(held.cancellationToken)}`
@@ -149,10 +183,12 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
     } catch (e) {
       const err = e as BookingError
 
-      // Someone else took it while this visitor was deciding. Not a failure to
-      // apologise for — reload the calendar so they can pick again.
+      // Someone else took it while this visitor was deciding. Send them back
+      // to the calendar rather than leaving them on a summary that is no
+      // longer true.
       if (err.status === 409) {
         setStartAt(null)
+        setStep('creneau')
         if (typeId) loadSlots(typeId, weekOffset)
       }
       setError(err.message)
@@ -160,124 +196,47 @@ const BookingWidget = ({ professionalId, professionalName }: Props) => {
     }
   }
 
-  if (!open) {
-    return (
-      <div className='mt-4'>
-        <button
-          type='button'
-          className='btn_three'
-          onClick={() => setOpen(true)}
-        >
-          <FaCalendarAlt /> &nbsp; Prendre rendez-vous
-        </button>
-      </div>
-    )
-  }
-
   return (
-    <div className='job_info account_info mt-4'>
-      <div className='sec_title'>
-        <div className='info_head'>
-          <h6 className='f_p f_600 f_size_18 t_color3'>
-            <FaCalendarAlt /> &nbsp; Prendre rendez-vous
-          </h6>
-        </div>
+    <div className='mt-4'>
+      <button
+        type='button'
+        className='btn_three'
+        onClick={() => {
+          setError(null)
+          setOpen(true)
+        }}
+      >
+        <FaCalendarAlt /> &nbsp; Prendre rendez-vous
+      </button>
 
-        {error && (
-          <div className='alert alert-warning' role='alert'>
-            {error}
-          </div>
-        )}
-
-        {!typesLoaded && (
-          <p>
-            <FaSpinner /> Chargement…
-          </p>
-        )}
-
-        {typesLoaded && types.length === 0 && !error && (
-          <p className='f_p f_400'>
-            {professionalName} ne propose pas encore de rendez-vous en ligne.
-          </p>
-        )}
-
-        {types.length > 0 && (
-          <div className='form-group mb-4'>
-            <label className='f_p f_400' htmlFor='booking-type'>
-              Type de consultation
-            </label>
-            <select
-              id='booking-type'
-              className='form-control'
-              value={typeId ?? ''}
-              onChange={(e) => {
-                setTypeId(e.target.value || null)
-                setStartAt(null)
-              }}
-            >
-              <option value=''>Choisissez une prestation…</option>
-              {types.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} — {formatDuration(t.durationMinutes)} —{' '}
-                  {formatPrice(t.priceAmount, t.currency)}
-                </option>
-              ))}
-            </select>
-            {selectedType?.description && (
-              <small className='form-text text-muted'>
-                {selectedType.description}
-              </small>
-            )}
-          </div>
-        )}
-
-        {typeId && (
-          <SlotPicker
-            slots={slots}
-            selected={startAt}
-            loading={slotsLoading}
-            weekOffset={weekOffset}
-            onSelect={setStartAt}
-            onWeekChange={setWeekOffset}
-          />
-        )}
-
-        {selectedType && startAt && (
-          <Summary
-            consultationType={selectedType}
-            startAt={startAt}
-            professionalName={professionalName}
-            note={note}
-            onNoteChange={setNote}
-          >
-            <GuestDetailsForm
-              guest={guest}
-              errors={guestErrors}
-              onChange={setGuest}
-            />
-
-            <button
-              type='button'
-              className='btn_three'
-              onClick={confirm}
-              disabled={booking}
-            >
-              {booking ? (
-                <>
-                  <FaSpinner /> &nbsp; Réservation…
-                </>
-              ) : selectedType.priceAmount === 0 ? (
-                'Confirmer le rendez-vous'
-              ) : (
-                `Payer ${formatPrice(
-                  selectedType.priceAmount,
-                  selectedType.currency,
-                )}`
-              )}
-            </button>
-          </Summary>
-        )}
-      </div>
+      <BookingModal
+        open={open}
+        onClose={() => setOpen(false)}
+        professionalName={professionalName}
+        step={step}
+        furthest={furthest}
+        onJump={goTo}
+        onBack={back}
+        onNext={next}
+        types={types}
+        typesLoaded={typesLoaded}
+        typeId={typeId}
+        onTypeChange={selectType}
+        slots={slots}
+        slotsLoading={slotsLoading}
+        weekOffset={weekOffset}
+        startAt={startAt}
+        onSelectSlot={setStartAt}
+        onWeekChange={setWeekOffset}
+        guest={guest}
+        guestErrors={guestErrors}
+        onGuestChange={setGuest}
+        note={note}
+        onNoteChange={setNote}
+        booking={booking}
+        error={error}
+        onConfirm={confirm}
+      />
     </div>
   )
 }

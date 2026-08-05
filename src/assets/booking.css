@@ -1,0 +1,289 @@
+/*===== Booking =====*/
+/*
+ * Styles for the stepped booking modal.
+ *
+ * Kept here rather than in styled-jsx because this codebase styles from the
+ * global sheets in src/assets, and its ESLint does not recognise the `jsx`
+ * attribute. Class names are prefixed so nothing here can reach the rest of
+ * the site.
+ */
+
+.booking_stepper {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 28px;
+}
+.booking_stepper .step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  cursor: pointer;
+  position: relative;
+}
+.booking_stepper .step:disabled {
+  cursor: default;
+}
+/* The connecting rail, drawn behind each bullet but the first. */
+.booking_stepper .step:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: #e9e9f2;
+}
+.booking_stepper .step.is_done::before,
+.booking_stepper .step.is_active::before {
+  background: var(--main-purple-light1);
+}
+.booking_stepper .bullet {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: #f2f2f7;
+  color: var(--main-text-light);
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+.booking_stepper .step.is_active .bullet {
+  background: var(--main-purple);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(41, 7, 204, 0.12);
+}
+.booking_stepper .step.is_done .bullet {
+  background: var(--main-purple-light1);
+  color: #2907cc;
+}
+.booking_stepper .label {
+  font-size: 12px;
+  color: var(--main-text-light);
+  text-align: center;
+  line-height: 1.3;
+}
+.booking_stepper .step.is_active .label {
+  color: var(--main-title);
+  font-weight: 600;
+}
+@media (max-width: 575px) {
+  .booking_stepper .label {
+    font-size: 10px;
+  }
+}
+.consultation_list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.consultation_list .consultation_card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border: 2px solid #ececf4;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.consultation_list .consultation_card:hover {
+  border-color: var(--main-purple-light1);
+}
+.consultation_list .consultation_card.is_active {
+  border-color: #2907cc;
+  box-shadow: 0 4px 18px var(--main-shadow-color);
+}
+.consultation_list .tick {
+  color: #d5d5e2;
+  font-size: 20px;
+  display: flex;
+}
+.consultation_list .consultation_card.is_active .tick {
+  color: #2907cc;
+}
+.booking_shell .body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.consultation_list .name {
+  font-weight: 600;
+  color: var(--main-title);
+}
+.consultation_list .desc {
+  font-size: 13px;
+  color: var(--main-text-light);
+}
+.consultation_list .meta {
+  font-size: 12px;
+  color: var(--main-text-semi-light);
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+}
+.consultation_list .price {
+  font-weight: 600;
+  color: var(--main-title);
+  white-space: nowrap;
+}
+.consultation_list .price.is_free {
+  color: #1a9d5a;
+}
+@media (max-width: 575px) {
+  .consultation_list .consultation_card {
+    padding: 14px;
+    gap: 10px;
+  }
+  .consultation_list .price {
+    font-size: 14px;
+  }
+}
+.booking_shell {
+  display: flex;
+  flex-direction: column;
+  max-height: 86vh;
+}
+.booking_shell .head {
+  padding: 24px 28px 0;
+}
+.booking_shell .eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--main-text-light);
+}
+.booking_shell .who {
+  margin: 2px 0 0;
+  color: var(--main-title);
+  font-weight: 600;
+}
+.booking_shell .body {
+  padding: 24px 28px 8px;
+  overflow-y: auto;
+}
+.booking_shell .foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 28px 24px;
+  border-top: 1px solid #f0f0f6;
+  margin-top: 12px;
+}
+.booking_shell .primary,
+.booking_shell .ghost {
+  border-radius: 999px;
+  padding: 11px 26px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.booking_shell .primary {
+  background: var(--main-purple);
+  color: #fff;
+}
+.booking_shell .primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.booking_shell .ghost {
+  background: #fff;
+  color: var(--main-text);
+  border-color: #e4e4ee;
+}
+.booking_shell .ghost:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.booking_shell .muted {
+  color: var(--main-text-light);
+  font-size: 14px;
+}
+.booking_shell .muted.small {
+  font-size: 12px;
+  margin-top: 14px;
+}
+.booking_shell .recap dl {
+  margin: 0;
+  border: 1px solid #ececf4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.booking_shell .recap dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 18px;
+  border-bottom: 1px solid #f4f4f9;
+}
+.booking_shell .recap dl > div:last-child {
+  border-bottom: 0;
+}
+.booking_shell .recap dt {
+  margin: 0;
+  font-weight: 400;
+  color: var(--main-text-light);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.booking_shell .recap dd {
+  margin: 0;
+  text-align: right;
+  color: var(--main-title);
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+}
+.booking_shell .recap dd small {
+  font-weight: 400;
+  color: var(--main-text-light);
+  font-size: 12px;
+}
+/*
+ * French sentence case: only the first letter. `text-transform: capitalize`
+ * would render "Jeudi 6 Août 2026 À 10:00" and "Heure D'Alger" — every word
+ * capitalised, which is wrong in French and also hits the sub-labels.
+ */
+.booking_shell .recap .cap::first-letter {
+  text-transform: uppercase;
+}
+.booking_shell .recap .total {
+  background: #fafaff;
+}
+.booking_shell .recap .total dd {
+  font-size: 18px;
+  font-weight: 600;
+}
+@media (max-width: 575px) {
+  .booking_shell .head,
+  .booking_shell .body,
+  .booking_shell .foot {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .booking_shell .primary,
+  .booking_shell .ghost {
+    padding: 11px 18px;
+  }
+}
