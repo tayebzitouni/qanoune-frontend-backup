@@ -1,3 +1,9 @@
+## v1.3.0 (2026-08-05)
+
+### Feat
+
+- **rendez-vous**: réservation en modale, par étapes (#181)
+
 ## v1.2.0 (2026-08-05)
 
 ### Feat
