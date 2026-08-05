@@ -4,6 +4,7 @@ import { CookiesProvider } from 'react-cookie'
 import CookieConsent from 'react-cookie-consent'
 import ReactGA from 'react-ga'
 
+import { SessionProvider } from '@/components/session/SessionProvider'
 import Layout from '@/Layouts/Layout'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
@@ -46,7 +47,9 @@ const MyApp = ({ Component, ...props }) => {
 
   return (
     <CookiesProvider>
-      {getLayout(<Component {...props.pageProps} />)}
+      <SessionProvider>
+        {getLayout(<Component {...props.pageProps} />)}
+      </SessionProvider>
       <CookieConsent
         location='bottom'
         buttonText="J'accepte"

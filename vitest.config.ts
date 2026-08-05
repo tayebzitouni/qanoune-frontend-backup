@@ -19,7 +19,9 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary', 'html'],
     },
     environment: 'jsdom',
-    include: ['**/*.spec.tsx'],
+    // .ts as well as .tsx: not everything worth testing renders — the session
+    // and API helpers are plain modules.
+    include: ['**/*.spec.{ts,tsx}'],
     exclude: [...configDefaults.exclude],
     setupFiles: ['./vitest.setup.ts'],
     reporters: ['basic'],

@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { Listing } from '@/api/models/listing'
+import BookingWidget from '@/components/Booking/BookingWidget'
 
 import Avatar from './Profile/Avatar'
 import Description from './Profile/Description'
@@ -12,7 +13,7 @@ type Props = {
   listing: Listing
 }
 const DirectoryPage = ({ listing }: Props) => {
-  const { description, addresses } = listing
+  const { description, addresses, firstName, lastName } = listing
 
   return (
     <section className='service_details_area sec_pad'>
@@ -31,6 +32,11 @@ const DirectoryPage = ({ listing }: Props) => {
                 <Professional listing={listing} />
               </div>
             </div>
+
+            <BookingWidget
+              professionalId={listing.id}
+              professionalName={`${firstName} ${lastName}`.trim()}
+            />
           </div>
         </div>
       </div>

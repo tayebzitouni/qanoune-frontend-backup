@@ -24,7 +24,13 @@ const LoginForm = (props: Props) => {
       await login(creds)
     } catch (error) {
       console.error(error)
-      setError(`Une erreur s'est produite`)
+      // Prefer what the caller says went wrong — "email ou mot de passe
+      // incorrect" is actionable, "une erreur s'est produite" is not.
+      setError(
+        error instanceof Error && error.message
+          ? error.message
+          : `Une erreur s'est produite`,
+      )
     }
     setLoading(false)
   }

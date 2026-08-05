@@ -1,0 +1,73 @@
+import type { NextApiRequest, NextApiResponse } from 'next'
+
+import { privateApiUrl, readSession } from '@/server/session'
+
+/**
+ * The bridge between the browser and the authenticated booking API.
+ *
+ * The session token is httpOnly, so the page cannot attach it itself. This
+ * route does, server-side. That is the point of putting the token out of
+ * JavaScript's reach in the first place.
+ *
+ * The allowlist matters: without it this would be a general-purpose way to
+ * call any backend route with the visitor's token, from any script that gets
+ * to run on the page. Only the booking endpoints are reachable, and only with
+ * the method each one actually uses.
+ */
+
+type Rule = { method: string; pattern: RegExp }
+
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+const ALLOWED: Rule[] = [
+  { method: 'GET', pattern: /^appointments\/mine$/ },
+  { method: 'GET', pattern: /^appointments\/professional$/ },
+  { method: 'POST', pattern: /^appointments\/hold$/ },
+  { method: 'POST', pattern: new RegExp(`^appointments/${UUID}/cancel$`, 'i') },
+]
+
+const isAllowed = (method: string, path: string): boolean =>
+  ALLOWED.some((rule) => rule.method === method && rule.pattern.test(path))
+
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse,
+): Promise<void> {
+  const segments = req.query.path
+  const path = (Array.isArray(segments) ? segments : [segments ?? '']).join('/')
+  const method = (req.method ?? 'GET').toUpperCase()
+
+  if (!isAllowed(method, path)) {
+    res.status(404).json({ message: 'Route inconnue' })
+    return
+  }
+
+  const cookie = readSession(req)
+  if (!cookie) {
+    res.status(401).json({ message: 'Connexion requise' })
+    return
+  }
+
+  // Query string is forwarded, the path is not taken from it: `path` has
+  // already been matched against the allowlist above.
+  const [, search = ''] = (req.url ?? '').split('?')
+  const target = `${privateApiUrl()}/${path}${search ? `?${search}` : ''}`
+
+  const upstream = await fetch(target, {
+    method,
+    headers: {
+      authorization: `Bearer ${cookie.token}`,
+      ...(method === 'POST' ? { 'content-type': 'application/json' } : {}),
+    },
+    body: method === 'POST' ? JSON.stringify(req.body ?? {}) : undefined,
+  })
+
+  const body = await upstream.text()
+  res
+    .status(upstream.status)
+    .setHeader(
+      'content-type',
+      upstream.headers.get('content-type') ?? 'application/json',
+    )
+    .send(body)
+}
