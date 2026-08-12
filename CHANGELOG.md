@@ -1,3 +1,9 @@
+## v1.6.0 (2026-08-12)
+
+### Feat
+
+- **rendez-vous**: agenda par semaine, du lundi au samedi, avec flèches
+
 ## v1.5.0 (2026-08-12)
 
 ### Feat
