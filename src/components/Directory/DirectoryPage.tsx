@@ -2,6 +2,7 @@ import React from 'react'
 
 import { Listing } from '@/api/models/listing'
 import BookingWidget from '@/components/Booking/BookingWidget'
+import { BOOKING_FROM_PROFILE_ENABLED } from '@/components/Booking/config'
 
 import Avatar from './Profile/Avatar'
 import Description from './Profile/Description'
@@ -33,10 +34,12 @@ const DirectoryPage = ({ listing }: Props) => {
               </div>
             </div>
 
-            <BookingWidget
-              professionalId={listing.id}
-              professionalName={`${firstName} ${lastName}`.trim()}
-            />
+            {BOOKING_FROM_PROFILE_ENABLED && (
+              <BookingWidget
+                professionalId={listing.id}
+                professionalName={`${firstName} ${lastName}`.trim()}
+              />
+            )}
           </div>
         </div>
       </div>

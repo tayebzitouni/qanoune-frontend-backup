@@ -1,0 +1,229 @@
+/*===== Qanoune shared UI =====*/
+/*
+ * Primitives shared by the migrated "Qanoune Connect" designs — currently the
+ * /reservation funnel and the /service e-services page.
+ *
+ * Self-contained on purpose: the export's oklch tokens are inlined as hex here
+ * rather than inherited from a page scope, so these classes work anywhere. The
+ * magenta reuses --main-color-pink from root.css, which is the charte value.
+ *
+ * Class names are prefixed so nothing here can reach the rest of the site.
+ */
+
+/*=========== magenta highlight ===========*/
+/*
+ * The bar is drawn behind the glyphs and clipped to the bottom of the line, so
+ * descenders sit on top of it. Used on both migrated hero headings.
+ */
+
+.qa_highlight {
+  position: relative;
+  display: inline-block;
+}
+
+.qa_highlight span {
+  position: relative;
+  z-index: 1;
+  padding: 0 8px;
+}
+
+.qa_highlight::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 12px;
+  background: var(--main-color-pink);
+  z-index: 0;
+}
+
+@media (min-width: 768px) {
+  .qa_highlight::after {
+    bottom: 8px;
+    height: 16px;
+  }
+}
+
+/*=========== buttons ===========*/
+/*
+ * The export's shadcn Button. Variants map to its `variant`/`size` props:
+ * is_primary=default, is_outline=outline, is_ghost=ghost, is_gold=the gold CTA
+ * on the subscription cards, is_lg=size="lg". is_full/is_grow are layout only.
+ */
+
+.qa_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s linear,
+    color 0.15s linear,
+    border-color 0.15s linear;
+}
+
+.qa_btn svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.qa_btn.is_primary {
+  background: #2a19e0;
+  color: #fff;
+}
+
+.qa_btn.is_primary:hover {
+  background: #1b1178;
+  color: #fff;
+}
+
+.qa_btn.is_ghost {
+  background: transparent;
+  color: #0f0a3c;
+}
+
+.qa_btn.is_ghost:hover {
+  background: #e8e6fb;
+  color: #0f0a3c;
+}
+
+.qa_btn.is_outline {
+  background: #fff;
+  color: #0f0a3c;
+  border-color: #e8e6fb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.qa_btn.is_outline:hover {
+  background: #e8e6fb;
+  color: #1b1178;
+}
+
+/* export bg-gold text-gold-foreground */
+.qa_btn.is_gold {
+  background: #f5a622;
+  color: #412300;
+}
+
+.qa_btn.is_gold:hover {
+  background: #e0961a;
+  color: #412300;
+}
+
+/* export Button variant="secondary" */
+.qa_btn.is_secondary {
+  background: #f6f5ff;
+  color: #1b1178;
+}
+
+.qa_btn.is_secondary:hover {
+  background: #e8e6fb;
+  color: #1b1178;
+}
+
+.qa_btn.is_lg {
+  height: 40px;
+  padding: 0 32px;
+}
+
+.qa_btn.is_grow {
+  flex: 1;
+}
+
+.qa_btn.is_full {
+  width: 100%;
+}
+
+/*=========== testimonials cta ===========*/
+
+.qa_cta {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .qa_cta {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/*=========== note bubble ===========*/
+
+.qa_note {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* The export wraps the bubble in a mt-6 div at both call sites. */
+.qa_note.has_gap {
+  margin-top: 24px;
+}
+
+.qa_note_avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px; /* export size-14 */
+  height: 56px;
+  overflow: hidden;
+  background: var(--main-color-pink);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px rgba(232, 36, 153, 0.3); /* export ring-magenta/30 */
+}
+
+.qa_note_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qa_note_body {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 24px;
+  background: rgba(245, 166, 34, 0.1); /* export bg-gold/10 */
+  border: 1px solid rgba(245, 166, 34, 0.4);
+  border-left: 4px solid #2a19e0; /* export border-l-primary */
+  border-radius: 26px; /* export rounded-3xl */
+}
+
+.qa_note_body p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.625; /* export leading-relaxed */
+  font-weight: 400;
+  color: #1b1178; /* export text-primary-deep */
+}
+
+/* Bootstrap's reboot bolds strong to 'bolder'; the export uses font-semibold. */
+.qa_note_body strong {
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .qa_note_avatar {
+    width: 64px; /* export sm:size-16 */
+    height: 64px;
+  }
+
+  .qa_note_body p {
+    font-size: 16px;
+  }
+}

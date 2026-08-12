@@ -40,6 +40,8 @@ export type Appointment = {
   meetLink: string | null
   holdExpiresAt: string | null
   cancellationToken?: string | null
+  /** "Objet de la consultation" — the form's one-line summary. */
+  subject: string | null
   clientNote: string | null
   cancelledAt: string | null
   consultationType?: ConsultationType
@@ -65,4 +67,20 @@ export type GatewayChoice = {
   currency: 'DZD' | 'EUR'
   reason: string
   countryCode: string | null
+  /**
+   * Whether a payment can actually complete through that gateway.
+   *
+   * SATIM is not driven from the booking flow yet, so an Algerian client must be
+   * told before filling the form rather than refused at the end.
+   */
+  available?: boolean
+}
+
+/** A document the client attached to their booking. */
+export type AppointmentAttachment = {
+  id: UUID
+  originalName: string
+  mimeType: string
+  sizeBytes: number
+  createdAt?: string
 }

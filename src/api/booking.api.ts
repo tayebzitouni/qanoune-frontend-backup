@@ -2,6 +2,7 @@ import client from '@/axios'
 
 import {
   Appointment,
+  AppointmentAttachment,
   ConsultationType,
   GatewayChoice,
   HeldSlot,
@@ -84,13 +85,18 @@ const proxied = async (
 }
 
 const BookingAPI = {
-  /** What a professional offers. Public. */
+  /**
+   * What a professional offers. Public.
+   *
+   * Omit `professionalId` for the platform's own offerings — the E-Consultation
+   * with the Qanoune team, which belongs to no cabinet.
+   */
   getConsultationTypes: async (
-    professionalId: UUID,
+    professionalId?: UUID,
   ): Promise<ConsultationType[]> => {
     try {
       const { data } = await client.get('/appointments/consultation-types', {
-        params: { professionalId },
+        params: professionalId ? { professionalId } : {},
       })
       return data.list ?? []
     } catch (error) {
@@ -100,7 +106,8 @@ const BookingAPI = {
 
   /** Free slots over a window. Public. */
   getAvailability: async (params: {
-    professionalId: UUID
+    /** Omit for the platform diary. */
+    professionalId?: UUID
     consultationTypeId: UUID
     from: Date
     to: Date
@@ -108,7 +115,9 @@ const BookingAPI = {
     try {
       const { data } = await client.get('/appointments/availability', {
         params: {
-          professionalId: params.professionalId,
+          ...(params.professionalId
+            ? { professionalId: params.professionalId }
+            : {}),
           consultationTypeId: params.consultationTypeId,
           from: params.from.toISOString(),
           to: params.to.toISOString(),
@@ -164,7 +173,8 @@ const BookingAPI = {
    * to the back end rather than through the authenticated proxy.
    */
   book: async (params: {
-    professionalId: UUID
+    /** Omit for the E-Consultation with the Qanoune team. */
+    professionalId?: UUID
     consultationTypeId: UUID
     startAt: string
     timezone: string
@@ -174,6 +184,8 @@ const BookingAPI = {
     phone?: string
     /** Decides SATIM in dinars against Stripe in euros. */
     country?: string
+    /** "Objet de la consultation" — the form's one-line summary. */
+    subject?: string
     clientNote?: string
     returnUrl: string
     failUrl: string
@@ -184,6 +196,47 @@ const BookingAPI = {
     } catch (error) {
       throw asBookingError(error, 'La réservation n’a pas abouti')
     }
+  },
+
+  /**
+   * Attach documents to a booking that has just been held.
+   *
+   * Ordered hold → attach → pay, so the files always have a booking to hang
+   * off. Authorised by the booking token in a header rather than the query
+   * string: a query string ends up in access logs and Referer headers, and this
+   * token is the whole of the authorisation.
+   *
+   * Uses fetch rather than the axios client because the body is multipart —
+   * letting the browser set its own boundary is what makes it parseable.
+   */
+  uploadAttachments: async (params: {
+    appointmentId: UUID
+    token: string
+    files: File[]
+  }): Promise<AppointmentAttachment[]> => {
+    const form = new FormData()
+    params.files.forEach((file) => form.append('files', file))
+
+    const base = process.env.NEXT_PUBLIC_BACKEND_URL ?? ''
+    const res = await fetch(
+      `${base}/appointments/${params.appointmentId}/attachments`,
+      {
+        method: 'POST',
+        headers: { 'x-booking-token': params.token },
+        body: form,
+      },
+    )
+
+    const body = await res.text()
+    const parsed = body ? JSON.parse(body) : null
+
+    if (!res.ok) {
+      throw new BookingError(
+        messageFrom(parsed, 'Le téléversement a échoué'),
+        res.status,
+      )
+    }
+    return (parsed?.list ?? []) as AppointmentAttachment[]
   },
 
   /** Cancel from the link given to whoever booked. No account needed. */

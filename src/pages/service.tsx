@@ -1,58 +1,177 @@
-import { GetServerSideProps } from 'next'
 import Head from 'next/head'
+import Link from 'next/link'
+import { useRouter } from 'next/router'
 import React from 'react'
+import {
+  LuBot,
+  LuFileSignature,
+  LuHeartHandshake,
+  LuVideo,
+} from 'react-icons/lu'
 
-import api from '@/api'
-import AccountType from '@/api/enums/account.type.enum'
-import { ListResponse } from '@/api/models/filters'
-import { Product } from '@/api/models/product'
-import Features from '@/components/Features/Features'
-import PriceList from '@/components/Pricing/PriceList'
-import Breadcrumb from '@/components/Section/Breadcrumb'
+import Accordion from '@/components/EServices/Accordion'
+import {
+  AIDE,
+  CONSULTATION,
+  CONTRACTEK,
+  FAQ,
+  ORDER_URL,
+  ORIENTATION,
+  PAYS_COUVERTS,
+  RESERVATION_URL,
+} from '@/components/EServices/data'
+import ServiceBlock from '@/components/EServices/ServiceBlock'
+import Subscriptions from '@/components/EServices/Subscriptions'
+import { flagSrc } from '@/components/Qanoune/countryFlag'
+import NoteBubble from '@/components/Qanoune/NoteBubble'
+import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 
-type Props = {
-  results: ListResponse<Product>
-  url: string
-}
-const Page = (props: Props) => {
-  const { results, url } = props
-  const { items: products } = results
+/*
+ * E-services page.
+ *
+ * Replaces the previous Breadcrumb + Features + PriceList layout with the
+ * "Qanoune Connect" export design (src/routes/e-services.index.tsx).
+ *
+ * The old page pulled its plans from api.getProducts() in getServerSideProps.
+ * The export's content is much richer than the Product shape (baseline, inclus,
+ * workflow, themes, engagement…), so it ships as static copy in
+ * components/EServices/data.ts and this page is now fully static. Put the API
+ * back once the catalogue can carry those fields.
+ */
+const Page = () => {
+  const router = useRouter()
+  const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
+
   return (
     <>
       <Head>
-        <meta property='twitter:url' content={url} />
-        <meta property='og:url' content={url} />
-        <title>E-Services</title>
+        <meta property='twitter:url' content={URL} />
+        <meta property='og:url' content={URL} />
+        <title>
+          E-services : qualification, orientation, secrétariat juridique |
+          Qanoune
+        </title>
+        <meta
+          name='description'
+          content='E-Consultation de qualification, E-Orientation par matching, secrétariat juridique externalisé pour startups, TPE-PME et particuliers, et modèles Contratèque.'
+        />
+        <meta property='og:title' content='Les e-services Qanoune' />
+        <meta
+          property='og:description'
+          content='Qualifiez votre problème, faites-vous orienter vers le bon cabinet et externalisez vos formalités juridiques.'
+        />
+        <meta property='og:type' content='website' />
+        <meta property='twitter:image' content='/img/logo_preview_h3eywm.png' />
+        <meta property='og:image' content='/img/logo_preview_h3eywm.png' />
+        <meta property='twitter:card' content='summary_large_image' />
       </Head>
-      <Breadcrumb
-        breadcrumbClass='breadcrumb_area big_area'
-        title='E-<b>services</b>'
-      />
-      <Features />
-      <section className='sec_pad blue_background2'>
-        <div className='price_content price_content_two mt-20'>
-          <div className='hosting_title text-center'>
-            <h2 className={`f_p f_size_30 l_height50 f_400`}>
-              Abonnements <b>Qanoune</b>
-            </h2>
+
+      <div className='es_page'>
+        <section className='es_hero'>
+          <div className='es_wide'>
+            <p className='es_countries'>
+              <span className='es_countries_list'>
+                {PAYS_COUVERTS.map((c) => (
+                  <span key={c}>
+                    <img src={flagSrc(c)} alt={`Drapeau ${c}`} loading='lazy' />{' '}
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </p>
+
+            <h1>
+              Les{' '}
+              <span className='qa_highlight'>
+                <span>e-services</span>
+              </span>{' '}
+              et tarifs Qanoune
+            </h1>
+            <p className='es_hero_lead'>
+              Qualifiez votre problème avec notre équipe, faites-vous orienter
+              vers le bon cabinet par matching, puis externalisez vos
+              formalités. Vous ne réglez que ce qui est prédéfini.
+            </p>
+
+            <div className='es_hero_links'>
+              <a href='#a-la-carte'>Services à la carte</a>
+              <a href='#abonnements'>Abonnements</a>
+            </div>
           </div>
-          <PriceList products={products} />
-        </div>
-      </section>
+        </section>
+
+        <section id='a-la-carte' className='es_alacarte'>
+          <div className='es_alacarte_head'>
+            <h2>Services à la carte</h2>
+            <p>
+              Sans engagement : vous payez uniquement la prestation dont vous
+              avez besoin.
+            </p>
+          </div>
+
+          <div className='es_block'>
+            <ServiceBlock
+              service={CONSULTATION}
+              icon={LuVideo}
+              eyebrow="Téléconsultation de qualification avec l'équipe Qanoune"
+              cta='Réserver ma qualification'
+              ctaHref={RESERVATION_URL}
+            />
+            <NoteBubble className='has_gap'>
+              l&apos;E-Consultation n&apos;est pas une consultation
+              d&apos;avocat. C&apos;est un entretien de qualification avec un
+              juriste de l&apos;équipe Qanoune, qui déclenche ensuite votre
+              orientation automatique vers le cabinet adapté.
+            </NoteBubble>
+          </div>
+
+          <div id='orientation' className='es_block'>
+            <ServiceBlock
+              service={ORIENTATION}
+              icon={LuBot}
+              eyebrow='Mise en relation par matching'
+              cta="Lancer le chatbot d'orientation"
+              ctaHref={ORDER_URL}
+            />
+          </div>
+
+          <div id='contractek' className='es_block'>
+            <ServiceBlock
+              service={CONTRACTEK}
+              icon={LuFileSignature}
+              eyebrow="Modèles de contrats prêts à l'emploi"
+              cta='Ouvrir le catalogue Contratèque'
+              ctaHref={ORDER_URL}
+            />
+          </div>
+        </section>
+
+        <Subscriptions />
+
+        <section className='es_aide'>
+          <div className='es_aide_card'>
+            <div className='es_aide_body'>
+              <p className='es_aide_eyebrow'>
+                <LuHeartHandshake /> Service solidaire
+              </p>
+              <h2>{AIDE.nom}</h2>
+              <p>{AIDE.baseline}</p>
+            </div>
+            <Link href={ORDER_URL}>
+              <a className='qa_btn is_secondary'>Vérifier mon éligibilité</a>
+            </Link>
+          </div>
+        </section>
+
+        <section className='es_faq'>
+          <h2>Questions fréquentes</h2>
+          <Accordion items={FAQ.map(([q, a]) => ({ label: q, content: a }))} />
+        </section>
+
+        <TestimonialsCta />
+      </div>
     </>
   )
-}
-
-export const getServerSideProps: GetServerSideProps = async ({
-  resolvedUrl,
-}) => {
-  const results = await api.getProducts({
-    market: AccountType.CLIENT,
-    orderBy: 'rank',
-    order: 'asc',
-  })
-
-  return { props: { results, url: resolvedUrl } }
 }
 
 export default Page

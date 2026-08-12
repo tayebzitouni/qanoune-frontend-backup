@@ -1,0 +1,838 @@
+/*===== E-services =====*/
+/*
+ * /service (E-services) page: hero, "à la carte" service blocks, abonnements
+ * with comparison table, aide juridictionnelle banner and FAQ.
+ *
+ * Ported from the "Qanoune Connect" Lovable export (src/routes/e-services.index.tsx),
+ * which is Tailwind v4 + shadcn. Re-expressed in plain CSS from the global
+ * sheets in src/assets — same approach as booking.css. Class names are prefixed
+ * so nothing here can reach the rest of the site. Shared primitives (.qa_btn,
+ * .qa_note, .qa_cta) live in qanoune-ui.css.
+ *
+ * FOLLOW-UP: the token block below duplicates the one on .resa_page in
+ * reservation.css. Two pages is tolerable; when a third migrated page lands,
+ * extract these into a single scope in qanoune-ui.css.
+ */
+
+.es_page {
+  /* Indigo ramp — export --primary-deep / --primary / --ring */
+  --es-deep: #1b1178;
+  --es-primary: #2a19e0;
+  --es-edge: #3a2bf0;
+
+  /* Neutrals — export --secondary/--muted, --border/--input, --foreground */
+  --es-soft: #f6f5ff;
+  --es-border: #e8e6fb;
+  --es-fg: #0f0a3c;
+  --es-muted-fg: #6b6790;
+
+  --es-gold: #f5a622;
+  --es-gold-fg: #412300;
+  --es-success: #169f65;
+
+  --es-r-2xl: 22px;
+  --es-r-3xl: 26px;
+
+  --es-shadow-card: 0 1px 2px rgba(27, 17, 120, 0.04),
+    0 12px 32px -16px rgba(27, 17, 120, 0.22);
+  --es-shadow-lift: 0 2px 4px rgba(27, 17, 120, 0.06),
+    0 24px 48px -20px rgba(27, 17, 120, 0.32);
+
+  padding-bottom: 80px; /* export pb-20 */
+
+  /*
+   * base.css sets body to 15px/28px at weight 300; the export inherits
+   * Tailwind's preflight (16px/1.5 at weight 400). Restored here, with
+   * Tailwind's per-size line-heights set explicitly on each rule below.
+   */
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.es_wide {
+  max-width: 1280px; /* export max-w-7xl */
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/*=========== hero ===========*/
+
+.es_hero {
+  background-image: linear-gradient(
+    135deg,
+    var(--es-deep) 0%,
+    var(--es-primary) 55%,
+    var(--es-edge) 100%
+  );
+  color: #fff;
+  /*
+   * .header_area is position:fixed, so 155px clears the navbar (matching
+   * .breadcrumb_area in main.css). The export used 56px because its own header
+   * did not overlap. The 96px bottom keeps its overrun: the à-la-carte header
+   * card overlaps the gradient by 64px.
+   */
+  padding: 155px 0 96px;
+}
+
+/*
+ * main.css has a bare `p { color: var(--main-text) }`, which beats inherited
+ * colour — so every <p> on a dark ground must set its own, or it renders
+ * #413d68 on deep indigo. Same reason for .es_aide_eyebrow below.
+ */
+.es_countries {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.es_countries_list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+
+.es_countries_list > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.es_countries_list img {
+  flex-shrink: 0;
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.es_hero h1 {
+  max-width: 768px; /* export max-w-3xl */
+  margin: 24px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px; /* export text-3xl */
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.es_hero_lead {
+  max-width: 672px; /* export max-w-2xl */
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.es_hero_links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.es_hero_links a {
+  padding: 8px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #fff;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transition: background-color 0.15s linear;
+}
+
+.es_hero_links a:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/*=========== à la carte ===========*/
+
+.es_alacarte {
+  position: relative; /* lift above the hero gradient */
+  z-index: 1;
+  max-width: 1280px;
+  margin: -64px auto 0; /* export -mt-16 */
+  padding: 0 16px;
+  scroll-margin-top: 96px;
+}
+
+.es_alacarte_head {
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: var(--es-r-3xl);
+  box-shadow: var(--es-shadow-card);
+}
+
+.es_alacarte_head h2 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px; /* export text-2xl */
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--es-deep);
+}
+
+.es_alacarte_head p {
+  margin: 8px 0 0;
+  color: var(--es-muted-fg);
+}
+
+.es_block {
+  margin-top: 32px;
+  scroll-margin-top: 96px;
+}
+
+.es_block + .es_block {
+  margin-top: 48px; /* export mt-12 */
+}
+
+/*=========== service block ===========*/
+
+.es_service {
+  display: grid;
+  gap: 32px;
+  padding: 28px;
+  background: #fff;
+  border: 1px solid var(--es-border);
+  border-radius: var(--es-r-3xl);
+  box-shadow: var(--es-shadow-card);
+}
+
+.es_eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--es-primary);
+  background: var(--es-soft);
+  border-radius: 9999px;
+}
+
+.es_eyebrow svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.es_service_name {
+  margin: 16px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--es-deep);
+}
+
+.es_service_baseline {
+  margin: 12px 0 0;
+  color: var(--es-muted-fg);
+}
+
+.es_service_price {
+  margin: 24px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--es-deep);
+}
+
+.es_service_price_note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--es-muted-fg);
+}
+
+.es_inclus {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es_inclus li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--es-muted-fg);
+}
+
+.es_inclus svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--es-success);
+}
+
+.es_service_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/*=========== workflow panel ===========*/
+
+.es_workflow {
+  padding: 24px;
+  /* export bg-soft-gradient */
+  background-image: linear-gradient(180deg, #f6f5ff 0%, #ffffff 100%);
+  border-radius: var(--es-r-2xl);
+}
+
+.es_workflow_title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--es-primary);
+}
+
+.es_workflow_list {
+  display: grid;
+  gap: 20px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es_workflow_list li {
+  display: flex;
+  gap: 16px;
+}
+
+.es_workflow_num {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--es-primary);
+  border-radius: 9999px;
+}
+
+.es_workflow_step {
+  margin: 0;
+  font-weight: 500;
+  color: var(--es-deep);
+}
+
+.es_workflow_desc {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--es-muted-fg);
+}
+
+.es_workflow_delai {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--es-muted-fg);
+}
+
+.es_workflow_delai svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--es-primary);
+}
+
+/*=========== abonnements ===========*/
+
+.es_subs {
+  margin-top: 80px; /* export mt-20 */
+  padding: 64px 0;
+  background: var(--es-soft);
+  scroll-margin-top: 96px;
+}
+
+.es_subs_title {
+  margin: 16px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px; /* export text-3xl */
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--es-deep);
+}
+
+.es_subs_lead {
+  max-width: 768px; /* export max-w-3xl */
+  margin: 12px 0 0;
+  color: var(--es-muted-fg);
+}
+
+.es_subs_tagline {
+  margin: 40px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--es-deep);
+}
+
+.es_subs_tagline span {
+  display: block;
+  color: var(--es-gold);
+}
+
+.es_subs_rule {
+  display: block;
+  width: 80px;
+  height: 4px;
+  margin: 12px auto 0;
+  background: var(--es-gold);
+  border-radius: 9999px;
+}
+
+.es_subs_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+
+/*=========== subscription card ===========*/
+
+.es_plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--es-border);
+  border-radius: var(--es-r-2xl);
+  box-shadow: var(--es-shadow-card);
+  transition:
+    transform 0.15s linear,
+    box-shadow 0.15s linear;
+}
+
+.es_plan:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--es-shadow-lift);
+}
+
+.es_plan_head {
+  padding: 24px 24px 40px;
+  text-align: center;
+  background: var(--es-primary);
+  /* export inline style: the scooped bottom edge */
+  border-radius: 0 0 50% 50% / 0 0 44px 44px;
+}
+
+.es_plan_head p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--es-gold);
+}
+
+.es_plan_badge_wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: -32px;
+}
+
+.es_plan_badge {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  text-align: center;
+  color: #fff;
+  background: var(--main-color-pink);
+  border-radius: 9999px;
+  box-shadow: var(--es-shadow-lift);
+}
+
+.es_plan_from {
+  display: block;
+  font-size: 9.6px; /* export text-[0.6rem] */
+  font-style: italic;
+}
+
+.es_plan_price {
+  display: block;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.es_plan_note {
+  display: block;
+  font-size: 10.4px; /* export text-[0.65rem] */
+  font-weight: 500;
+  font-style: italic;
+}
+
+.es_plan_acc {
+  flex: 1;
+  margin-top: 20px;
+  padding: 0 24px;
+}
+
+.es_plan_foot {
+  padding: 24px 24px 48px;
+}
+
+.es_plan_mention {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--main-color-pink);
+}
+
+/* Diagonal engagement ribbon in the bottom-right corner. */
+.es_plan_ribbon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.es_plan_ribbon > span {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: 192px;
+  padding: 4px 0;
+  font-size: 8.8px; /* export text-[0.55rem] */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  text-align: center;
+  color: #fff;
+  background: var(--main-color-pink);
+  transform: translateX(-50%) rotate(-45deg);
+}
+
+/*=========== accordion ===========*/
+
+.es_acc_item {
+  border-bottom: 1px solid var(--es-border);
+}
+
+.es_acc_trigger {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--es-deep);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.es_acc_trigger:hover .es_acc_label {
+  text-decoration: underline;
+}
+
+.es_acc_trigger > svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--es-muted-fg);
+  transition: transform 0.2s linear;
+}
+
+.es_acc_trigger.is_open > svg {
+  transform: rotate(180deg);
+}
+
+.es_acc_label.is_gold {
+  display: inline-block;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--es-gold);
+}
+
+.es_acc_content {
+  padding: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--es-muted-fg);
+}
+
+/*=========== comparison table ===========*/
+
+.es_table_wrap {
+  margin-top: 40px;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--es-border);
+  border-radius: var(--es-r-2xl);
+  box-shadow: var(--es-shadow-card);
+}
+
+.es_table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.es_table th {
+  height: 40px;
+  padding: 8px;
+  font-weight: 500;
+  text-align: center;
+  vertical-align: middle;
+  color: var(--es-muted-fg);
+  border-bottom: 1px solid var(--es-border);
+}
+
+.es_table th.es_table_label_col {
+  min-width: 224px; /* export min-w-56 */
+  text-align: left;
+}
+
+.es_table th:not(.es_table_label_col) {
+  min-width: 176px; /* export min-w-44 */
+}
+
+.es_table td {
+  padding: 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--es-border);
+}
+
+.es_table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.es_table_label {
+  font-weight: 500;
+  color: var(--es-fg);
+}
+
+.es_table_val {
+  text-align: center;
+  color: var(--es-muted-fg);
+}
+
+.es_table_dash {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+  color: var(--es-border);
+}
+
+.es_table_price {
+  text-align: center;
+  font-weight: 600;
+  color: var(--es-primary);
+}
+
+.es_table_price span {
+  font-weight: 400;
+  color: var(--es-muted-fg);
+}
+
+/*=========== aide juridictionnelle ===========*/
+
+.es_aide {
+  max-width: 1280px;
+  margin: 64px auto 0;
+  padding: 0 16px;
+}
+
+.es_aide_card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px;
+  color: #fff;
+  background: var(--es-deep);
+  border-radius: var(--es-r-3xl);
+}
+
+.es_aide_eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+.es_aide_eyebrow svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.es_aide_card h2 {
+  margin: 16px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.es_aide_card > div > p:last-child {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.es_aide_body {
+  max-width: 672px;
+}
+
+/*=========== faq ===========*/
+
+.es_faq {
+  max-width: 768px; /* export max-w-3xl */
+  margin: 80px auto 0;
+  padding: 0 16px;
+}
+
+.es_faq h2 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--es-deep);
+}
+
+.es_faq .es_acc {
+  margin-top: 24px;
+}
+
+/* export AccordionTrigger className="text-left text-base" */
+.es_faq .es_acc_trigger {
+  align-items: center;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.es_faq .es_acc_trigger > svg {
+  margin-top: 0;
+}
+
+/*=========== breakpoints ===========*/
+
+@media (min-width: 768px) {
+  .es_wide,
+  .es_alacarte,
+  .es_aide,
+  .es_faq {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .es_hero h1 {
+    font-size: 48px; /* export md:text-5xl */
+    line-height: 48px;
+  }
+
+  .es_alacarte_head {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .es_alacarte_head h2,
+  .es_service_name {
+    font-size: 30px; /* export md:text-3xl */
+    line-height: 36px;
+  }
+
+  .es_service {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    padding: 40px;
+  }
+
+  .es_workflow {
+    padding: 28px;
+  }
+
+  .es_subs_title {
+    font-size: 36px; /* export md:text-4xl */
+    line-height: 40px;
+  }
+
+  .es_subs_tagline,
+  .es_faq h2 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .es_aide_card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .es_subs_grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
