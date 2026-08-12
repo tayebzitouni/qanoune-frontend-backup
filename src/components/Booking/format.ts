@@ -195,6 +195,27 @@ export const monthGrid = (year: number, month: number): CalendarCell[][] => {
   return weeks
 }
 
+/**
+ * The Monday of the week containing a day key.
+ *
+ * Weeks are shown Monday to Saturday, so the strip needs its own anchor rather
+ * than the Sunday-first one `monthGrid` uses. Computed on a plain UTC date: a
+ * calendar square is a date, not a moment, and treating it as one is how
+ * off-by-one days appear around midnight.
+ */
+export const mondayOfWeek = (key: string): string => {
+  const [y, m, d] = key.split('-').map(Number)
+  const cursor = new Date(Date.UTC(y, m - 1, d))
+  // getUTCDay: 0 = Sunday, so Sunday belongs to the week that began six days
+  // earlier rather than the one starting the next day.
+  const shift = (cursor.getUTCDay() + 6) % 7
+  cursor.setUTCDate(cursor.getUTCDate() - shift)
+  return cursor.toISOString().slice(0, 10)
+}
+
+/** How many days a week strip shows: Monday through Saturday. */
+export const WEEK_STRIP_DAYS = 6
+
 /** Day keys for the strip of days shown beside the calendar. */
 export const dayStrip = (fromKey: string, length: number): string[] => {
   const [y, m, d] = fromKey.split('-').map(Number)

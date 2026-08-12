@@ -8,6 +8,8 @@ import React, {
 import {
   LuArrowLeft,
   LuArrowRight,
+  LuChevronLeft,
+  LuChevronRight,
   LuCreditCard,
   LuFileUp,
   LuPhone,
@@ -22,11 +24,16 @@ import {
 } from '@/api/models/booking'
 import {
   BOOKING_HORIZON_DAYS,
+  dayOfMonth,
+  dayStrip,
   formatDay,
   formatPrice,
   formatTime,
   groupByDay,
+  mondayOfWeek,
   PRACTICE_ZONE,
+  WEEK_STRIP_DAYS,
+  weekdayShort,
 } from '@/components/Booking/format'
 import {
   COUNTRIES,
@@ -96,6 +103,8 @@ const Wizard = () => {
   const [slots, setSlots] = useState<Slot[]>([])
   const [slotsLoading, setSlotsLoading] = useState(true)
   const [dayKey, setDayKey] = useState<string | null>(null)
+  /** Monday of the week the strip is showing. */
+  const [weekStart, setWeekStart] = useState<string | null>(null)
   const [startAt, setStartAt] = useState<string | null>(null)
 
   const [format, setFormat] = useState('visio')
@@ -114,8 +123,49 @@ const Wizard = () => {
 
   const formatLabel = TYPES.find((t) => t.id === format)?.titre ?? ''
   const days = groupByDay(slots)
-  const currentDay = days.find((d) => d.day === dayKey) ?? days[0] ?? null
+  const currentDay = days.find((d) => d.day === dayKey) ?? null
   const payable = isPaymentAvailableFor(guest.country)
+
+  /*
+   * The week strip: Monday to Saturday, paged by the arrows.
+   *
+   * Every slot for the whole bookable window is already in hand from one
+   * request, so paging is local — no fetch per week, and no spinner between
+   * them.
+   *
+   * Which weeks the arrows offer is derived from the days that actually have
+   * slots rather than from a horizon constant. The server caps how far ahead it
+   * will sell (BOOKING_LAST_DAY), and duplicating that number here is how the
+   * two would drift apart.
+   */
+  const openDays = days.map((d) => d.day)
+  const shownWeek =
+    weekStart ?? (openDays[0] ? mondayOfWeek(openDays[0]) : null)
+
+  const weekDays = shownWeek
+    ? dayStrip(shownWeek, WEEK_STRIP_DAYS).map((key) => ({
+        key,
+        slots: days.find((d) => d.day === key)?.slots ?? [],
+      }))
+    : []
+
+  const weekEnd = weekDays.length ? weekDays[weekDays.length - 1].key : null
+
+  // openDays is ascending, so the last one before this week is the nearest.
+  const earlierOpen = shownWeek
+    ? [...openDays].reverse().find((d) => d < shownWeek)
+    : undefined
+  const previousWeek = earlierOpen ? mondayOfWeek(earlierOpen) : null
+
+  const laterOpen = weekEnd ? openDays.find((d) => d > weekEnd) : undefined
+  const nextWeek = laterOpen ? mondayOfWeek(laterOpen) : null
+
+  const weekLabel =
+    weekDays.length && weekEnd
+      ? `${formatDay(`${weekDays[0].key}T12:00:00Z`)} — ${formatDay(
+          `${weekEnd}T12:00:00Z`,
+        )}`
+      : ''
 
   const priceLabel = offering
     ? formatPrice(offering.priceAmount, offering.currency)
@@ -137,6 +187,8 @@ const Wizard = () => {
         // may already be over and reads as "nothing available".
         const first = groupByDay(found)[0]
         setDayKey(first ? first.day : null)
+        // Jump the strip to the week that actually has the first opening.
+        setWeekStart(first ? mondayOfWeek(first.day) : null)
       })
       .catch((e) => setLoadError((e as BookingError).message))
       .finally(() => setSlotsLoading(false))
@@ -385,24 +437,51 @@ const Wizard = () => {
 
           {!slotsLoading && days.length > 0 && (
             <>
-              <div className='resa_days'>
-                {days.map((d) => (
-                  <button
-                    key={d.day}
-                    type='button'
-                    className={`resa_day${
-                      currentDay?.day === d.day ? ' is_selected' : ''
-                    }`}
-                    onClick={() => {
-                      setDayKey(d.day)
-                      setStartAt(null)
-                    }}
-                  >
-                    <b>{formatDay(d.slots[0].start).split(' ')[0]}</b>
-                    <span>{d.label.replace(/^\S+\s/, '')}</span>
-                  </button>
-                ))}
+              <div className='resa_week'>
+                <button
+                  type='button'
+                  className='resa_week_nav'
+                  aria-label='Semaine précédente'
+                  disabled={!previousWeek}
+                  onClick={() => previousWeek && setWeekStart(previousWeek)}
+                >
+                  <LuChevronLeft />
+                </button>
+
+                <div className='resa_days'>
+                  {weekDays.map((d) => (
+                    <button
+                      key={d.key}
+                      type='button'
+                      className={`resa_day${d.key === dayKey ? ' is_selected' : ''}`}
+                      // A day the team does not work, or one already past, is
+                      // shown greyed rather than hidden: a gap in a Monday-to-
+                      // Saturday row reads as a bug, an empty column reads as
+                      // "nothing that day".
+                      disabled={!d.slots.length}
+                      onClick={() => {
+                        setDayKey(d.key)
+                        setStartAt(null)
+                      }}
+                    >
+                      <b>{weekdayShort(d.key)}</b>
+                      <span>{dayOfMonth(d.key)}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type='button'
+                  className='resa_week_nav'
+                  aria-label='Semaine suivante'
+                  disabled={!nextWeek}
+                  onClick={() => nextWeek && setWeekStart(nextWeek)}
+                >
+                  <LuChevronRight />
+                </button>
               </div>
+
+              <p className='resa_week_label'>{weekLabel}</p>
 
               <div className='resa_hours'>
                 {currentDay?.slots.map((s) => (

@@ -321,17 +321,71 @@
 
 /*=========== step 2 — slot picker ===========*/
 
+/*
+ * The week strip: an arrow, six equal day columns, an arrow.
+ *
+ * Fixed six columns rather than wrapping flex, so Monday always sits under
+ * Monday when the arrows move the week — a strip that reflows as the number of
+ * open days changes is unreadable.
+ */
+.resa_week {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.resa_week_nav {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: var(--resa-primary);
+  background: #fff;
+  border: 1px solid var(--resa-border);
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s linear,
+    border-color 0.15s linear;
+}
+
+.resa_week_nav svg {
+  width: 18px;
+  height: 18px;
+}
+
+.resa_week_nav:hover:not(:disabled) {
+  background: var(--resa-soft);
+  border-color: var(--resa-primary);
+}
+
+.resa_week_nav:disabled {
+  color: var(--resa-muted-fg);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.resa_week_label {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--resa-muted-fg);
+}
+
 .resa_days {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
 
 .resa_day {
-  padding: 10px 16px;
+  padding: 10px 4px;
   font-size: 14px;
   line-height: 20px;
-  text-align: left;
+  text-align: center;
   background: #fff;
   color: var(--resa-fg);
   border: 1px solid var(--resa-border);
@@ -350,6 +404,19 @@
   border-color: var(--resa-primary);
   background: var(--resa-primary);
   color: #fff;
+}
+
+/* A day the team does not work, or one already gone. Shown, not hidden. */
+.resa_day:disabled {
+  color: var(--resa-muted-fg);
+  background: var(--resa-soft);
+  border-color: var(--resa-border);
+  cursor: default;
+  opacity: 0.55;
+}
+
+.resa_day:disabled:hover {
+  background: var(--resa-soft);
 }
 
 .resa_day b {
