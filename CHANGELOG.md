@@ -1,3 +1,9 @@
+## v1.5.0 (2026-08-12)
+
+### Feat
+
+- **rendez-vous**: brancher /reservation sur l'API, et refondre les e-services
+
 ## v1.4.0 (2026-08-05)
 
 ### Feat
