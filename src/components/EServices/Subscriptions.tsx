@@ -3,7 +3,12 @@ import React from 'react'
 import { LuArrowRight, LuMinus, LuUsers } from 'react-icons/lu'
 
 import Accordion from './Accordion'
-import { ABONNEMENTS, COMPARATIF, ORDER_URL } from './data'
+import {
+  ABONNEMENTS,
+  COMPARATIF,
+  ORDER_URL,
+  SHOW_COMPARISON_TABLE,
+} from './data'
 
 /**
  * "Abonnements" band: three subscription cards over a comparison table.
@@ -80,38 +85,40 @@ const Subscriptions = () => (
         ))}
       </div>
 
-      <div className='es_table_wrap'>
-        <table className='es_table'>
-          <thead>
-            <tr>
-              <th className='es_table_label_col'>Prestation</th>
-              {ABONNEMENTS.map((s) => (
-                <th key={s.slug}>{s.nom}</th>
+      {SHOW_COMPARISON_TABLE && (
+        <div className='es_table_wrap'>
+          <table className='es_table'>
+            <thead>
+              <tr>
+                <th className='es_table_label_col'>Prestation</th>
+                {ABONNEMENTS.map((s) => (
+                  <th key={s.slug}>{s.nom}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARATIF.map(([label, ...vals]) => (
+                <tr key={label}>
+                  <td className='es_table_label'>{label}</td>
+                  {vals.map((v, i) => (
+                    <td key={i} className='es_table_val'>
+                      {v === '—' ? <LuMinus className='es_table_dash' /> : v}
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {COMPARATIF.map(([label, ...vals]) => (
-              <tr key={label}>
-                <td className='es_table_label'>{label}</td>
-                {vals.map((v, i) => (
-                  <td key={i} className='es_table_val'>
-                    {v === '—' ? <LuMinus className='es_table_dash' /> : v}
+              <tr>
+                <td className='es_table_label'>Tarif</td>
+                {ABONNEMENTS.map((s) => (
+                  <td key={s.slug} className='es_table_price'>
+                    {s.prix} <span>{s.prixNote}</span>
                   </td>
                 ))}
               </tr>
-            ))}
-            <tr>
-              <td className='es_table_label'>Tarif</td>
-              {ABONNEMENTS.map((s) => (
-                <td key={s.slug} className='es_table_price'>
-                  {s.prix} <span>{s.prixNote}</span>
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
-      </div>
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   </section>
 )
