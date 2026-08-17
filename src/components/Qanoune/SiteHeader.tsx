@@ -63,79 +63,91 @@ const SiteHeader = () => {
   }, [router.asPath])
 
   return (
-    <header className='qa_hdr'>
-      <div className='qa_hdr_inner'>
-        <div className='qa_hdr_left'>
-          <Link href='/'>
-            <a className='qa_hdr_logo' aria-label='Qanoune, accueil'>
-              <img src='/img/logo_qa.svg' alt='Qanoune' />
-            </a>
-          </Link>
+    /*
+     * The drawer is a SIBLING of <header>, not a child.
+     *
+     * .qa_hdr carries backdrop-filter, and per spec backdrop-filter — like
+     * filter and transform — makes an element a containing block for
+     * fixed-position descendants. Nested inside it, the drawer's
+     * `position: fixed; top: 0; bottom: 0` resolved against the header's 69px
+     * box instead of the viewport: it rendered 68px tall, so only its logo and
+     * close button showed and the links overflowed out of sight.
+     */
+    <>
+      <header className='qa_hdr'>
+        <div className='qa_hdr_inner'>
+          <div className='qa_hdr_left'>
+            <Link href='/'>
+              <a className='qa_hdr_logo' aria-label='Qanoune, accueil'>
+                <img src='/img/logo_qa.svg' alt='Qanoune' />
+              </a>
+            </Link>
 
-          <nav className='qa_hdr_nav' aria-label='Navigation principale'>
-            {LINKS.map((item) =>
-              item.children ? (
-                <div className='qa_hdr_menu' key={item.label}>
-                  <button
-                    type='button'
-                    className={`qa_hdr_link${
-                      isCurrent(router.pathname, item) ? ' is_current' : ''
-                    }`}
-                    aria-expanded={openMenu === item.label}
-                    onClick={() =>
-                      setOpenMenu(openMenu === item.label ? null : item.label)
-                    }
-                  >
-                    {item.label} <LuChevronDown />
-                  </button>
-                  {openMenu === item.label && (
-                    <div className='qa_hdr_dropdown'>
-                      {item.children.map((c) => (
-                        <Link href={c.href} key={c.href}>
-                          <a onClick={() => setOpenMenu(null)}>{c.label}</a>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link href={item.href} key={item.href}>
-                  <a
-                    className={`qa_hdr_link${
-                      isCurrent(router.pathname, item) ? ' is_current' : ''
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                </Link>
-              ),
-            )}
-          </nav>
+            <nav className='qa_hdr_nav' aria-label='Navigation principale'>
+              {LINKS.map((item) =>
+                item.children ? (
+                  <div className='qa_hdr_menu' key={item.label}>
+                    <button
+                      type='button'
+                      className={`qa_hdr_link${
+                        isCurrent(router.pathname, item) ? ' is_current' : ''
+                      }`}
+                      aria-expanded={openMenu === item.label}
+                      onClick={() =>
+                        setOpenMenu(openMenu === item.label ? null : item.label)
+                      }
+                    >
+                      {item.label} <LuChevronDown />
+                    </button>
+                    {openMenu === item.label && (
+                      <div className='qa_hdr_dropdown'>
+                        {item.children.map((c) => (
+                          <Link href={c.href} key={c.href}>
+                            <a onClick={() => setOpenMenu(null)}>{c.label}</a>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link href={item.href} key={item.href}>
+                    <a
+                      className={`qa_hdr_link${
+                        isCurrent(router.pathname, item) ? ' is_current' : ''
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  </Link>
+                ),
+              )}
+            </nav>
+          </div>
+
+          <div className='qa_hdr_right'>
+            <Link href='/annuaire'>
+              <a className='qa_btn is_outline qa_hdr_find'>
+                Trouver un professionnel
+              </a>
+            </Link>
+            <Link href='/login'>
+              <a className='qa_btn is_primary qa_hdr_cta'>
+                Vous êtes un professionnel&nbsp;?
+              </a>
+            </Link>
+
+            <button
+              type='button'
+              className='qa_hdr_burger'
+              aria-label='Ouvrir le menu'
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen(true)}
+            >
+              <LuMenu />
+            </button>
+          </div>
         </div>
-
-        <div className='qa_hdr_right'>
-          <Link href='/annuaire'>
-            <a className='qa_btn is_outline qa_hdr_find'>
-              Trouver un professionnel
-            </a>
-          </Link>
-          <Link href='/login'>
-            <a className='qa_btn is_primary qa_hdr_cta'>
-              Vous êtes un professionnel&nbsp;?
-            </a>
-          </Link>
-
-          <button
-            type='button'
-            className='qa_hdr_burger'
-            aria-label='Ouvrir le menu'
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen(true)}
-          >
-            <LuMenu />
-          </button>
-        </div>
-      </div>
+      </header>
 
       {drawerOpen && (
         <>
@@ -181,7 +193,7 @@ const SiteHeader = () => {
           </div>
         </>
       )}
-    </header>
+    </>
   )
 }
 
