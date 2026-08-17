@@ -9,34 +9,32 @@
  * so nothing here can reach the rest of the site. Shared primitives (.qa_btn,
  * .qa_note, .qa_cta) live in qanoune-ui.css.
  *
- * FOLLOW-UP: the token block below duplicates the one on .resa_page in
- * reservation.css. Two pages is tolerable; when a third migrated page lands,
- * extract these into a single scope in qanoune-ui.css.
+ * The tokens below are aliases onto the --qa-* set in qanoune-ui.css, which is
+ * the single source. They are kept as local names so the rules in this file stay
+ * readable as a unit rather than every colour reading as a shared global.
  */
 
 .es_page {
   /* Indigo ramp — export --primary-deep / --primary / --ring */
-  --es-deep: #1b1178;
-  --es-primary: #2a19e0;
-  --es-edge: #3a2bf0;
+  --es-deep: var(--qa-deep);
+  --es-primary: var(--qa-primary);
+  --es-edge: var(--qa-edge);
 
   /* Neutrals — export --secondary/--muted, --border/--input, --foreground */
-  --es-soft: #f6f5ff;
-  --es-border: #e8e6fb;
-  --es-fg: #0f0a3c;
-  --es-muted-fg: #6b6790;
+  --es-soft: var(--qa-soft);
+  --es-border: var(--qa-border);
+  --es-fg: var(--qa-fg);
+  --es-muted-fg: var(--qa-muted-fg);
 
-  --es-gold: #f5a622;
-  --es-gold-fg: #412300;
-  --es-success: #169f65;
+  --es-gold: var(--qa-gold);
+  --es-gold-fg: var(--qa-gold-fg);
+  --es-success: var(--qa-success);
 
-  --es-r-2xl: 22px;
-  --es-r-3xl: 26px;
+  --es-r-2xl: var(--qa-r-2xl);
+  --es-r-3xl: var(--qa-r-3xl);
 
-  --es-shadow-card: 0 1px 2px rgba(27, 17, 120, 0.04),
-    0 12px 32px -16px rgba(27, 17, 120, 0.22);
-  --es-shadow-lift: 0 2px 4px rgba(27, 17, 120, 0.06),
-    0 24px 48px -20px rgba(27, 17, 120, 0.32);
+  --es-shadow-card: var(--qa-shadow-card);
+  --es-shadow-lift: var(--qa-shadow-lift);
 
   padding-bottom: 80px; /* export pb-20 */
 

@@ -10,6 +10,55 @@
  * Class names are prefixed so nothing here can reach the rest of the site.
  */
 
+/*=========== design tokens ===========*/
+/*
+ * The Qanoune Connect palette, converted from the export's oklch values to
+ * sRGB hex once, here.
+ *
+ * On :root rather than on a page scope so a new migrated page can use them
+ * without adding a wrapper class. reservation.css and eservices.css alias their
+ * own prefixed names onto these, which is what makes this the single source:
+ * those sheets were written before a third page existed and kept private
+ * copies.
+ *
+ * The magenta is not here — it is --main-color-pink in root.css, the charte
+ * value, and the export's own #ed1e79 was a near-identical duplicate of it.
+ */
+:root {
+  /* Indigo ramp — export --primary-deep / --primary / --ring */
+  --qa-deep: #1b1178;
+  --qa-primary: #2a19e0;
+  --qa-edge: #3a2bf0;
+
+  /* Neutrals — export --secondary/--muted, --border/--input, --foreground */
+  --qa-soft: #f6f5ff;
+  --qa-border: #e8e6fb;
+  --qa-fg: #0f0a3c;
+  --qa-muted-fg: #6b6790;
+
+  --qa-gold: #f5a622;
+  --qa-gold-fg: #412300;
+  --qa-success: #169f65;
+
+  --qa-r-md: 12px;
+  --qa-r-lg: 14px;
+  --qa-r-xl: 18px;
+  --qa-r-2xl: 22px;
+  --qa-r-3xl: 26px;
+
+  --qa-shadow-card: 0 1px 2px rgba(27, 17, 120, 0.04),
+    0 12px 32px -16px rgba(27, 17, 120, 0.22);
+  --qa-shadow-lift: 0 2px 4px rgba(27, 17, 120, 0.06),
+    0 24px 48px -20px rgba(27, 17, 120, 0.32);
+
+  --qa-hero-gradient: linear-gradient(
+    135deg,
+    var(--qa-deep) 0%,
+    var(--qa-primary) 55%,
+    var(--qa-edge) 100%
+  );
+}
+
 /*=========== magenta highlight ===========*/
 /*
  * The bar is drawn behind the glyphs and clipped to the bottom of the line, so
