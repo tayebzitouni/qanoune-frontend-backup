@@ -1,3 +1,9 @@
+## v1.8.0 (2026-08-17)
+
+### Feat
+
+- **annuaire**: refondre la fiche du professionnel
+
 ## v1.7.0 (2026-08-17)
 
 ### Feat
