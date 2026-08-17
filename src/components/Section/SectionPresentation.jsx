@@ -46,7 +46,8 @@ class SectionPresentation extends Component {
                   </div>
                 </div>
                 <div className='text-center'>
-                  <Link href='/offre-de-service'>
+                  {/* Said "nos e-services" but went to the order form. */}
+                  <Link href='/service'>
                     <a className='btn_three btn_orange'>
                       Consulter nos e-services
                     </a>

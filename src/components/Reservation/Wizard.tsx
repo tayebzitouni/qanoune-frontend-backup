@@ -247,7 +247,7 @@ const Wizard = () => {
 
   const retour = () => {
     if (etape === 0) {
-      router.push('/offre-de-service')
+      router.push('/service')
       return
     }
     setEtape(etape - 1)
