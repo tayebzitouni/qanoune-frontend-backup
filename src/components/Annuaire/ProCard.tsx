@@ -7,6 +7,8 @@ import { Listing } from '@/api/models/listing'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import { capitalise } from '@/utils'
 
+import ProAvatar from './ProAvatar'
+
 /*
  * Professional card for the annuaire.
  *
@@ -57,13 +59,12 @@ const ProCard = ({ listing }: { listing: Listing }) => {
     <article className='ann_pro'>
       <div className='ann_pro_head'>
         <span className='ann_pro_avatar_wrap'>
-          <span className='ann_pro_avatar'>
-            {photo ? (
-              <img src={photo} alt={fullName} loading='lazy' />
-            ) : (
-              initialsOf(firstName, lastName)
-            )}
-          </span>
+          <ProAvatar
+            className='ann_pro_avatar'
+            photo={photo}
+            initials={initialsOf(firstName, lastName)}
+            alt={fullName}
+          />
           {address?.country && (
             <span className='ann_pro_flag' title={address.country}>
               <img

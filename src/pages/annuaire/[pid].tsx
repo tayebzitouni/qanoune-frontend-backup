@@ -1,12 +1,59 @@
 import Head from 'next/head'
+import Link from 'next/link'
 import { GetServerSideProps } from 'next/types'
 import React from 'react'
+import {
+  LuBriefcase,
+  LuMail,
+  LuMapPin,
+  LuMessageSquare,
+  LuPhone,
+} from 'react-icons/lu'
 
 import api from '@/api'
+import Specialities from '@/api/enums/specialities.enum'
+import { Address } from '@/api/models/address'
 import { Listing } from '@/api/models/listing'
-import ListingPage from '@/components/Directory/DirectoryPage'
-import Breadcrumb from '@/components/Section/Breadcrumb'
-import Layout from '@/Layouts/Layout'
+import ProAvatar from '@/components/Annuaire/ProAvatar'
+import { flagSrc } from '@/components/Qanoune/countryFlag'
+import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
+import { capitalise } from '@/utils'
+
+/*
+ * Professional profile.
+ *
+ * Design ported from the Qanoune Connect export (routes/annuaire.$id.tsx),
+ * replacing the breadcrumb + two-column DirectoryPage layout.
+ *
+ * Built on the fields `mapListing` actually returns. The export's profile also
+ * showed a verified badge, years of experience, languages and a bar-association
+ * line — none of which exist on a listing — so those are absent rather than
+ * invented, as on the listing cards.
+ *
+ * The export's sticky aside was an agenda of bookable slots. Booking from a
+ * professional's page is deliberately disabled (Booking/config.ts: no
+ * professional can publish availability or tariffs yet), so putting slots here
+ * would offer appointments nothing could honour. It is a contact card instead,
+ * pointing at the E-Consultation for anyone who needs orienting.
+ */
+
+const honorificFor = (speciality: Specialities): string =>
+  speciality === Specialities.AVOCAT ? 'Maître ' : ''
+
+const initialsOf = (first: string, last: string): string =>
+  `${first?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase() || '?'
+
+const addressLine = (a: Address): string =>
+  [a.street, a.city, a.postCode, a.country].filter(Boolean).join(', ')
+
+/**
+ * The header line, without the country.
+ *
+ * The country is shown beside it with its flag, as in the export. Including it
+ * in both rendered it twice — "…59537-6599, FRA" followed by "FRA".
+ */
+const headerAddressLine = (a: Address): string =>
+  [a.street, a.city, a.postCode].filter(Boolean).join(', ')
 
 type Props = {
   listing: Listing
@@ -14,24 +61,197 @@ type Props = {
 }
 
 const Page = ({ listing, url }: Props) => {
-  const { avatar, avatarUrl } = listing
-  const imageUrl = avatar ? avatar.url : avatarUrl
+  const {
+    firstName,
+    lastName,
+    speciality,
+    description,
+    skills,
+    addresses,
+    avatar,
+    avatarUrl,
+    email,
+    phoneNumber,
+  } = listing
+
+  const photo = avatar?.url || avatarUrl
+  const fullName = capitalise(
+    `${honorificFor(speciality)}${lastName} ${firstName}`,
+  )
+  const primary = addresses?.[0]
+  const country = primary?.country
+
+  const title = `${fullName} — ${capitalise(speciality)}${
+    primary?.city ? ` à ${primary.city}` : ''
+  } | Qanoune`
+  const metaDescription = [
+    `${capitalise(speciality)}${primary?.city ? ` à ${primary.city}` : ''}`,
+    skills?.length ? skills.map((s) => s.displayName).join(', ') : '',
+    'Mise en relation via Qanoune.',
+  ]
+    .filter(Boolean)
+    .join('. ')
+
   return (
     <>
       <Head>
+        <title>{title}</title>
+        <meta name='description' content={metaDescription} />
+        <meta property='og:title' content={title} />
+        <meta property='og:description' content={metaDescription} />
+        <meta property='og:type' content='profile' />
         <meta property='twitter:url' content={url} />
         <meta property='og:url' content={url} />
-        <meta property='og:description' content='Professionnel' />
-        <meta property='twitter:description' content='Professionnel' />
-        <meta property='twitter:image' content={imageUrl} />
-        <meta property='og:image' content={imageUrl} />
+        {photo && <meta property='og:image' content={photo} />}
+        {photo && <meta property='twitter:image' content={photo} />}
       </Head>
-      <h1 style={{ display: 'none' }}>Annuaires Professionnel</h1>
-      <Breadcrumb
-        breadcrumbClass='breadcrumb_area'
-        title='Détails du profile'
-      />
-      <ListingPage listing={listing} />
+
+      <div className='ann_page'>
+        <section className='ann_profile_strip'>
+          <div className='ann_wide'>
+            <Link href='/annuaire'>
+              <a className='ann_back'>← Retour à l&apos;annuaire</a>
+            </Link>
+          </div>
+        </section>
+
+        <div className='ann_profile'>
+          <div className='ann_profile_grid'>
+            <div className='ann_profile_main'>
+              <div className='ann_card'>
+                <div className='ann_profile_head'>
+                  <ProAvatar
+                    className='ann_profile_avatar'
+                    photo={photo}
+                    initials={initialsOf(firstName, lastName)}
+                    alt={fullName}
+                  />
+
+                  <div className='ann_profile_ident'>
+                    <h1>{fullName}</h1>
+                    <p className='ann_profile_speciality'>
+                      {capitalise(speciality)}
+                    </p>
+
+                    <div className='ann_profile_meta'>
+                      {primary && headerAddressLine(primary) && (
+                        <span>
+                          <LuMapPin /> {headerAddressLine(primary)}
+                        </span>
+                      )}
+                      {country && (
+                        <span>
+                          <img
+                            src={flagSrc(country)}
+                            alt={`Drapeau ${country}`}
+                            loading='lazy'
+                          />
+                          {country}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {description && (
+                <section className='ann_card'>
+                  <h2>À propos</h2>
+                  <div className='ann_card_body'>
+                    <p>{description}</p>
+                  </div>
+                </section>
+              )}
+
+              {skills?.length > 0 && (
+                <section className='ann_card'>
+                  <h2>Domaines d&apos;intervention</h2>
+                  <div className='ann_card_body'>
+                    <div className='ann_badges'>
+                      {skills.map((skill) => (
+                        <span
+                          className='ann_badge'
+                          key={skill.id ?? skill.displayName}
+                        >
+                          {skill.displayName}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* Several addresses are possible — a cabinet plus a branch. */}
+              {addresses?.length > 1 && (
+                <section className='ann_card'>
+                  <h2>Adresses</h2>
+                  <div className='ann_card_body'>
+                    <ul className='ann_addresses'>
+                      {addresses.map((a) => (
+                        <li key={a.id ?? addressLine(a)}>
+                          <LuMapPin />
+                          <span>{addressLine(a)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <aside className='ann_profile_aside'>
+              <div className='ann_contact'>
+                <p className='ann_contact_title'>
+                  <LuBriefcase /> Contacter ce professionnel
+                </p>
+                {/* A mailto and a tel: link — the contact really is direct. */}
+                <p className='ann_contact_note'>
+                  Vous écrivez ou appelez le cabinet directement.
+                </p>
+
+                <div className='ann_contact_actions'>
+                  {email && (
+                    <a
+                      className='qa_btn is_primary is_full'
+                      href={`mailto:${email}`}
+                    >
+                      <LuMail /> Envoyer un e-mail
+                    </a>
+                  )}
+                  {phoneNumber && (
+                    <a
+                      className='qa_btn is_outline is_full'
+                      href={`tel:${phoneNumber.replace(/\s/g, '')}`}
+                    >
+                      <LuPhone /> {phoneNumber}
+                    </a>
+                  )}
+                </div>
+
+                <hr className='ann_contact_sep' />
+
+                <p className='ann_contact_title'>
+                  <LuMessageSquare /> Vous ne savez pas à qui vous adresser ?
+                </p>
+                <p className='ann_contact_note'>
+                  Une E-Consultation de 30 minutes avec un juriste Qanoune
+                  qualifie votre problématique et vous oriente vers le bon
+                  cabinet.
+                </p>
+                <div className='ann_contact_actions'>
+                  <Link href='/reservation'>
+                    <a className='qa_btn is_outline is_full'>
+                      Réserver une E-Consultation
+                    </a>
+                  </Link>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <TestimonialsCta />
+      </div>
     </>
   )
 }
@@ -48,14 +268,6 @@ export const getServerSideProps: GetServerSideProps = async ({
   } catch (error) {
     return { notFound: true }
   }
-}
-
-Page.getLayout = (page) => {
-  return (
-    <Layout mClass='menu_four hosting_menu' nClass='w_menu' slogo='sticky_logo'>
-      {page}
-    </Layout>
-  )
 }
 
 export default Page
