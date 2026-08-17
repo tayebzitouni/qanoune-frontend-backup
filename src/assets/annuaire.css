@@ -38,8 +38,8 @@
 .ann_hero {
   background-image: var(--qa-hero-gradient);
   color: #fff;
-  /* 155px clears the fixed .header_area, matching .breadcrumb_area. */
-  padding: 155px 0 64px;
+  /* The header is in the flow, so this is design spacing only (export pt-12). */
+  padding: 48px 0 64px;
 }
 
 .ann_hero h1 {
@@ -633,7 +633,7 @@
 .ann_profile_strip {
   background-image: var(--qa-hero-gradient);
   color: #fff;
-  padding: 155px 0 96px;
+  padding: 40px 0 96px;
 }
 
 .ann_back {

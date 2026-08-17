@@ -276,3 +276,273 @@
     font-size: 16px;
   }
 }
+
+/*=========== site header ===========*/
+/*
+ * The navbar, ported from the export's site-header.tsx and replacing
+ * UI/CustomNavbar.
+ *
+ * It sits in the flow, not over the content. The old header was
+ * `position: fixed` (header.css), which is why every hero carried ~155px of top
+ * padding; those were cut back when this landed. Consequence to remember: a hero
+ * no longer needs to clear anything, so its top padding is now purely design.
+ */
+
+.qa_hdr {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(232, 230, 251, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.qa_hdr_inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  max-width: 1280px; /* export max-w-7xl */
+  margin: 0 auto;
+  padding: 12px 16px;
+}
+
+.qa_hdr_left {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 32px;
+}
+
+.qa_hdr_logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.qa_hdr_logo img {
+  display: block;
+  height: 44px;
+  width: auto;
+}
+
+.qa_hdr_nav {
+  display: none; /* the drawer serves narrow screens */
+  align-items: center;
+  gap: 4px;
+}
+
+.qa_hdr_link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--qa-muted-fg);
+  background: none;
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s linear,
+    color 0.15s linear;
+}
+
+.qa_hdr_link:hover {
+  background: var(--qa-soft);
+  color: var(--qa-deep);
+}
+
+.qa_hdr_link.is_current {
+  background: var(--qa-soft);
+  color: var(--qa-deep);
+}
+
+.qa_hdr_link svg {
+  width: 14px;
+  height: 14px;
+}
+
+/*=========== documentation dropdown ===========*/
+
+.qa_hdr_menu {
+  position: relative;
+}
+
+.qa_hdr_dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  min-width: 208px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-lg);
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.qa_hdr_dropdown a {
+  display: block;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--qa-fg);
+  text-decoration: none;
+  border-radius: var(--qa-r-md);
+}
+
+.qa_hdr_dropdown a:hover {
+  background: var(--qa-soft);
+  color: var(--qa-deep);
+}
+
+/*=========== right-hand actions ===========*/
+
+.qa_hdr_right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Both CTAs give way to the burger before the links do. */
+.qa_hdr_find,
+.qa_hdr_cta {
+  display: none;
+}
+
+.qa_hdr_burger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--qa-deep);
+  background: none;
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.qa_hdr_burger svg {
+  width: 22px;
+  height: 22px;
+}
+
+.qa_hdr_burger:hover {
+  background: var(--qa-soft);
+}
+
+/*=========== mobile drawer ===========*/
+
+.qa_hdr_backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 10, 60, 0.45);
+}
+
+.qa_hdr_drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1001;
+  width: 288px; /* export w-72 */
+  max-width: 86vw;
+  overflow-y: auto;
+  background: #fff;
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.qa_hdr_drawer_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--qa-border);
+}
+
+.qa_hdr_drawer_head img {
+  height: 36px;
+  width: auto;
+}
+
+.qa_hdr_drawer_close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--qa-muted-fg);
+  background: none;
+  border: 1px solid var(--qa-border);
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.qa_hdr_drawer_close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.qa_hdr_drawer_nav {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+}
+
+.qa_hdr_drawer_nav > a:not(.qa_btn) {
+  padding: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--qa-fg);
+  text-decoration: none;
+  border-radius: var(--qa-r-md);
+}
+
+.qa_hdr_drawer_nav > a:not(.qa_btn):hover {
+  background: var(--qa-soft);
+}
+
+.qa_hdr_drawer_nav .qa_btn {
+  margin-top: 16px;
+}
+
+/*=========== header breakpoints ===========*/
+
+@media (min-width: 640px) {
+  .qa_hdr_cta {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .qa_hdr_inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .qa_hdr_nav {
+    display: flex;
+  }
+
+  .qa_hdr_burger {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .qa_hdr_find {
+    display: inline-flex;
+  }
+}

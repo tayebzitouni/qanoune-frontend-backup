@@ -162,7 +162,9 @@ Table of Content:
   background-color: white;
   -webkit-box-shadow: 0px 8px 16px 0px rgba(0, 11, 40, 0.1);
   box-shadow: 0px 8px 16px 0px rgba(0, 11, 40, 0.1);
-  font: 300 16px/36px 'Poppins', sans-serif;
+  font:
+    300 16px/36px 'Poppins',
+    sans-serif;
   border: 0px;
   color: #a1a8be;
   height: 60px;
@@ -194,7 +196,9 @@ Table of Content:
   position: absolute;
   top: 0;
   right: 0;
-  font: 400 14px/60px 'Poppins', sans-serif;
+  font:
+    400 14px/60px 'Poppins',
+    sans-serif;
   color: #fff;
   background: #1c7ce7;
   border-radius: 4px;
@@ -303,7 +307,7 @@ Table of Content:
   );
   position: relative;
   z-index: 1;
-  padding: 155px 0px 45px;
+  padding: 48px 0px 45px;
   overflow: hidden;
 }
 
@@ -485,7 +489,9 @@ Table of Content:
 }
 
 .learn_btn {
-  font: 500 16px/25px 'Poppins', sans-serif;
+  font:
+    500 16px/25px 'Poppins',
+    sans-serif;
   color: #051441;
   vertical-align: middle;
   display: inline-block;
@@ -728,7 +734,9 @@ Table of Content:
 }
 
 .agency_featured_item .agency_featured_content h3 {
-  font: 500 26px/36px 'Poppins', sans-serif;
+  font:
+    500 26px/36px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   margin: 32px 0px 25px;
 }
@@ -1508,7 +1516,9 @@ Table of Content:
 }
 
 .service_details ul li {
-  font: 400 16px 'Poppins', sans-serif;
+  font:
+    400 16px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   position: relative;
   padding-left: 35px;
@@ -1616,7 +1626,9 @@ Table of Content:
 }
 
 .study_details ul li {
-  font: 400 15px 'Poppins', sans-serif;
+  font:
+    400 15px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   margin-bottom: 15px;
 }
@@ -1674,7 +1686,9 @@ Table of Content:
 }
 
 .study_details_three .study_details_content ul li {
-  font: 400 15px/34px 'Poppins', sans-serif;
+  font:
+    400 15px/34px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   position: relative;
   padding-left: 25px;
@@ -1817,7 +1831,9 @@ Table of Content:
 }
 
 .s_pricing-item .tag_label {
-  font: 400 16px/22px 'Poppins', sans-serif;
+  font:
+    400 16px/22px 'Poppins',
+    sans-serif;
   color: #fff;
   background: var(--main-purple);
   -webkit-transform: rotate(90deg);
@@ -1972,7 +1988,9 @@ Table of Content:
 
 .price_tab .nav-item .nav-link {
   margin: 0px;
-  font: 400 16px 'Poppins', sans-serif;
+  font:
+    400 16px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   padding: 12px 30px;
   display: inline-block;
@@ -2050,7 +2068,9 @@ Table of Content:
 
 .price_content .price_item .tag {
   position: absolute;
-  font: 400 14px 'Poppins', sans-serif;
+  font:
+    400 14px 'Poppins',
+    sans-serif;
   color: #fff;
   background: var(--main-color-purple);
   padding: 19px 32px;
@@ -2092,7 +2112,9 @@ Table of Content:
 }
 
 .price_content .price_item .p_list li {
-  font: 300 16px/40px 'Poppins', sans-serif;
+  font:
+    300 16px/40px 'Poppins',
+    sans-serif;
   color: #505975;
   line-height: 26px;
   margin: 11px 0;
@@ -2535,7 +2557,9 @@ Table of Content:
 }
 
 .about_btn {
-  font: 500 14px 'Poppins', sans-serif;
+  font:
+    500 14px 'Poppins',
+    sans-serif;
   padding: 17px 28px;
   background: #fbfbfd;
   -webkit-box-shadow: 0px 20px 30px 0px rgba(12, 0, 46, 0.1);
@@ -3111,7 +3135,9 @@ Table of Content:
 }
 
 .ex_team_item h5 {
-  font: 300 14px/24px 'Poppins', sans-serif;
+  font:
+    300 14px/24px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   margin-bottom: 0px;
 }
@@ -3266,7 +3292,9 @@ Table of Content:
 }
 
 .get_content .app_btn {
-  font: 500 16px 'Poppins', sans-serif;
+  font:
+    500 16px 'Poppins',
+    sans-serif;
   padding: 12px 34px;
   border-color: #fff;
   background: #fff;
@@ -3384,7 +3412,9 @@ Table of Content:
   background-color: white;
   -webkit-box-shadow: 0px 2px 4px 0px rgba(12, 0, 46, 0.04);
   box-shadow: 0px 2px 4px 0px rgba(12, 0, 46, 0.04);
-  font: 300 15px/60px 'Poppins', sans-serif;
+  font:
+    300 15px/60px 'Poppins',
+    sans-serif;
   color: var(--placeholder-color);
   width: 100%;
   height: 60px;
@@ -3436,13 +3466,17 @@ Table of Content:
 .apply_form .upload_box {
   width: 100%;
   border: 1px dotted #e7e3f2;
-  font: 300 15px/26px 'Poppins', sans-serif;
+  font:
+    300 15px/26px 'Poppins',
+    sans-serif;
   color: var(--placeholder-color);
   padding: 20px 50px;
 }
 
 .apply_form .upload_box input[type='file'] {
-  font: 300 15px/26px 'Poppins', sans-serif;
+  font:
+    300 15px/26px 'Poppins',
+    sans-serif;
   color: var(--placeholder-color);
   display: block;
   margin-top: 45px;
@@ -3453,7 +3487,9 @@ Table of Content:
 }
 
 .apply_form p {
-  font: 300 15px/26px 'Poppins', sans-serif;
+  font:
+    300 15px/26px 'Poppins',
+    sans-serif;
   color: var(--main-text);
 }
 
@@ -3502,7 +3538,9 @@ Table of Content:
 }
 
 .faq_tab .nav-item .nav-link {
-  font: 400 16px/22px 'Poppins', sans-serif;
+  font:
+    400 16px/22px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   padding: 0px;
   border: 0px;
@@ -3567,7 +3605,9 @@ Table of Content:
   display: block;
   width: 100%;
   text-align: left;
-  font: 500 18px/26px 'Poppins', sans-serif;
+  font:
+    500 18px/26px 'Poppins',
+    sans-serif;
   padding: 20px 30px 20px 0px;
   position: relative;
   white-space: normal;
@@ -3593,7 +3633,9 @@ Table of Content:
 
 .faq_content .tab-pane .card .card-body {
   padding: 0px 0px 45px;
-  font: 400 15px/26px 'Poppins', sans-serif;
+  font:
+    400 15px/26px 'Poppins',
+    sans-serif;
   color: var(--main-text);
 }
 
@@ -3658,7 +3700,9 @@ Table of Content:
 .text_box textarea,
 .text_box input[type='password'],
 .text_box input[type='email'] {
-  font: 400 15px/60px 'Poppins', sans-serif;
+  font:
+    400 15px/60px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   height: 60px;
   border-radius: 4px;
@@ -3795,7 +3839,9 @@ Table of Content:
 }
 
 .login-form .alter-login {
-  font: 400 15px/26px 'Poppins', sans-serif;
+  font:
+    400 15px/26px 'Poppins',
+    sans-serif;
   color: var(--placeholder-color);
 }
 
@@ -3847,7 +3893,9 @@ Table of Content:
 } */
 
 .sign_info_content ul li {
-  font: 400 16px/34px 'Poppins', sans-serif;
+  font:
+    400 16px/34px 'Poppins',
+    sans-serif;
 }
 
 .sign_info_content ul li i {
@@ -3860,7 +3908,9 @@ Table of Content:
 }
 
 .sign_info .lead-text {
-  font: 400 14px/40px 'Poppins', sans-serif;
+  font:
+    400 14px/40px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   padding-right: 20px;
 }
@@ -4047,7 +4097,9 @@ Table of Content:
   left: 21%;
   position: absolute;
   width: 70%;
-  font: 400 12px/40px 'Poppins', sans-serif;
+  font:
+    400 12px/40px 'Poppins',
+    sans-serif;
   color: #7f88a6;
 }
 
@@ -4699,7 +4751,9 @@ p {
 }
 
 .blog_content .post_date h2 {
-  font: 700 30px/20px 'Poppins', sans-serif;
+  font:
+    700 30px/20px 'Poppins',
+    sans-serif;
   margin-bottom: 0px;
   color: var(--main-color-purple);
   padding-top: 5px;
@@ -4722,7 +4776,9 @@ p {
 }
 
 .blog_content .learn_btn_two {
-  font: 400 14px 'Poppins', sans-serif;
+  font:
+    400 14px 'Poppins',
+    sans-serif;
   color: var(--main-title);
 }
 
@@ -4745,7 +4801,9 @@ p {
 }
 
 .entry_post_info {
-  font: 400 15px/25px 'Poppins', sans-serif;
+  font:
+    400 15px/25px 'Poppins',
+    sans-serif;
   color: var(--main-text-light);
   padding-bottom: 5px;
 }
@@ -4783,7 +4841,9 @@ p {
 }
 
 .post_share a {
-  font: 400 14px/26px 'Poppins', sans-serif;
+  font:
+    400 14px/26px 'Poppins',
+    sans-serif;
   color: #525c7c;
 }
 
@@ -4807,7 +4867,9 @@ p {
 }
 
 .post-nam {
-  font: 400 15px/26px 'Poppins', sans-serif;
+  font:
+    400 15px/26px 'Poppins',
+    sans-serif;
   color: var(--main-title);
 }
 
@@ -4820,7 +4882,9 @@ p {
 }
 
 .post_tag a {
-  font: 400 13px/26px 'Poppins', sans-serif;
+  font:
+    400 13px/26px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   border: 1px solid #cfcfe6;
   border-radius: 33px;
@@ -4915,7 +4979,9 @@ p {
 }
 
 .search-form .form-control {
-  font: 300 14px 'Poppins', sans-serif;
+  font:
+    300 14px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   border-radius: 3px;
   background-color: white;
@@ -5018,7 +5084,9 @@ p {
 }
 
 .blog-sidebar .widget.widget_categorie ul li a {
-  font: 400 16px/35px 'Poppins', sans-serif;
+  font:
+    400 16px/35px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   -webkit-transition: all 0.2s linear;
   -o-transition: all 0.2s linear;
@@ -5049,7 +5117,9 @@ p {
 }
 
 .blog-sidebar .widget.widget_tag_cloud .post-tags a {
-  font: 400 13px/26px 'Poppins', sans-serif;
+  font:
+    400 13px/26px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   border: 1px solid #cfcfe6;
   border-radius: 33px;
@@ -5204,7 +5274,9 @@ p {
 }
 
 .blog_single_info .blog_titles {
-  font: 600 20px 'Poppins', sans-serif;
+  font:
+    600 20px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   margin-bottom: 30px;
 }
@@ -5290,12 +5362,16 @@ p {
 }
 
 .post_author_two .media-body .comment_info h3 {
-  font: 500 18px/24px 'Poppins', sans-serif;
+  font:
+    500 18px/24px 'Poppins',
+    sans-serif;
   color: var(--main-title);
 }
 
 .post_author_two .media-body .comment_info .comment-date {
-  font: 400 14px 'Poppins', sans-serif;
+  font:
+    400 14px 'Poppins',
+    sans-serif;
   color: var(--main-text);
 }
 
@@ -5359,7 +5435,9 @@ p {
 
 .comment_inner .comment_box .post_comment .post_author_two .comment_reply {
   float: right;
-  font: 500 13px/26px 'Poppins', sans-serif;
+  font:
+    500 13px/26px 'Poppins',
+    sans-serif;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: #424255;
@@ -5496,9 +5574,15 @@ p {
   border-radius: 50%;
   font-size: 20px;
   color: var(--main-color-purple);
-  -webkit-transition: background 0.3s linear, color 0.3s linear;
-  -o-transition: background 0.3s linear, color 0.3s linear;
-  transition: background 0.3s linear, color 0.3s linear;
+  -webkit-transition:
+    background 0.3s linear,
+    color 0.3s linear;
+  -o-transition:
+    background 0.3s linear,
+    color 0.3s linear;
+  transition:
+    background 0.3s linear,
+    color 0.3s linear;
   display: inline-block;
   position: absolute;
   left: 0;
@@ -5622,7 +5706,9 @@ input[type='number']::-webkit-inner-spin-button {
   cursor: pointer;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  transition: transform 0.2s ease-out, opacity 0.2s ease-out,
+  transition:
+    transform 0.2s ease-out,
+    opacity 0.2s ease-out,
     -webkit-transform 0.2s ease-out;
   opacity: 0;
 }
@@ -6032,7 +6118,9 @@ input[type='text'] {
   transition: -webkit-transform 2.5s linear;
   -o-transition: transform 2.5s linear;
   transition: transform 2.5s linear;
-  transition: transform 2.5s linear, -webkit-transform 2.5s linear;
+  transition:
+    transform 2.5s linear,
+    -webkit-transform 2.5s linear;
 }
 
 .active .split_slider_content h2 {
@@ -6058,11 +6146,21 @@ input[type='text'] {
   -ms-transform: translateY(0);
   transform: translateY(0);
   opacity: 1;
-  -webkit-transition: opacity 1s 1.5s linear, -webkit-transform 1s 1.5s linear;
-  transition: opacity 1s 1.5s linear, -webkit-transform 1s 1.5s linear;
-  -o-transition: transform 1s 1.5s linear, opacity 1s 1.5s linear;
-  transition: transform 1s 1.5s linear, opacity 1s 1.5s linear;
-  transition: transform 1s 1.5s linear, opacity 1s 1.5s linear,
+  -webkit-transition:
+    opacity 1s 1.5s linear,
+    -webkit-transform 1s 1.5s linear;
+  transition:
+    opacity 1s 1.5s linear,
+    -webkit-transform 1s 1.5s linear;
+  -o-transition:
+    transform 1s 1.5s linear,
+    opacity 1s 1.5s linear;
+  transition:
+    transform 1s 1.5s linear,
+    opacity 1s 1.5s linear;
+  transition:
+    transform 1s 1.5s linear,
+    opacity 1s 1.5s linear,
     -webkit-transform 1s 1.5s linear;
 }
 
@@ -6070,16 +6168,27 @@ input[type='text'] {
   -webkit-transform: translateY(0);
   -ms-transform: translateY(0);
   transform: translateY(0);
-  -webkit-transition: opacity 1s 1.7s linear, background 0.2s linear,
+  -webkit-transition:
+    opacity 1s 1.7s linear,
+    background 0.2s linear,
     -webkit-transform 1s 1.8s linear;
-  transition: opacity 1s 1.7s linear, background 0.2s linear,
+  transition:
+    opacity 1s 1.7s linear,
+    background 0.2s linear,
     -webkit-transform 1s 1.8s linear;
-  -o-transition: transform 1s 1.8s linear, opacity 1s 1.7s linear,
+  -o-transition:
+    transform 1s 1.8s linear,
+    opacity 1s 1.7s linear,
     background 0.2s linear;
-  transition: transform 1s 1.8s linear, opacity 1s 1.7s linear,
+  transition:
+    transform 1s 1.8s linear,
+    opacity 1s 1.7s linear,
     background 0.2s linear;
-  transition: transform 1s 1.8s linear, opacity 1s 1.7s linear,
-    background 0.2s linear, -webkit-transform 1s 1.8s linear;
+  transition:
+    transform 1s 1.8s linear,
+    opacity 1s 1.7s linear,
+    background 0.2s linear,
+    -webkit-transform 1s 1.8s linear;
   opacity: 1;
 }
 
@@ -6216,7 +6325,8 @@ input[type='text'] {
 .hosting_banner_area {
   background: #020230;
 
-  background: var(--banner-lineair-gradient),
+  background:
+    var(--banner-lineair-gradient),
     url('/img/home-background.png') 30px no-repeat;
   background-size: cover;
 
@@ -6404,9 +6514,11 @@ input[type='text'] {
 .hosting_service_item:hover {
   border-color: var(--main-color-purple);
   background: #fff;
-  -webkit-box-shadow: 0px 50px 100px 0px rgba(1, 5, 64, 0.1),
+  -webkit-box-shadow:
+    0px 50px 100px 0px rgba(1, 5, 64, 0.1),
     0px -6px 0px 0px rgba(47, 0, 255, 0.004);
-  box-shadow: 0px 50px 100px 0px rgba(1, 5, 64, 0.1),
+  box-shadow:
+    0px 50px 100px 0px rgba(1, 5, 64, 0.1),
     0px -6px 0px 0px rgba(47, 0, 255, 0.004);
 }
 
@@ -8097,7 +8209,9 @@ a .h_head:hover {
 }
 
 .f_widget.about-widget .f_list li a {
-  font: 300 16px/20px 'Poppins', sans-serif;
+  font:
+    300 16px/20px 'Poppins',
+    sans-serif;
   color: var(--main-text);
   position: relative;
   -webkit-transition: color 0.2s linear;
@@ -8536,7 +8650,9 @@ a .h_head:hover {
 }
 
 .footer_nine_bottom p {
-  font: 300 14px 'Poppins', sans-serif;
+  font:
+    300 14px 'Poppins',
+    sans-serif;
   color: #7f88a6;
 }
 
@@ -8552,7 +8668,9 @@ a .h_head:hover {
   padding: 0px;
   -webkit-box-shadow: none;
   box-shadow: none;
-  font: 400 14px 'Poppins', sans-serif;
+  font:
+    400 14px 'Poppins',
+    sans-serif;
   color: #7f88a6;
 }
 
@@ -8563,7 +8681,9 @@ a .h_head:hover {
   padding: 0px;
   -webkit-box-shadow: none;
   box-shadow: none;
-  font: 400 14px 'Poppins', sans-serif;
+  font:
+    400 14px 'Poppins',
+    sans-serif;
   color: #7f88a6;
 }
 
@@ -9337,7 +9457,9 @@ html {
 .text_box input[type='file'],
 .text_box .select-css,
 .form-group .form-control {
-  font: 400 15px 'Poppins', sans-serif;
+  font:
+    400 15px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   height: 50px;
   border-radius: 8px;
@@ -9482,7 +9604,9 @@ html {
   box-shadow: none !important;
 }
 .react-select__single-value {
-  font: 400 15px/60px 'Poppins', sans-serif;
+  font:
+    400 15px/60px 'Poppins',
+    sans-serif;
   color: var(--main-title) !important;
 }
 
@@ -9615,7 +9739,9 @@ html {
   top: 18px;
   height: 30px;
   max-width: 30px;
-  font: 400 16px 'Poppins', sans-serif;
+  font:
+    400 16px 'Poppins',
+    sans-serif;
 }
 
 .phone_input span:after {
@@ -9638,7 +9764,8 @@ html {
   flex-wrap: wrap;
   justify-content: flex-start;
   align-items: flex-start;
-  box-shadow: 0 0 0px 15px rgba(255, 255, 255, 0.2),
+  box-shadow:
+    0 0 0px 15px rgba(255, 255, 255, 0.2),
     0 0 5px 1px rgba(0, 0, 0, 0.2);
 }
 
@@ -9709,14 +9836,19 @@ html {
   background-color: #fff;
   background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007CB2%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E');
   background-repeat: no-repeat, repeat;
-  background-position: right 1em top 50%, 0 0;
-  background-size: 0.65em auto, 100%;
+  background-position:
+    right 1em top 50%,
+    0 0;
+  background-size:
+    0.65em auto,
+    100%;
 }
 
 @font-face {
   font-family: 'themify';
   src: url('./themify-icon/fonts/themify.eot?-fvbane');
-  src: url('./themify-icon/fonts/themify.eot?#iefix-fvbane')
+  src:
+    url('./themify-icon/fonts/themify.eot?#iefix-fvbane')
       format('embedded-opentype'),
     url('./themify-icon/fonts/themify.woff?-fvbane') format('woff'),
     url('./themify-icon/fonts/themify.ttf?-fvbane') format('truetype'),
@@ -9757,7 +9889,9 @@ html {
 *[dir='rtl'] .select-css,
 :root:lang(ar) .select-css,
 :root:lang(iw) .select-css {
-  background-position: left 0.7em top 50%, 0 0;
+  background-position:
+    left 0.7em top 50%,
+    0 0;
   padding: 0.6em 0.8em 0.5em 1.4em;
 }
 
@@ -9856,15 +9990,16 @@ html {
 
 .breadcrumb_area {
   background: var(--main-blue-gradient-vertical);
-  background: var(--banner-lineair-gradient),
+  background:
+    var(--banner-lineair-gradient),
     url('/img/home-background.png') 30px no-repeat;
   background-size: cover;
   position: relative;
   z-index: 1;
-  padding: 155px 0px 45px;
+  padding: 48px 0px 45px;
   overflow: hidden;
 
-  padding: 150px 0px 100px;
+  padding: 48px 0px 100px;
 
   left: 50%;
   bottom: 0;
@@ -9965,7 +10100,9 @@ html {
 }
 
 .react-tel-input .form-control {
-  font: 400 15px/50px 'Poppins', sans-serif;
+  font:
+    400 15px/50px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   height: 50px;
   border-radius: 8px;
@@ -10057,7 +10194,9 @@ html {
 
 .price_content .price_item_pro .tag {
   position: absolute;
-  font: 400 14px 'Poppins', sans-serif;
+  font:
+    400 14px 'Poppins',
+    sans-serif;
   color: #fff;
   background: var(--main-color-purple);
   padding: 19px 32px;
@@ -10097,7 +10236,9 @@ html {
 }
 
 .price_content .price_item_pro .p_list li {
-  font: 300 16px/40px 'Poppins', sans-serif;
+  font:
+    300 16px/40px 'Poppins',
+    sans-serif;
   color: #505975;
 }
 
@@ -10242,7 +10383,8 @@ html {
 .main_service_item {
   background: #fff;
   /* background: #F4F5FA; */
-  box-shadow: 0 0 0 0.1em var(--main-color-purple),
+  box-shadow:
+    0 0 0 0.1em var(--main-color-purple),
     0px 30px 40px 0px var(--main-shadow-color);
   padding: 30px 40px;
   font-size: 18px;
@@ -10264,7 +10406,8 @@ html {
   transition: all 0.2s linear;
 }
 .main_service_item:hover {
-  box-shadow: 0 0 0 0.3em var(--main-color-purple),
+  box-shadow:
+    0 0 0 0.3em var(--main-color-purple),
     0px 30px 60px 0px rgba(0, 11, 40, 0.14);
 }
 
@@ -10488,7 +10631,9 @@ html {
 }
 
 .cardElement {
-  font: 400 15px 'Poppins', sans-serif;
+  font:
+    400 15px 'Poppins',
+    sans-serif;
   color: var(--main-title);
   /* height: 50px; */
   border-radius: 8px;
@@ -10502,7 +10647,9 @@ html {
   transition: 0.25s;
 }
 .cardElement::placeholder {
-  font: 400 15px 'Poppins', sans-serif;
+  font:
+    400 15px 'Poppins',
+    sans-serif;
   color: var(--main-text-light);
 }
 

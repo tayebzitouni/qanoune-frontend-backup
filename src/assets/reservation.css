@@ -65,14 +65,13 @@
   );
   color: #fff;
   /*
-   * .header_area is position:fixed, so the hero sits under the navbar. 155px
-   * clears it, matching .breadcrumb_area in main.css. The export used 48px
-   * because its own header did not overlap.
+   * No navbar clearance any more: the header sits in the flow (qanoune-ui.css),
+   * so this is the export's own pt-12 and nothing else.
    *
    * The 96px bottom keeps the export's deliberate overrun: the wizard card
    * overlaps the gradient by 64px (.resa_funnel below).
    */
-  padding: 155px 0 96px;
+  padding: 48px 0 96px;
 }
 
 .resa_hero .resa_hero_inner {

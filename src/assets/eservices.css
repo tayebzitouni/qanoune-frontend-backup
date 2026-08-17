@@ -65,12 +65,11 @@
   );
   color: #fff;
   /*
-   * .header_area is position:fixed, so 155px clears the navbar (matching
-   * .breadcrumb_area in main.css). The export used 56px because its own header
-   * did not overlap. The 96px bottom keeps its overrun: the à-la-carte header
-   * card overlaps the gradient by 64px.
+   * No navbar clearance any more: the header sits in the flow (qanoune-ui.css),
+   * so this is the export's own pt-14. The 96px bottom keeps its overrun: the
+   * à-la-carte header card overlaps the gradient by 64px.
    */
-  padding: 155px 0 96px;
+  padding: 56px 0 96px;
 }
 
 /*
