@@ -1220,4 +1220,31 @@
     overflow: visible;
     text-overflow: clip;
   }
+
+  /*
+   * The buttons stack, primary on top.
+   *
+   * Side by side they did not fit: "Payer 29,00 € et confirmer" is 202px on a
+   * boosted font against 296px of card, next to a 100px "Retour" — the row was
+   * nowrap, so the pay button ran 35px past the card edge. column-reverse puts
+   * the primary action above the back link, which is also the better order to
+   * thumb on a phone.
+   */
+  .resa_actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .resa_actions .qa_btn {
+    width: 100%;
+    /*
+     * And let the label wrap rather than trusting that it fits: .qa_btn is
+     * nowrap, so at a larger font scale still it would overflow again instead of
+     * growing taller.
+     */
+    height: auto;
+    min-height: 36px;
+    padding: 8px 16px;
+    white-space: normal;
+  }
 }
