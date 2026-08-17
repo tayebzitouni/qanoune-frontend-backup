@@ -22,6 +22,7 @@ import {
 } from '@/components/EServices/data'
 import ServiceBlock from '@/components/EServices/ServiceBlock'
 import Subscriptions from '@/components/EServices/Subscriptions'
+import ComingSoon from '@/components/Qanoune/ComingSoon'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import NoteBubble from '@/components/Qanoune/NoteBubble'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
@@ -126,41 +127,47 @@ const Page = () => {
           </div>
 
           <div id='orientation' className='es_block'>
-            <ServiceBlock
-              service={ORIENTATION}
-              icon={LuBot}
-              eyebrow='Mise en relation par matching'
-              cta="Lancer le chatbot d'orientation"
-              ctaHref={ORDER_URL}
-            />
+            <ComingSoon>
+              <ServiceBlock
+                service={ORIENTATION}
+                icon={LuBot}
+                eyebrow='Mise en relation par matching'
+                cta="Lancer le chatbot d'orientation"
+                ctaHref={ORDER_URL}
+              />
+            </ComingSoon>
           </div>
 
           <div id='contractek' className='es_block'>
-            <ServiceBlock
-              service={CONTRACTEK}
-              icon={LuFileSignature}
-              eyebrow="Modèles de contrats prêts à l'emploi"
-              cta='Ouvrir le catalogue Contratèque'
-              ctaHref={ORDER_URL}
-            />
+            <ComingSoon>
+              <ServiceBlock
+                service={CONTRACTEK}
+                icon={LuFileSignature}
+                eyebrow="Modèles de contrats prêts à l'emploi"
+                cta='Ouvrir le catalogue Contratèque'
+                ctaHref={ORDER_URL}
+              />
+            </ComingSoon>
           </div>
         </section>
 
         <Subscriptions />
 
         <section className='es_aide'>
-          <div className='es_aide_card'>
-            <div className='es_aide_body'>
-              <p className='es_aide_eyebrow'>
-                <LuHeartHandshake /> Service solidaire
-              </p>
-              <h2>{AIDE.nom}</h2>
-              <p>{AIDE.baseline}</p>
+          <ComingSoon>
+            <div className='es_aide_card'>
+              <div className='es_aide_body'>
+                <p className='es_aide_eyebrow'>
+                  <LuHeartHandshake /> Service solidaire
+                </p>
+                <h2>{AIDE.nom}</h2>
+                <p>{AIDE.baseline}</p>
+              </div>
+              <Link href={ORDER_URL}>
+                <a className='qa_btn is_secondary'>Vérifier mon éligibilité</a>
+              </Link>
             </div>
-            <Link href={ORDER_URL}>
-              <a className='qa_btn is_secondary'>Vérifier mon éligibilité</a>
-            </Link>
-          </div>
+          </ComingSoon>
         </section>
 
         <section className='es_faq'>

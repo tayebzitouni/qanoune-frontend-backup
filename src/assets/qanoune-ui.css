@@ -546,3 +546,81 @@
     display: inline-flex;
   }
 }
+
+/*=========== coming soon ===========*/
+/*
+ * Wraps a service that is not open yet: the offer is blurred behind a label.
+ *
+ * The blur is decorative — pointer-events, aria-hidden and the `inert` attribute
+ * set in ComingSoon.tsx are what actually stop a visitor reaching a CTA for
+ * something they cannot buy.
+ */
+
+.qa_soon {
+  position: relative;
+  isolation: isolate;
+}
+
+.qa_soon_veil {
+  filter: blur(4px) saturate(0.75);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+
+.qa_soon_badge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  /* No background: the blurred offer should still read as being there. */
+  pointer-events: none;
+}
+
+.qa_soon_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--qa-deep);
+  border-radius: 9999px;
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.qa_soon_pill svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.qa_soon_note {
+  max-width: 320px;
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--qa-deep);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 9999px;
+}
+
+/*
+ * The badge is centred on the wrapper, so a very tall wrapper — the abonnements
+ * grid, say — would float it in the middle of nothing. Pinning it near the top
+ * keeps it beside the thing it labels.
+ */
+.qa_soon.is_tall .qa_soon_badge {
+  justify-content: flex-start;
+  padding-top: 64px;
+}
