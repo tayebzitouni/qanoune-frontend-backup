@@ -85,7 +85,7 @@ const Page = (props: Props) => {
     country: query.country ?? '',
     city: query.city ?? '',
   }
-  const term = query.name ?? ''
+  const term = query.search ?? ''
 
   /**
    * Apply a change to the URL.
@@ -108,7 +108,7 @@ const Page = (props: Props) => {
     key: k,
     label: labelFor(k, filters[k], props),
   }))
-  if (term) chips.unshift({ key: 'name' as never, label: `« ${term} »` })
+  if (term) chips.unshift({ key: 'search' as never, label: `« ${term} »` })
 
   const clearAll = () => router.push({ pathname: '/annuaire' })
 
@@ -172,18 +172,23 @@ const Page = (props: Props) => {
               onSubmit={(e) => {
                 e.preventDefault()
                 const input = e.currentTarget.elements.namedItem(
-                  'name',
+                  'search',
                 ) as HTMLInputElement | null
-                apply({ name: input?.value.trim() ?? '' })
+                apply({ search: input?.value.trim() ?? '' })
               }}
             >
               <LuSearch />
               {/*
+                The parameter is `search`, not `name`: AccountSearch types a
+                `name` field, but /accounts/search only reads `search` — it
+                LIKEs it against firstName and lastName. Sending `name` returned
+                every listing, which reads as a search box that does nothing.
+
                 Submitted rather than applied per keystroke: every change is a
                 server round trip, so typing would fire one request per letter.
               */}
               <input
-                name='name'
+                name='search'
                 defaultValue={term}
                 placeholder='Nom, compétence, ville…'
                 aria-label="Rechercher dans l'annuaire"
