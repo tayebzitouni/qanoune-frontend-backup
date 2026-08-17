@@ -618,3 +618,300 @@
     display: none;
   }
 }
+
+/*=========== professional profile (/annuaire/[pid]) ===========*/
+/*
+ * Ported from the export's annuaire.$id.tsx. Same shell as the listing: an
+ * indigo strip the content overlaps, a main column and a sticky aside.
+ *
+ * The export's aside was an agenda of bookable slots. Booking from a
+ * professional's page is deliberately off (see Booking/config.ts — no
+ * professional can publish availability or tariffs yet), so the aside is a
+ * contact card instead of a panel whose slots could not be honoured.
+ */
+
+.ann_profile_strip {
+  background-image: var(--qa-hero-gradient);
+  color: #fff;
+  padding: 155px 0 96px;
+}
+
+.ann_back {
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.ann_back:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.ann_profile {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: -80px auto 0; /* export -mt-20 */
+  padding: 0 16px;
+}
+
+.ann_profile_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.ann_profile_main {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.ann_card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+  box-shadow: var(--qa-shadow-card);
+}
+
+.ann_card h2 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--qa-deep);
+}
+
+.ann_card_body {
+  margin-top: 16px;
+}
+
+.ann_card_body p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.625; /* export leading-relaxed */
+  color: var(--qa-muted-fg);
+}
+
+/*=========== header card ===========*/
+
+.ann_profile_head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ann_profile_avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 80px; /* export size-20 */
+  height: 80px;
+  overflow: hidden;
+  border-radius: var(--qa-r-2xl);
+  background-image: var(--qa-hero-gradient);
+  color: #fff;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.ann_profile_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ann_profile_ident {
+  min-width: 0;
+}
+
+.ann_profile_ident h1 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px; /* export text-2xl */
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--qa-deep);
+}
+
+.ann_profile_speciality {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--qa-primary);
+}
+
+.ann_profile_meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.ann_profile_meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ann_profile_meta svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.ann_profile_meta img {
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--qa-border);
+}
+
+/*=========== skill badges ===========*/
+
+.ann_badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ann_badge {
+  padding: 4px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-deep);
+  background: var(--qa-soft);
+  border-radius: 9999px;
+}
+
+/*=========== address list ===========*/
+
+.ann_addresses {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ann_addresses li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.ann_addresses svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--qa-primary);
+}
+
+/*=========== contact aside ===========*/
+
+.ann_contact {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.ann_contact_title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--qa-fg);
+}
+
+.ann_contact_title svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--qa-primary);
+}
+
+.ann_contact_note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+}
+
+.ann_contact_actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.ann_contact_sep {
+  height: 1px;
+  border: 0;
+  background: var(--qa-border);
+  margin: 24px 0;
+  opacity: 1;
+}
+
+.ann_contact_foot {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+}
+
+@media (min-width: 640px) {
+  .ann_profile_head {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 768px) {
+  .ann_profile {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .ann_card {
+    padding: 32px; /* export md:p-8 */
+  }
+
+  .ann_profile_ident h1 {
+    font-size: 30px; /* export md:text-3xl */
+    line-height: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ann_profile_grid {
+    grid-template-columns: minmax(0, 1fr) 22rem; /* export lg:22rem aside */
+  }
+
+  .ann_profile_aside {
+    position: sticky;
+    top: 96px;
+    align-self: start;
+  }
+}
