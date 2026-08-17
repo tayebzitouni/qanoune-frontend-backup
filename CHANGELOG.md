@@ -1,3 +1,13 @@
+## v1.7.0 (2026-08-17)
+
+### Feat
+
+- **annuaire**: refondre la liste des professionnels sur la nouvelle maquette
+
+### Fix
+
+- **annuaire**: brancher la recherche sur le paramètre que l'API lit
+
 ## v1.6.0 (2026-08-12)
 
 ### Feat
