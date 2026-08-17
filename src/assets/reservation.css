@@ -16,29 +16,27 @@
 
 .resa_page {
   /* Indigo ramp — export --primary-deep / --primary / --ring */
-  --resa-deep: #1b1178;
-  --resa-primary: #2a19e0;
-  --resa-edge: #3a2bf0;
+  --resa-deep: var(--qa-deep);
+  --resa-primary: var(--qa-primary);
+  --resa-edge: var(--qa-edge);
 
   /* Neutrals — export --secondary/--muted, --border/--input, --foreground */
-  --resa-soft: #f6f5ff;
-  --resa-border: #e8e6fb;
-  --resa-fg: #0f0a3c;
-  --resa-muted-fg: #6b6790;
+  --resa-soft: var(--qa-soft);
+  --resa-border: var(--qa-border);
+  --resa-fg: var(--qa-fg);
+  --resa-muted-fg: var(--qa-muted-fg);
 
-  --resa-gold: #f5a622;
-  --resa-success: #169f65;
+  --resa-gold: var(--qa-gold);
+  --resa-success: var(--qa-success);
 
-  --resa-r-md: 12px;
-  --resa-r-lg: 14px;
-  --resa-r-xl: 18px;
-  --resa-r-2xl: 22px;
-  --resa-r-3xl: 26px;
+  --resa-r-md: var(--qa-r-md);
+  --resa-r-lg: var(--qa-r-lg);
+  --resa-r-xl: var(--qa-r-xl);
+  --resa-r-2xl: var(--qa-r-2xl);
+  --resa-r-3xl: var(--qa-r-3xl);
 
-  --resa-shadow-card: 0 1px 2px rgba(27, 17, 120, 0.04),
-    0 12px 32px -16px rgba(27, 17, 120, 0.22);
-  --resa-shadow-lift: 0 2px 4px rgba(27, 17, 120, 0.06),
-    0 24px 48px -20px rgba(27, 17, 120, 0.32);
+  --resa-shadow-card: var(--qa-shadow-card);
+  --resa-shadow-lift: var(--qa-shadow-lift);
 
   /* export wrapper: bg-secondary/40 pb-20 */
   background-color: rgba(246, 245, 255, 0.4);

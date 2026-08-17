@@ -1,0 +1,620 @@
+/*===== Annuaire =====*/
+/*
+ * /annuaire listing page: hero with search, filter sidebar, result header,
+ * redesigned professional cards, empty state.
+ *
+ * Ported from the "Qanoune Connect" Lovable export (src/routes/annuaire.index.tsx).
+ * Tokens come from the --qa-* set in qanoune-ui.css; shared primitives (.qa_btn,
+ * .qa_highlight, .qa_cta) live there too. Class names are prefixed so nothing
+ * here can reach the rest of the site.
+ *
+ * The export filtered demo data in the browser. This page keeps the real
+ * server-side contract — filters and paging are query params read by
+ * getServerSideProps — so only the presentation is replaced.
+ */
+
+.ann_page {
+  background-color: rgba(246, 245, 255, 0.4);
+  padding-bottom: 40px;
+
+  /*
+   * base.css sets body to 15px/28px at weight 300; the export inherits
+   * Tailwind's preflight (16px/1.5 at weight 400). Restored here, with
+   * per-size line-heights set explicitly below.
+   */
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.ann_wide {
+  max-width: 1280px; /* export max-w-7xl */
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/*=========== hero ===========*/
+
+.ann_hero {
+  background-image: var(--qa-hero-gradient);
+  color: #fff;
+  /* 155px clears the fixed .header_area, matching .breadcrumb_area. */
+  padding: 155px 0 64px;
+}
+
+.ann_hero h1 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px; /* export text-3xl */
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+/* main.css sets `p { color: var(--main-text) }`, which beats inheritance. */
+.ann_hero_lead {
+  max-width: 672px;
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ann_search {
+  position: relative;
+  max-width: 672px;
+  margin-top: 32px;
+}
+
+.ann_search svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--qa-muted-fg);
+  pointer-events: none;
+}
+
+.ann_search input {
+  width: 100%;
+  height: 56px; /* export h-14 */
+  padding: 0 16px 0 44px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--qa-fg);
+  background: #fff;
+  border: 0;
+  border-radius: 9999px;
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.ann_search input::placeholder {
+  color: var(--qa-muted-fg);
+}
+
+.ann_search input:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--qa-shadow-lift),
+    0 0 0 3px rgba(232, 36, 153, 0.45);
+}
+
+/*=========== body layout ===========*/
+
+.ann_body {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 16px;
+}
+
+.ann_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+/*=========== filters ===========*/
+
+.ann_aside {
+  display: none; /* the drawer serves narrow screens */
+}
+
+.ann_filters_card {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+  box-shadow: var(--qa-shadow-card);
+}
+
+.ann_filters_title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.ann_field + .ann_field {
+  margin-top: 16px;
+}
+
+.ann_label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--qa-muted-fg);
+}
+
+.ann_select {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-fg);
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-md);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.ann_select:disabled {
+  color: var(--qa-muted-fg);
+  background: var(--qa-soft);
+  cursor: default;
+}
+
+.ann_select:focus-visible {
+  outline: none;
+  border-color: var(--qa-edge);
+  box-shadow: 0 0 0 2px rgba(58, 43, 240, 0.35);
+}
+
+/*=========== results header ===========*/
+
+.ann_results_head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.ann_count {
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.ann_count strong {
+  font-weight: 600;
+  color: var(--qa-fg);
+}
+
+.ann_tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.ann_view_toggle {
+  display: none; /* narrow screens are single-column anyway */
+  padding: 2px;
+  border: 1px solid var(--qa-border);
+  border-radius: 9999px;
+  background: #fff;
+}
+
+.ann_view_btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--qa-muted-fg);
+  background: none;
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s linear,
+    color 0.15s linear;
+}
+
+.ann_view_btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ann_view_btn.is_active {
+  color: var(--qa-deep);
+  background: var(--qa-soft);
+}
+
+/*=========== active filter chips ===========*/
+
+.ann_chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ann_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--qa-primary);
+  background: var(--qa-soft);
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 0.15s linear;
+}
+
+.ann_chip:hover {
+  background: var(--qa-border);
+}
+
+.ann_chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ann_clear {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--main-color-pink);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+
+.ann_clear:hover {
+  text-decoration: underline;
+}
+
+/*=========== results grid ===========*/
+
+.ann_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+
+/*=========== professional card ===========*/
+
+.ann_pro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+  box-shadow: var(--qa-shadow-card);
+  transition:
+    transform 0.15s linear,
+    box-shadow 0.15s linear;
+}
+
+.ann_pro:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.ann_pro_head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.ann_pro_avatar_wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ann_pro_avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--qa-r-2xl);
+  /* Behind a photo, and the whole badge when there is none. */
+  background-image: var(--qa-hero-gradient);
+  color: #fff;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.ann_pro_avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ann_pro_flag {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 9999px;
+  box-shadow:
+    var(--qa-shadow-card),
+    0 0 0 1px var(--qa-border);
+}
+
+.ann_pro_flag img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9999px;
+}
+
+.ann_pro_ident {
+  flex: 1;
+  min-width: 0;
+}
+
+.ann_pro_name {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--qa-deep);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ann_pro_profession {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--qa-primary);
+}
+
+.ann_pro_place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.ann_pro_place svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.ann_pro_place span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ann_pro_desc {
+  /* Three lines, so cards in a row stay comparable in height. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.ann_pro_tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ann_tag {
+  padding: 4px 10px;
+  font-size: 11.2px; /* export text-[0.7rem] */
+  font-weight: 500;
+  color: #fff;
+  background: var(--qa-deep);
+  border-radius: 9999px;
+}
+
+.ann_tag.is_more {
+  color: var(--qa-muted-fg);
+  background: var(--qa-soft);
+}
+
+.ann_pro_foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--qa-border);
+}
+
+/*=========== empty state ===========*/
+
+.ann_empty {
+  margin-top: 40px;
+  padding: 48px 24px;
+  text-align: center;
+  background: rgba(246, 245, 255, 0.5);
+  border: 1px dashed var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+}
+
+.ann_empty_title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.ann_empty_text {
+  max-width: 384px;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.ann_empty_actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/*=========== mobile filter drawer ===========*/
+
+.ann_drawer_backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 10, 60, 0.45);
+}
+
+.ann_drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1001;
+  width: 320px;
+  max-width: 88vw;
+  overflow-y: auto;
+  padding: 20px;
+  background: #fff;
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.ann_drawer_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ann_drawer_head p {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.ann_drawer_close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--qa-muted-fg);
+  background: none;
+  border: 1px solid var(--qa-border);
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.ann_drawer_close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/*=========== pagination ===========*/
+
+/*
+ * ListPager renders react-paginate, whose look is set by .custom_pagination in
+ * main.css. Only the spacing is adjusted, so the control keeps matching the
+ * rest of the site rather than becoming a one-off.
+ */
+.ann_pager {
+  margin-top: 32px;
+}
+
+/*=========== breakpoints ===========*/
+
+@media (min-width: 640px) {
+  .ann_view_toggle {
+    display: flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .ann_wide,
+  .ann_body {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .ann_hero h1 {
+    font-size: 36px; /* export md:text-4xl */
+    line-height: 40px;
+  }
+
+  .ann_grid.is_grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ann_layout {
+    grid-template-columns: 288px minmax(0, 1fr); /* export w-72 sidebar */
+  }
+
+  .ann_aside {
+    display: block;
+  }
+
+  .ann_filters_card {
+    position: sticky;
+    top: 96px;
+  }
+
+  /* The drawer trigger is only for narrow screens. */
+  .ann_filters_trigger {
+    display: none;
+  }
+}

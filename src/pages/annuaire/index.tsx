@@ -1,21 +1,44 @@
 import Head from 'next/head'
+import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
-import React from 'react'
+import React, { useState } from 'react'
+import {
+  LuLayoutGrid,
+  LuRows,
+  LuSearch,
+  LuSlidersHorizontal,
+  LuX,
+} from 'react-icons/lu'
 
 import api from '@/api'
 import {
-  FlatCountry,
   FlatCity,
+  FlatCountry,
   FlatProfession,
   FlatSkill,
 } from '@/api/models/common'
 import { ListResponse, Pager } from '@/api/models/filters'
 import { Listing, ListingSearch } from '@/api/models/listing'
-import ListItem from '@/components/Directory/ListItem'
-import ListingSearchBar from '@/components/Directory/SearchBar'
+import FiltersPanel, {
+  AnnuaireFilters,
+} from '@/components/Annuaire/FiltersPanel'
+import ProCard from '@/components/Annuaire/ProCard'
 import ListPager from '@/components/Footer/ListPager'
-import Layout from '@/Layouts/Layout'
+import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
+
+/*
+ * Annuaire listing.
+ *
+ * Design ported from the Qanoune Connect export (routes/annuaire.index.tsx),
+ * replacing the previous breadcrumb + select-row + ListItem layout.
+ *
+ * The data layer is deliberately untouched: filters and paging remain query
+ * params resolved by getServerSideProps, so the 164 listings still come from the
+ * API a page at a time. The export filtered its demo array in the browser, which
+ * would have meant either loading every professional up front or sorting one
+ * page and calling it a sort.
+ */
 
 type Props = {
   results: ListResponse<Listing>
@@ -25,16 +48,84 @@ type Props = {
   skills: FlatSkill[]
 }
 
-const Page = ({ results, countries, cities, professions, skills }: Props) => {
+/** Query keys this page owns, so unrelated ones survive a filter change. */
+const FILTER_KEYS = ['speciality', 'skill', 'country', 'city'] as const
+
+const labelFor = (
+  key: keyof AnnuaireFilters,
+  slug: string,
+  props: Props,
+): string => {
+  const pools: Record<
+    keyof AnnuaireFilters,
+    { slug: string; displayName: string }[]
+  > = {
+    speciality: props.professions,
+    skill: props.skills,
+    country: props.countries,
+    city: props.cities,
+  }
+  return pools[key]?.find((o) => o.slug === slug)?.displayName ?? slug
+}
+
+const Page = (props: Props) => {
+  const { results, countries, cities, professions, skills } = props
   const { items: listings, count } = results
+
   const router = useRouter()
   const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
-  const classes = {
-    form: 'row search_form text-center',
-    group: 'form-group',
-    select: 'form-control select-css',
-    btnWrap: 'btn-small-flex',
+
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [view, setView] = useState<'grid' | 'list'>('grid')
+
+  const query = router.query as Record<string, string>
+  const filters: AnnuaireFilters = {
+    speciality: query.speciality ?? '',
+    skill: query.skill ?? '',
+    country: query.country ?? '',
+    city: query.city ?? '',
   }
+  const term = query.name ?? ''
+
+  /**
+   * Apply a change to the URL.
+   *
+   * An empty value drops its parameter rather than sending `?city=`: the API
+   * treats a present-but-empty filter as a real one and matches nothing, which
+   * is the shape of the "all" bug that returned 0 results instead of 164.
+   * Always back to page 1 — page 4 of the previous filter is meaningless.
+   */
+  const apply = (patch: Record<string, string>) => {
+    const next: Record<string, string> = { ...query, ...patch }
+    Object.keys(next).forEach((k) => {
+      if (!next[k]) delete next[k]
+    })
+    delete next.page
+    router.push({ pathname: '/annuaire', query: next })
+  }
+
+  const chips = FILTER_KEYS.filter((k) => filters[k]).map((k) => ({
+    key: k,
+    label: labelFor(k, filters[k], props),
+  }))
+  if (term) chips.unshift({ key: 'name' as never, label: `« ${term} »` })
+
+  const clearAll = () => router.push({ pathname: '/annuaire' })
+
+  const panel = (
+    <FiltersPanel
+      filters={filters}
+      professions={professions}
+      skills={skills}
+      countries={countries}
+      cities={cities}
+      onChange={(patch) => {
+        apply(patch as Record<string, string>)
+        setDrawerOpen(false)
+      }}
+    />
+  )
+
   return (
     <>
       <Head>
@@ -42,56 +133,206 @@ const Page = ({ results, countries, cities, professions, skills }: Props) => {
         <meta property='og:type' content='website' />
         <meta property='twitter:url' content={URL} />
         <meta property='og:url' content={URL} />
-        <title>Annuaires professionnels</title>
+        <title>
+          Annuaire des professionnels du droit et du chiffre | Qanoune
+        </title>
+        <meta
+          name='description'
+          content='Recherchez un avocat, notaire, huissier ou e-comptable vérifié en Algérie, Tunisie, Maroc et France. Filtrez par profession, compétence, pays et ville.'
+        />
         <meta
           property='og:title'
-          content='Qanoune.com: Annuaires professionnels'
+          content='Annuaire Qanoune — avocats, notaires, huissiers, e-comptables'
         />
         <meta
-          property='twitter:title'
-          content='Qanoune.com: Annuaires professionnels'
-        />
-
-        <meta property='og:description' content='Annuaires professionnels' />
-        <meta
-          property='twitter:description'
-          content='Annuaires professionnels'
+          property='og:description'
+          content='Des professionnels vérifiés sur toute la zone Euro-Maghreb.'
         />
         <meta property='twitter:image' content='/img/logo_preview_h3eywm.png' />
         <meta property='og:image' content='/img/logo_preview_h3eywm.png' />
         <meta property='twitter:card' content='summary_large_image' />
       </Head>
-      <section className='directory_area'>
-        <div className='text-center'>
-          <div className='breadcrumb_content text-center'>
-            <ListingSearchBar
-              countries={countries}
-              cities={cities}
-              professions={professions}
-              skills={skills}
-              classes={classes}
-            />
+
+      <div className='ann_page'>
+        <section className='ann_hero'>
+          <div className='ann_wide'>
+            <h1>
+              <span className='qa_highlight'>
+                <span>Annuaire</span>
+              </span>{' '}
+              des professionnels du droit et du chiffre
+            </h1>
+            <p className='ann_hero_lead'>
+              Avocats, notaires, huissiers et e-comptables vérifiés sur toute la
+              zone Euro-Maghreb.
+            </p>
+
+            <form
+              className='ann_search'
+              onSubmit={(e) => {
+                e.preventDefault()
+                const input = e.currentTarget.elements.namedItem(
+                  'name',
+                ) as HTMLInputElement | null
+                apply({ name: input?.value.trim() ?? '' })
+              }}
+            >
+              <LuSearch />
+              {/*
+                Submitted rather than applied per keystroke: every change is a
+                server round trip, so typing would fire one request per letter.
+              */}
+              <input
+                name='name'
+                defaultValue={term}
+                placeholder='Nom, compétence, ville…'
+                aria-label="Rechercher dans l'annuaire"
+              />
+            </form>
           </div>
-        </div>
-      </section>
-      <section className='directory_result'>
-        <div className='container'>
-          <div className='row p_service_info'>
-            {listings && listings.length ? (
-              listings.map((listing) => {
-                return <ListItem key={listing.id} listing={listing} />
-              })
-            ) : (
-              <div className='col-md-12 text-center'>
-                <h2 className='f_p f_400 f_size_50 '>
-                  Aucun R&eacute;sultat n&apos;a &eacute;t&eacute; trouv&eacute;
-                </h2>
+        </section>
+
+        <div className='ann_body'>
+          <div className='ann_layout'>
+            <aside className='ann_aside'>
+              <div className='ann_filters_card'>
+                <p className='ann_filters_title'>Filtres</p>
+                {panel}
               </div>
-            )}
+            </aside>
+
+            <div>
+              <div className='ann_results_head'>
+                <p className='ann_count'>
+                  <strong>{count}</strong> professionnel{count > 1 ? 's' : ''}{' '}
+                  trouvé{count > 1 ? 's' : ''}
+                </p>
+
+                <div className='ann_tools'>
+                  <button
+                    type='button'
+                    className='qa_btn is_outline ann_filters_trigger'
+                    onClick={() => setDrawerOpen(true)}
+                  >
+                    <LuSlidersHorizontal /> Filtres
+                  </button>
+
+                  <div className='ann_view_toggle'>
+                    <button
+                      type='button'
+                      className={`ann_view_btn${view === 'grid' ? ' is_active' : ''}`}
+                      aria-label='Vue grille'
+                      aria-pressed={view === 'grid'}
+                      onClick={() => setView('grid')}
+                    >
+                      <LuLayoutGrid />
+                    </button>
+                    <button
+                      type='button'
+                      className={`ann_view_btn${view === 'list' ? ' is_active' : ''}`}
+                      aria-label='Vue liste'
+                      aria-pressed={view === 'list'}
+                      onClick={() => setView('list')}
+                    >
+                      <LuRows />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {chips.length > 0 && (
+                <div className='ann_chips'>
+                  {chips.map((c) => (
+                    <button
+                      key={c.key}
+                      type='button'
+                      className='ann_chip'
+                      onClick={() => apply({ [c.key]: '' })}
+                    >
+                      {c.label} <LuX />
+                    </button>
+                  ))}
+                  <button
+                    type='button'
+                    className='ann_clear'
+                    onClick={clearAll}
+                  >
+                    Tout effacer
+                  </button>
+                </div>
+              )}
+
+              {listings?.length ? (
+                <>
+                  <div
+                    className={`ann_grid${view === 'grid' ? ' is_grid' : ''}`}
+                  >
+                    {listings.map((listing) => (
+                      <ProCard key={listing.id} listing={listing} />
+                    ))}
+                  </div>
+                  <div className='ann_pager'>
+                    <ListPager itemCount={count} />
+                  </div>
+                </>
+              ) : (
+                <div className='ann_empty'>
+                  <p className='ann_empty_title'>Aucun professionnel trouvé</p>
+                  <p className='ann_empty_text'>
+                    Élargissez votre recherche, ou laissez-nous vous orienter
+                    vers le bon professionnel.
+                  </p>
+                  <div className='ann_empty_actions'>
+                    <button
+                      type='button'
+                      className='qa_btn is_outline'
+                      onClick={clearAll}
+                    >
+                      Réinitialiser les filtres
+                    </button>
+                    <Link href='/service#orientation'>
+                      <a className='qa_btn is_primary'>
+                        Demander une E-Orientation
+                      </a>
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </section>
-      <ListPager itemCount={count} />
+
+        <TestimonialsCta />
+      </div>
+
+      {drawerOpen && (
+        <>
+          <div
+            className='ann_drawer_backdrop'
+            role='presentation'
+            onClick={() => setDrawerOpen(false)}
+          />
+          <div
+            className='ann_drawer'
+            role='dialog'
+            aria-modal='true'
+            aria-label='Filtres'
+          >
+            <div className='ann_drawer_head'>
+              <p>Filtres</p>
+              <button
+                type='button'
+                className='ann_drawer_close'
+                aria-label='Fermer les filtres'
+                onClick={() => setDrawerOpen(false)}
+              >
+                <LuX />
+              </button>
+            </div>
+            {panel}
+          </div>
+        </>
+      )}
     </>
   )
 }
@@ -102,21 +343,8 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   const results = await api.getListings(
     query as unknown as ListingSearch & Pager,
   )
-  // TODO: add search bar data
-  return { props: { ...countries, ...professions, results } }
-}
 
-Page.getLayout = (page) => {
-  return (
-    <Layout
-      mClass='menu_four white_navbar'
-      cClass='custom_container p0'
-      nClass='mr-auto ml-auto'
-      hbtnClass='menu_cus'
-    >
-      {page}
-    </Layout>
-  )
+  return { props: { ...countries, ...professions, results } }
 }
 
 export default Page

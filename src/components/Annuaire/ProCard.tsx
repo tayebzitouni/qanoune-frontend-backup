@@ -1,0 +1,114 @@
+import Link from 'next/link'
+import React from 'react'
+import { LuArrowRight, LuMapPin } from 'react-icons/lu'
+
+import Specialities from '@/api/enums/specialities.enum'
+import { Listing } from '@/api/models/listing'
+import { flagSrc } from '@/components/Qanoune/countryFlag'
+import { capitalise } from '@/utils'
+
+/*
+ * Professional card for the annuaire.
+ *
+ * Ported from the Qanoune Connect export (components/qanoune/pro-card.tsx), but
+ * built only on fields the API actually returns. The export's card was designed
+ * around data the redesign wished existed — plan.md complains the old cards show
+ * "pas de compétences visibles, pas de langues, pas de tarif, pas d'indication
+ * « disponible en visio »" — and of those only the skills exist on `Listing`.
+ *
+ * So the verified badge, languages, years of experience, fee, visio/bookable
+ * badges, last-seen line and social links are all absent here rather than
+ * invented. They need fields on the listing (and, for availability, the
+ * per-professional diary that does not exist yet) before they can be shown.
+ */
+
+/** Only avocats carry an honorific, as ListItem did. */
+const honorificFor = (speciality: Specialities): string =>
+  speciality === Specialities.AVOCAT ? 'Maître ' : ''
+
+const initialsOf = (first: string, last: string): string =>
+  `${first?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase() || '?'
+
+const ProCard = ({ listing }: { listing: Listing }) => {
+  const {
+    id,
+    firstName,
+    lastName,
+    speciality,
+    description,
+    skills,
+    addresses,
+    avatar,
+    avatarUrl,
+  } = listing
+
+  const photo = avatar?.url || avatarUrl
+  const address = addresses?.[0]
+  const place = [address?.city, address?.country].filter(Boolean).join(', ')
+  const shown = skills?.slice(0, 3) ?? []
+  const rest = (skills?.length ?? 0) - shown.length
+
+  const fullName = capitalise(
+    `${honorificFor(speciality)}${lastName} ${firstName}`,
+  )
+  const profileUrl = `/annuaire/${id}`
+
+  return (
+    <article className='ann_pro'>
+      <div className='ann_pro_head'>
+        <span className='ann_pro_avatar_wrap'>
+          <span className='ann_pro_avatar'>
+            {photo ? (
+              <img src={photo} alt={fullName} loading='lazy' />
+            ) : (
+              initialsOf(firstName, lastName)
+            )}
+          </span>
+          {address?.country && (
+            <span className='ann_pro_flag' title={address.country}>
+              <img
+                src={flagSrc(address.country)}
+                alt={`Drapeau ${address.country}`}
+                loading='lazy'
+              />
+            </span>
+          )}
+        </span>
+
+        <div className='ann_pro_ident'>
+          <h3 className='ann_pro_name'>{fullName}</h3>
+          <p className='ann_pro_profession'>{capitalise(speciality)}</p>
+          {place && (
+            <p className='ann_pro_place'>
+              <LuMapPin />
+              <span>{place}</span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      {description && <p className='ann_pro_desc'>{description}</p>}
+
+      {shown.length > 0 && (
+        <div className='ann_pro_tags'>
+          {shown.map((skill) => (
+            <span className='ann_tag' key={skill.id ?? skill.displayName}>
+              {skill.displayName}
+            </span>
+          ))}
+          {rest > 0 && <span className='ann_tag is_more'>+{rest}</span>}
+        </div>
+      )}
+
+      <div className='ann_pro_foot'>
+        <Link href={profileUrl}>
+          <a className='qa_btn is_primary is_grow'>
+            Voir le profil <LuArrowRight />
+          </a>
+        </Link>
+      </div>
+    </article>
+  )
+}
+
+export default ProCard
