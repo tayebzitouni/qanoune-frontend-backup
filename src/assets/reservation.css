@@ -65,14 +65,13 @@
   );
   color: #fff;
   /*
-   * .header_area is position:fixed, so the hero sits under the navbar. 155px
-   * clears it, matching .breadcrumb_area in main.css. The export used 48px
-   * because its own header did not overlap.
+   * No navbar clearance any more: the header sits in the flow (qanoune-ui.css),
+   * so this is the export's own pt-12 and nothing else.
    *
    * The 96px bottom keeps the export's deliberate overrun: the wizard card
    * overlaps the gradient by 64px (.resa_funnel below).
    */
-  padding: 155px 0 96px;
+  padding: 48px 0 96px;
 }
 
 .resa_hero .resa_hero_inner {
@@ -1177,7 +1176,75 @@
 
   .resa_aside {
     position: sticky;
-    top: 96px; /* export lg:top-24 */
+    top: var(--qa-hdr-clear); /* export lg:top-24 */
     align-self: start;
+  }
+}
+
+/*=========== narrow phones ===========*/
+/*
+ * Around 360px two things gave way, and both were reported from a real handset
+ * rather than emulation — Android's system font scale inflates CSS text, so a
+ * layout that measures fine at 360px here can still overflow there. These fixes
+ * remove the pressure instead of trying to match a scale factor.
+ */
+
+@media (max-width: 419px) {
+  /*
+   * Six day columns left 25px each, too narrow for "lun." — every label was
+   * clipped. Three per row puts them at roughly 70px and keeps Monday under
+   * Monday, since the six days still flow in order across two rows.
+   */
+  .resa_days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /*
+   * The summary stacks: label above value, value wrapping.
+   *
+   * It was one line per row with the value nowrap and ellipsised. Two problems
+   * with that here — the nowrap value sets a min-content floor that a larger
+   * font pushes past the card, and truncating "E-Consultation de qualificat…"
+   * in the figures somebody checks before paying is the wrong thing to shorten.
+   */
+  .resa_row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .resa_row dd {
+    max-width: 100%;
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  /*
+   * The buttons stack, primary on top.
+   *
+   * Side by side they did not fit: "Payer 29,00 € et confirmer" is 202px on a
+   * boosted font against 296px of card, next to a 100px "Retour" — the row was
+   * nowrap, so the pay button ran 35px past the card edge. column-reverse puts
+   * the primary action above the back link, which is also the better order to
+   * thumb on a phone.
+   */
+  .resa_actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .resa_actions .qa_btn {
+    width: 100%;
+    /*
+     * And let the label wrap rather than trusting that it fits: .qa_btn is
+     * nowrap, so at a larger font scale still it would overflow again instead of
+     * growing taller.
+     */
+    height: auto;
+    min-height: 36px;
+    padding: 8px 16px;
+    white-space: normal;
   }
 }

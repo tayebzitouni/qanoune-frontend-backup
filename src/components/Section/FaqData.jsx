@@ -22,7 +22,7 @@ export const FAQ_DATA = [
             droits et vous oriente dans les procédures à activer pour les
             protéger. Ne sautez plus sans parachute, optez pour le&nbsp;
             <span className='text-orange'>e-consult</span> ?
-            <Link href='/offre-de-service'> Cliquez-ici </Link>
+            <Link href='/reservation'> Cliquez-ici </Link>
           </li>
         </ul>
         <p>
@@ -122,7 +122,7 @@ export const FAQ_DATA = [
         : si vous divorcez c’est un avocat ayant une compétence en droit de la
         famille ou statut personnel qu’il vous faudra contacter, si vous ne
         savez pas qui contacter , consulter le service&nbsp;
-        <Link href='/offre-de-service'>E-Orientation.</Link>
+        <Link href='/service#orientation'>E-Orientation.</Link>
       </>
     ),
   },
@@ -180,13 +180,12 @@ export const FAQ_DATA = [
         pas de conseils gratuits et préfèrent fixer un rendez-vous payant afin
         d’étudier votre situation en détail et définir avec vous les prestations
         qu’il peuvent vous proposer. Aussi l’outil
-        {
-          // TODO: ce lien doit rediriger vers le formulaire et selectionner l&apos;option e-consultation
-        }
-        <span className='text-orange'> E-consult </span> est mis à votre
-        disposition sur la plateforme pour répondre aux utilisateurs Qanoune sur
-        des questions simples en attendant de pouvoir consulter, et uniquement
-        si nécessaire un auxiliaire de justice.
+        <Link href='/reservation'>
+          <span className='text-orange'> E-consult </span>
+        </Link>{' '}
+        est mis à votre disposition sur la plateforme pour répondre aux
+        utilisateurs Qanoune sur des questions simples en attendant de pouvoir
+        consulter, et uniquement si nécessaire un auxiliaire de justice.
       </>
     ),
   },

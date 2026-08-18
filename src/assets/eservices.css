@@ -65,12 +65,11 @@
   );
   color: #fff;
   /*
-   * .header_area is position:fixed, so 155px clears the navbar (matching
-   * .breadcrumb_area in main.css). The export used 56px because its own header
-   * did not overlap. The 96px bottom keeps its overrun: the à-la-carte header
-   * card overlaps the gradient by 64px.
+   * No navbar clearance any more: the header sits in the flow (qanoune-ui.css),
+   * so this is the export's own pt-14. The 96px bottom keeps its overrun: the
+   * à-la-carte header card overlaps the gradient by 64px.
    */
-  padding: 155px 0 96px;
+  padding: 56px 0 96px;
 }
 
 /*
@@ -168,7 +167,7 @@
   max-width: 1280px;
   margin: -64px auto 0; /* export -mt-16 */
   padding: 0 16px;
-  scroll-margin-top: 96px;
+  scroll-margin-top: var(--qa-hdr-clear);
 }
 
 .es_alacarte_head {
@@ -195,7 +194,7 @@
 
 .es_block {
   margin-top: 32px;
-  scroll-margin-top: 96px;
+  scroll-margin-top: var(--qa-hdr-clear);
 }
 
 .es_block + .es_block {
@@ -379,7 +378,7 @@
   margin-top: 80px; /* export mt-20 */
   padding: 64px 0;
   background: var(--es-soft);
-  scroll-margin-top: 96px;
+  scroll-margin-top: var(--qa-hdr-clear);
 }
 
 .es_subs_title {

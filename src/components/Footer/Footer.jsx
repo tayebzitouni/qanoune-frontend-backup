@@ -25,20 +25,23 @@ const About = [
   },
 ]
 
+// All three pointed at /service, so the footer offered the same page three
+// times. E-consult now goes where it can actually be booked; the other two to
+// their section of the e-services page, where each is marked as coming soon.
 const Services = [
   {
     id: 2,
-    url: '/service',
+    url: '/reservation',
     text: 'E-consult',
   },
   {
     id: 3,
-    url: '/service',
+    url: '/service#orientation',
     text: 'E-orientation',
   },
   {
     id: 4,
-    url: '/service',
+    url: '/service#abonnements',
     text: 'Abonnements',
   },
 ]

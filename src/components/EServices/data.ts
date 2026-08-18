@@ -230,6 +230,19 @@ export const ABONNEMENTS: Service[] = [
   },
 ]
 
+/**
+ * Whether the subscription comparison table is shown.
+ *
+ * Masked for now. The rows below are the export's mockup copy — "réponse sous
+ * 4 h", "12 consultations par an", "reporting trimestriel" — and each one is a
+ * commitment to a service level. They are not confirmed, and a comparison table
+ * reads as a contract in a way that the cards above it do not.
+ *
+ * COMPARATIF is kept rather than deleted so re-enabling is this one flag once the
+ * figures are settled. The three subscription cards are unaffected.
+ */
+export const SHOW_COMPARISON_TABLE = false
+
 /** [label, particulier, tpe-pme, startup] — column order matches ABONNEMENTS. */
 export const COMPARATIF: [string, string, string, string][] = [
   [

@@ -1,29 +1,37 @@
 import React, { PropsWithChildren } from 'react'
 
 import Footer from '@/components/Footer/Footer'
-import CustomNavbar from '@/components/UI/CustomNavbar'
+import SiteHeader from '@/components/Qanoune/SiteHeader'
 
 type Props = {
+  /**
+   * Styling hooks for the old UI/CustomNavbar, which SiteHeader replaced.
+   *
+   * They are IGNORED. Around twenty pages still pass them — they selected a
+   * light or dark navbar to suit each hero, which the new header does not need:
+   * it is one opaque bar in the flow rather than a transparent one overlaid on
+   * the content.
+   *
+   * Still accepted rather than removed so that dropping the header did not turn
+   * into a twenty-file edit in the same change. Worth stripping from the call
+   * sites, and from here, as its own commit.
+   */
   mClass?: string
   nClass?: string
   cClass?: string
   slogo?: string
   hbtnClass?: string
+
+  /** Still live: sets a background class on the wrapper. */
   bgClass?: string
 }
 
 const Layout = (props: PropsWithChildren<Props>) => {
-  const { children, mClass, nClass, cClass, slogo, hbtnClass, bgClass } = props
+  const { children, bgClass } = props
 
   return (
     <div className={`body_wrapper ${bgClass}`}>
-      <CustomNavbar
-        mClass={mClass}
-        nClass={nClass}
-        cClass={cClass}
-        slogo={slogo}
-        hbtnClass={hbtnClass}
-      />
+      <SiteHeader />
       <main>{children}</main>
       <Footer />
     </div>
