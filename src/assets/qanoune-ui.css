@@ -51,6 +51,17 @@
   --qa-shadow-lift: 0 2px 4px rgba(27, 17, 120, 0.06),
     0 24px 48px -20px rgba(27, 17, 120, 0.32);
 
+  /*
+   * How far anything must sit from the top to clear the sticky header.
+   *
+   * The header is the contact strip (32px) plus the bar (69px) = 101px, and this
+   * adds breathing room. Every sticky `top` and every anchor `scroll-margin-top`
+   * reads it, so the header changing height is one edit here rather than six
+   * scattered 96px values — which is exactly how the strip landed anchors 5px
+   * underneath the bar.
+   */
+  --qa-hdr-clear: 117px;
+
   --qa-hero-gradient: linear-gradient(
     135deg,
     var(--qa-deep) 0%,
@@ -623,4 +634,64 @@
 .qa_soon.is_tall .qa_soon_badge {
   justify-content: flex-start;
   padding-top: 64px;
+}
+
+/*=========== contact strip ===========*/
+/*
+ * The magenta band above the navigation, from the 2026-08-17 export.
+ *
+ * A child of .qa_hdr rather than a sibling, so the two scroll as one sticky
+ * unit and the mobile drawer stays outside the header's backdrop-filter — that
+ * filter is a containing block for fixed positioning, which is what collapsed
+ * the drawer to the header's height before.
+ */
+
+.qa_topbar {
+  background: var(--main-color-pink);
+  color: #fff;
+}
+
+.qa_topbar_inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 7px 16px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.qa_topbar_inner a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.qa_topbar_inner a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.qa_topbar_inner svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}
+
+@media (min-width: 768px) {
+  .qa_topbar_inner {
+    padding-left: 24px;
+    padding-right: 24px;
+    font-size: 13px;
+  }
 }

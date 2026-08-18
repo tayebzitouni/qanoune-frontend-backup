@@ -610,7 +610,7 @@
 
   .ann_filters_card {
     position: sticky;
-    top: 96px;
+    top: var(--qa-hdr-clear);
   }
 
   /* The drawer trigger is only for narrow screens. */
@@ -911,7 +911,7 @@
 
   .ann_profile_aside {
     position: sticky;
-    top: 96px;
+    top: var(--qa-hdr-clear);
     align-self: start;
   }
 }

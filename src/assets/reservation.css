@@ -1176,7 +1176,7 @@
 
   .resa_aside {
     position: sticky;
-    top: 96px; /* export lg:top-24 */
+    top: var(--qa-hdr-clear); /* export lg:top-24 */
     align-self: start;
   }
 }

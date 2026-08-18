@@ -25,6 +25,8 @@ export const DEFAULT_LOCALE: Locale = 'fr'
 const fr = {
   coming_soon: 'Bientôt disponible',
   coming_soon_note: 'Ce service sera ouvert prochainement.',
+  topbar_contact: 'Contactez-nous pour plus d’information',
+  topbar_whatsapp: 'WhatsApp',
 }
 
 /** Keys are checked against the French map, so a missing one is a type error. */
@@ -33,11 +35,15 @@ type Messages = Record<keyof typeof fr, string>
 const en: Messages = {
   coming_soon: 'Coming soon',
   coming_soon_note: 'This service will open shortly.',
+  topbar_contact: 'Contact us for more information',
+  topbar_whatsapp: 'WhatsApp',
 }
 
 const ar: Messages = {
   coming_soon: 'قريباً',
   coming_soon_note: 'ستُتاح هذه الخدمة قريباً.',
+  topbar_contact: 'اتصل بنا لمزيد من المعلومات',
+  topbar_whatsapp: 'واتساب',
 }
 
 const MESSAGES: Record<Locale, Messages> = { fr, en, ar }
