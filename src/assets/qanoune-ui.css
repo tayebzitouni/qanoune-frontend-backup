@@ -414,6 +414,176 @@
   color: var(--qa-deep);
 }
 
+/*=========== account menu ===========*/
+/*
+ * Shown in place of the "Vous etes un professionnel ?" call to action once a
+ * visitor is signed in. Before this the header looked identical signed in and
+ * signed out, so a successful login read as a failed one.
+ *
+ * .qa_hdr_auth is the slot. It keeps its box while SessionProvider is still
+ * asking /api/session/me, so the bar does not jump when the answer lands.
+ */
+
+.qa_hdr_auth {
+  display: flex;
+  align-items: center;
+}
+
+.qa_hdr_account {
+  display: none; /* below 640px the drawer carries the account, as the CTA does */
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  max-width: 200px;
+  padding: 0 12px 0 4px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--qa-fg);
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition:
+    background-color 0.15s linear,
+    border-color 0.15s linear;
+}
+
+.qa_hdr_account:hover {
+  background: var(--qa-soft);
+  border-color: var(--qa-deep);
+}
+
+.qa_hdr_account > svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--qa-muted-fg);
+}
+
+.qa_hdr_account_name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qa_hdr_avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--qa-deep);
+  border-radius: 9999px;
+}
+
+/* The chip sits at the right edge, so its menu hangs from the right. */
+.qa_hdr_dropdown.is_account {
+  right: 0;
+  left: auto;
+  min-width: 232px;
+}
+
+.qa_hdr_dropdown_who {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 12px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+  border-bottom: 1px solid var(--qa-border);
+}
+
+.qa_hdr_dropdown_who strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--qa-fg);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Icons put the items on a row, so the block rule from above is not enough. */
+.qa_hdr_dropdown.is_account a,
+.qa_hdr_signout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--qa-fg);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: var(--qa-r-md);
+  cursor: pointer;
+}
+
+.qa_hdr_dropdown.is_account a svg,
+.qa_hdr_signout svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--qa-muted-fg);
+}
+
+.qa_hdr_signout:hover {
+  background: var(--qa-soft);
+  color: var(--qa-deep);
+}
+
+.qa_hdr_signout:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Identity block at the top of the mobile drawer. */
+.qa_hdr_drawer_user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--qa-border);
+}
+
+.qa_hdr_drawer_user_id {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.qa_hdr_drawer_user_id strong {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--qa-fg);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qa_hdr_drawer_user_id small {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /*=========== right-hand actions ===========*/
 
 .qa_hdr_right {
@@ -530,7 +700,8 @@
 /*=========== header breakpoints ===========*/
 
 @media (min-width: 640px) {
-  .qa_hdr_cta {
+  .qa_hdr_cta,
+  .qa_hdr_account {
     display: inline-flex;
   }
 }

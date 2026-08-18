@@ -1,8 +1,17 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
-import { LuChevronDown, LuMenu, LuPhone, LuX } from 'react-icons/lu'
+import {
+  LuCalendarClock,
+  LuChevronDown,
+  LuLogOut,
+  LuMenu,
+  LuPhone,
+  LuX,
+} from 'react-icons/lu'
 
+import { Session } from '@/api/models/session'
+import { useSession } from '@/components/session/SessionProvider'
 import { t } from '@/i18n'
 
 /*
@@ -62,16 +71,79 @@ const isCurrent = (pathname: string, item: NavItem): boolean => {
   return targets.some((t) => pathname === t || pathname.startsWith(`${t}/`))
 }
 
+/*
+ * Key for the account dropdown in `openMenu`.
+ *
+ * It shares that one piece of state with the Documentation menu so that opening
+ * either closes the other. Prefixed so it cannot collide with a nav label.
+ */
+const ACCOUNT_MENU = '__account'
+
+/** Pages that make no sense once signed out, so signing out must leave them. */
+const SESSION_ONLY = ['/mes-rendez-vous']
+
+const fullName = (s: Session): string =>
+  [s.firstName, s.lastName].filter(Boolean).join(' ') || s.email
+
+/** Two letters for the avatar, falling back to the email when there is no name. */
+const initials = (s: Session): string =>
+  `${s.firstName.charAt(0)}${s.lastName.charAt(0)}`.toUpperCase() ||
+  s.email.charAt(0).toUpperCase()
+
 const SiteHeader = () => {
   const router = useRouter()
+  const { session, loading, signOut } = useSession()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
+  const [signingOut, setSigningOut] = useState(false)
 
   // A navigation should not leave the drawer or a submenu hanging open.
   useEffect(() => {
     setDrawerOpen(false)
     setOpenMenu(null)
   }, [router.asPath])
+
+  /*
+   * Dismiss an open dropdown on an outside click or on Escape.
+   *
+   * Both menus live in a .qa_hdr_menu wrapper, so one closest() test covers
+   * them. This matters more now than it did for Documentation alone: an account
+   * menu holds the sign-out button, and one you cannot dismiss is a trap.
+   */
+  useEffect(() => {
+    if (!openMenu) return undefined
+
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element) || !target.closest('.qa_hdr_menu')) {
+        setOpenMenu(null)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenu(null)
+    }
+
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [openMenu])
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    setOpenMenu(null)
+    setDrawerOpen(false)
+    try {
+      await signOut()
+      // Only move the visitor when staying put would show them a page that
+      // needs a session. Signing out from /annuaire should leave them there.
+      if (SESSION_ONLY.includes(router.pathname)) await router.push('/')
+    } finally {
+      setSigningOut(false)
+    }
+  }
 
   return (
     /*
@@ -171,11 +243,74 @@ const SiteHeader = () => {
                 Trouver un professionnel
               </a>
             </Link>
-            <Link href='/login'>
-              <a className='qa_btn is_primary qa_hdr_cta'>
-                Vous êtes un professionnel&nbsp;?
-              </a>
-            </Link>
+            {/*
+              Auth slot.
+
+              It renders the signed-out call to action on the server — which is
+              right for most visitors — and hides itself until
+              /api/session/me answers. `loading` exists for exactly this; see
+              SessionProvider. Hiding rather than unmounting holds the width, so
+              a signed-in visitor gets no flash of "Vous êtes un professionnel ?"
+              and the bar does not jump when the answer arrives.
+            */}
+            <div
+              className='qa_hdr_auth'
+              style={{ visibility: loading ? 'hidden' : 'visible' }}
+            >
+              {session ? (
+                <div className='qa_hdr_menu'>
+                  <button
+                    type='button'
+                    className='qa_hdr_account'
+                    aria-label={t('nav_account_menu')}
+                    aria-haspopup='menu'
+                    aria-expanded={openMenu === ACCOUNT_MENU}
+                    onClick={() =>
+                      setOpenMenu(
+                        openMenu === ACCOUNT_MENU ? null : ACCOUNT_MENU,
+                      )
+                    }
+                  >
+                    <span className='qa_hdr_avatar' aria-hidden='true'>
+                      {initials(session)}
+                    </span>
+                    <span className='qa_hdr_account_name'>
+                      {session.firstName || session.email}
+                    </span>
+                    <LuChevronDown />
+                  </button>
+
+                  {openMenu === ACCOUNT_MENU && (
+                    <div className='qa_hdr_dropdown is_account' role='menu'>
+                      <p className='qa_hdr_dropdown_who'>
+                        {t('nav_signed_in_as')}
+                        <strong>{session.email}</strong>
+                      </p>
+                      <Link href='/mes-rendez-vous'>
+                        <a role='menuitem' onClick={() => setOpenMenu(null)}>
+                          <LuCalendarClock /> {t('nav_my_appointments')}
+                        </a>
+                      </Link>
+                      <button
+                        type='button'
+                        role='menuitem'
+                        className='qa_hdr_signout'
+                        disabled={signingOut}
+                        onClick={handleSignOut}
+                      >
+                        <LuLogOut /> {t('nav_sign_out')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link href='/login'>
+                  <a className='qa_btn is_primary qa_hdr_cta'>
+                    Vous êtes un professionnel&nbsp;?
+                  </a>
+                </Link>
+              )}
+            </div>
 
             <button
               type='button'
@@ -215,6 +350,20 @@ const SiteHeader = () => {
               </button>
             </div>
 
+            {/* Who is signed in — the drawer is the only place to see it
+                below 640px, where the account chip is hidden. */}
+            {!loading && session && (
+              <div className='qa_hdr_drawer_user'>
+                <span className='qa_hdr_avatar' aria-hidden='true'>
+                  {initials(session)}
+                </span>
+                <span className='qa_hdr_drawer_user_id'>
+                  <strong>{fullName(session)}</strong>
+                  <small>{session.email}</small>
+                </span>
+              </div>
+            )}
+
             <nav className='qa_hdr_drawer_nav'>
               {/* Flattened: a submenu inside a drawer is a tap too many. */}
               {LINKS.flatMap((item) => item.children ?? [item]).map((l) => (
@@ -222,14 +371,32 @@ const SiteHeader = () => {
                   <a onClick={() => setDrawerOpen(false)}>{l.label}</a>
                 </Link>
               ))}
-              <Link href='/login'>
-                <a
-                  className='qa_btn is_primary is_full'
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  Vous êtes un professionnel&nbsp;?
-                </a>
-              </Link>
+              {loading ? null : session ? (
+                <>
+                  <Link href='/mes-rendez-vous'>
+                    <a onClick={() => setDrawerOpen(false)}>
+                      {t('nav_my_appointments')}
+                    </a>
+                  </Link>
+                  <button
+                    type='button'
+                    className='qa_btn is_outline is_full'
+                    disabled={signingOut}
+                    onClick={handleSignOut}
+                  >
+                    <LuLogOut /> {t('nav_sign_out')}
+                  </button>
+                </>
+              ) : (
+                <Link href='/login'>
+                  <a
+                    className='qa_btn is_primary is_full'
+                    onClick={() => setDrawerOpen(false)}
+                  >
+                    Vous êtes un professionnel&nbsp;?
+                  </a>
+                </Link>
+              )}
             </nav>
           </div>
         </>

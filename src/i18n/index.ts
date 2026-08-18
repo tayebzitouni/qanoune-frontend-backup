@@ -27,6 +27,10 @@ const fr = {
   coming_soon_note: 'Ce service sera ouvert prochainement.',
   topbar_contact: 'Contactez-nous pour plus d’information',
   topbar_whatsapp: 'WhatsApp',
+  nav_my_appointments: 'Mes rendez-vous',
+  nav_sign_out: 'Déconnexion',
+  nav_signed_in_as: 'Connecté en tant que',
+  nav_account_menu: 'Menu du compte',
 }
 
 /** Keys are checked against the French map, so a missing one is a type error. */
@@ -37,6 +41,10 @@ const en: Messages = {
   coming_soon_note: 'This service will open shortly.',
   topbar_contact: 'Contact us for more information',
   topbar_whatsapp: 'WhatsApp',
+  nav_my_appointments: 'My appointments',
+  nav_sign_out: 'Sign out',
+  nav_signed_in_as: 'Signed in as',
+  nav_account_menu: 'Account menu',
 }
 
 const ar: Messages = {
@@ -44,6 +52,10 @@ const ar: Messages = {
   coming_soon_note: 'ستُتاح هذه الخدمة قريباً.',
   topbar_contact: 'اتصل بنا لمزيد من المعلومات',
   topbar_whatsapp: 'واتساب',
+  nav_my_appointments: 'مواعيدي',
+  nav_sign_out: 'تسجيل الخروج',
+  nav_signed_in_as: 'متصل بصفة',
+  nav_account_menu: 'قائمة الحساب',
 }
 
 const MESSAGES: Record<Locale, Messages> = { fr, en, ar }
