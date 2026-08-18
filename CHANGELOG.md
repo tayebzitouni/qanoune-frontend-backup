@@ -1,3 +1,24 @@
+## v1.9.0 (2026-08-18)
+
+### Feat
+
+- **session**: afficher la session dans l'en-tête et sortir de /login
+- **navigation**: bandeau de contact et lien Accueil
+- **e-services**: flouter les services pas encore ouverts et les annoncer
+- **navigation**: reprendre la barre de navigation de la maquette
+- **e-services**: masquer le tableau comparatif des abonnements
+
+### Fix
+
+- **e-services**: renvoyer les mentions de l'E-Consultation vers sa page
+- **rendez-vous**: empiler les boutons de l'étape 4 sur les écrans étroits
+- **rendez-vous**: réparer l'agenda et le récapitulatif sur les écrans étroits
+- **navigation**: sortir le tiroir mobile de l'en-tête pour qu'il s'ouvre
+
+### Refactor
+
+- **annuaire**: retirer les composants laissés sans usage par la refonte
+
 ## v1.8.0 (2026-08-17)
 
 ### Feat
