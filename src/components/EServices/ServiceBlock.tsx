@@ -3,7 +3,7 @@ import React from 'react'
 import { IconType } from 'react-icons'
 import { LuArrowRight, LuCheck, LuClock } from 'react-icons/lu'
 
-import { ORDER_URL, Service } from './data'
+import { Service } from './data'
 
 type Props = {
   service: Service
@@ -11,6 +11,13 @@ type Props = {
   eyebrow: string
   cta: string
   ctaHref: string
+  /**
+   * Destination of the secondary "Détail et conditions" button. Omit it and the
+   * button is not rendered — used by the E-Consultation block, whose funnel is
+   * /reservation and which has no separate conditions page (a hardcoded link
+   * here used to send it to the retired /offre-de-service page, #203).
+   */
+  detailHref?: string
 }
 
 /**
@@ -18,7 +25,7 @@ type Props = {
  * the right. Ported from the export's ServiceHero (routes/e-services.index.tsx).
  */
 const ServiceBlock = (props: Props) => {
-  const { service, icon: Icon, eyebrow, cta, ctaHref } = props
+  const { service, icon: Icon, eyebrow, cta, ctaHref, detailHref } = props
 
   return (
     <div className='es_service'>
@@ -47,9 +54,11 @@ const ServiceBlock = (props: Props) => {
               {cta} <LuArrowRight />
             </a>
           </Link>
-          <Link href={ORDER_URL}>
-            <a className='qa_btn is_outline'>Détail et conditions</a>
-          </Link>
+          {detailHref && (
+            <Link href={detailHref}>
+              <a className='qa_btn is_outline'>Détail et conditions</a>
+            </Link>
+          )}
         </div>
       </div>
 

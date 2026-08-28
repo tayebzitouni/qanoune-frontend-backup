@@ -54,11 +54,19 @@ export const ECONSULTATION_TYPE_ID = '00000000-0000-4000-8000-00000000e001'
 /**
  * Countries whose payment gateway the booking flow cannot complete yet.
  *
- * Mirrors `isGatewayImplemented` on the back end, which stays the authority —
- * this only exists so the funnel can say so before the client fills the form.
- * `getPaymentMethod` needs an account id, and a guest has none until they book.
+ * Empty: Algeria pays in dinars through the checkout Juridilab hosts, and
+ * everyone else in euros through Mollie, so every country the funnel offers is
+ * now payable.
+ *
+ * This list mirrors a rule that lives on the back end, and mirrors go stale — it
+ * still said Algeria was unpayable after the back end had been switched on, so
+ * the funnel refused Algerian clients while the API was happily routing them to
+ * SATIM. Kept rather than deleted because a guest has no account id, so
+ * /payment-method — which is the authority — cannot be asked before they book;
+ * a country that stops being payable belongs here, and the back end refuses it
+ * regardless.
  */
-export const PAYMENT_UNAVAILABLE_COUNTRIES = ['Algérie']
+export const PAYMENT_UNAVAILABLE_COUNTRIES: string[] = []
 
 export const isPaymentAvailableFor = (pays: string): boolean =>
   !PAYMENT_UNAVAILABLE_COUNTRIES.includes(pays.trim())

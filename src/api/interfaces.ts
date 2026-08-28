@@ -29,7 +29,8 @@ export interface IAPI {
   getWebinars: (query: WebinarSearch & Pager) => Promise<ListResponse<Webinar>>
   getListings: (query: ListingSearch & Pager) => Promise<ListResponse<Listing>>
   getListing: (id: string) => Promise<Listing>
-  register: (payload: Registration) => Promise<void>
+  /** Resolves to a checkout URL when the chosen plan must be paid for, else null. */
+  register: (payload: Registration) => Promise<string | null>
   /**
    * @deprecated
    * Redirect to `my.qanoune.com` instead

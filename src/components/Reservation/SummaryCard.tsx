@@ -7,7 +7,16 @@ import { PRIX_INDICATIF } from './data'
  * Sticky panel beside the wizard.
  * Ported from the Qanoune Connect export (routes/reservation.tsx aside).
  */
-const SummaryCard = () => {
+type Props = {
+  /**
+   * The price the wizard is actually offering — dinars for a client in Algeria,
+   * euros otherwise. Falls back to the indicative euro figure before the
+   * offering has loaded.
+   */
+  priceLabel?: string
+}
+
+const SummaryCard = ({ priceLabel }: Props) => {
   return (
     <aside className='resa_aside'>
       <div className='resa_card'>
@@ -21,7 +30,9 @@ const SummaryCard = () => {
 
         <div className='resa_total'>
           <span className='resa_total_label'>Tarif unique</span>
-          <span className='resa_price'>{PRIX_INDICATIF} €</span>
+          <span className='resa_price'>
+            {priceLabel ?? `${PRIX_INDICATIF} €`}
+          </span>
         </div>
 
         <ul className='resa_aside_list'>

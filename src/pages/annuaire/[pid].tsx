@@ -204,15 +204,26 @@ const Page = ({ listing, url }: Props) => {
                 <p className='ann_contact_title'>
                   <LuBriefcase /> Contacter ce professionnel
                 </p>
-                {/* A mailto and a tel: link — the contact really is direct. */}
                 <p className='ann_contact_note'>
-                  Vous écrivez ou appelez le cabinet directement.
+                  Écrivez par la messagerie Qanoune, ou contactez le cabinet
+                  directement.
                 </p>
 
                 <div className='ann_contact_actions'>
+                  {/*
+                    The primary action, and the only one Qanoune can keep a
+                    record of. The mailto below hands the visitor's own mail
+                    client the job and leaves us nothing to point at when
+                    somebody says nobody answered.
+                  */}
+                  <Link href={`/message/${listing.id}`}>
+                    <a className='qa_btn is_primary is_full'>
+                      <LuMessageSquare /> Écrire un message
+                    </a>
+                  </Link>
                   {email && (
                     <a
-                      className='qa_btn is_primary is_full'
+                      className='qa_btn is_outline is_full'
                       href={`mailto:${email}`}
                     >
                       <LuMail /> Envoyer un e-mail

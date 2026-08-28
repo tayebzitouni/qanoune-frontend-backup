@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 import {
-  LuCalendarClock,
+  LuUser,
   LuChevronDown,
   LuLogOut,
   LuMenu,
@@ -80,7 +80,7 @@ const isCurrent = (pathname: string, item: NavItem): boolean => {
 const ACCOUNT_MENU = '__account'
 
 /** Pages that make no sense once signed out, so signing out must leave them. */
-const SESSION_ONLY = ['/mes-rendez-vous']
+const SESSION_ONLY = ['/mes-rendez-vous', '/espace-pro']
 
 const fullName = (s: Session): string =>
   [s.firstName, s.lastName].filter(Boolean).join(' ') || s.email
@@ -286,9 +286,9 @@ const SiteHeader = () => {
                         {t('nav_signed_in_as')}
                         <strong>{session.email}</strong>
                       </p>
-                      <Link href='/mes-rendez-vous'>
+                      <Link href='/espace-pro'>
                         <a role='menuitem' onClick={() => setOpenMenu(null)}>
-                          <LuCalendarClock /> {t('nav_my_appointments')}
+                          <LuUser /> {t('nav_my_space')}
                         </a>
                       </Link>
                       <button
@@ -373,9 +373,9 @@ const SiteHeader = () => {
               ))}
               {loading ? null : session ? (
                 <>
-                  <Link href='/mes-rendez-vous'>
+                  <Link href='/espace-pro'>
                     <a onClick={() => setDrawerOpen(false)}>
-                      {t('nav_my_appointments')}
+                      {t('nav_my_space')}
                     </a>
                   </Link>
                   <button

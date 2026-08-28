@@ -1,0 +1,583 @@
+import Head from 'next/head'
+import { useRouter } from 'next/router'
+import React, { useCallback, useEffect, useState } from 'react'
+import {
+  LuAlertTriangle,
+  LuBriefcase,
+  LuCheck,
+  LuMapPin,
+  LuPencil,
+  LuX,
+} from 'react-icons/lu'
+
+import AccountAPI, { AccountError } from '@/api/account.api'
+import { ProAccount } from '@/api/models/proAccount'
+import {
+  ProfileForm,
+  activePlanName,
+  isVerificationPending,
+  toProfileForm,
+  toUpdatePayload,
+} from '@/components/EspacePro/profileMapping'
+import Sidebar from '@/components/EspacePro/Sidebar'
+import { signInHref, useSession } from '@/components/session/SessionProvider'
+
+/*
+ * Espace professionnel — the pro's own profile.
+ *
+ * Ported from the "Qanoune Dashboard" mockup. Reads and edits the signed-in
+ * professional's own account through /api/account, which fixes the account id
+ * from the session so a pro can only touch their own record.
+ *
+ * Each card edits in place behind its pencil. Every save sends the whole
+ * account, because the update contract requires the always-present fields
+ * (name, sex, activation) on every call — so one form state backs all the cards
+ * and a section save flushes the lot.
+ *
+ * Deliberately not wired yet, and marked as such in the UI rather than faked:
+ *  - document and photo uploads (need multipart through the proxy);
+ *  - Présence digitale (website + social links need new coordinate types on the
+ *    back end — see the onboarding/profile specs);
+ *  - the weekly hours (not part of the account payload).
+ */
+
+const PLANS = [
+  { name: 'plan-marhaba', label: 'Access' },
+  { name: 'plan-oustad', label: 'Access Plus' },
+  { name: 'plan-suits', label: 'Access Suits' },
+]
+
+const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']
+
+type Section = 'apropos' | 'information' | null
+
+const Page = () => {
+  const router = useRouter()
+  const { session, loading: sessionLoading } = useSession()
+
+  const [account, setAccount] = useState<ProAccount | null>(null)
+  const [form, setForm] = useState<ProfileForm | null>(null)
+  const [editing, setEditing] = useState<Section>(null)
+  const [loadError, setLoadError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const signedIn = !sessionLoading && Boolean(session)
+
+  // A visitor with no session cannot have an espace. Send them to sign in and
+  // back. `replace` so Back does not bounce them straight out again.
+  useEffect(() => {
+    if (!sessionLoading && !session) {
+      router.replace(signInHref('/espace-pro'))
+    }
+  }, [sessionLoading, session, router])
+
+  const load = useCallback(async () => {
+    try {
+      const fetched = await AccountAPI.getMine()
+      setAccount(fetched)
+      setForm(toProfileForm(fetched))
+    } catch (error) {
+      setLoadError(
+        error instanceof AccountError
+          ? error.message
+          : 'Impossible de charger votre profil',
+      )
+    }
+  }, [])
+
+  useEffect(() => {
+    if (signedIn) load()
+  }, [signedIn, load])
+
+  const set = <K extends keyof ProfileForm>(key: K, value: ProfileForm[K]) =>
+    setForm((f) => (f ? { ...f, [key]: value } : f))
+
+  const setAddress = (key: keyof ProfileForm['address'], value: string) =>
+    setForm((f) => (f ? { ...f, address: { ...f.address, [key]: value } } : f))
+
+  const cancel = () => {
+    if (account) setForm(toProfileForm(account))
+    setEditing(null)
+    setSaveError('')
+  }
+
+  const save = async () => {
+    if (!form || !account) return
+    setSaving(true)
+    setSaveError('')
+    try {
+      // The address lives in the Information card. Only that section may send
+      // it — the back end delete-and-reinserts addresses whenever one is
+      // present, so an "À propos" save must not carry the address, or it would
+      // collapse the pro's addresses as a side effect.
+      const updated = await AccountAPI.updateMine(
+        toUpdatePayload(form, account, {
+          includeAddress: editing === 'information',
+        }),
+      )
+      setAccount(updated)
+      setForm(toProfileForm(updated))
+      setEditing(null)
+    } catch (error) {
+      setSaveError(
+        error instanceof AccountError
+          ? error.message
+          : 'Votre profil n’a pas pu être enregistré',
+      )
+    }
+    setSaving(false)
+  }
+
+  const fullName = form
+    ? `${form.firstName} ${form.lastName}`.trim() || session?.firstName || ''
+    : ''
+  const plan = account ? activePlanName(account) : null
+
+  return (
+    <>
+      <Head>
+        <title>Mon profil | Espace professionnel Qanoune</title>
+        <meta name='robots' content='noindex' />
+      </Head>
+
+      <div className='ep_shell'>
+        <Sidebar active='home' />
+
+        <div className='ep_main'>
+          <header className='ep_topbar'>
+            <img
+              className='ep_topbar_logo'
+              src='/img/logo_qa.svg'
+              alt='Qanoune'
+            />
+            <div className='ep_topbar_user'>
+              <span className='ep_avatar_sm' aria-hidden='true'>
+                {(
+                  form?.firstName?.[0] ??
+                  session?.firstName?.[0] ??
+                  '?'
+                ).toUpperCase()}
+              </span>
+              <span>{fullName}</span>
+            </div>
+          </header>
+
+          {loadError && (
+            <p className='ep_alert is_error'>
+              <LuAlertTriangle /> {loadError}
+            </p>
+          )}
+
+          {account && isVerificationPending(account) && (
+            <p className='ep_alert is_pending'>
+              <LuAlertTriangle /> Votre compte Access Suits est en attente de
+              vérification. Vous pouvez compléter votre profil ; il apparaîtra
+              dans l&apos;annuaire une fois vos pièces validées par notre
+              équipe.
+            </p>
+          )}
+
+          {!form && !loadError && <p className='ep_loading'>Chargement…</p>}
+
+          {form && (
+            <div className='ep_grid'>
+              {/* ---- left column: identity card ---- */}
+              <aside className='ep_col_side'>
+                <div className='ep_card ep_id'>
+                  <span className='ep_id_photo' aria-hidden='true'>
+                    {(form.firstName[0] ?? '?').toUpperCase()}
+                    {(form.lastName[0] ?? '').toUpperCase()}
+                  </span>
+                  <h1 className='ep_id_name'>{fullName || '—'}</h1>
+                  <p className='ep_id_role'>
+                    {form.profession || 'Professionnel'}
+                  </p>
+
+                  <div className='ep_counters'>
+                    <div className='ep_counter'>
+                      <strong>{form.visitCount}</strong>
+                      <span>visites</span>
+                    </div>
+                    <div className='ep_counter'>
+                      <strong>{form.phoneClickCount}</strong>
+                      <span>clics téléphone</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='ep_card ep_hours'>
+                  <h2>Horaires</h2>
+                  <ul>
+                    {DAYS.map((d) => (
+                      <li key={d}>
+                        <span>{d}</span>
+                        <span className='ep_muted'>—</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className='ep_soon_note'>
+                    Configuration des horaires à venir.
+                  </p>
+                </div>
+
+                <div className='ep_card ep_plans'>
+                  <h2>Plan d’abonnement</h2>
+                  {PLANS.map((p) => {
+                    const active = plan === p.name
+                    return (
+                      <div
+                        key={p.name}
+                        className={`ep_plan${active ? ' is_active' : ''}`}
+                      >
+                        <span>{p.label}</span>
+                        {active ? (
+                          <span className='ep_plan_tag'>Actuel</span>
+                        ) : (
+                          <span className='ep_plan_up'>Upgrade</span>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </aside>
+
+              {/* ---- right column: the editable cards ---- */}
+              <div className='ep_col_main'>
+                {saveError && (
+                  <p className='ep_alert is_error'>
+                    <LuAlertTriangle /> {saveError}
+                  </p>
+                )}
+
+                {/* À propos */}
+                <section className='ep_card'>
+                  <div className='ep_card_head'>
+                    <h2>À propos</h2>
+                    <EditControls
+                      editing={editing === 'apropos'}
+                      saving={saving}
+                      onEdit={() => setEditing('apropos')}
+                      onCancel={cancel}
+                      onSave={save}
+                    />
+                  </div>
+
+                  <label className='ep_label'>Profession</label>
+                  {editing === 'apropos' ? (
+                    <input
+                      className='ep_input'
+                      value={form.profession}
+                      onChange={(e) => set('profession', e.target.value)}
+                    />
+                  ) : (
+                    <p className='ep_readonly'>{form.profession || '—'}</p>
+                  )}
+
+                  <label className='ep_label'>Présentation</label>
+                  {editing === 'apropos' ? (
+                    <textarea
+                      className='ep_input ep_textarea'
+                      rows={5}
+                      value={form.description}
+                      onChange={(e) => set('description', e.target.value)}
+                    />
+                  ) : (
+                    <p className='ep_readonly'>{form.description || '—'}</p>
+                  )}
+                </section>
+
+                {/* Information */}
+                <section className='ep_card'>
+                  <div className='ep_card_head'>
+                    <h2>Information</h2>
+                    <EditControls
+                      editing={editing === 'information'}
+                      saving={saving}
+                      onEdit={() => setEditing('information')}
+                      onCancel={cancel}
+                      onSave={save}
+                    />
+                  </div>
+
+                  {(() => {
+                    const ro = editing !== 'information'
+                    return (
+                      <div className='ep_info_grid'>
+                        <Field
+                          label='Nom & prénom'
+                          readOnly={ro}
+                          value={fullName}
+                        >
+                          <div className='ep_two'>
+                            <input
+                              className='ep_input'
+                              placeholder='Prénom'
+                              value={form.firstName}
+                              onChange={(e) => set('firstName', e.target.value)}
+                            />
+                            <input
+                              className='ep_input'
+                              placeholder='Nom'
+                              value={form.lastName}
+                              onChange={(e) => set('lastName', e.target.value)}
+                            />
+                          </div>
+                        </Field>
+
+                        <Field
+                          label='Genre'
+                          readOnly={ro}
+                          value={
+                            form.sex === 'homme'
+                              ? 'Homme'
+                              : form.sex === 'femme'
+                                ? 'Femme'
+                                : ''
+                          }
+                        >
+                          <select
+                            className='ep_input'
+                            value={form.sex}
+                            onChange={(e) => set('sex', e.target.value)}
+                          >
+                            <option value=''>—</option>
+                            <option value='homme'>Homme</option>
+                            <option value='femme'>Femme</option>
+                          </select>
+                        </Field>
+
+                        <Field
+                          label='Téléphone'
+                          readOnly={ro}
+                          value={form.phone}
+                          note='Le numéro ne s’affiche au public que dans les plans Plus et Suits.'
+                        >
+                          <input
+                            className='ep_input'
+                            value={form.phone}
+                            onChange={(e) => set('phone', e.target.value)}
+                          />
+                        </Field>
+
+                        <Field
+                          label='E-mail professionnel'
+                          readOnly={ro}
+                          value={form.email}
+                        >
+                          <input
+                            className='ep_input'
+                            type='email'
+                            value={form.email}
+                            onChange={(e) => set('email', e.target.value)}
+                          />
+                        </Field>
+
+                        <div className='ep_info_wide'>
+                          <label className='ep_label'>Adresse</label>
+                          {ro ? (
+                            <p className='ep_readonly'>
+                              <LuMapPin />{' '}
+                              {form.remote
+                                ? `${form.address.city || '—'} (à distance)`
+                                : [
+                                    form.address.street,
+                                    form.address.zipcode,
+                                    form.address.city,
+                                    form.address.country,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(', ') || '—'}
+                            </p>
+                          ) : (
+                            <>
+                              <input
+                                className='ep_input'
+                                placeholder='Ex : rue du bon coeur'
+                                value={form.address.street}
+                                disabled={form.remote}
+                                onChange={(e) =>
+                                  setAddress('street', e.target.value)
+                                }
+                              />
+                              <div className='ep_three'>
+                                <input
+                                  className='ep_input'
+                                  placeholder='Code postal'
+                                  value={form.address.zipcode}
+                                  disabled={form.remote}
+                                  onChange={(e) =>
+                                    setAddress('zipcode', e.target.value)
+                                  }
+                                />
+                                <input
+                                  className='ep_input'
+                                  placeholder='Ville'
+                                  value={form.address.city}
+                                  onChange={(e) =>
+                                    setAddress('city', e.target.value)
+                                  }
+                                />
+                                <input
+                                  className='ep_input'
+                                  placeholder='Pays'
+                                  value={form.address.country}
+                                  disabled={form.remote}
+                                  onChange={(e) =>
+                                    setAddress('country', e.target.value)
+                                  }
+                                />
+                              </div>
+                              <label className='ep_check'>
+                                <input
+                                  type='checkbox'
+                                  checked={form.remote}
+                                  onChange={(e) =>
+                                    set('remote', e.target.checked)
+                                  }
+                                />
+                                <span>
+                                  Je n’ai pas encore d’adresse ou j’exerce à
+                                  distance (je remplis uniquement la ville)
+                                </span>
+                              </label>
+                            </>
+                          )}
+                        </div>
+
+                        <div className='ep_info_wide'>
+                          <label className='ep_label'>Compétences</label>
+                          {ro ? (
+                            <div className='ep_tags'>
+                              {form.skills.length ? (
+                                form.skills.map((s) => (
+                                  <span className='ep_tag' key={s}>
+                                    {s}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className='ep_muted'>—</span>
+                              )}
+                            </div>
+                          ) : (
+                            <textarea
+                              className='ep_input ep_textarea'
+                              rows={2}
+                              placeholder='Une compétence par ligne'
+                              value={form.skills.join('\n')}
+                              onChange={(e) =>
+                                set('skills', e.target.value.split('\n'))
+                              }
+                            />
+                          )}
+                        </div>
+
+                        <div className='ep_info_wide ep_docs'>
+                          <div className='ep_doc'>
+                            <span className='ep_label'>Carte d’identité</span>
+                            <div className='ep_doc_slot ep_soon'>
+                              Téléversement bientôt disponible
+                            </div>
+                          </div>
+                          <div className='ep_doc'>
+                            <span className='ep_label'>
+                              Carte professionnelle
+                            </span>
+                            <div className='ep_doc_slot ep_soon'>
+                              Téléversement bientôt disponible
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })()}
+                </section>
+
+                {/* Présence digitale — display only for now */}
+                <section className='ep_card'>
+                  <div className='ep_card_head'>
+                    <h2>Présence digitale</h2>
+                  </div>
+                  <p className='ep_soon_note'>
+                    <LuBriefcase /> Le site web et les réseaux sociaux arrivent
+                    prochainement (ils nécessitent une évolution du back-end).
+                  </p>
+                </section>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
+const EditControls = ({
+  editing,
+  saving,
+  onEdit,
+  onCancel,
+  onSave,
+}: {
+  editing: boolean
+  saving: boolean
+  onEdit: () => void
+  onCancel: () => void
+  onSave: () => void
+}) =>
+  editing ? (
+    <div className='ep_edit_actions'>
+      <button
+        type='button'
+        className='ep_icon_btn'
+        onClick={onCancel}
+        disabled={saving}
+        aria-label='Annuler'
+      >
+        <LuX />
+      </button>
+      <button
+        type='button'
+        className='ep_icon_btn is_primary'
+        onClick={onSave}
+        disabled={saving}
+        aria-label='Enregistrer'
+      >
+        <LuCheck />
+      </button>
+    </div>
+  ) : (
+    <button
+      type='button'
+      className='ep_icon_btn'
+      onClick={onEdit}
+      aria-label='Modifier'
+    >
+      <LuPencil />
+    </button>
+  )
+
+const Field = ({
+  label,
+  readOnly,
+  value,
+  note,
+  children,
+}: {
+  label: string
+  readOnly: boolean
+  value: string
+  note?: string
+  children: React.ReactNode
+}) => (
+  <div className='ep_field'>
+    <label className='ep_label'>{label}</label>
+    {readOnly ? <p className='ep_readonly'>{value || '—'}</p> : children}
+    {note && <p className='ep_note'>{note}</p>}
+  </div>
+)
+
+// The dashboard is a full-bleed shell: no public site header or footer.
+Page.getLayout = (page: React.ReactNode) => page
+
+export default Page

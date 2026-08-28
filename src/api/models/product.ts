@@ -32,6 +32,17 @@ export interface Product extends Model {
   subtitle?: string
   description?: string
   price: number
+  /**
+   * The dinar price, in major units, for professionals who pay through SATIM.
+   * Absent when the plan is not sold in dinars.
+   */
+  priceDzd?: number | null
+  /** How long one euro term runs, in days: 30 for Access Plus, 365 elsewhere. */
+  termDays?: number
+  /** How long one dinar term runs. Absent falls back to `termDays`. */
+  termDaysDzd?: number | null
+  /** Whether the gateway renews the plan on its own, where it can. */
+  isRecurring?: boolean
   category?: string
   type: ProductType
   payment: PaymentProvider

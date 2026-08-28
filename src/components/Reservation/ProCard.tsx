@@ -160,7 +160,11 @@ const ProCard = ({ pro }: { pro: FeaturedPro }) => {
           <Link href={`/annuaire/${pro.id}`}>
             <a className='qa_btn is_outline is_grow'>Profil</a>
           </Link>
-          <Link href={`/annuaire/${pro.id}#message`}>
+          {/*
+            /message/<id>, not /annuaire/<id>#message: that anchor never
+            existed, so this button silently did nothing but reload the profile.
+          */}
+          <Link href={`/message/${pro.id}`}>
             <a className='qa_btn is_primary is_grow'>
               <LuMessageSquare /> Message
             </a>

@@ -29,6 +29,8 @@ const MockAPI: IAPI = {
     if (payload.firstName === 'error') {
       throw new Error('Destined to fail')
     }
+    // No gateway in mock mode, so never a checkout to send anyone to.
+    return null
   },
 
   getProducts: async (query: ProductSearch & Pager) => {

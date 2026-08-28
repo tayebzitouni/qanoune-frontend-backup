@@ -14,7 +14,19 @@
  * --main-color-pink rather than the export's near-identical #ed1e79.
  */
 
-.resa_page {
+/*
+ * These are aliases of the global --qa-* tokens, so they belong on :root.
+ *
+ * They used to sit on .resa_page. That silently limited the funnel's form
+ * controls to this one page: outside the wrapper `var(--resa-border)` resolved
+ * to nothing, which makes `border: 1px solid var(--resa-border)` invalid at
+ * computed-value time — so the whole shorthand was dropped and the inputs
+ * rendered with no border, no radius and an inherited colour. The contact
+ * fields are shared with /message, where that is exactly what happened.
+ *
+ * Scoping bought nothing: every value here already comes from :root.
+ */
+:root {
   /* Indigo ramp — export --primary-deep / --primary / --ring */
   --resa-deep: var(--qa-deep);
   --resa-primary: var(--qa-primary);
@@ -37,7 +49,9 @@
 
   --resa-shadow-card: var(--qa-shadow-card);
   --resa-shadow-lift: var(--qa-shadow-lift);
+}
 
+.resa_page {
   /* export wrapper: bg-secondary/40 pb-20 */
   background-color: rgba(246, 245, 255, 0.4);
   padding-bottom: 80px;
@@ -503,7 +517,19 @@
 
 /*=========== form controls ===========*/
 
-.resa_field + .resa_field {
+/*
+ * Spacing for fields STACKED in a step, scoped to that context on purpose.
+ *
+ * Unscoped, this also hit fields laid out side by side in .resa_grid_2 — a grid
+ * that already has `gap: 16px`. The second column is an adjacent sibling of the
+ * first, so it collected 16px of margin-top the first column did not, and every
+ * right-hand label and input sat 16px lower than its neighbour. The same rule
+ * reached /message, which shares these controls.
+ *
+ * Step wraps its children in .resa_step_body, and the grids are their own
+ * element inside it, so the child combinator separates the two cases cleanly.
+ */
+.resa_step_body > .resa_field + .resa_field {
   margin-top: 16px;
 }
 
@@ -563,6 +589,16 @@
 .resa_grid_2 {
   display: grid;
   gap: 16px;
+}
+
+/*
+ * A field that takes the whole row — the export's sm:col-span-2.
+ *
+ * Only meaningful once .resa_grid_2 has two columns, which happens at 640px;
+ * below that the grid is a single column and every child already spans it.
+ */
+.resa_grid_wide {
+  grid-column: 1 / -1;
 }
 
 .resa_tel {

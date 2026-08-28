@@ -134,6 +134,7 @@ const Page = () => {
                 eyebrow='Mise en relation par matching'
                 cta="Lancer le chatbot d'orientation"
                 ctaHref={ORDER_URL}
+                detailHref={ORDER_URL}
               />
             </ComingSoon>
           </div>
@@ -146,6 +147,7 @@ const Page = () => {
                 eyebrow="Modèles de contrats prêts à l'emploi"
                 cta='Ouvrir le catalogue Contratèque'
                 ctaHref={ORDER_URL}
+                detailHref={ORDER_URL}
               />
             </ComingSoon>
           </div>

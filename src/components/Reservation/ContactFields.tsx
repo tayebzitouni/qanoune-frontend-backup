@@ -40,6 +40,9 @@ export const PaysField = (
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
+        {/* Nothing is chosen until the client says so — without this the browser
+            would show the first country and imply a choice they never made. */}
+        <option value=''>Sélectionnez un pays</option>
         {options.map((p) => (
           <option key={p}>{p}</option>
         ))}
@@ -60,7 +63,7 @@ export const VilleField = (props: FieldProps) => {
         className='resa_input'
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder='Alger'
+        placeholder='Votre ville'
       />
     </div>
   )

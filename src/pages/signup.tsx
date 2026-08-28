@@ -1,15 +1,13 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
+import Link from 'next/link'
 import React from 'react'
-import { useRef } from 'react'
-import { FaArrowDown } from 'react-icons/fa'
+import { LuArrowLeft } from 'react-icons/lu'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
-import ProPriceSection from '@/components/Pricing/ProPriceSection'
-import SectionMedia from '@/components/Section/SectionMedia'
 import SignupForm from '@/components/SignupForm/SignupForm'
 import Layout from '@/Layouts/Layout'
 
@@ -22,11 +20,6 @@ type Props = {
 
 const Page = (props: Props) => {
   const { cities, professions, plans, countries } = props
-  const down = useRef(null)
-
-  const scrollDown = () => {
-    down.current?.scrollIntoView({ behavior: 'smooth' })
-  }
 
   return (
     <>
@@ -39,31 +32,31 @@ const Page = (props: Props) => {
           key='ogDescription'
         />
       </Head>
-      <section className='sign_up_area pad_top_100'>
-        <div className='container'>
-          <div className='row'>
-            <div className='col-lg-4'>
-              <div className='sign_info_content'>
-                <h2 className='f_p f_400 f_size_50 mb-30 text-orange'>
-                  Bienvenue!
-                </h2>
-                <h4 className='f_400 f_size_24 l_height40'>
-                  <b>Trois plans d&apos;adhésion</b> sont destinés aux
-                  professionnels du droit et du chiffre
-                </h4>
-                <p className='f_p f_400 f_size_14 mt-30'>
-                  <span className='text-orange'>*</span> L’inscription est
-                  strictement réservée à cette catégorie
-                  <br />
-                </p>
-                <div className='scroll_down' onClick={scrollDown}>
-                  <div className='arrow_circle'>
-                    <FaArrowDown />
-                  </div>
-                  <h5>Scroll down</h5>
-                </div>
-              </div>
-            </div>
+
+      <div className='ob_page'>
+        <section className='ob_hero'>
+          <div className='ob_hero_inner'>
+            <Link href='/service'>
+              <a className='ob_back'>
+                <LuArrowLeft
+                  style={{ display: 'inline', verticalAlign: '-2px' }}
+                />{' '}
+                Les plans d&apos;adhésion
+              </a>
+            </Link>
+            <h1>
+              Créer votre <span className='ob_hl'>espace en ligne</span>
+            </h1>
+            <p>
+              Rejoignez notre réseau et soyez visible pour vos futurs clients —
+              deux étapes guidées, de la création du compte au choix de votre
+              plan.
+            </p>
+          </div>
+        </section>
+
+        <div className='ob_wrap'>
+          <div className='ob_card'>
             <SignupForm
               plans={plans}
               professions={professions}
@@ -72,12 +65,7 @@ const Page = (props: Props) => {
             />
           </div>
         </div>
-      </section>
-      <SectionMedia scrollDown={down} />
-      <ProPriceSection
-        title="Plans d'adhésion à destination des professionnels du droit et du chiffre"
-        tClass={'no_word_break'}
-      />
+      </div>
     </>
   )
 }

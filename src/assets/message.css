@@ -1,0 +1,370 @@
+/*
+ * /message/[pid] — writing to a professional.
+ *
+ * Ported from the Qanoune Connect export (routes/message.$id.tsx).
+ *
+ * This sheet styles the frame only: hero, card, recap grid, steps. The inputs
+ * come from Reservation/ContactFields and already carry reservation.css's
+ * `resa_field` / `resa_label` / `resa_input` / `resa_select`, so restyling them
+ * here would fork the funnel's form controls for no reason.
+ *
+ * Tokens (--qa-*) live in qanoune-ui.css, which is the single source for them.
+ */
+
+/*=========== page ===========*/
+/*
+ * The export wraps this page in `bg-secondary/40 pb-20` over a white body,
+ * which resolves to #fbfbff. Set opaque rather than as a 40% tint because
+ * .body_wrapper paints /img/bg_10.svg site-wide: a translucent wrapper lets
+ * those illustrations through, and the export has no background image at all.
+ *
+ * The typography reset matches .resa_page — base.css sets body to 15px/28px at
+ * weight 300, where the export inherits Tailwind's preflight (16px/1.5 at 400).
+ * Without it the inherited 28px line-height loosens every small label.
+ */
+
+.msg_page {
+  background-color: #fbfbff;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/*=========== hero ===========*/
+
+.msg_hero {
+  background-image: var(--qa-hero-gradient);
+  padding: 40px 0 64px;
+  color: #fff;
+}
+
+.msg_hero_inner {
+  max-width: 896px; /* export max-w-4xl */
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.msg_hero h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.msg_hero h1 svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+}
+
+/*
+ * main.css carries a bare `p { color: var(--main-text) }`, which beats an
+ * inherited colour and renders these lines dark indigo on the gradient. Every
+ * paragraph over the hero therefore sets its colour explicitly.
+ */
+.msg_hero_lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.msg_back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 0.15s linear;
+}
+
+.msg_back:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+.msg_back svg {
+  width: 16px;
+  height: 16px;
+}
+
+.msg_flag {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.msg_flag img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+}
+
+/* Confirmation hero: the tick replaces the back link. */
+.msg_hero.is_done {
+  padding-top: 56px;
+  text-align: center;
+}
+
+.msg_hero.is_done h1 {
+  justify-content: center;
+}
+
+.msg_done_icon {
+  width: 48px;
+  height: 48px;
+}
+
+/*=========== body ===========*/
+/*
+ * The card overlaps the hero, as in the export. `position: relative` lifts it
+ * above the gradient — without it the negative margin puts the card behind.
+ */
+
+.msg_body {
+  position: relative;
+  max-width: 896px;
+  margin: -32px auto 0;
+  padding: 0 16px 80px;
+}
+
+.msg_card {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+  box-shadow: var(--qa-shadow-card);
+}
+
+.msg_textarea {
+  min-height: 168px;
+  resize: vertical;
+}
+
+.msg_count {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+}
+
+.msg_section {
+  padding-top: 24px;
+  border-top: 1px solid var(--qa-border);
+}
+
+.msg_section h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--qa-deep);
+}
+
+.msg_grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/*=========== consent ===========*/
+
+.msg_consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--qa-deep);
+  background: var(--qa-soft);
+  border: 1px solid rgba(42, 25, 224, 0.3);
+  border-radius: var(--qa-r-xl);
+  cursor: pointer;
+}
+
+.msg_consent input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--qa-primary);
+}
+
+/*=========== actions ===========*/
+
+.msg_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/*
+ * A disabled submit must still read as a button rather than as a broken one:
+ * the form disables it until the message is long enough and the box is ticked.
+ */
+.msg_actions .qa_btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.msg_secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+}
+
+.msg_secure svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.msg_error {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #8a1c3b;
+  background: #fdf2f5;
+  border: 1px solid #f2c3d1;
+  border-radius: var(--qa-r-md);
+}
+
+.msg_note {
+  margin-top: 32px;
+}
+
+/*=========== confirmation ===========*/
+
+.msg_recap {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.msg_recap_item {
+  padding: 16px;
+  background: var(--qa-soft);
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-xl);
+}
+
+.msg_recap_item dt {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--qa-muted-fg);
+}
+
+.msg_recap_item dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--qa-deep);
+  /* A reference is the one value here that must not be broken across lines. */
+  overflow-wrap: anywhere;
+}
+
+.msg_steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 24px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--qa-border);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.msg_steps li {
+  display: flex;
+  gap: 12px;
+}
+
+.msg_steps strong {
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.msg_step_n {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--qa-primary);
+  border-radius: 9999px;
+}
+
+.msg_done_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/*=========== breakpoints ===========*/
+
+@media (min-width: 640px) {
+  .msg_grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* E-mail and telephone take the full row, as in the export. */
+  .msg_grid_wide {
+    grid-column: 1 / -1;
+  }
+
+  .msg_recap {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .msg_hero h1 {
+    font-size: 44px;
+  }
+
+  .msg_hero_inner,
+  .msg_body {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .msg_card {
+    padding: 32px;
+  }
+}

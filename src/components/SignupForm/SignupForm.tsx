@@ -2,8 +2,8 @@ import { Formik } from 'formik'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useState } from 'react'
-import { PopupModal, useCalendlyEventListener } from 'react-calendly'
 import { FaSpinner } from 'react-icons/fa'
+import { LuArrowLeft, LuArrowRight, LuCheck, LuRocket } from 'react-icons/lu'
 import PhoneInput from 'react-phone-input-2'
 
 import api from '@/api'
@@ -13,8 +13,9 @@ import Specialities from '@/api/enums/specialities.enum'
 import { Registration } from '@/api/models/auth'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
+import { isDinarCountry, planPriceLabel } from '@/api/planPricing'
 import SelectField from '@/components/SelectField'
-import CustomModal from '@/components/UI/CustomModal'
+import { useSession } from '@/components/session/SessionProvider'
 
 import validationSchema from './validationSchema'
 
@@ -29,16 +30,12 @@ type FormValues = {
   city: string
   street: string
   productId: string
+  password: string
+  confirmPassword: string
+  acceptsLegalAid: boolean
+  cardId: File | null
+  cardPro: File | null
   acceptTerms: boolean
-}
-
-const calenldyMaps = {
-  'plan-oustad': 'https://calendly.com/qanoune42/30min',
-  'plan-suits': 'https://calendly.com/qanoune42/20min',
-}
-
-const getCalendlyUrl = (plan: string): string | undefined => {
-  return calenldyMaps[plan]
 }
 
 type Props = {
@@ -48,88 +45,96 @@ type Props = {
   plans: Product[]
 }
 
+const STEPS = ['Compte', 'Plan'] as const
+
+/** Fields that must be valid before leaving the "Compte" step. */
+const COMPTE_FIELDS = [
+  'firstName',
+  'lastName',
+  'email',
+  'password',
+  'confirmPassword',
+  'speciality',
+  'country',
+  'city',
+  'street',
+  'phoneNumber',
+  'acceptTerms',
+]
+
 const SignupForm = ({ plans, countries, cities, professions }: Props) => {
-  const [modal, setModal] = useState<boolean>(false)
-  const [loading, setLoading] = useState<boolean>(false)
-  const [calendlyUrl, setCalendlyUrl] = useState<string>()
-  const [formVals, setFormVals] = useState<Registration>()
-
-  const [errorAlert, setErrorAlert] = useState<string>()
-  const [popup, setPopup] = useState<boolean>(false)
+  const [etape, setEtape] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const [errorAlert, setErrorAlert] = useState('')
   const router = useRouter()
-
-  const onSuccess = () => {
-    setModal(false)
-    router.push('/login')
-  }
+  const { signIn } = useSession()
 
   const doSubmit = async (payload: Registration) => {
     setErrorAlert('')
-    try {
-      await api.register(payload)
-      setModal(true)
-    } catch (error) {
-      let msg = "Une erreur s'est produite. Veuillez contacter Qanoune"
-      if (error instanceof Error) msg = error.message
-      setErrorAlert(msg)
-    }
-    setLoading(false)
-  }
-
-  const onEventScheduled = async (event) => {
-    const payload = formVals
-    if (event.data.payload.event === 'calendly.event_scheduled') {
-      payload.calendlyEvent = event.data.payload.event.uri as string
-    }
-    doSubmit(payload)
-  }
-
-  useCalendlyEventListener({
-    onEventScheduled,
-  })
-
-  const handleCreateAccountClick = async (values: FormValues) => {
     setLoading(true)
-    const {
-      email,
-      firstName,
-      lastName,
-      speciality,
-      phoneNumber,
-      productId,
-      gender,
-      country,
-      city,
-      street,
-    } = values
-
-    const choosenPlan = plans.find((item) => {
-      return item.id === productId
-    })
-
-    setCalendlyUrl(getCalendlyUrl(choosenPlan.slug))
-
-    const payload = {
-      email,
-      firstName,
-      lastName,
-      speciality: speciality as Specialities,
-      gender,
-      phoneNumber,
-      productId: productId,
-      addresses: [{ country: country as Countries, city, street }],
-    }
-    setFormVals(payload)
-
-    if (calendlyUrl) {
-      setPopup(true)
+    try {
+      const checkoutUrl = await api.register(payload)
+      // The pro chose a password, so log them in either way: they own the
+      // account from here, whether or not the plan is paid for yet.
+      try {
+        await signIn(payload.email, payload.password as string)
+      } catch {
+        // Account created but auto-login failed — the login page still works.
+        if (!checkoutUrl) {
+          await router.push('/login')
+          return
+        }
+      }
+      if (checkoutUrl) {
+        // A priced plan (Access Plus): pay before landing in the space.
+        window.location.href = checkoutUrl
+        return
+      }
+      await router.push('/espace-pro')
+    } catch (error) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : "Une erreur s'est produite. Veuillez contacter Qanoune"
+      setErrorAlert(msg)
       setLoading(false)
-    } else {
-      doSubmit(payload)
     }
   }
 
-  const signupInitialValue: FormValues = {
+  const submit = async (values: FormValues) => {
+    const chosen = plans.find((p) => p.id === values.productId)
+
+    // Access Suits must arrive with both documents attached (verified plan).
+    if (chosen?.slug === 'plan-suits' && (!values.cardId || !values.cardPro)) {
+      setErrorAlert(
+        "Pour Access Suits, la carte d'identité et la carte professionnelle sont requises.",
+      )
+      return
+    }
+
+    await doSubmit({
+      email: values.email,
+      firstName: values.firstName,
+      lastName: values.lastName,
+      speciality: values.speciality as Specialities,
+      gender: values.gender,
+      phoneNumber: values.phoneNumber,
+      productId: values.productId,
+      addresses: [
+        {
+          country: values.country as Countries,
+          city: values.city,
+          street: values.street,
+        },
+      ],
+      password: values.password,
+      acceptsLegalAid: values.acceptsLegalAid,
+      cardId: values.cardId,
+      cardPro: values.cardPro,
+    })
+  }
+
+  const initialValues: FormValues = {
     firstName: '',
     lastName: '',
     speciality: '',
@@ -140,296 +145,430 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
     city: '',
     street: '',
     productId: '',
+    password: '',
+    confirmPassword: '',
+    acceptsLegalAid: false,
+    cardId: null,
+    cardPro: null,
     acceptTerms: false,
   }
 
   return (
-    <div className='sign_info col-lg-8'>
-      <div className='login_info'>
-        <Formik
-          initialValues={signupInitialValue}
-          validationSchema={validationSchema}
-          enableReinitialize={true}
-          onSubmit={async (values, actions) => {
-            await handleCreateAccountClick(values)
-            actions.resetForm()
-          }}
-        >
-          {({
-            values,
-            errors,
-            touched,
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            setFieldValue,
-          }) => (
-            <form onSubmit={handleSubmit} className='login-form sign-in-form'>
-              <div className='row'>
-                <div className='col-md-6 col-sm-12 form-group text_box'>
-                  <input
-                    type='text'
-                    className='form-control'
-                    id='firstName'
-                    name='firstName'
-                    placeholder='Prénom'
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    value={values.firstName}
-                  />
-                  {errors.firstName && touched.firstName ? (
-                    <div className='error_msg_input'>{errors.firstName}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-6 col-sm-12 form-group text_box'>
-                  <input
-                    type='text'
-                    className='form-control'
-                    id='lastName'
-                    name='lastName'
-                    placeholder='Nom'
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    value={values.lastName}
-                  />
-                  {errors.lastName && touched.lastName ? (
-                    <div className='error_msg_input'>{errors.lastName}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-6 col-sm-12 form-group text_box'>
-                  <div className='switch-field'>
-                    <input
-                      type='radio'
-                      name='gender'
-                      value={Gender.MALE}
-                      id={Gender.MALE}
-                      onChange={() => setFieldValue('gender', Gender.MALE)}
-                      checked={values.gender === Gender.MALE}
-                    />
-                    <label htmlFor='homme'>Homme</label>
-                    <input
-                      type='radio'
-                      name='gender'
-                      value={Gender.FEMALE}
-                      id={Gender.FEMALE}
-                      onChange={() => setFieldValue('gender', Gender.FEMALE)}
-                      checked={values.gender === Gender.FEMALE}
-                    />
-                    <label htmlFor='femme'>Femme</label>
-                  </div>
-                </div>
-                <div className='col-md-6 col-sm-12 form-group text_box'>
-                  <SelectField
-                    label='Profession'
-                    name='speciality'
-                    inputCls='form-control select-css'
-                    onChangeEvent={handleChange}
-                    items={professions}
-                    value={values.speciality}
-                  />
+    <Formik
+      initialValues={initialValues}
+      validationSchema={validationSchema}
+      onSubmit={submit}
+    >
+      {({
+        values,
+        errors,
+        touched,
+        handleChange,
+        handleBlur,
+        handleSubmit,
+        setFieldValue,
+        setTouched,
+        validateForm,
+      }) => {
+        const goNext = async () => {
+          const errs = await validateForm()
+          const bad = COMPTE_FIELDS.filter((f) => (errs as never)[f])
+          if (bad.length === 0) {
+            setEtape(1)
+          } else {
+            setTouched({
+              ...touched,
+              ...Object.fromEntries(COMPTE_FIELDS.map((f) => [f, true])),
+            } as never)
+          }
+        }
 
-                  {errors.speciality && touched.speciality ? (
-                    <div className='error_msg_input'>{errors.speciality}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-6 col-sm-6 form-group text_box'>
-                  <input
-                    type='text'
-                    className='form-control'
-                    id='email'
-                    placeholder='Email'
-                    name='email'
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    value={values.email}
-                  />
-                  {errors.email && touched.email ? (
-                    <div className='error_msg_input'>{errors.email}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-6 col-sm-12 '>
-                  <PhoneInput
-                    placeholder='Téléphone'
-                    inputProps={{
-                      name: 'phoneNumber',
-                    }}
-                    preferredCountries={['dz', 'fr', 'tn', 'ma']}
-                    onChange={(phone) => setFieldValue('phoneNumber', phone)}
-                    onBlur={handleBlur}
-                    value={values.phoneNumber}
-                  />
-                  {errors.phoneNumber && touched.phoneNumber ? (
-                    <div className='error_msg_input'>{errors.phoneNumber}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-6 col-sm-6 form-group text_box'>
-                  <SelectField
-                    label='Pays'
-                    name='country'
-                    inputCls='form-control select-css'
-                    onChangeEvent={handleChange}
-                    items={countries}
-                    value={values.country}
-                  />
-                  {errors.country && touched.country ? (
-                    <div className='error_msg_input'>{errors.country}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-6 col-sm-6 form-group text_box'>
-                  <SelectField
-                    label='Ville'
-                    name='city'
-                    inputCls='form-control select-css'
-                    parent='country'
-                    parentValue={values.country}
-                    onChangeEvent={handleChange}
-                    items={cities}
-                    value={values.city}
-                  />
-                  {errors.city && touched.city ? (
-                    <div className='error_msg_input'>{errors.city}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-12 col-sm-12 form-group text_box'>
-                  <input
-                    type='text'
-                    className='form-control'
-                    id='street'
-                    placeholder='Adresse'
-                    name='street'
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    value={values.street}
-                  />
-                  {errors.street && touched.street ? (
-                    <div className='error_msg_input'>{errors.street}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-12 col-sm-12 form-group text_box'>
-                  <SelectField
-                    label='Choisissez un plan'
-                    name='productId'
-                    valueField='id'
-                    inputCls='form-control select-css'
-                    onChangeEvent={handleChange}
-                    items={plans}
-                    value={values.productId}
-                  />
-                  {errors.productId && touched.productId ? (
-                    <div className='error_msg_input'>{errors.productId}</div>
-                  ) : null}
-                </div>
-                <div className='col-md-12 col-sm-12 form-group text_box'>
-                  <div className=' remember'>
-                    <label className='checkbox'>
+        const err = (f: keyof FormValues) =>
+          errors[f] && touched[f] ? (
+            <span className='ob_err'>{errors[f] as string}</span>
+          ) : null
+
+        return (
+          <form onSubmit={handleSubmit} className='login-form'>
+            <ol className='ob_steps'>
+              {STEPS.map((label, i) => (
+                <li
+                  key={label}
+                  className={`ob_step ${
+                    i < etape ? 'is_done' : i === etape ? 'is_current' : ''
+                  }`}
+                >
+                  <span className='ob_step_dot'>
+                    {i < etape ? <LuCheck /> : i + 1}
+                  </span>
+                  <span className='ob_step_label'>{label}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className='ob_body'>
+              {etape === 0 && (
+                <div className='ob_grid'>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Prénom</span>
+                    <input
+                      className='ob_input'
+                      name='firstName'
+                      placeholder='Prénom'
+                      value={values.firstName}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('firstName')}
+                  </div>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Nom</span>
+                    <input
+                      className='ob_input'
+                      name='lastName'
+                      placeholder='Nom'
+                      value={values.lastName}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('lastName')}
+                  </div>
+
+                  <div className='ob_field'>
+                    <span className='ob_label'>Genre</span>
+                    <div className='ob_toggle'>
+                      <button
+                        type='button'
+                        className={values.gender === Gender.MALE ? 'is_on' : ''}
+                        onClick={() => setFieldValue('gender', Gender.MALE)}
+                      >
+                        Homme
+                      </button>
+                      <button
+                        type='button'
+                        className={
+                          values.gender === Gender.FEMALE ? 'is_on' : ''
+                        }
+                        onClick={() => setFieldValue('gender', Gender.FEMALE)}
+                      >
+                        Femme
+                      </button>
+                    </div>
+                  </div>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Profession</span>
+                    <SelectField
+                      name='speciality'
+                      label='Profession'
+                      inputCls='ob_select'
+                      onChangeEvent={handleChange}
+                      items={professions}
+                      value={values.speciality}
+                    />
+                    {err('speciality')}
+                  </div>
+
+                  <div className='ob_field'>
+                    <span className='ob_label'>E-mail professionnel</span>
+                    <input
+                      className='ob_input'
+                      type='email'
+                      name='email'
+                      placeholder='vous@cabinet.com'
+                      value={values.email}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('email')}
+                  </div>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Téléphone</span>
+                    <PhoneInput
+                      inputProps={{ name: 'phoneNumber' }}
+                      preferredCountries={['dz', 'fr', 'tn', 'ma']}
+                      onChange={(phone) => setFieldValue('phoneNumber', phone)}
+                      onBlur={handleBlur}
+                      value={values.phoneNumber}
+                    />
+                    {err('phoneNumber')}
+                  </div>
+
+                  <div className='ob_field'>
+                    <span className='ob_label'>Mot de passe</span>
+                    <input
+                      className='ob_input'
+                      type='password'
+                      name='password'
+                      autoComplete='new-password'
+                      placeholder='Au moins 8 caractères'
+                      value={values.password}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('password')}
+                  </div>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Confirmer le mot de passe</span>
+                    <input
+                      className='ob_input'
+                      type='password'
+                      name='confirmPassword'
+                      autoComplete='new-password'
+                      value={values.confirmPassword}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('confirmPassword')}
+                  </div>
+
+                  <div className='ob_field'>
+                    <span className='ob_label'>Pays d&apos;exercice</span>
+                    <SelectField
+                      name='country'
+                      label='Pays'
+                      inputCls='ob_select'
+                      onChangeEvent={handleChange}
+                      items={countries}
+                      value={values.country}
+                    />
+                    {err('country')}
+                  </div>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Ville</span>
+                    <SelectField
+                      name='city'
+                      label='Ville'
+                      inputCls='ob_select'
+                      parent='country'
+                      parentValue={values.country}
+                      onChangeEvent={handleChange}
+                      items={cities}
+                      value={values.city}
+                    />
+                    {err('city')}
+                  </div>
+
+                  <div className='ob_field ob_full'>
+                    <span className='ob_label'>Adresse du cabinet</span>
+                    <input
+                      className='ob_input'
+                      name='street'
+                      placeholder='Rue, quartier…'
+                      value={values.street}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('street')}
+                  </div>
+
+                  <div className='ob_full ob_box'>
+                    <label className='ob_check'>
+                      <input
+                        type='checkbox'
+                        name='acceptsLegalAid'
+                        checked={values.acceptsLegalAid}
+                        onChange={handleChange}
+                      />
+                      <span>
+                        J&apos;accepte les dossiers d&apos;
+                        <strong>aide juridictionnelle</strong>. Ce critère est
+                        croisé avec vos compétences pour apparaître dans les
+                        recherches dédiées.
+                      </span>
+                    </label>
+                  </div>
+
+                  <div className='ob_full'>
+                    <label className='ob_check'>
                       <input
                         type='checkbox'
                         name='acceptTerms'
-                        className='checkmark'
+                        checked={values.acceptTerms}
                         onChange={handleChange}
                         onBlur={handleBlur}
-                        checked={values.acceptTerms}
                       />
-                      <span className='checkmark'></span>
-                      <span className='label_text'>
-                        J&apos;accepte les&nbsp;
-                        <Link href='Conditions'>
-                          conditions d&apos;utilisation
-                        </Link>
-                        &nbsp;et&nbsp;
-                        <Link href='Terms'>la charte professionnelle</Link>
+                      <span>
+                        J&apos;accepte les{' '}
+                        <Link href='/conditions'>
+                          <a>conditions d&apos;utilisation</a>
+                        </Link>{' '}
+                        et la charte professionnelle.
                       </span>
-                      {errors.acceptTerms && touched.acceptTerms ? (
-                        <div className='error_msg_input'>
-                          {errors.acceptTerms}
-                        </div>
-                      ) : null}
                     </label>
+                    {err('acceptTerms')}
                   </div>
                 </div>
+              )}
 
-                <hr />
-                {errorAlert && (
-                  <div
-                    className='col-md-12 col-sm-12 form-group text_box'
-                    style={{ color: 'red', fontWeight: 'bold' }}
-                  >
-                    {errorAlert}
+              {etape === 1 && (
+                <div>
+                  <div className='ob_plans'>
+                    {plans.map((p) => (
+                      <button
+                        key={p.id}
+                        type='button'
+                        className={`ob_plan ${
+                          values.productId === p.id ? 'is_sel' : ''
+                        }`}
+                        onClick={() => setFieldValue('productId', p.id)}
+                      >
+                        <span className='ob_plan_name'>{p.displayName}</span>
+                        <span className='ob_plan_price'>
+                          {planPriceLabel(p, values.country)}
+                        </span>
+                        {p.subtitle ? (
+                          <span className='ob_plan_note'>{p.subtitle}</span>
+                        ) : null}
+                      </button>
+                    ))}
                   </div>
-                )}
-              </div>
-              <div className='text-right '>
-                <button type='submit' className='btn_three'>
-                  {loading ? (
-                    <>
-                      <FaSpinner />
-                      <span className='sr-only'>Chargement...</span>
-                    </>
-                  ) : (
-                    `S'inscrire`
-                  )}
+                  {err('productId')}
+
+                  {(() => {
+                    const chosen = plans.find((p) => p.id === values.productId)
+                    if (!chosen) return null
+                    return (
+                      <div className='ob_detail'>
+                        <div className='ob_detail_head'>
+                          <span className='n'>Plan {chosen.displayName}</span>
+                          <span className='p'>
+                            {planPriceLabel(chosen, values.country)}
+                          </span>
+                        </div>
+                        {chosen.slug === 'plan-oustad' &&
+                          (isDinarCountry(values.country) ? (
+                            <p className='ob_intro_line'>
+                              Paiement en dinars : 60 000 DA pour un an, réglé
+                              en une fois. Il n&apos;y a pas de prélèvement
+                              automatique — nous vous préviendrons par e-mail
+                              avant l&apos;échéance pour que vous puissiez
+                              renouveler.
+                            </p>
+                          ) : (
+                            <p className='ob_intro_line'>
+                              Abonnement mensuel de 35 € prélevé automatiquement
+                              chaque mois. Résiliable à tout moment.
+                            </p>
+                          ))}
+                        {chosen.slug === 'plan-marhaba' && (
+                          <p className='ob_intro_line'>
+                            Gratuit pendant 3 mois, puis passage à un plan
+                            payant — ce n&apos;est pas un plan gratuit
+                            permanent.
+                          </p>
+                        )}
+                        {chosen.slug === 'plan-suits' && (
+                          <div className='ob_docs'>
+                            <p>
+                              Access Suits est le plan « professionnel vérifié
+                              ». Joignez vos pièces — votre profil apparaîtra
+                              dans l&apos;annuaire une fois validé par notre
+                              équipe.
+                            </p>
+                            <div className='ob_grid'>
+                              <div className='ob_field'>
+                                <span className='ob_label'>
+                                  Carte d&apos;identité
+                                </span>
+                                <input
+                                  className='ob_file'
+                                  type='file'
+                                  accept='image/*,application/pdf'
+                                  onChange={(e) =>
+                                    setFieldValue(
+                                      'cardId',
+                                      e.currentTarget.files?.[0] ?? null,
+                                    )
+                                  }
+                                />
+                              </div>
+                              <div className='ob_field'>
+                                <span className='ob_label'>
+                                  Carte professionnelle
+                                </span>
+                                <input
+                                  className='ob_file'
+                                  type='file'
+                                  accept='image/*,application/pdf'
+                                  onChange={(e) =>
+                                    setFieldValue(
+                                      'cardPro',
+                                      e.currentTarget.files?.[0] ?? null,
+                                    )
+                                  }
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        {chosen.slug === 'plan-oustad' && (
+                          <div className='ob_docs is_optional'>
+                            <p>
+                              Vous pouvez joindre votre carte professionnelle —
+                              facultatif, mais elle rassure les justiciables sur
+                              votre qualité de professionnel.
+                            </p>
+                            <div className='ob_field'>
+                              <span className='ob_label'>
+                                Carte professionnelle{' '}
+                                <small>(facultatif)</small>
+                              </span>
+                              <input
+                                className='ob_file'
+                                type='file'
+                                accept='image/*,application/pdf'
+                                onChange={(e) =>
+                                  setFieldValue(
+                                    'cardPro',
+                                    e.currentTarget.files?.[0] ?? null,
+                                  )
+                                }
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })()}
+                </div>
+              )}
+            </div>
+
+            {errorAlert && <p className='ob_alert'>{errorAlert}</p>}
+
+            <div className='ob_nav'>
+              <button
+                type='button'
+                className='ob_btn is_ghost'
+                disabled={etape === 0}
+                onClick={() => setEtape(0)}
+              >
+                <LuArrowLeft /> Précédent
+              </button>
+
+              {etape === 0 ? (
+                <button
+                  type='button'
+                  className='ob_btn is_primary'
+                  onClick={goNext}
+                >
+                  Continuer <LuArrowRight />
                 </button>
-
-                <div className='text-center mt-5 d-flex justify-content-center'>
-                  <div>
-                    Avez-vous déjà un compte ?&nbsp;
-                    <Link href='/login' className='ml-2'>
-                      Connectez-vous
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </form>
-          )}
-        </Formik>
-      </div>
-      <PopupModal
-        url={calendlyUrl}
-        pageSettings={{
-          backgroundColor: 'ffffff',
-          hideEventTypeDetails: true,
-          hideLandingPageDetails: true,
-          primaryColor: '070f8b',
-          textColor: '4d5055',
-        }}
-        utm={{
-          utmCampaign: 'Qanoune Pro',
-          utmContent: 'Pro registration',
-          utmMedium: 'web',
-          utmSource: 'Website',
-        }}
-        prefill={{
-          email: formVals?.email,
-          firstName: formVals?.firstName,
-          lastName: formVals?.lastName,
-          name: `${formVals?.firstName} ${formVals?.lastName}`,
-          customAnswers: {},
-        }}
-        onModalClose={() => setPopup(false)}
-        open={popup}
-        rootElement={
-          typeof window !== 'undefined'
-            ? document.getElementById('__next')
-            : null
-        }
-      />
-      <CustomModal
-        status='success'
-        title='Inscription enregistrée'
-        open={modal}
-        onClose={() => {
-          onSuccess()
-        }}
-      >
-        <p>
-          Votre inscription a bien été enregistrée. Veuillez patienter
-          jusqu&apos;à la validation de vos informations par
-          l&apos;administrateur. Un e-mail de confirmation vous sera envoyé une
-          fois votre compte validé.
-        </p>
-        <Link href={{ pathname: '/' }}>Retour à l&apos;accueil</Link>
-      </CustomModal>
-    </div>
+              ) : (
+                <button
+                  type='submit'
+                  className='ob_btn is_cta'
+                  disabled={loading || !values.productId}
+                >
+                  {loading ? <FaSpinner className='fa-spin' /> : <LuRocket />}
+                  {loading ? 'Création…' : 'Créer mon espace'}
+                </button>
+              )}
+            </div>
+          </form>
+        )
+      }}
+    </Formik>
   )
 }
 

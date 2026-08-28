@@ -1,0 +1,439 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+/*
+ * Onboarding wizard — port of the Lovable "Créer votre espace en ligne" design
+ * into our stack (no Tailwind/shadcn): a gradient hero, an overlapping card with
+ * a step progress bar, and two working steps (Compte → Plan). Brand tokens are
+ * the Lovable oklch values converted to sRGB.
+ */
+.ob_page {
+  --ob-primary: #2a19e0;
+  --ob-primary-deep: #1b1178;
+  --ob-primary-soft: #f6f5ff;
+  --ob-ink: #0f0a3c;
+  --ob-magenta: #ed1e79;
+  --ob-gold: #f5a622;
+  --ob-muted: #6b6790;
+  --ob-border: #e8e6fb;
+  --ob-success: #169f65;
+  --ob-radius: 14px;
+  --ob-sans: 'Poppins', -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  font-family: var(--ob-sans);
+  color: var(--ob-ink);
+  background: #fff;
+  padding-bottom: 80px;
+}
+
+.ob_page *,
+.ob_page *::before,
+.ob_page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- hero ---------- */
+.ob_hero {
+  background: linear-gradient(125deg, #2a19e0 0%, #4b17c4 55%, #a3178f 130%);
+  color: #fff;
+  padding: 56px 0 96px;
+}
+.ob_hero_inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.ob_back {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  text-decoration: none;
+}
+.ob_back:hover {
+  text-decoration: underline;
+}
+.ob_hero h1 {
+  margin: 20px 0 0;
+  font-size: clamp(30px, 4.6vw, 46px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ob_hero h1 .ob_hl {
+  color: var(--ob-gold);
+  position: relative;
+  white-space: nowrap;
+}
+.ob_hero p {
+  margin: 16px 0 0;
+  max-width: 640px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+/* ---------- card ---------- */
+.ob_wrap {
+  max-width: 880px;
+  margin: -64px auto 0;
+  padding: 0 20px;
+}
+.ob_card {
+  background: #fff;
+  border: 1px solid var(--ob-border);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px -28px rgba(27, 17, 120, 0.28);
+  padding: clamp(20px, 4vw, 34px);
+}
+
+/* ---------- stepper ---------- */
+.ob_steps {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 640px) {
+  .ob_steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.ob_step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ob_step_dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--ob-primary-soft);
+  color: var(--ob-muted);
+}
+.ob_step.is_current .ob_step_dot {
+  background: var(--ob-magenta);
+  color: #fff;
+}
+.ob_step.is_done .ob_step_dot {
+  background: var(--ob-primary);
+  color: #fff;
+}
+.ob_step_label {
+  font-size: 14px;
+  color: var(--ob-muted);
+}
+.ob_step.is_current .ob_step_label,
+.ob_step.is_done .ob_step_label {
+  color: var(--ob-primary-deep);
+  font-weight: 500;
+}
+
+/* ---------- fields ---------- */
+.ob_body {
+  margin-top: 28px;
+}
+.ob_grid {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .ob_grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ob_full {
+    grid-column: 1 / -1;
+  }
+}
+.ob_field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ob_label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ob-primary-deep);
+}
+.ob_input,
+.ob_select,
+.ob_page .ob_field .react-tel-input .form-control {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius);
+  padding: 0 14px;
+  font-size: 14px;
+  font-family: var(--ob-sans);
+  color: var(--ob-ink);
+  background: #fff;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.ob_input:focus,
+.ob_select:focus {
+  border-color: var(--ob-primary);
+  box-shadow: 0 0 0 3px rgba(42, 25, 224, 0.12);
+}
+.ob_input::placeholder {
+  color: #a7a3c4;
+}
+.ob_select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6790' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 34px;
+}
+.ob_err {
+  font-size: 12px;
+  color: var(--ob-magenta);
+}
+
+/* gender toggle */
+.ob_toggle {
+  display: inline-flex;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius);
+  padding: 4px;
+  gap: 4px;
+  background: var(--ob-primary-soft);
+}
+.ob_toggle button {
+  border: 0;
+  background: transparent;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: var(--ob-sans);
+  color: var(--ob-muted);
+  cursor: pointer;
+}
+.ob_toggle button.is_on {
+  background: var(--ob-primary);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* aide + consent boxes */
+.ob_check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ob-ink);
+}
+.ob_check input[type='checkbox'] {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ob-primary);
+  flex-shrink: 0;
+}
+.ob_check a {
+  color: var(--ob-primary);
+}
+.ob_box {
+  border: 1px solid rgba(42, 25, 224, 0.25);
+  background: var(--ob-primary-soft);
+  border-radius: var(--ob-radius);
+  padding: 14px 16px;
+}
+.ob_box strong {
+  color: var(--ob-primary-deep);
+}
+
+/* ---------- plan cards ---------- */
+.ob_plans {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .ob_plans {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.ob_plan {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border: 1px solid var(--ob-border);
+  border-radius: 18px;
+  padding: 18px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  font-family: var(--ob-sans);
+}
+.ob_plan:hover {
+  border-color: var(--ob-primary);
+}
+.ob_plan.is_sel {
+  border-color: var(--ob-magenta);
+  background: var(--ob-primary-soft);
+  box-shadow: 0 0 0 1px var(--ob-magenta);
+}
+.ob_plan_name {
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+.ob_plan_price {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ob-magenta);
+}
+.ob_plan_note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ob-muted);
+  line-height: 1.4;
+}
+.ob_detail {
+  margin-top: 16px;
+  border: 1px solid var(--ob-border);
+  border-radius: 18px;
+  padding: 18px;
+}
+.ob_detail_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ob_detail_head .n {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+.ob_detail_head .p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ob-magenta);
+}
+.ob_docs {
+  margin-top: 16px;
+  border: 1px solid rgba(237, 30, 121, 0.3);
+  background: rgba(237, 30, 121, 0.05);
+  border-radius: var(--ob-radius);
+  padding: 14px 16px;
+}
+/* Optional upload (Access Plus): the same block, but not an obligation — a
+   neutral border instead of the magenta one Suits uses for required pieces. */
+.ob_docs.is_optional {
+  border-color: var(--ob-border);
+  background: var(--ob-primary-soft);
+}
+
+.ob_docs p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ob-primary-deep);
+  font-weight: 500;
+}
+.ob_file {
+  font-size: 13px;
+}
+
+/* ---------- nav ---------- */
+.ob_alert {
+  margin-top: 18px;
+  border-radius: var(--ob-radius);
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #8a1c3b;
+  background: #fdf2f5;
+  border: 1px solid #f2c3d1;
+}
+.ob_nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ob-border);
+}
+.ob_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-size: 14.5px;
+  font-weight: 500;
+  font-family: var(--ob-sans);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    transform 0.08s,
+    background 0.15s,
+    opacity 0.15s;
+}
+.ob_btn:active {
+  transform: translateY(1px);
+}
+.ob_btn.is_primary {
+  background: var(--ob-primary);
+  color: #fff;
+}
+.ob_btn.is_primary:hover {
+  background: #2213c4;
+}
+.ob_btn.is_cta {
+  background: var(--ob-magenta);
+  color: #fff;
+}
+.ob_btn.is_cta:hover {
+  background: #d5136a;
+}
+.ob_btn.is_ghost {
+  background: transparent;
+  color: var(--ob-primary-deep);
+  border-color: var(--ob-border);
+}
+.ob_btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ob_intro_line {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--ob-muted);
+}
+.ob_avantages {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ob-muted);
+}
+@media (min-width: 640px) {
+  .ob_avantages {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ob_avantages li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.ob_avantages svg {
+  color: var(--ob-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}

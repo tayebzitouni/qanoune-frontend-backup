@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import { LuArrowRight, LuMapPin } from 'react-icons/lu'
+import { LuMapPin, LuMessageSquare } from 'react-icons/lu'
 
 import Specialities from '@/api/enums/specialities.enum'
 import { Listing } from '@/api/models/listing'
@@ -54,6 +54,7 @@ const ProCard = ({ listing }: { listing: Listing }) => {
     `${honorificFor(speciality)}${lastName} ${firstName}`,
   )
   const profileUrl = `/annuaire/${id}`
+  const messageUrl = `/message/${id}`
 
   return (
     <article className='ann_pro'>
@@ -101,10 +102,19 @@ const ProCard = ({ listing }: { listing: Listing }) => {
         </div>
       )}
 
+      {/*
+        Two actions, as in the export: the profile is the secondary move and
+        writing is the primary one. Both cards on /reservation already read
+        this way; before this the annuaire offered only the profile, so the
+        two pages disagreed about what a card is for.
+      */}
       <div className='ann_pro_foot'>
         <Link href={profileUrl}>
+          <a className='qa_btn is_outline is_grow'>Profil</a>
+        </Link>
+        <Link href={messageUrl}>
           <a className='qa_btn is_primary is_grow'>
-            Voir le profil <LuArrowRight />
+            <LuMessageSquare /> Message
           </a>
         </Link>
       </div>

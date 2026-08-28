@@ -93,7 +93,16 @@ const Row = (props: { label: string; value: string }) => (
   </div>
 )
 
-const Wizard = () => {
+type WizardProps = {
+  /**
+   * Reports the price actually being offered, so the page's hero and summary
+   * card show the same figure. Which of the two prices applies depends on the
+   * client's country, which only this component tracks.
+   */
+  onPriceChange?: (label: string) => void
+}
+
+const Wizard = ({ onPriceChange }: WizardProps) => {
   const router = useRouter()
   const [etape, setEtape] = useState(0)
 
@@ -167,9 +176,33 @@ const Wizard = () => {
         )}`
       : ''
 
+  /*
+   * The price shown follows the billing country, because the gateway does.
+   *
+   * A client in Algeria pays the dinar price through SATIM; everyone else the
+   * euro price through Mollie. The button used to always show euros, so an
+   * Algerian client read "Payer 29,00 €" and was then sent to a page asking for
+   * 8 000 DA. The gateway rule itself stays the back end's — this only mirrors
+   * which of the two prices to display.
+   */
+  const showDzd =
+    guest.country.trim() === 'Algérie' && offering?.priceAmountDzd != null
+  /*
+   * Name the gateway the payer will actually land on, which follows the same
+   * country rule as the price: SATIM in Algeria, Mollie everywhere else. It
+   * said "Stripe" long after Stripe stopped taking these payments.
+   */
+  const gatewayName = showDzd ? 'SATIM' : 'Mollie'
   const priceLabel = offering
-    ? formatPrice(offering.priceAmount, offering.currency)
+    ? showDzd
+      ? formatPrice(offering.priceAmountDzd as number, 'DZD')
+      : formatPrice(offering.priceAmount, offering.currency)
     : `${PRIX_INDICATIF} €`
+
+  // Keep the page (hero + summary card) on the same figure as the wizard.
+  useEffect(() => {
+    onPriceChange?.(priceLabel)
+  }, [priceLabel, onPriceChange])
 
   /** The offering, then its availability over the bookable window. */
   const loadSlots = useCallback((consultationTypeId: string) => {
@@ -266,7 +299,7 @@ const Wizard = () => {
   }
 
   /**
-   * Hold the slot, attach the documents, then send the payer to Stripe.
+   * Hold the slot, attach the documents, then send the payer to the gateway.
    *
    * A failed upload does not undo the booking: the slot is held and the client
    * can still pay, so it is reported rather than treated as fatal.
@@ -327,7 +360,7 @@ const Wizard = () => {
         }
       }
 
-      // Paid: Stripe Checkout. Free: already confirmed, nothing to pay.
+      // Paid: the gateway's hosted page. Free: already confirmed, nothing to pay.
       if (held.redirectUrl) {
         window.location.assign(held.redirectUrl)
         return
@@ -594,19 +627,30 @@ const Wizard = () => {
                 <p className='resa_error'>{errors.lastName}</p>
               )}
             </div>
-            <div className='resa_field'>
-              <label className='resa_label' htmlFor='email'>
-                E-mail
-              </label>
-              <input
-                id='email'
-                className='resa_input'
-                type='email'
-                value={guest.email}
-                onChange={(e) => setGuest({ ...guest, email: e.target.value })}
-                placeholder='amine@exemple.com'
-              />
-              {errors.email && <p className='resa_error'>{errors.email}</p>}
+            {/*
+              E-mail and Téléphone take the whole row, as in the export
+              (sm:col-span-2). Without it the six fields paired up as
+              (Prénom, Nom) (E-mail, Pays) (Ville, Téléphone): the address was
+              squeezed into half a row beside a country selector, and Pays and
+              Ville — which belong together — sat on different rows.
+            */}
+            <div className='resa_grid_wide'>
+              <div className='resa_field'>
+                <label className='resa_label' htmlFor='email'>
+                  E-mail
+                </label>
+                <input
+                  id='email'
+                  className='resa_input'
+                  type='email'
+                  value={guest.email}
+                  onChange={(e) =>
+                    setGuest({ ...guest, email: e.target.value })
+                  }
+                  placeholder='amine@exemple.com'
+                />
+                {errors.email && <p className='resa_error'>{errors.email}</p>}
+              </div>
             </div>
 
             <PaysField
@@ -618,12 +662,14 @@ const Wizard = () => {
               }}
             />
             <VilleField value={ville} onChange={setVille} />
-            <TelephoneField
-              indicatif={indicatif}
-              onIndicatifChange={setIndicatif}
-              value={guest.phone}
-              onChange={(v) => setGuest({ ...guest, phone: v })}
-            />
+            <div className='resa_grid_wide'>
+              <TelephoneField
+                indicatif={indicatif}
+                onIndicatifChange={setIndicatif}
+                value={guest.phone}
+                onChange={(v) => setGuest({ ...guest, phone: v })}
+              />
+            </div>
           </div>
 
           {!payable && (
@@ -667,12 +713,14 @@ const Wizard = () => {
 
           <div className='resa_paybox'>
             <p className='resa_paybox_title'>
-              <LuCreditCard /> Paiement sécurisé par Stripe
+              <LuCreditCard /> Paiement sécurisé par {gatewayName}
             </p>
             <p className='resa_paybox_note'>
-              Vous serez redirigé vers la page de paiement Stripe. Le lien de
-              visioconférence et l’invitation sont envoyés par e-mail dès la
-              confirmation du paiement.
+              {showDzd
+                ? 'Vous serez redirigé vers la page de paiement SATIM, où vous payez par carte CIB ou Edahabia.'
+                : 'Vous serez redirigé vers la page de paiement Mollie.'}{' '}
+              Le lien de visioconférence et l’invitation sont envoyés par e-mail
+              dès la confirmation du paiement.
             </p>
           </div>
 

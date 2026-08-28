@@ -47,4 +47,11 @@ export type Principal = {
 export interface Registration extends Account {
   speciality: Specialities
   productId: UUID
+  /** Chosen at self-service sign-up (#137); becomes the login password. */
+  password?: string
+  /** The pro declares they accept aide juridictionnelle cases (#135). */
+  acceptsLegalAid?: boolean
+  /** Identity card + professional card, required for Access Suits (#138). */
+  cardId?: File | null
+  cardPro?: File | null
 }

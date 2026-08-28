@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import React from 'react'
+import React, { useCallback, useState } from 'react'
 
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 import FeaturedPros from '@/components/Reservation/FeaturedPros'
@@ -10,6 +10,17 @@ import Wizard from '@/components/Reservation/Wizard'
 const Page = () => {
   const router = useRouter()
   const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
+
+  /*
+   * The tarif shown in the hero and the summary card is the one the wizard is
+   * actually offering: dinars for a client in Algeria, euros otherwise. Kept
+   * here so all three read the same figure — they used to disagree, and a
+   * visitor saw "8 000,00 DZD" beside "29 €" on the same screen.
+   */
+  const [priceLabel, setPriceLabel] = useState<string>()
+  const handlePriceChange = useCallback((label: string) => {
+    setPriceLabel(label)
+  }, [])
 
   return (
     <>
@@ -44,15 +55,15 @@ const Page = () => {
             <p className='resa_hero_lead'>
               Un échange de 30 minutes avec un juriste de la plateforme pour
               qualifier votre problématique et vous orienter vers le bon
-              cabinet. Tarif unique : 29 €.
+              cabinet. Tarif unique : {priceLabel ?? '29 €'}.
             </p>
           </div>
         </section>
 
         <div className='resa_funnel'>
           <div className='resa_funnel_grid'>
-            <Wizard />
-            <SummaryCard />
+            <Wizard onPriceChange={handlePriceChange} />
+            <SummaryCard priceLabel={priceLabel} />
           </div>
         </div>
 

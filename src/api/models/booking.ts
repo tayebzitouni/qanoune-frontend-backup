@@ -13,6 +13,12 @@ export type ConsultationType = {
    */
   priceAmount: number
   currency: string
+  /**
+   * The dinar price, in centimes, or null when the offering is not sold in
+   * dinars. Shown instead of `priceAmount` once the billing country routes to
+   * SATIM, so an Algerian client sees the figure actually charged.
+   */
+  priceAmountDzd: number | null
 }
 
 /** A free slot, as ISO instants. */

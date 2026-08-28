@@ -12,7 +12,7 @@ export type GuestDetails = {
  * Countries the payment routing recognises, plus a way out.
  *
  * The back end matches on these names, so they are sent as written rather
- * than as codes. Anything not listed routes to Stripe in euros, which is the
+ * than as codes. Anything not listed routes to Mollie in euros, which is the
  * correct outcome — SATIM only serves Algeria.
  */
 export const COUNTRIES = ['Algérie', 'France', 'Tunisie', 'Maroc', 'Autre pays']
@@ -22,8 +22,13 @@ export const emptyGuest = (): GuestDetails => ({
   lastName: '',
   email: '',
   phone: '',
-  // Most clients are in Algeria, and it is the only country SATIM serves.
-  country: 'Algérie',
+  /*
+   * Deliberately unset. Preselecting Algeria assumed where the client lives and
+   * quoted them in dinars before they had said anything; the tariff now shows
+   * in euros until they choose, and the country is required before paying, so
+   * nobody reaches the gateway without one.
+   */
+  country: '',
 })
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/

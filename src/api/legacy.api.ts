@@ -30,6 +30,10 @@ type Plan = {
   name: string
   description: string
   price: number
+  priceDzd?: number | null
+  termDays?: number
+  termDaysDzd?: number | null
+  isRecurring?: boolean
   rank: number
   category?: string
   type: AccountType
@@ -53,6 +57,8 @@ type LegacyRegistration = {
   street?: string
   zipcode?: string
   calendlyEvent?: string
+  password?: string
+  acceptsLegalAid?: boolean
 }
 type LegacyProductRequest = Person & {
   planId: string
@@ -88,11 +94,32 @@ const mapArticle = (x: LegacyArticle): Article => ({
   author: x.user.account || null,
 })
 
+/** 60000 -> "60 000". A no-break space, so a price never wraps mid-number. */
+const groupThousands = (amount: number): string =>
+  String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
+
+/** 30 -> "/ mois", 365 or nothing -> "/ an". */
+const perTerm = (termDays?: number | null): string => {
+  if (termDays === 30 || termDays === 31) return '/ mois'
+  if (!termDays || termDays === 365 || termDays === 366) return '/ an'
+  return `/ ${termDays} jours`
+}
+
 const getProductType = (x: Plan): ProductType =>
   ['e-consultation', 'e-orientation'].includes(x.name)
     ? ProductType.PRESTATION
     : ProductType.PACK
 
+/**
+ * The one-line price under a plan on the vitrine.
+ *
+ * Unlike the sign-up form, nothing here knows where the reader is, so a plan
+ * priced on both rails states both figures rather than picking one — Access
+ * Plus is 35 € a month or 60 000 DA a year, and showing only the euro price to
+ * an Algerian reader would misquote them by a factor of a hundred. The form
+ * narrows it to the right one once a country has been chosen; see
+ * api/planPricing.
+ */
 const getProductSubtitle = (x: Plan): string => {
   let v = 'gratuite'
   if (x.name === 'e-consultation') {
@@ -102,7 +129,12 @@ const getProductSubtitle = (x: Plan): string => {
     v = `sur devis`
   }
   if (x.price) {
-    v = `${x.price} €`
+    v = `${x.price} € ${perTerm(x.termDays)}`
+    if (x.priceDzd) {
+      v += ` ou ${groupThousands(x.priceDzd)} DA ${perTerm(
+        x.termDaysDzd || x.termDays,
+      )}`
+    }
   }
   return v
 }
@@ -115,6 +147,10 @@ const mapProduct = (x: Plan): Product => ({
   displayName: x.displayName,
   description: x.description || '',
   price: x.price,
+  priceDzd: x.priceDzd ?? null,
+  termDays: x.termDays,
+  termDaysDzd: x.termDaysDzd ?? null,
+  isRecurring: x.isRecurring,
   expectMessage: ['laide-juridictionnelle', 'e-consultation'].includes(x.name),
   category: x.category || '',
   payment: x.price ? PaymentProvider.STRIPE : PaymentProvider.FREE,
@@ -138,6 +174,32 @@ const mapProduct = (x: Plan): Product => ({
         return acc
       }, [] as Product[]) || [],
 })
+/**
+ * The message the API actually sent, rather than axios's "Request failed with
+ * status code 400".
+ *
+ * Errors come back as a JSON body — `{ message }` for the sign-up guards, or
+ * `{ fr, en }` elsewhere — and sometimes as a raw string. A professional told
+ * only "status code 400" cannot know their e-mail is already registered.
+ */
+const apiErrorMessage = (error: unknown, fallback: string): string => {
+  const data = (error as { response?: { data?: unknown } })?.response?.data
+  const body =
+    typeof data === 'string'
+      ? (() => {
+          try {
+            return JSON.parse(data)
+          } catch {
+            return data
+          }
+        })()
+      : data
+
+  if (typeof body === 'string' && body.trim()) return body
+  const b = body as { message?: string; fr?: string; en?: string } | undefined
+  return b?.message || b?.fr || b?.en || fallback
+}
+
 const mapRegistration = (x: Registration): LegacyRegistration => ({
   firstName: x.firstName,
   lastName: x.lastName,
@@ -151,6 +213,8 @@ const mapRegistration = (x: Registration): LegacyRegistration => ({
   country: x.addresses[0].country,
   zipcode: x.addresses[0].postCode,
   planId: x.productId,
+  password: x.password,
+  acceptsLegalAid: x.acceptsLegalAid,
 })
 const mapListing = (listing): Listing => ({
   email: listing.user?.email || '',
@@ -208,9 +272,41 @@ const LegacyAPI: IAPI = {
     }
   },
 
-  register: async (payload: Registration): Promise<void> => {
+  /**
+   * Create the professional's account.
+   *
+   * Returns where to pay when the chosen plan is a priced one (Access Plus):
+   * the account and its login already exist, but the plan stays pending until
+   * the payment lands, so the caller sends them to the gateway instead of
+   * straight into their space.
+   */
+  register: async (payload: Registration): Promise<string | null> => {
     const data = mapRegistration(payload)
-    await client.post('/accounts', data)
+    // Access Suits attaches an identity card + professional card, so the request
+    // must be multipart. Only build FormData when there are files to send;
+    // otherwise a plain JSON body keeps the common (Access) path simple.
+    try {
+      if (payload.cardId || payload.cardPro) {
+        const form = new FormData()
+        Object.entries(data).forEach(([key, value]) => {
+          if (value !== undefined && value !== null)
+            form.append(key, String(value))
+        })
+        if (payload.cardId) form.append('cardId', payload.cardId)
+        if (payload.cardPro) form.append('cardPro', payload.cardPro)
+        const res = await client.post('/accounts', form)
+        return res.data?.checkoutUrl ?? null
+      }
+      const res = await client.post('/accounts', data)
+      return res.data?.checkoutUrl ?? null
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(
+          error,
+          "Une erreur s'est produite. Veuillez contacter Qanoune",
+        ),
+      )
+    }
   },
 
   getCategories: async (
