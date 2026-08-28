@@ -1,3 +1,9 @@
+## v1.10.0 (2026-08-28)
+
+### Feat
+
+- **signup**: quote Access Plus per country — 60 000 DA / an or 35 € / mois (#192)
+
 ## v1.9.0 (2026-08-18)
 
 ### Feat
