@@ -1,83 +1,150 @@
+import Link from 'next/link'
 import React from 'react'
+import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube } from 'react-icons/fa'
+import { LuLock, LuMail, LuShieldCheck } from 'react-icons/lu'
 
-import ContactsWidget from './ContactsWidget'
-import LinkWidget from './LinkWidget'
-const About = [
-  {
-    id: 3,
-    url: '/guides',
-    text: 'Guides juridiques',
-  },
-  {
-    id: 4,
-    url: '/termes',
-    text: 'Charte Cabinet',
-  },
-  {
-    id: 4,
-    url: '/',
-    text: 'Avis clients',
-  },
-  {
-    id: 5,
-    url: '/conditions',
-    text: 'CGU/CGC',
-  },
+import { flagSrc } from '@/components/Qanoune/countryFlag'
+
+/*
+ * Site footer, from the Qanoune Connect design (components/qanoune/site-footer.tsx).
+ *
+ * Every link points at a route that exists here. The design's /documentation,
+ * /contractek, /orientation, /adhesion, /presentation, /cgu, /cgv and
+ * /mentions-legales do not, so each one goes to its closest real equivalent
+ * (or is left out where there is none). The legal PDF is the one the previous
+ * footer already linked.
+ */
+
+const PLATFORM_LINKS = [
+  { href: '/annuaire', label: 'Annuaire des professionnels' },
+  { href: '/service', label: 'E-services et tarifs' },
+  { href: '/guides', label: 'LawAssis — guides juridiques' },
+  { href: '/service#orientation', label: 'E-Orientation par matching' },
+  { href: '/signup', label: 'Plans d’adhésion cabinets' },
+  { href: '/#presentation_section', label: 'Présentation' },
+  { href: '/reservation', label: 'Réserver une téléconsultation' },
 ]
 
-// All three pointed at /service, so the footer offered the same page three
-// times. E-consult now goes where it can actually be booked; the other two to
-// their section of the e-services page, where each is marked as coming soon.
-const Services = [
+const COUNTRIES = [
+  { name: 'France' },
+  { name: 'Belgique' },
+  { name: 'Algérie' },
+  { name: 'Tunisie' },
+  { name: 'Maroc' },
+]
+
+const SOCIALS = [
   {
-    id: 2,
-    url: '/reservation',
-    text: 'E-consult',
+    label: 'Facebook',
+    href: 'https://www.facebook.com/Qanounecom-France-106050975003474',
+    Icon: FaFacebook,
   },
   {
-    id: 3,
-    url: '/service#orientation',
-    text: 'E-orientation',
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/company/qanoune/',
+    Icon: FaLinkedin,
   },
   {
-    id: 4,
-    url: '/service#abonnements',
-    text: 'Abonnements',
+    label: 'YouTube',
+    href: 'https://www.youtube.com/channel/UCQBWISaO81ohuF9U6mI0ULQ',
+    Icon: FaYoutube,
+  },
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/qanoune_com/',
+    Icon: FaInstagram,
   },
 ]
 
 const Footer = () => {
   return (
-    <footer className={`footer_area footer_area_four f_bg `}>
-      <div className='footer_top'>
-        <div className='container'>
-          <div className='row'>
-            <div className='col-lg-3 col-md-3'>
-              <div
-                className='f_widget company_widget wow fadeInLeft'
-                data-wow-delay='0.2s'
-              >
-                <a href='index.html' className='f-logo'>
-                  <img src={'/img/logo_qa.svg'} alt='' />
+    <footer className='qa_ftr'>
+      <div className='qa_ftr_inner'>
+        <div className='qa_ftr_grid'>
+          <div>
+            <p className='qa_ftr_brand'>Qanoune.com</p>
+            <p className='qa_ftr_tagline'>
+              Le cabinet juridique et comptable digital de la zone Euro-Maghreb.
+              Toutes vos démarches 100&nbsp;% en ligne, sans vous déplacer.
+            </p>
+            <div className='qa_ftr_social'>
+              {SOCIALS.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target='_blank'
+                  rel='noreferrer'
+                  aria-label={label}
+                >
+                  <Icon />
                 </a>
-                <div className='widget-wrap'>
-                  <p className='f_500 f_size_15'>
-                    Premier Cabinet Digital Euro-Maghreb, dédié spécifiquement à
-                    l’accompagnement et à la mise en relation des justiciables
-                    avec les professionnels du droit et du chiffre. Bienvenue
-                    dans le droit 3.0
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
-            <LinkWidget
-              ftitle='Liens Utiles '
-              FooterData={About}
-              mentionLegal={true}
-            />
-            <LinkWidget ftitle='Nos e-services' FooterData={Services} />
-            <ContactsWidget ftitle='Nous contacter' />
           </div>
+
+          <div>
+            <p className='qa_ftr_title'>Plateforme</p>
+            <ul className='qa_ftr_list'>
+              {PLATFORM_LINKS.map(({ href, label }) => (
+                <li key={label}>
+                  <Link href={href}>
+                    <a>{label}</a>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className='qa_ftr_title'>Zones couvertes</p>
+            <ul className='qa_ftr_list is_flags'>
+              {COUNTRIES.map(({ name }) => (
+                <li key={name}>
+                  <img
+                    className='qa_ftr_flag'
+                    src={flagSrc(name)}
+                    alt={`Drapeau ${name}`}
+                    title={name}
+                    loading='lazy'
+                  />
+                  <span>{name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className='qa_ftr_title'>Confiance</p>
+            <ul className='qa_ftr_list is_trust'>
+              <li>
+                <LuShieldCheck aria-hidden='true' /> Professionnels vérifiés
+              </li>
+              <li>
+                <LuLock aria-hidden='true' /> Visioconférence chiffrée
+              </li>
+              <li>
+                <LuMail aria-hidden='true' />
+                <a href='mailto:contact@qanoune.com'>contact@qanoune.com</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className='qa_ftr_bottom'>
+          <p>© {new Date().getFullYear()} Qanoune.com</p>
+          <p className='qa_ftr_legal'>
+            <Link href='/conditions'>
+              <a>CGU/CGC</a>
+            </Link>
+            <span aria-hidden='true'>·</span>
+            <Link href='/termes'>
+              <a>Charte Cabinet</a>
+            </Link>
+            <span aria-hidden='true'>·</span>
+            <a href='https://api.qanoune.com/cadre_juridique_v5.pdf'>
+              Mentions légales
+            </a>
+          </p>
         </div>
       </div>
     </footer>

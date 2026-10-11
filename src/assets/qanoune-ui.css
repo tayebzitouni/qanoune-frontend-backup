@@ -831,9 +831,9 @@
   row-gap: 2px;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 7px 16px;
+  padding: 8px 16px;
   font-size: 12px;
-  line-height: 18px;
+  line-height: 24px;
   font-weight: 500;
   text-align: center;
 }
@@ -859,10 +859,196 @@
   height: 15px;
 }
 
+/*
+ * WhatsApp is an icon-only white chip with the brand green, and the number
+ * is plain bold text — the 2026-10 Qanoune Connect strip.
+ */
+.qa_topbar_inner a.qa_topbar_wa {
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.qa_topbar_inner a.qa_topbar_wa svg {
+  width: 16px;
+  height: 16px;
+  color: #25d366;
+}
+
+.qa_topbar_inner a.qa_topbar_wa:hover {
+  text-decoration: none;
+}
+
+.qa_topbar_inner a.qa_topbar_tel {
+  gap: 0;
+}
+
 @media (min-width: 768px) {
   .qa_topbar_inner {
     padding-left: 24px;
     padding-right: 24px;
-    font-size: 13px;
+    font-size: 14px;
+  }
+}
+
+/*=========== footer ===========*/
+/*
+ * Shared site footer, from the Qanoune Connect design. Prefixed qa_ftr so it
+ * cannot reach any other component; the previous footer's classes
+ * (footer_area, f_widget, ...) are no longer rendered.
+ */
+
+.qa_ftr {
+  margin-top: 64px;
+  background: var(--qa-deep);
+  color: #fff;
+}
+
+.qa_ftr_inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 56px 16px 24px;
+}
+
+.qa_ftr_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.qa_ftr_brand {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qa_ftr_tagline {
+  max-width: 320px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.qa_ftr_social {
+  display: flex;
+  gap: 14px;
+  margin-top: 16px;
+  font-size: 20px;
+}
+
+.qa_ftr_social a {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.qa_ftr_social a:hover {
+  color: #fff;
+}
+
+.qa_ftr_title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.qa_ftr_list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.qa_ftr_list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.qa_ftr_list a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+}
+
+.qa_ftr_list a:hover {
+  color: #fff;
+}
+
+.qa_ftr_list.is_trust li {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.qa_ftr_list.is_trust svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--qa-gold);
+}
+
+.qa_ftr_flag {
+  flex-shrink: 0;
+  width: 18px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.qa_ftr_bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.qa_ftr_bottom p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.qa_ftr_legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.qa_ftr_legal a {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+}
+
+.qa_ftr_legal a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.qa_ftr_legal span {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+@media (min-width: 768px) {
+  .qa_ftr_inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .qa_ftr_grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .qa_ftr_bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
