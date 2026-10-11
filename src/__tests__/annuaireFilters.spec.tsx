@@ -76,18 +76,21 @@ describe('Annuaire filters', () => {
     const profession = screen.getByLabelText('Profession') as HTMLSelectElement
     const skill = screen.getByLabelText('Compétence') as HTMLSelectElement
     expect(
-      [...profession.options].some((o) => /commissaire/i.test(o.text)),
+      Array.from(profession.options).some((o) => /commissaire/i.test(o.text)),
     ).toBe(false)
-    expect([...skill.options].some((o) => /commissaire/i.test(o.text))).toBe(
-      true,
-    )
+    expect(
+      Array.from(skill.options).some((o) => /commissaire/i.test(o.text)),
+    ).toBe(true)
   })
 
   it('offers Belgique and its cities', () => {
     renderPanel({ speciality: 'notaire', country: 'Belgique' })
     const country = screen.getByLabelText('Pays') as HTMLSelectElement
     const city = screen.getByLabelText('Ville') as HTMLSelectElement
-    expect([...country.options].map((o) => o.text)).toContain('Belgique')
-    expect([...city.options].map((o) => o.text)).toEqual(['Tout', 'Bruxelles'])
+    expect(Array.from(country.options).map((o) => o.text)).toContain('Belgique')
+    expect(Array.from(city.options).map((o) => o.text)).toEqual([
+      'Tout',
+      'Bruxelles',
+    ])
   })
 })
