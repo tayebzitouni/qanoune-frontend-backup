@@ -11,7 +11,7 @@ import { LuShieldCheck, LuSparkles } from 'react-icons/lu'
  * manager's confirmation before this goes live.
  */
 const ProofBanners = () => (
-  <section className='ac_wrap ac_proof'>
+  <section className='ac_wrap ac_proof' id='presentation_section'>
     <div className='ac_proof_main'>
       <span className='ac_proof_icon'>
         <LuShieldCheck aria-hidden='true' />
