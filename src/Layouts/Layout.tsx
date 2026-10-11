@@ -1,5 +1,6 @@
 import React, { PropsWithChildren } from 'react'
 
+import QanouneChat from '@/components/Chatbot/QanouneChat'
 import Footer from '@/components/Footer/Footer'
 import SiteHeader from '@/components/Qanoune/SiteHeader'
 
@@ -34,6 +35,7 @@ const Layout = (props: PropsWithChildren<Props>) => {
       <SiteHeader />
       <main>{children}</main>
       <Footer />
+      <QanouneChat />
     </div>
   )
 }

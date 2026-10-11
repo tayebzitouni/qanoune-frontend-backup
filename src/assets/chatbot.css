@@ -1,0 +1,310 @@
+/*===== Qanoune Connect assistant (scripted FAQ widget) =====*/
+/* Prefixed qc_. Fixed to the bottom-right of every page that uses Layout. */
+
+.qc_root {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* Sit above the cookie banner while it is still showing. */
+.qc_root.has_banner {
+  bottom: 84px;
+}
+
+.qc_launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid rgba(245, 166, 34, 0.5);
+  border-radius: 9999px;
+  background: var(--qa-primary);
+  box-shadow: var(--qa-shadow-lift);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.qc_launcher:hover {
+  transform: scale(1.05);
+}
+
+.qc_launcher svg {
+  width: 20px;
+  height: 20px;
+}
+
+.qc_launcher span {
+  display: none;
+}
+
+.qc_panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(640px, calc(100vh - 140px));
+  overflow: hidden;
+  border: 1px solid var(--qa-border);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--qa-shadow-lift);
+  color: var(--qa-fg);
+}
+
+.qc_head,
+.qc_tabs,
+.qc_questions {
+  flex-shrink: 0;
+}
+
+.qc_head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  background: var(--qa-deep);
+  color: #fff;
+}
+
+.qc_head img {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(245, 166, 34, 0.5);
+}
+
+.qc_head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.qc_head p {
+  margin: 0;
+  color: #fff;
+}
+
+.qc_title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.qc_sub {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.qc_icon_btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.qc_icon_btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.qc_icon_btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.qc_tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--qa-border);
+}
+
+.qc_tabs button {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--qa-border);
+  border-radius: 9999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--qa-muted-fg);
+  cursor: pointer;
+}
+
+.qc_tabs button.is_active {
+  border-color: var(--qa-primary);
+  background: var(--qa-primary);
+  color: #fff;
+}
+
+.qc_body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 14px 6px;
+  overflow-y: auto;
+  background: var(--qa-soft);
+}
+
+.qc_bubble {
+  max-width: 92%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.qc_bubble p,
+.qc_bubble ul {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.qc_bubble ul {
+  padding-left: 18px;
+}
+
+.qc_bubble li + li {
+  margin-top: 4px;
+}
+
+.qc_bubble p + ul,
+.qc_bubble ul + p {
+  margin-top: 8px;
+}
+
+.qc_bubble a {
+  color: var(--qa-primary);
+  text-decoration: underline;
+}
+
+.qc_bubble.is_bot {
+  align-self: flex-start;
+  border: 1px solid var(--qa-border);
+  background: #fff;
+}
+
+.qc_bubble.is_user {
+  align-self: flex-end;
+  background: var(--qa-primary);
+  color: #fff;
+}
+
+.qc_links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+.qc_links a {
+  padding: 4px 12px;
+  border: 1px solid var(--qa-border);
+  border-radius: 9999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--qa-deep);
+  text-decoration: none;
+}
+
+.qc_links a.qc_cta {
+  border-color: var(--main-color-pink);
+  color: var(--main-color-pink);
+}
+
+.qc_links a:hover {
+  background: var(--qa-soft);
+}
+
+.qc_questions {
+  max-height: 200px;
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  border-top: 1px solid var(--qa-border);
+}
+
+.qc_label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--qa-muted-fg);
+}
+
+.qc_questions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qc_questions li + li {
+  margin-top: 6px;
+}
+
+.qc_questions button {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--qa-border);
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--qa-fg);
+  cursor: pointer;
+}
+
+.qc_questions button:hover {
+  border-color: var(--qa-primary);
+  background: var(--qa-soft);
+}
+
+@media (min-width: 640px) {
+  .qc_root {
+    right: 20px;
+    bottom: 20px;
+  }
+
+  .qc_root.has_banner {
+    bottom: 84px;
+  }
+
+  .qc_launcher span {
+    display: inline;
+  }
+}
+
+@media print {
+  .qc_root {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qc_launcher {
+    transition: none;
+  }
+
+  .qc_launcher:hover {
+    transform: none;
+  }
+}
