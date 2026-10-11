@@ -427,6 +427,7 @@
 .qa_hdr_auth {
   display: flex;
   align-items: center;
+  gap: 8px;
 }
 
 .qa_hdr_account {
@@ -734,7 +735,7 @@
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1100px) {
   .qa_hdr_find {
     display: inline-flex;
   }

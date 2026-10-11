@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { LuUser, LuChevronDown, LuLogOut, LuMenu, LuX } from 'react-icons/lu'
 
 import { Session } from '@/api/models/session'
-import { useSession } from '@/components/session/SessionProvider'
+import { signInHref, useSession } from '@/components/session/SessionProvider'
 import { t } from '@/i18n'
 
 /*
@@ -57,7 +57,6 @@ const LINKS: NavItem[] = [
     ],
   },
   { href: '/presentation', label: 'Qui sommes-nous' },
-  { href: '/faq', label: 'FAQ' },
 ]
 
 /** Marks the section, so /annuaire/<id> still highlights Annuaire. */
@@ -233,11 +232,6 @@ const SiteHeader = () => {
           </div>
 
           <div className='qa_hdr_right'>
-            <Link href='/annuaire'>
-              <a className='qa_btn is_outline qa_hdr_find'>
-                Trouver un professionnel
-              </a>
-            </Link>
             {/*
               Auth slot.
 
@@ -245,7 +239,7 @@ const SiteHeader = () => {
               right for most visitors — and hides itself until
               /api/session/me answers. `loading` exists for exactly this; see
               SessionProvider. Hiding rather than unmounting holds the width, so
-              a signed-in visitor gets no flash of "Vous êtes un professionnel ?"
+              a signed-in visitor gets no flash of the signed-out buttons
               and the bar does not jump when the answer arrives.
             */}
             <div
@@ -299,11 +293,18 @@ const SiteHeader = () => {
                   )}
                 </div>
               ) : (
-                <Link href='/login'>
-                  <a className='qa_btn is_primary qa_hdr_cta'>
-                    Vous êtes un professionnel&nbsp;?
-                  </a>
-                </Link>
+                <>
+                  <Link href='/login'>
+                    <a className='qa_btn is_outline qa_hdr_find'>
+                      Se connecter
+                    </a>
+                  </Link>
+                  <Link href={signInHref('/espace-pro')}>
+                    <a className='qa_btn is_primary qa_hdr_cta'>
+                      Espace cabinet
+                    </a>
+                  </Link>
+                </>
               )}
             </div>
 
@@ -383,14 +384,24 @@ const SiteHeader = () => {
                   </button>
                 </>
               ) : (
-                <Link href='/login'>
-                  <a
-                    className='qa_btn is_primary is_full'
-                    onClick={() => setDrawerOpen(false)}
-                  >
-                    Vous êtes un professionnel&nbsp;?
-                  </a>
-                </Link>
+                <>
+                  <Link href='/login'>
+                    <a
+                      className='qa_btn is_outline is_full'
+                      onClick={() => setDrawerOpen(false)}
+                    >
+                      Se connecter
+                    </a>
+                  </Link>
+                  <Link href={signInHref('/espace-pro')}>
+                    <a
+                      className='qa_btn is_primary is_full'
+                      onClick={() => setDrawerOpen(false)}
+                    >
+                      Espace cabinet
+                    </a>
+                  </Link>
+                </>
               )}
             </nav>
           </div>
