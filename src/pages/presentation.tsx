@@ -1,46 +1,117 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { GetServerSideProps } from 'next/types'
 import React from 'react'
-import { LuCompass, LuGlobe, LuHeartHandshake } from 'react-icons/lu'
+import {
+  LuArrowRight,
+  LuHeartHandshake,
+  LuLandmark,
+  LuLightbulb,
+  LuScale,
+  LuShieldCheck,
+  LuSparkles,
+  LuUsers,
+} from 'react-icons/lu'
 
-import AdvantagesCards from '@/components/Accueil/AdvantagesCards'
+import api from '@/api'
 import { PAYS_COUVERTS } from '@/components/EServices/data'
-import { flagSrc } from '@/components/Qanoune/countryFlag'
 import NoteBubble from '@/components/Qanoune/NoteBubble'
-import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 
 /*
  * Qui sommes-nous.
  *
- * Laid out like the Qanoune Connect presentation page, but every sentence is
- * existing Qanoun copy: the tagline is the previous footer's, the three points
- * are the home page's "Pourquoi Qanoune ?" section, the three advantages are
- * the home page's, and the note is the e-services one. The design's figures
- * (professionals, countries, response time), values, team and partner claims
- * have no verified source here, so they are not included.
+ * Follows the current Qanoune Connect presentation page: quote hero with the
+ * figures band, mission + "ce qui nous distingue", values, team and network,
+ * closing call to action.
+ *
+ * Differences from the design, on purpose:
+ *  - The professionals figure is the real directory count from the API. The
+ *    design's "+1 200" is not a number this platform can show (the directory
+ *    holds far fewer listings), so the figure is dropped if the count cannot be
+ *    read.
+ *  - "Mauritanie" is not in the countries Qanoun serves (the list here is the
+ *    e-services one, with Belgique), so it is left out of the values.
+ *  - The hero and note illustrations are not imported; the text columns stay.
+ *  - "Être orienté gratuitement" goes to the real E-Orientation section of
+ *    /service, "Référencer mon cabinet" to /signup (the design's /adhesion).
+ *
+ * The mission, values, team and partner paragraphs are the design's own copy;
+ * they are marketing claims to be confirmed by the team before release.
  */
-const WHY = [
+
+type Props = {
+  professionals: number | null
+}
+
+const DISTINCT = [
+  "Une orientation qui croise bien plus de critères que l'annuaire : problématique, lieu, langue, budget et disponibilité.",
+  'Des professionnels vérifiés auprès de leur ordre, avec un statut de réservation en ligne transparent.',
+  'Des forfaits prévisibles : vous ne réglez que ce qui est annoncé, en euros ou en monnaie locale.',
+  "Une couverture réellement transfrontalière pour les dossiers famille, succession, immobilier et création d'entreprise.",
+]
+
+const VALUES = [
+  {
+    Icon: LuScale,
+    title: 'Accès pour tous',
+    text: "Un premier niveau d'information juridique gratuit et des forfaits à prix connus d'avance, pour que le coût ne soit plus un frein à la défense de ses droits.",
+  },
+  {
+    Icon: LuShieldCheck,
+    title: 'Confiance et confidentialité',
+    text: 'Chaque professionnel est vérifié auprès de son ordre. Échanges chiffrés, secret professionnel et conformité RGPD sur toute la plateforme.',
+  },
+  {
+    Icon: LuLightbulb,
+    title: 'Innovation utile',
+    text: 'Qualification du besoin, orientation par matching, contratèque et secrétariat juridique externalisé : la technologie au service du conseil, jamais à sa place.',
+  },
   {
     Icon: LuHeartHandshake,
-    lead: 'Un accès',
-    text: 'à des prestations juridiques et comptables de qualité.',
-  },
-  {
-    Icon: LuGlobe,
-    lead: 'Une assistance',
-    text: 'et un accompagnement 360, sans vous déplacer.',
-  },
-  {
-    Icon: LuCompass,
-    lead: 'Une orientation',
-    text: 'et mise en relation vers le professionnel du droit ou du chiffre le mieux adapté.',
+    title: 'Proximité multi-pays',
+    text: 'Une lecture des droits locaux et de la pratique de terrain en Algérie, Tunisie, Maroc, Belgique et France, avec des interlocuteurs francophones et arabophones.',
   },
 ]
 
-const Page = () => {
+const TEAM = [
+  {
+    Icon: LuUsers,
+    title: 'Un réseau pluridisciplinaire',
+    text: "Avocats, notaires, huissiers, experts-comptables et commissaires aux comptes, sélectionnés sur leur inscription à l'ordre et leur disponibilité.",
+  },
+  {
+    Icon: LuSparkles,
+    title: 'Une équipe interne de conseillers',
+    text: "Nos conseillers assurent la e-Consultation de qualification, l'audit de documents et l'accompagnement des abonnés secrétariat juridique.",
+  },
+  {
+    Icon: LuLandmark,
+    title: 'Des partenaires institutionnels',
+    text: "Nous collaborons avec des cabinets, incubateurs et organisations professionnelles pour élargir l'accès au droit dans la zone Euro-Maghreb.",
+  },
+]
+
+const Hl = ({ children }: { children: string }) => (
+  <span className='qa_highlight'>
+    <span>{children}</span>
+  </span>
+)
+
+const Page = ({ professionals }: Props) => {
   const router = useRouter()
   const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
+
+  const figures: [string, string][] = [
+    ...(professionals
+      ? ([[String(professionals), 'Professionnels référencés']] as [
+          string,
+          string,
+        ][])
+      : []),
+    [String(PAYS_COUVERTS.length), 'Pays couverts'],
+    ['100 %', 'Démarches en ligne'],
+  ]
 
   return (
     <>
@@ -59,86 +130,188 @@ const Page = () => {
         <meta property='twitter:card' content='summary_large_image' />
       </Head>
 
-      <div className='ac_page'>
-        <section className='la_hero'>
-          <div className='la_hero_inner'>
-            <p className='la_countries'>
-              {PAYS_COUVERTS.map((c) => (
-                <span key={c}>
-                  <img src={flagSrc(c)} alt={`Drapeau ${c}`} loading='lazy' />{' '}
-                  {c}
-                </span>
-              ))}
-            </p>
+      <div className='pn_page'>
+        <section className='pn_hero'>
+          <div className='pn_wide'>
             <h1>
-              <span className='la_hl'>
-                <span>Qui sommes-nous</span>
-              </span>{' '}
-              ?
+              «&nbsp;Nul ne doit ignorer la loi, <Hl>Connaître</Hl>
+              <br className='pn_br' /> ses droits c&apos;est <Hl>sécuriser</Hl>{' '}
+              son avenir&nbsp;»
             </h1>
-            <p className='la_lead'>
-              Premier Cabinet Digital Euro-Maghreb, dédié spécifiquement à
-              l’accompagnement et à la mise en relation des justiciables avec
-              les professionnels du droit et du chiffre. Bienvenue dans le droit
-              3.0
-            </p>
-            <div className='la_links'>
+
+            <div className='pn_hero_text'>
+              <p>
+                Le cabinet juridique digital <strong>Qanoune.com</strong> se
+                distingue par la rapidité de la prise en charge&nbsp;: le client
+                n&apos;a plus besoin de se déplacer. Nous lui simplifions
+                l&apos;accès aux premières informations d&apos;orientation qui
+                sont souvent les plus déterminantes pour lui.
+              </p>
+              <p>
+                À travers nos{' '}
+                <strong>e-services de conseil et d&apos;orientation</strong>,
+                notre client bénéficie de l&apos;assistance dont il a
+                besoin&nbsp;: il ne perd plus son temps et ses droits ne
+                s&apos;engagent plus dans des{' '}
+                <strong>démarches inutiles</strong> ou inconvenantes pour lui.
+              </p>
+              <p>
+                Nos équipes œuvrent au soutien des clients particuliers et/ou
+                entreprises, et les accompagnent <strong>efficacement</strong>{' '}
+                dans la résolution de leurs problématiques juridiques et
+                administratives. Elles sont orientées de manière personnalisée
+                et rapide vers l&apos;avocat, le notaire, l&apos;huissier ou
+                l&apos;expert-comptable adéquat.
+              </p>
+              <p>
+                Notre plateforme réunit un grand réseau de professionnels de
+                divers horizons et démocratise l&apos;accès —&nbsp;
+                <strong>pour tous</strong>&nbsp;— à des prestations souvent
+                coûteuses et inaccessibles.
+              </p>
+            </div>
+
+            <div className='pn_hero_actions'>
               <Link href='/annuaire'>
-                <a>Trouver un professionnel</a>
+                <a className='qa_btn is_gold is_lg'>
+                  Trouver un professionnel <LuArrowRight />
+                </a>
               </Link>
               <Link href='/service'>
-                <a>Découvrir nos e-services</a>
+                <a className='qa_btn is_lg pn_ghost'>
+                  Découvrir nos e-services
+                </a>
               </Link>
+            </div>
+
+            <dl className='pn_figures'>
+              {figures.map(([value, label]) => (
+                <div key={label}>
+                  <dt>{value}</dt>
+                  <dd>{label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section className='pn_wide pn_section'>
+          <div className='pn_mission'>
+            <div>
+              <h2 className='pn_h2'>Notre mission</h2>
+              <div className='pn_prose'>
+                <p>
+                  Rendre le droit lisible et actionnable pour les particuliers,
+                  les entrepreneurs et les PME, quel que soit leur pays de
+                  résidence ou leur budget.
+                </p>
+                <p>
+                  Nous supprimons les démarches inutiles et les intermédiaires
+                  coûteux&nbsp;: une e-Consultation de qualification permet de
+                  comprendre sa situation, l&apos;E-Orientation identifie le
+                  professionnel réellement adapté, et la réservation en ligne
+                  fixe un tarif connu avant tout engagement.
+                </p>
+                <p>
+                  Côté cabinets, Qanoune offre une vitrine numérique vérifiée,
+                  un agenda de téléconsultation et des outils de gestion pour se
+                  concentrer sur le conseil.
+                </p>
+              </div>
+            </div>
+
+            <div className='pn_distinct'>
+              <h3>Ce qui nous distingue</h3>
+              <ul>
+                {DISTINCT.map((line) => (
+                  <li key={line}>
+                    <LuShieldCheck />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <NoteBubble className='pn_note'>
+            Notre équipe ne remplace jamais votre avocat ou votre notaire&nbsp;:
+            elle vous aide à qualifier votre besoin et vous met en relation avec
+            le bon professionnel, au bon moment.
+          </NoteBubble>
+        </section>
+
+        <section className='pn_values'>
+          <div className='pn_wide'>
+            <h2 className='pn_h2'>Nos valeurs</h2>
+            <div className='pn_values_grid'>
+              {VALUES.map(({ Icon, title, text }) => (
+                <div className='pn_card' key={title}>
+                  <span className='pn_icon is_square'>
+                    <Icon aria-hidden='true' />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className='ac_wrap ac_section'>
-          <h2 className='ac_h2'>Pourquoi Qanoune ?</h2>
-          <p className='ac_lede'>
-            Une <b>LegalTech 100&nbsp;% digitale</b>
+        <section className='pn_wide pn_section'>
+          <h2 className='pn_h2'>Une équipe et un réseau</h2>
+          <p className='pn_sub'>
+            Qanoune s&apos;appuie sur des professionnels indépendants référencés
+            et sur une équipe interne qui garantit la qualité du parcours de
+            bout en bout.
           </p>
-          <div className='ac_cards3'>
-            {WHY.map(({ Icon, lead, text }) => (
-              <div className='ac_card ac_adv' key={lead}>
-                <span className='pr_icon'>
+          <div className='pn_team_grid'>
+            {TEAM.map(({ Icon, title, text }) => (
+              <div className='pn_card' key={title}>
+                <span className='pn_icon'>
                   <Icon aria-hidden='true' />
                 </span>
-                <h3>{lead}</h3>
+                <h3>{title}</h3>
                 <p>{text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <AdvantagesCards />
-
-        <section className='ac_wrap pr_note'>
-          <NoteBubble>
-            L’E-Consultation n’est pas une consultation d’avocat. C’est un
-            entretien de qualification avec un juriste de l’équipe Qanoune, qui
-            déclenche ensuite votre orientation automatique vers le cabinet
-            adapté.
-          </NoteBubble>
-        </section>
-
-        <section className='ac_adhesion'>
-          <div className='ac_adhesion_inner'>
-            <h2 className='ac_h2 is_light'>Travaillons ensemble</h2>
+        <section className='pn_cta'>
+          <div className='pn_wide'>
+            <h2 className='pn_h2 is_light'>Travaillons ensemble</h2>
             <p>
-              Vous êtes un justiciable, une entreprise ou un cabinet ? Rejoignez
-              la plateforme.
+              Vous êtes un justiciable, une entreprise, un cabinet ou un
+              partenaire institutionnel&nbsp;? Rejoignez la plateforme.
             </p>
-            <Link href='/signup'>
-              <a className='ac_adhesion_btn'>Référencer mon cabinet</a>
-            </Link>
+            <div className='pn_cta_actions'>
+              <Link href='/signup'>
+                <a className='qa_btn is_gold is_lg'>Référencer mon cabinet</a>
+              </Link>
+              <Link href='/service#orientation'>
+                <a className='qa_btn is_lg pn_ghost'>
+                  Être orienté gratuitement
+                </a>
+              </Link>
+            </div>
           </div>
         </section>
-
-        <TestimonialsCta />
       </div>
     </>
   )
+}
+
+export const getServerSideProps: GetServerSideProps<Props> = async () => {
+  // A figure read from the directory itself; if the API is down the page
+  // renders without it rather than failing.
+  let professionals: number | null = null
+  try {
+    const { count } = await api.getListings({ size: 1 })
+    professionals = typeof count === 'number' && count > 0 ? count : null
+  } catch {
+    professionals = null
+  }
+  return { props: { professionals } }
 }
 
 export default Page

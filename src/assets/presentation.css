@@ -1,0 +1,350 @@
+/*===== Qui sommes-nous (/presentation) =====*/
+/*
+ * Prefixed `pn_`. From the current Qanoune Connect presentation page. Shared
+ * primitives (.qa_btn, .qa_highlight, .qa_note) live in qanoune-ui.css.
+ */
+
+.pn_page {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+.pn_wide {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.pn_hero {
+  color: #fff;
+  background:
+    linear-gradient(
+      275.54deg,
+      rgba(41, 7, 204, 0.94) 50.17%,
+      rgba(46, 37, 110, 0.65) 96.33%
+    ),
+    url('/img/home-background.png') center / cover no-repeat;
+}
+
+.pn_hero .pn_wide {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+.pn_hero h1 {
+  max-width: 1000px;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.pn_hero .qa_highlight::after {
+  background: var(--qa-gold);
+  opacity: 0.85;
+}
+
+.pn_br {
+  display: none;
+}
+
+.pn_hero_text {
+  display: grid;
+  gap: 16px;
+  max-width: 768px;
+  margin-top: 40px;
+}
+
+.pn_hero_text p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.625;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.pn_hero_text strong {
+  font-weight: 600;
+  color: #fff;
+}
+
+.pn_hero_actions,
+.pn_cta_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+/* Outline button on a dark ground. */
+.pn_ghost {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.pn_ghost:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.pn_figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin: 56px 0 0;
+}
+
+.pn_figures dt {
+  font-family: 'Poppins', sans-serif;
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 600;
+  color: var(--qa-gold);
+}
+
+.pn_figures dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.pn_section {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+.pn_h2 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--qa-deep);
+}
+
+.pn_h2.is_light {
+  color: #fff;
+}
+
+.pn_mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.pn_prose {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.pn_prose p {
+  margin: 0;
+  color: var(--qa-muted-fg);
+}
+
+.pn_distinct {
+  padding: 28px;
+  background-image: linear-gradient(var(--qa-soft), #fff);
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-3xl);
+}
+
+.pn_distinct h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.pn_distinct ul {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pn_distinct li {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.pn_distinct svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--qa-primary);
+}
+
+.pn_note {
+  margin-top: 48px;
+}
+
+.pn_values {
+  padding: 64px 0;
+  background: var(--qa-soft);
+}
+
+.pn_values_grid,
+.pn_team_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.pn_card {
+  padding: 28px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+  box-shadow: var(--qa-shadow-card);
+  transition: box-shadow 0.15s linear;
+}
+
+.pn_card:hover {
+  box-shadow: var(--qa-shadow-lift);
+}
+
+.pn_icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  background: var(--qa-primary);
+  border-radius: 50%;
+}
+
+.pn_icon.is_square {
+  border-radius: var(--qa-r-lg);
+}
+
+.pn_icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pn_card h3 {
+  margin: 16px 0 0;
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.pn_card p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.625;
+  color: var(--qa-muted-fg);
+}
+
+.pn_sub {
+  max-width: 672px;
+  margin: 8px 0 0;
+  color: var(--qa-muted-fg);
+}
+
+.pn_team_grid {
+  margin-top: 32px;
+}
+
+.pn_cta {
+  color: #fff;
+  text-align: center;
+  background:
+    linear-gradient(
+      275.54deg,
+      rgba(41, 7, 204, 0.92) 50.17%,
+      rgba(46, 37, 110, 0.75) 96.33%
+    ),
+    url('/img/home-background.png') center / cover no-repeat;
+}
+
+.pn_cta .pn_wide {
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+.pn_cta p {
+  max-width: 576px;
+  margin: 16px auto 0;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.pn_cta_actions {
+  justify-content: center;
+  margin-top: 32px;
+}
+
+@media (min-width: 640px) {
+  .pn_figures,
+  .pn_values_grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .pn_wide {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .pn_hero .pn_wide {
+    padding-top: 80px;
+    padding-bottom: 80px;
+  }
+
+  .pn_hero h1 {
+    font-size: 48px;
+    line-height: 52px;
+  }
+
+  .pn_br {
+    display: inline;
+  }
+
+  .pn_hero_text p {
+    font-size: 16px;
+  }
+
+  .pn_h2 {
+    font-size: 36px;
+    line-height: 41.4px;
+  }
+
+  .pn_distinct {
+    padding: 36px;
+  }
+
+  .pn_team_grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .pn_mission {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pn_figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pn_figures dt {
+    font-size: 48px;
+    line-height: 48px;
+  }
+}
