@@ -22,6 +22,7 @@ import { ListResponse, Pager } from '@/api/models/filters'
 import { Listing, ListingSearch } from '@/api/models/listing'
 import FiltersPanel, {
   AnnuaireFilters,
+  hasSkillFilter,
 } from '@/components/Annuaire/FiltersPanel'
 import ProCard from '@/components/Annuaire/ProCard'
 import ListPager from '@/components/Footer/ListPager'
@@ -81,7 +82,7 @@ const Page = (props: Props) => {
   const query = router.query as Record<string, string>
   const filters: AnnuaireFilters = {
     speciality: query.speciality ?? '',
-    skill: query.skill ?? '',
+    skill: hasSkillFilter(query.speciality) ? query.skill ?? '' : '',
     country: query.country ?? '',
     city: query.city ?? '',
   }
@@ -345,8 +346,14 @@ const Page = (props: Props) => {
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   const countries = await api.getCountries()
   const professions = await api.getProfessions()
+  // A competence left in the URL from before the profession changed would
+  // match nothing for a profession that has none.
+  const listingQuery = { ...query }
+  if (!hasSkillFilter(listingQuery.speciality as string)) {
+    delete listingQuery.skill
+  }
   const results = await api.getListings(
-    query as unknown as ListingSearch & Pager,
+    listingQuery as unknown as ListingSearch & Pager,
   )
 
   return { props: { ...countries, ...professions, results } }

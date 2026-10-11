@@ -40,6 +40,15 @@ type Props = {
 /** '' means "no filter"; the parent maps that to dropping the query param. */
 const ALL = ''
 
+/**
+ * Professions that have no competences: a notary or a bailiff is not filtered
+ * by speciality, so the Compétence filter is not offered for them.
+ */
+const PROFESSIONS_WITHOUT_SKILLS = ['notaire', 'huissier']
+
+export const hasSkillFilter = (speciality?: string): boolean =>
+  !PROFESSIONS_WITHOUT_SKILLS.includes((speciality ?? '').toLowerCase())
+
 type FieldProps = {
   id: string
   label: string
@@ -104,14 +113,16 @@ const FiltersPanel = (props: Props) => {
         // the previous one.
         onChange={(v) => onChange({ speciality: v, skill: ALL })}
       />
-      <Field
-        id='skill'
-        label='Compétence'
-        value={filters.skill}
-        options={skillsFor}
-        disabled={!filters.speciality}
-        onChange={(v) => onChange({ skill: v })}
-      />
+      {hasSkillFilter(filters.speciality) && (
+        <Field
+          id='skill'
+          label='Compétence'
+          value={filters.skill}
+          options={skillsFor}
+          disabled={!filters.speciality}
+          onChange={(v) => onChange({ skill: v })}
+        />
+      )}
       <Field
         id='country'
         label='Pays'
