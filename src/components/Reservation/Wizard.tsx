@@ -17,11 +17,13 @@ import {
   LuVideo,
 } from 'react-icons/lu'
 
+import api from '@/api'
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import {
   ConsultationType as ApiConsultationType,
   Slot,
 } from '@/api/models/booking'
+import { FlatCountry } from '@/api/models/common'
 import {
   BOOKING_HORIZON_DAYS,
   dayOfMonth,
@@ -49,7 +51,12 @@ import {
   describeFiles,
   rejectFiles,
 } from './attachments'
-import { PaysField, TelephoneField, VilleField } from './ContactFields'
+import {
+  PaysField,
+  TelephoneField,
+  VilleField,
+  VilleOption,
+} from './ContactFields'
 import {
   ECONSULTATION_TYPE_ID,
   ETAPES,
@@ -126,6 +133,34 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
   const [ville, setVille] = useState('')
   const [indicatif, setIndicatif] = useState(indicatifDe('Algérie'))
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  /**
+   * Real countries and cities (GET /countries, the same source the Annuaire
+   * and signup use), so Ville depends on Pays here too instead of being free
+   * text. COUNTRIES (static) is kept as the Pays options until this resolves
+   * and as a fallback if it fails, so the field is never empty.
+   */
+  const [countries, setCountries] = useState<FlatCountry[]>([])
+  const [cities, setCities] = useState<VilleOption[]>([])
+  useEffect(() => {
+    let cancelled = false
+    api
+      .getCountries()
+      .then((res) => {
+        if (cancelled) return
+        setCountries(res.countries)
+        setCities(res.cities as VilleOption[])
+      })
+      .catch(() => {
+        // Pays stays on the static COUNTRIES list; Ville stays free text.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const countryOptions = countries.length
+    ? [...countries.map((c) => c.displayName), 'Autre pays']
+    : COUNTRIES
 
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -655,13 +690,21 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
 
             <PaysField
               value={guest.country}
-              options={COUNTRIES}
+              options={countryOptions}
               onChange={(v) => {
                 setGuest({ ...guest, country: v })
                 setIndicatif(indicatifDe(v))
+                // A city from the previous country would not exist in the
+                // new one's list, so it cannot be carried over.
+                setVille('')
               }}
             />
-            <VilleField value={ville} onChange={setVille} />
+            <VilleField
+              value={ville}
+              onChange={setVille}
+              country={guest.country}
+              cities={cities}
+            />
             <div className='resa_grid_wide'>
               <TelephoneField
                 indicatif={indicatif}

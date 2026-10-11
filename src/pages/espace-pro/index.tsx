@@ -10,7 +10,9 @@ import {
   LuX,
 } from 'react-icons/lu'
 
+import api from '@/api'
 import AccountAPI, { AccountError } from '@/api/account.api'
+import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
 import {
   ProfileForm,
@@ -63,6 +65,33 @@ const Page = () => {
   const [saving, setSaving] = useState(false)
 
   const signedIn = !sessionLoading && Boolean(session)
+
+  /** Real countries/cities (same GET /countries used by Annuaire and signup). */
+  const [countries, setCountries] = useState<FlatCountry[]>([])
+  const [cities, setCities] = useState<FlatCity[]>([])
+  useEffect(() => {
+    let cancelled = false
+    api
+      .getCountries()
+      .then((res) => {
+        if (!cancelled) {
+          setCountries(res.countries)
+          setCities(res.cities)
+        }
+      })
+      .catch(() => {
+        // Country/city stay free text below if this fails.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const countryOptions = countries.length
+    ? [...countries.map((c) => c.displayName), 'Autre pays']
+    : []
+  const citiesForCountry = cities.filter(
+    (c) => c.country === form?.address.country,
+  )
 
   // A visitor with no session cannot have an espace. Send them to sign in and
   // back. `replace` so Back does not bounce them straight out again.
@@ -410,23 +439,74 @@ const Page = () => {
                                     setAddress('zipcode', e.target.value)
                                   }
                                 />
-                                <input
-                                  className='ep_input'
-                                  placeholder='Ville'
-                                  value={form.address.city}
-                                  onChange={(e) =>
-                                    setAddress('city', e.target.value)
-                                  }
-                                />
-                                <input
-                                  className='ep_input'
-                                  placeholder='Pays'
-                                  value={form.address.country}
-                                  disabled={form.remote}
-                                  onChange={(e) =>
-                                    setAddress('country', e.target.value)
-                                  }
-                                />
+                                {citiesForCountry.length > 0 ? (
+                                  <select
+                                    className='ep_input'
+                                    aria-label='Ville'
+                                    value={form.address.city}
+                                    disabled={
+                                      form.remote || !form.address.country
+                                    }
+                                    onChange={(e) =>
+                                      setAddress('city', e.target.value)
+                                    }
+                                  >
+                                    <option value=''>
+                                      {form.address.country
+                                        ? 'Ville'
+                                        : "Choisissez d'abord un pays"}
+                                    </option>
+                                    {citiesForCountry.map((c) => (
+                                      <option
+                                        key={c.slug}
+                                        value={c.displayName}
+                                      >
+                                        {c.displayName}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <input
+                                    className='ep_input'
+                                    placeholder='Ville'
+                                    value={form.address.city}
+                                    disabled={form.remote}
+                                    onChange={(e) =>
+                                      setAddress('city', e.target.value)
+                                    }
+                                  />
+                                )}
+                                {countryOptions.length > 0 ? (
+                                  <select
+                                    className='ep_input'
+                                    aria-label='Pays'
+                                    value={form.address.country}
+                                    disabled={form.remote}
+                                    onChange={(e) => {
+                                      setAddress('country', e.target.value)
+                                      // A city from the previous country does
+                                      // not exist in the new one's list.
+                                      setAddress('city', '')
+                                    }}
+                                  >
+                                    <option value=''>Pays</option>
+                                    {countryOptions.map((c) => (
+                                      <option key={c} value={c}>
+                                        {c}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <input
+                                    className='ep_input'
+                                    placeholder='Pays'
+                                    value={form.address.country}
+                                    disabled={form.remote}
+                                    onChange={(e) =>
+                                      setAddress('country', e.target.value)
+                                    }
+                                  />
+                                )}
                               </div>
                               <label className='ep_check'>
                                 <input

@@ -13,6 +13,7 @@ import {
 import api from '@/api'
 import Specialities from '@/api/enums/specialities.enum'
 import MessageAPI, { MessageError } from '@/api/message.api'
+import { FlatCity, FlatCountry } from '@/api/models/common'
 import { Listing } from '@/api/models/listing'
 import {
   MESSAGE_MAX_LENGTH,
@@ -56,9 +57,14 @@ const honorificFor = (speciality: Specialities): string =>
 
 type Props = {
   listing: Listing
+  countries: FlatCountry[]
+  cities: FlatCity[]
 }
 
-const Page = ({ listing }: Props) => {
+const Page = ({ listing, countries, cities }: Props) => {
+  const countryOptions = countries
+    .map((c) => c.displayName)
+    .concat('Autre pays')
   const { id, firstName, lastName, speciality, addresses } = listing
 
   const address = addresses?.[0]
@@ -304,14 +310,18 @@ const Page = ({ listing }: Props) => {
                 </div>
                 <PaysField
                   value={draft.country}
+                  options={countryOptions}
                   onChange={(v) => {
                     set('country', v)
                     set('dialCode', indicatifDe(v))
+                    set('city', '')
                   }}
                 />
                 <VilleField
                   value={draft.city}
                   onChange={(v) => set('city', v)}
+                  country={draft.country}
+                  cities={cities}
                 />
                 <div className='msg_grid_wide'>
                   <TelephoneField
@@ -392,8 +402,11 @@ const Step = ({
 export const getServerSideProps: GetServerSideProps = async ({ params }) => {
   const pid = params.pid as string
   try {
-    const listing = await api.getListing(pid)
-    return { props: { listing } }
+    const [listing, { countries, cities }] = await Promise.all([
+      api.getListing(pid),
+      api.getCountries(),
+    ])
+    return { props: { listing, countries, cities } }
   } catch (error) {
     return { notFound: true }
   }
