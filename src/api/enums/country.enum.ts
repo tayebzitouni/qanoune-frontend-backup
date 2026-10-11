@@ -3,6 +3,7 @@ export enum Countries {
   TUNISIA = 'TUN',
   FRANCE = 'FRA',
   MORROCO = 'MAR',
+  BELGIUM = 'BEL',
 }
 
 export default Countries
