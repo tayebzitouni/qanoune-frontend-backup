@@ -24,8 +24,6 @@ export type Service = {
   engagement?: string
   /** Pill above the name on a service card. */
   eyebrow?: string
-  /** Indicative local-currency price, displayed under `prix`. */
-  prixLocal?: string
 }
 
 export const CONSULTATION: Service = {
@@ -33,7 +31,6 @@ export const CONSULTATION: Service = {
   nom: 'E-Consultation',
   eyebrow: "Qualification avec l'équipe Qanoune",
   prix: '29 €',
-  prixLocal: '3 500 DZD',
   prixNote: 'Forfait unique par téléconsultation',
   baseline:
     "Une téléconsultation avec un conseiller de l'équipe Qanoune pour qualifier votre problématique, faciliter votre orientation vers le professionnel le mieux adapté et éviter de perdre du temps avec le mauvais interlocuteur.",
@@ -72,7 +69,6 @@ export const CONTRACTEK: Service = {
   nom: 'Contratèque',
   eyebrow: 'Modèles de contrats',
   prix: 'dès 19 €',
-  prixLocal: '≈ 2 850 DZD',
   prixNote: 'par modèle',
   baseline:
     'La bibliothèque de modèles contractuels Qanoune : documents personnalisables, audit et relecture par un conseiller.',
@@ -118,7 +114,6 @@ export type Forfait = {
   /** Prefix the price with « à partir de ». */
   from?: boolean
   prix: string
-  prixLocal: string
   periode: string
   accroche: string
   inclus: string[]
@@ -141,7 +136,6 @@ export const FORFAITS: Forfait[] = [
     nom: 'Qanoune Perso',
     cible: 'Particuliers et proches',
     prix: '250 €',
-    prixLocal: '≈ 37 500 DZD',
     periode: 'par an',
     accroche: "Votre accompagnement juridique toute l'année",
     inclus: [
@@ -167,7 +161,6 @@ export const FORFAITS: Forfait[] = [
     cible: 'Indépendants, startups et microentreprises',
     from: true,
     prix: '250 €',
-    prixLocal: '≈ 37 500 DZD',
     periode: 'par mois',
     accroche: 'Sécurisez chaque étape de votre activité',
     inclus: [
@@ -192,7 +185,6 @@ export const FORFAITS: Forfait[] = [
     cible: 'TPE, PME et PMI',
     from: true,
     prix: '350 €',
-    prixLocal: '≈ 52 500 DZD',
     periode: 'par mois',
     accroche: 'Pilotez vos contrats, risques et échéances',
     inclus: [

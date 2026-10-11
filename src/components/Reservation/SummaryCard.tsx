@@ -22,8 +22,9 @@ const SummaryCard = ({ priceLabel }: Props) => {
       <div className='resa_card'>
         <p className='resa_aside_title'>E-Consultation Qanoune</p>
         <p className='resa_aside_desc'>
-          30 minutes avec un juriste de la plateforme pour qualifier votre
-          problématique, puis orientation vers le cabinet adapté.
+          30 minutes avec un conseiller de la plateforme pour qualifier votre
+          problématique et faciliter l&apos;orientation vers le professionnel le
+          mieux adapté.
         </p>
 
         <hr className='resa_sep is_md' />

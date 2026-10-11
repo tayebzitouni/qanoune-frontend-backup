@@ -30,7 +30,7 @@ const Page = () => {
         <title>E-Consultation de qualification à 29 € | Qanoune</title>
         <meta
           name='description'
-          content='Réservez votre e-consultation Qanoune à 29 € : visioconférence, appel téléphonique ou consultation écrite avec un juriste de la plateforme, puis orientation vers un cabinet.'
+          content='Réservez votre e-consultation Qanoune à 29 € : visioconférence, appel téléphonique ou consultation écrite avec un conseiller de la plateforme, puis orientation vers un cabinet.'
         />
         <meta property='og:title' content='E-Consultation Qanoune — 29 €' />
         <meta
@@ -53,9 +53,10 @@ const Page = () => {
               de qualification
             </h1>
             <p className='resa_hero_lead'>
-              Un échange de 30 minutes avec un juriste de la plateforme pour
-              qualifier votre problématique et vous orienter vers le bon
-              cabinet. Tarif unique : {priceLabel ?? '29 €'}.
+              Un échange de 30 minutes avec un conseiller de la plateforme pour
+              qualifier votre problématique, faciliter votre orientation vers le
+              professionnel le mieux adapté et éviter de perdre du temps avec le
+              mauvais interlocuteur. Tarif unique : {priceLabel ?? '29 €'}.
             </p>
           </div>
         </section>

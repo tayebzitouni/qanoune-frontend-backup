@@ -483,9 +483,12 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
           </div>
 
           <NoteBubble className='has_gap'>
-            L&apos;e-consultation se déroule avec l&apos;équipe Qanoune, pas
-            avec un cabinet. Elle sert à qualifier votre besoin puis à vous
-            orienter vers le professionnel adapté.
+            L&apos;e-consultation est payante et se déroule avec l&apos;équipe
+            interne Qanoune, pas avec un cabinet référencé. Elle sert à
+            qualifier votre problématique afin de mieux la comprendre, de
+            faciliter le solutionnement de votre problème et d&apos;éviter le
+            mauvais interlocuteur. Elle ne remplace pas l&apos;avis d&apos;un
+            professionnel.
           </NoteBubble>
         </Step>
       )}

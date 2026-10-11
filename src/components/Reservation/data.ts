@@ -28,7 +28,7 @@ export const TYPES: ConsultationType[] = [
   {
     id: 'visio',
     titre: 'Visioconférence',
-    desc: '30 min en direct avec un juriste Qanoune',
+    desc: '30 min en direct avec un conseiller Qanoune',
   },
   {
     id: 'tel',
