@@ -713,7 +713,18 @@
   }
 }
 
-@media (min-width: 1024px) {
+/* Full menu from 1200px: with Qui sommes-nous it no longer fits at 1024px. */
+@media (min-width: 1200px) {
+  /* Seven menu entries: tighter spacing so they clear the right-hand buttons. */
+  .qa_hdr_left {
+    gap: 20px;
+  }
+
+  .qa_hdr_link {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
   .qa_hdr_nav {
     display: flex;
   }

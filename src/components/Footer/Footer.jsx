@@ -21,7 +21,7 @@ const PLATFORM_LINKS = [
   { href: '/lawasis', label: 'LawAssis — guides juridiques' },
   { href: '/service#orientation', label: 'E-Orientation par matching' },
   { href: '/signup', label: 'Plans d’adhésion cabinets' },
-  { href: '/#presentation_section', label: 'Présentation' },
+  { href: '/presentation', label: 'Qui sommes-nous' },
   { href: '/reservation', label: 'Réserver une téléconsultation' },
 ]
 

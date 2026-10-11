@@ -135,3 +135,26 @@
     padding-bottom: 88px;
   }
 }
+
+/*=========== presentation page (shares the hero above) ===========*/
+
+.pr_icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--qa-soft);
+  color: var(--qa-primary);
+}
+
+.pr_icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pr_note {
+  max-width: 960px;
+  padding-bottom: 8px;
+}

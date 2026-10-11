@@ -56,6 +56,7 @@ const LINKS: NavItem[] = [
       { href: '/webinar', label: 'Webinaires' },
     ],
   },
+  { href: '/presentation', label: 'Qui sommes-nous' },
   { href: '/faq', label: 'FAQ' },
 ]
 
