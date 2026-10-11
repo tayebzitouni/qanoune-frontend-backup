@@ -165,7 +165,7 @@
   position: relative; /* lift above the hero gradient */
   z-index: 1;
   max-width: 1280px;
-  margin: -64px auto 0; /* export -mt-16 */
+  margin: 48px auto 0; /* the journey card now carries the hero overlap */
   padding: 0 16px;
   scroll-margin-top: var(--qa-hdr-clear);
 }
@@ -831,5 +831,108 @@
 @media (min-width: 1024px) {
   .es_subs_grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/*=========== journey (2026-10 design) ===========*/
+
+/* The 2026-10 design underlines the hero keyword in gold, not magenta. */
+.es_hero .qa_highlight::after {
+  background: var(--es-gold);
+  opacity: 0.85;
+}
+
+.es_journey {
+  position: relative; /* lift above the hero gradient */
+  z-index: 1;
+  max-width: 1280px;
+  margin: -64px auto 0;
+  padding: 0 16px;
+  scroll-margin-top: var(--qa-hdr-clear);
+}
+
+.es_journey_card {
+  padding: 28px 24px;
+  background: #fff;
+  border-radius: var(--es-r-3xl);
+  box-shadow: var(--es-shadow-card);
+}
+
+.es_journey_card h2 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--es-deep);
+}
+
+.es_journey_list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es_journey_num {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--es-primary);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.es_journey_list h3 {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--es-deep);
+}
+
+.es_journey_list p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--es-muted-fg);
+}
+
+.es_faq_ask {
+  margin-top: 24px;
+  text-align: center;
+}
+
+@media (min-width: 576px) {
+  .es_journey_list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .es_journey {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .es_journey_card {
+    padding: 32px;
+  }
+
+  .es_journey_card h2 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+}
+
+@media (min-width: 992px) {
+  .es_journey_list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

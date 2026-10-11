@@ -9,6 +9,7 @@ import {
   LuVideo,
 } from 'react-icons/lu'
 
+import { openChat } from '@/components/Chatbot/openChat'
 import Accordion from '@/components/EServices/Accordion'
 import {
   AIDE,
@@ -20,6 +21,7 @@ import {
   PAYS_COUVERTS,
   RESERVATION_URL,
 } from '@/components/EServices/data'
+import Journey from '@/components/EServices/Journey'
 import ServiceBlock from '@/components/EServices/ServiceBlock'
 import Subscriptions from '@/components/EServices/Subscriptions'
 import ComingSoon from '@/components/Qanoune/ComingSoon'
@@ -89,17 +91,22 @@ const Page = () => {
               et tarifs Qanoune
             </h1>
             <p className='es_hero_lead'>
-              Qualifiez votre problème avec notre équipe, faites-vous orienter
-              vers le bon cabinet par matching, puis externalisez vos
-              formalités. Vous ne réglez que ce qui est prédéfini.
+              Un seul parcours : faites qualifier votre besoin, obtenez votre
+              e-consultation, confiez vos formalités et, si nécessaire, soyez
+              orienté vers le professionnel adapté. Vous ne réglez que ce qui
+              est prédéfini.
             </p>
 
             <div className='es_hero_links'>
+              <a href='#parcours'>Le parcours e-services</a>
               <a href='#a-la-carte'>Services à la carte</a>
               <a href='#abonnements'>Abonnements</a>
+              <a href='#faq'>FAQ</a>
             </div>
           </div>
         </section>
+
+        <Journey />
 
         <section id='a-la-carte' className='es_alacarte'>
           <div className='es_alacarte_head'>
@@ -172,9 +179,18 @@ const Page = () => {
           </ComingSoon>
         </section>
 
-        <section className='es_faq'>
+        <section id='faq' className='es_faq'>
           <h2>Questions fréquentes</h2>
           <Accordion items={FAQ.map(([q, a]) => ({ label: q, content: a }))} />
+          <div className='es_faq_ask'>
+            <button
+              type='button'
+              className='qa_btn is_outline'
+              onClick={openChat}
+            >
+              Poser une question à l’assistante
+            </button>
+          </div>
         </section>
 
         <TestimonialsCta />
