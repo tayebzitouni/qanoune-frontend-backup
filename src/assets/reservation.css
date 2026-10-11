@@ -1284,3 +1284,9 @@
     white-space: normal;
   }
 }
+
+/* The 2026-10 design underlines the hero keyword in gold, not magenta. */
+.resa_hero .qa_highlight::after {
+  background: var(--qa-gold);
+  opacity: 0.85;
+}
