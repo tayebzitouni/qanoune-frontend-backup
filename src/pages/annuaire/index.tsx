@@ -138,7 +138,7 @@ const Page = (props: Props) => {
         </title>
         <meta
           name='description'
-          content='Recherchez un avocat, notaire, huissier ou e-comptable vérifié en Algérie, Tunisie, Maroc et France. Filtrez par profession, compétence, pays et ville.'
+          content='Recherchez un avocat, notaire, huissier ou e-comptable vérifié en Algérie, Tunisie, Maroc, France et Belgique. Filtrez par profession, compétence, pays et ville.'
         />
         <meta
           property='og:title'

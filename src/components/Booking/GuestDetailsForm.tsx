@@ -15,7 +15,14 @@ export type GuestDetails = {
  * than as codes. Anything not listed routes to Mollie in euros, which is the
  * correct outcome — SATIM only serves Algeria.
  */
-export const COUNTRIES = ['Algérie', 'France', 'Tunisie', 'Maroc', 'Autre pays']
+export const COUNTRIES = [
+  'Algérie',
+  'France',
+  'Belgique',
+  'Tunisie',
+  'Maroc',
+  'Autre pays',
+]
 
 export const emptyGuest = (): GuestDetails => ({
   firstName: '',

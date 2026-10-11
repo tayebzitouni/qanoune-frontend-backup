@@ -21,6 +21,7 @@ const BY_CODE: Record<string, string> = {
   TUN: '/img/flags/TUN.png',
   MAR: '/img/flags/MAR.png',
   FRA: '/img/flags/FRA.png',
+  BEL: '/img/flags/BEL.png',
 }
 
 /** French names, as the migrated static copy writes them. */
@@ -30,6 +31,7 @@ const BY_NAME: Record<string, string> = {
   tunisie: BY_CODE.TUN,
   maroc: BY_CODE.MAR,
   france: BY_CODE.FRA,
+  belgique: BY_CODE.BEL,
 }
 
 export const FLAG_FALLBACK = '/img/flags/world.png'

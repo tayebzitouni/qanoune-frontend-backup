@@ -303,7 +303,13 @@ export const FAQ: [string, string][] = [
   ],
 ]
 
-export const PAYS_COUVERTS = ['Algérie', 'Tunisie', 'Maroc', 'France']
+export const PAYS_COUVERTS = [
+  'Algérie',
+  'Tunisie',
+  'Maroc',
+  'France',
+  'Belgique',
+]
 
 /**
  * Where the CTAs go.

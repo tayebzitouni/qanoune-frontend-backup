@@ -3392,6 +3392,32 @@ const countries = [
       },
     ],
   },
+  {
+    displayName: 'Belgique',
+    slug: 'BEL',
+    cities: [
+      { displayName: 'Bruxelles', slug: 'Bruxelles' },
+      { displayName: 'Anvers', slug: 'Anvers' },
+      { displayName: 'Gand', slug: 'Gand' },
+      { displayName: 'Charleroi', slug: 'Charleroi' },
+      { displayName: 'Liège', slug: 'Liège' },
+      { displayName: 'Bruges', slug: 'Bruges' },
+      { displayName: 'Namur', slug: 'Namur' },
+      { displayName: 'Louvain', slug: 'Louvain' },
+      { displayName: 'Mons', slug: 'Mons' },
+      { displayName: 'Malines', slug: 'Malines' },
+      { displayName: 'Alost', slug: 'Alost' },
+      { displayName: 'La Louvière', slug: 'La Louvière' },
+      { displayName: 'Courtrai', slug: 'Courtrai' },
+      { displayName: 'Hasselt', slug: 'Hasselt' },
+      { displayName: 'Ostende', slug: 'Ostende' },
+      { displayName: 'Tournai', slug: 'Tournai' },
+      { displayName: 'Genk', slug: 'Genk' },
+      { displayName: 'Seraing', slug: 'Seraing' },
+      { displayName: 'Verviers', slug: 'Verviers' },
+      { displayName: 'Wavre', slug: 'Wavre' },
+    ],
+  },
 ]
 
 export default countries
