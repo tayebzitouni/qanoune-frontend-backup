@@ -22,6 +22,7 @@ const PLATFORM_LINKS = [
   { href: '/service#orientation', label: 'E-Orientation par matching' },
   { href: '/signup', label: 'Plans d’adhésion cabinets' },
   { href: '/presentation', label: 'Qui sommes-nous' },
+  { href: '/faq', label: 'FAQ' },
   { href: '/reservation', label: 'Réserver une téléconsultation' },
 ]
 
