@@ -20,6 +20,7 @@ import {
 } from '@/api/models/common'
 import { ListResponse, Pager } from '@/api/models/filters'
 import { Listing, ListingSearch } from '@/api/models/listing'
+import EServicesAside from '@/components/Annuaire/EServicesAside'
 import FiltersPanel, {
   AnnuaireFilters,
   hasSkillFilter,
@@ -127,6 +128,16 @@ const Page = (props: Props) => {
     />
   )
 
+  // Same content in the desktop card and the mobile drawer, as in the export.
+  const panelBody = (
+    <>
+      <p className='ann_filters_title'>Affiner la recherche</p>
+      {panel}
+      <hr className='ann_sep' />
+      <EServicesAside />
+    </>
+  )
+
   return (
     <>
       <Head>
@@ -164,8 +175,8 @@ const Page = (props: Props) => {
               des professionnels du droit et du chiffre
             </h1>
             <p className='ann_hero_lead'>
-              Avocats, notaires, huissiers et e-comptables vérifiés sur toute la
-              zone Euro-Maghreb.
+              Avocats, notaires, huissiers, commissaires aux comptes et
+              e-comptables sur toute la zone Euro-Maghreb.
             </p>
 
             <form
@@ -191,7 +202,7 @@ const Page = (props: Props) => {
               <input
                 name='search'
                 defaultValue={term}
-                placeholder='Nom, compétence, ville…'
+                placeholder='Nom, compétences, ville…'
                 aria-label="Rechercher dans l'annuaire"
               />
             </form>
@@ -201,10 +212,7 @@ const Page = (props: Props) => {
         <div className='ann_body'>
           <div className='ann_layout'>
             <aside className='ann_aside'>
-              <div className='ann_filters_card'>
-                <p className='ann_filters_title'>Filtres</p>
-                {panel}
-              </div>
+              <div className='ann_filters_card'>{panelBody}</div>
             </aside>
 
             <div>
@@ -335,7 +343,7 @@ const Page = (props: Props) => {
                 <LuX />
               </button>
             </div>
-            {panel}
+            {panelBody}
           </div>
         </>
       )}
