@@ -22,109 +22,68 @@ export type Service = {
   themes?: [string, string][]
   mention?: string
   engagement?: string
+  /** Pill above the name on a service card. */
+  eyebrow?: string
+  /** Indicative local-currency price, displayed under `prix`. */
+  prixLocal?: string
 }
 
 export const CONSULTATION: Service = {
   slug: 'e-consultation',
   nom: 'E-Consultation',
+  eyebrow: "Qualification avec l'équipe Qanoune",
   prix: '29 €',
-  prixNote: 'Forfait unique par téléconsultation de qualification',
+  prixLocal: '3 500 DZD',
+  prixNote: 'Forfait unique par téléconsultation',
   baseline:
-    "Une téléconsultation de qualification avec un juriste de l'équipe Qanoune — pas encore avec un avocat — pour cadrer votre problématique et déclencher votre orientation.",
+    "Une téléconsultation avec un conseiller de l'équipe Qanoune pour qualifier votre problématique, faciliter votre orientation vers le professionnel le mieux adapté et éviter de perdre du temps avec le mauvais interlocuteur.",
   delai: 'Créneau sous 24 à 72 h',
   inclus: [
-    '30 minutes en visioconférence chiffrée avec un juriste Qanoune',
-    'Qualification juridique de votre problématique',
-    "Fiche de qualification écrite remise à l'issue de l'entretien",
-    'Orientation personnalisée vers un cabinet partenaire',
-    'Documents partagés dans un espace sécurisé',
+    '30 minutes en visioconférence chiffrée avec un conseiller Qanoune',
+    "Qualification de votre problématique afin de faciliter l'orientation vers le professionnel le mieux adapté",
+    'Synthèse écrite de votre besoin envoyée par e-mail',
+    "Possibilité d'orientation de votre besoin qualifié vers le cabinet ou le professionnel le plus adapté",
   ],
-  workflow: [
-    [
-      'Prise de créneau',
-      "Vous réservez une téléconsultation de qualification avec l'équipe Qanoune.",
-    ],
-    [
-      'Entretien de qualification',
-      "Le juriste identifie la matière, le pays compétent, l'urgence et les pièces manquantes.",
-    ],
-    [
-      'Fiche de qualification',
-      'Votre dossier est structuré et horodaté dans votre espace.',
-    ],
-    [
-      'Orientation automatique',
-      'Le moteur de workflow croise matière, pays, langue, budget et disponibilité.',
-    ],
-    [
-      'Mise en relation cabinet',
-      'Un cabinet correspondant à vos critères reçoit votre dossier qualifié.',
-    ],
-  ],
+  workflow: [],
 }
 
 export const ORIENTATION: Service = {
   slug: 'e-orientation',
   nom: 'E-Orientation',
+  eyebrow: 'Mise en relation « Suits »',
   prix: '0 €',
-  prixNote: 'Parcours gratuit · mise en relation qualifiée 29 €',
+  prixNote:
+    'Matching algorithmique gratuit · mise en relation directe qualifiée 15 €',
   baseline:
-    'Trouvez le bon cabinet en quelques questions. Notre assistant croise votre matière, votre pays, votre budget et votre disponibilité avec notre annuaire vérifié. Vous recevez les recommandations et les premières réponses sous 48 h.',
-  delai: 'Mise en relation sous 48 h',
+    "Trouvez le bon cabinet en quelques questions. Notre assistant croise votre matière, votre pays, votre langue, votre budget et votre disponibilité avec notre annuaire vérifié. Le matching est gratuit ; pour 15 €, vous accédez immédiatement aux coordonnées des trois profils retenus, qui s'engagent à vous répondre sous 24 h.",
+  delai:
+    'Matching immédiat · réponse sous 24 h uniquement avec la mise en relation directe (15 €)',
   inclus: [
-    'Parcours conversationnel gratuit pour affiner votre besoin',
-    'Matching personnalisé sur matière, pays, langue, budget et disponibilité',
-    'Jusqu’à 3 professionnels confirmés et vérifiés recommandés',
-    'Transmission de votre dossier qualifié aux cabinets sélectionnés',
-    'Réponses et coordonnées envoyées par e-mail sous 48 h',
+    "Parcours conversationnel gratuit avec l'assistant Qanoune",
+    'Matching algorithmique sur matière, pays, langue, budget et disponibilité',
+    'Trois profils vérifiés retenus pour votre besoin',
+    'Option 15 € : vue complète des trois profils avec e-mail et téléphone',
   ],
-  workflow: [
-    [
-      'Vous décrivez votre besoin',
-      'Quelques questions courtes sur votre problème, votre lieu et votre budget.',
-    ],
-    [
-      'Nous croisons les critères',
-      'Matière, pays, type de professionnel, langue, budget et disponibilité.',
-    ],
-    [
-      'Vous recevez des recommandations',
-      'Une sélection de cabinets pertinents, classés par score de correspondance.',
-    ],
-    [
-      'Mise en relation qualifiée',
-      'Votre dossier est transmis aux cabinets. Ils vous contactent directement sous 48 h.',
-    ],
-  ],
+  workflow: [],
 }
 
 export const CONTRACTEK: Service = {
   slug: 'contractek',
   nom: 'Contratèque',
+  eyebrow: 'Modèles de contrats',
   prix: 'dès 19 €',
-  prixNote: 'par modèle — inclus dans les abonnements',
+  prixLocal: '≈ 2 850 DZD',
+  prixNote: 'par modèle',
   baseline:
-    'La bibliothèque de modèles contractuels Qanoune : documents personnalisables, audit et relecture par un juriste.',
+    'La bibliothèque de modèles contractuels Qanoune : documents personnalisables, audit et relecture par un conseiller.',
   delai: 'Document généré immédiatement',
   inclus: [
     'Modèles conformes aux droits algérien, tunisien, marocain et français',
     'Personnalisation guidée par formulaire',
     'Export PDF et Word, versions bilingues français/arabe',
-    'Option audit et relecture par un juriste (48 h)',
-    'Historique et archivage de vos versions',
+    'Option audit et relecture par un conseiller (48 h)',
   ],
-  workflow: [
-    [
-      'Choix du modèle',
-      'Vous sélectionnez le contrat dans le catalogue par pays et par matière.',
-    ],
-    ['Personnalisation guidée', 'Un formulaire remplit les clauses variables.'],
-    ['Génération du document', 'Export PDF/Word immédiat.'],
-    [
-      'Audit et relecture',
-      'Option : un juriste annote et sécurise vos clauses sous 48 h.',
-    ],
-  ],
+  workflow: [],
 }
 
 export const AIDE: Service = {
@@ -152,132 +111,103 @@ export const AIDE: Service = {
   ],
 }
 
-/** Order matters: the comparison table columns follow this array. */
-export const ABONNEMENTS: Service[] = [
+export type Forfait = {
+  slug: string
+  nom: string
+  cible: string
+  /** Prefix the price with « à partir de ». */
+  from?: boolean
+  prix: string
+  prixLocal: string
+  periode: string
+  accroche: string
+  inclus: string[]
+  cta: string
+  mention?: string
+  engagement?: string
+  /**
+   * Whether the plan can be bought today. Only the particulier subscription is
+   * a published plan in the backend (plans.data.ts); the other two are
+   * `isPublished: false`, so their button stays disabled rather than leading to
+   * a funnel that cannot sell them.
+   */
+  available: boolean
+}
+
+/** Forfaits particuliers et entreprises, as in the current Qanoune Connect design. */
+export const FORFAITS: Forfait[] = [
   {
-    slug: 'secretariat-particulier',
-    nom: 'Particulier',
+    slug: 'perso',
+    nom: 'Qanoune Perso',
+    cible: 'Particuliers et proches',
     prix: '250 €',
-    prixNote: 'par an',
-    baseline:
-      "Une assistance juridique continue pour votre foyer, avec un crédit de consultations connu d'avance.",
-    delai: '10 e-Consult de 30 mn activables dans l’année',
-    mention: 'Un crédit de 10 e-Consult de 30 mn, thématiques diverses.',
-    themes: [
-      [
-        'Statut personnel',
-        "Mariage, divorce, filiation, successions et actes d'état civil.",
-      ],
-      [
-        'Droit social',
-        'Contrat de travail, licenciement, litiges employeur et protection sociale.',
-      ],
-      [
-        'Droit des Étrangers & Immigration',
-        'Titres de séjour, regroupement familial, naturalisation et recours.',
-      ],
+    prixLocal: '≈ 37 500 DZD',
+    periode: 'par an',
+    accroche: "Votre accompagnement juridique toute l'année",
+    inclus: [
+      "10 e-Consultations de 30 minutes, activables dans l'année",
+      "Crédits utilisables pour vous ou pour l'un de vos proches",
+      'Dashboard personnel pour suivre vos crédits, demandes et rendez-vous',
+      'Réservation directe des consultations depuis votre espace',
+      'Messagerie directe et sécurisée',
+      'Suivi personnalisé de vos demandes',
+      'Historique de vos consultations',
+      "Possibilité d'ajouter des crédits à tout moment",
+      'Consultations supplémentaires à tarif préférentiel',
+      'Orientation vers le professionnel adapté à votre situation',
     ],
-    inclus: [],
-    workflow: [],
+    cta: 'Choisir Qanoune Perso',
+    mention:
+      '10 crédits de consultations de 30 mn, sur les sujets de votre choix.',
+    available: true,
   },
   {
-    slug: 'secretariat-tpe-pme',
-    nom: 'Entreprises PME – PMI',
-    prix: 'à partir de 350 €',
-    prixNote: 'par mois',
-    engagement: '12 mois',
-    baseline:
-      'Un service de secrétariat juridique externalisé complet pour piloter vos formalités administratives, sociales et contractuelles.',
-    delai: 'Réponse garantie sous 4 h ouvrées',
-    themes: [
-      [
-        'Information sur la création de société et structuration financière',
-        'Montage juridique, augmentation de capital, financement et relations associés.',
-      ],
-      [
-        'Création et montage de dossier',
-        'Assemblées, dépôts, modifications statutaires et dossiers administratifs complets.',
-      ],
-      [
-        'Litiges et contentieux',
-        'Précontentieux, mises en demeure, recouvrement et orientation vers un avocat du réseau.',
-      ],
+    slug: 'start',
+    nom: 'Qanoune Start',
+    cible: 'Indépendants, startups et microentreprises',
+    from: true,
+    prix: '250 €',
+    prixLocal: '≈ 37 500 DZD',
+    periode: 'par mois',
+    accroche: 'Sécurisez chaque étape de votre activité',
+    inclus: [
+      '4 téléconsultations de 30 minutes par mois avec votre conseiller',
+      'Messagerie H24 avec votre conseiller',
+      '2 audits ou relectures de contrats par mois',
+      'Accès à quelques modèles de contrats seulement',
+      'Dashboard professionnel pour piloter vos demandes juridiques',
+      'Réservation directe des consultations en ligne',
+      'Diagnostic initial de votre activité',
+      'Centralisation de vos contrats et documents',
+      'Accès aux guides et checklists essentiels',
+      'Identification des contrats adaptés à votre activité',
     ],
-    inclus: [],
-    workflow: [],
+    cta: 'Choisir Qanoune Start',
+    engagement: '12 mois',
+    available: false,
   },
   {
-    slug: 'secretariat-startup',
-    nom: 'Start-up',
-    prix: 'à partir de 250 €',
-    prixNote: 'par mois',
-    engagement: '12 mois',
-    baseline:
-      'Externalisez la gestion de vos formalités juridiques et administratives pendant votre phase d’amorçage.',
-    delai: 'Juriste dédié sous 24 h',
-    themes: [
-      [
-        'Informations sur la création de la structure juridique',
-        "Choix de la forme sociale, statuts, pacte d'associés et formalités de constitution.",
-      ],
-      [
-        'Gestion et conformité juridique / NTIC',
-        'CGU/CGV, RGPD et données personnelles, propriété intellectuelle et contrats tech.',
-      ],
+    slug: 'business',
+    nom: 'Qanoune Business',
+    cible: 'TPE, PME et PMI',
+    from: true,
+    prix: '350 €',
+    prixLocal: '≈ 52 500 DZD',
+    periode: 'par mois',
+    accroche: 'Pilotez vos contrats, risques et échéances',
+    inclus: [
+      'Messagerie H24 avec un conseiller de l’équipe Qanoune',
+      'Gestion complète des formalités juridiques annuelles (AG, dépôts, modifications statutaires)',
+      'Accès Contratèque illimité : modèles personnalisés et clauses négociées',
+      'Audit et relecture illimités de vos contrats commerciaux',
+      '12 créneaux de téléconsultation par an avec votre conseiller',
+      'Suivi social : contrats de travail, ruptures, procédures disciplinaires',
+      'Reporting trimestriel de conformité',
     ],
-    inclus: [],
-    workflow: [],
+    cta: 'Choisir Qanoune Business',
+    engagement: '12 mois',
+    available: false,
   },
-]
-
-/**
- * Whether the subscription comparison table is shown.
- *
- * Masked for now. The rows below are the export's mockup copy — "réponse sous
- * 4 h", "12 consultations par an", "reporting trimestriel" — and each one is a
- * commitment to a service level. They are not confirmed, and a comparison table
- * reads as a contract in a way that the cards above it do not.
- *
- * COMPARATIF is kept rather than deleted so re-enabling is this one flag once the
- * figures are settled. The three subscription cards are unaffected.
- */
-export const SHOW_COMPARISON_TABLE = false
-
-/** [label, particulier, tpe-pme, startup] — column order matches ABONNEMENTS. */
-export const COMPARATIF: [string, string, string, string][] = [
-  [
-    'Messagerie H24 avec un juriste externalisé',
-    '—',
-    'Oui, réponse sous 4 h',
-    'Oui',
-  ],
-  [
-    'Formalités juridiques et administratives',
-    'Démarches du foyer',
-    'Complètes, y compris AG et dépôts',
-    'Constitution et vie sociale',
-  ],
-  [
-    'Accès Contratèque',
-    'Catalogue particulier à tarif préférentiel',
-    'Illimité + clauses sur mesure',
-    'Modèles startup personnalisés',
-  ],
-  [
-    'Audit et relecture de contrats',
-    'Tarif préférentiel',
-    'Illimités',
-    '2 par an',
-  ],
-  [
-    'Consultations avec le juriste',
-    '10 e-Consult de 30 mn par an',
-    '12 par an',
-    '4 par an',
-  ],
-  ['Suivi social et RH', '—', 'Complet', 'Contrats de travail'],
-  ['Reporting', '—', 'Reporting trimestriel', 'Point semestriel'],
-  ['Engagement', 'Annuel', 'Annuel', 'Annuel'],
 ]
 
 export const FAQ: [string, string][] = [

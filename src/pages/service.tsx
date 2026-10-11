@@ -1,28 +1,26 @@
 import Head from 'next/head'
-import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React from 'react'
 import {
-  LuBot,
   LuFileSignature,
   LuHeartHandshake,
+  LuUsers,
   LuVideo,
 } from 'react-icons/lu'
 
 import { openChat } from '@/components/Chatbot/openChat'
-import Accordion from '@/components/EServices/Accordion'
 import {
   AIDE,
   CONSULTATION,
   CONTRACTEK,
-  FAQ,
   ORDER_URL,
   ORIENTATION,
   PAYS_COUVERTS,
   RESERVATION_URL,
 } from '@/components/EServices/data'
 import Journey from '@/components/EServices/Journey'
-import ServiceBlock from '@/components/EServices/ServiceBlock'
+import QuickAnswer from '@/components/EServices/QuickAnswer'
+import ServiceCard from '@/components/EServices/ServiceCard'
 import Subscriptions from '@/components/EServices/Subscriptions'
 import ComingSoon from '@/components/Qanoune/ComingSoon'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
@@ -93,72 +91,56 @@ const Page = () => {
             <p className='es_hero_lead'>
               Un seul parcours : faites qualifier votre besoin, obtenez votre
               e-consultation, confiez vos formalités et, si nécessaire, soyez
-              orienté vers le professionnel adapté. Vous ne réglez que ce qui
-              est prédéfini.
+              orienté vers le professionnel adapté.
             </p>
 
             <div className='es_hero_links'>
               <a href='#parcours'>Le parcours e-services</a>
-              <a href='#a-la-carte'>Services à la carte</a>
               <a href='#abonnements'>Abonnements</a>
               <a href='#faq'>FAQ</a>
             </div>
           </div>
         </section>
 
-        <Journey />
+        <QuickAnswer />
 
-        <section id='a-la-carte' className='es_alacarte'>
-          <div className='es_alacarte_head'>
-            <h2>Services à la carte</h2>
-            <p>
-              Sans engagement : vous payez uniquement la prestation dont vous
-              avez besoin.
-            </p>
-          </div>
-
-          <div className='es_block'>
-            <ServiceBlock
+        <Journey>
+          <div className='es_cards'>
+            <ServiceCard
               service={CONSULTATION}
               icon={LuVideo}
-              eyebrow="Téléconsultation de qualification avec l'équipe Qanoune"
-              cta='Réserver ma qualification'
+              cta='Réserver'
               ctaHref={RESERVATION_URL}
             />
-            <NoteBubble className='has_gap'>
-              l&apos;E-Consultation n&apos;est pas une consultation
-              d&apos;avocat. C&apos;est un entretien de qualification avec un
-              juriste de l&apos;équipe Qanoune, qui déclenche ensuite votre
-              orientation automatique vers le cabinet adapté.
-            </NoteBubble>
+            <div id='orientation' className='es_cards_slot'>
+              <ComingSoon>
+                <ServiceCard
+                  service={ORIENTATION}
+                  icon={LuUsers}
+                  cta="Lancer l'E-orientation"
+                  ctaHref={ORDER_URL}
+                />
+              </ComingSoon>
+            </div>
+            <div id='contractek' className='es_cards_slot'>
+              <ComingSoon>
+                <ServiceCard
+                  service={CONTRACTEK}
+                  icon={LuFileSignature}
+                  cta='Ouvrir la Contratèque'
+                  ctaHref={ORDER_URL}
+                />
+              </ComingSoon>
+            </div>
           </div>
 
-          <div id='orientation' className='es_block'>
-            <ComingSoon>
-              <ServiceBlock
-                service={ORIENTATION}
-                icon={LuBot}
-                eyebrow='Mise en relation par matching'
-                cta="Lancer le chatbot d'orientation"
-                ctaHref={ORDER_URL}
-                detailHref={ORDER_URL}
-              />
-            </ComingSoon>
-          </div>
-
-          <div id='contractek' className='es_block'>
-            <ComingSoon>
-              <ServiceBlock
-                service={CONTRACTEK}
-                icon={LuFileSignature}
-                eyebrow="Modèles de contrats prêts à l'emploi"
-                cta='Ouvrir le catalogue Contratèque'
-                ctaHref={ORDER_URL}
-                detailHref={ORDER_URL}
-              />
-            </ComingSoon>
-          </div>
-        </section>
+          <NoteBubble className='has_gap'>
+            l&apos;E-Consultation n&apos;est pas une consultation d&apos;avocat.
+            C&apos;est un entretien de qualification avec un conseiller de
+            l&apos;équipe Qanoune, qui permet ensuite, si nécessaire, de vous
+            orienter vers le professionnel ou le cabinet le plus adapté.
+          </NoteBubble>
+        </Journey>
 
         <Subscriptions />
 
@@ -172,25 +154,31 @@ const Page = () => {
                 <h2>{AIDE.nom}</h2>
                 <p>{AIDE.baseline}</p>
               </div>
-              <Link href={ORDER_URL}>
-                <a className='qa_btn is_secondary'>Vérifier mon éligibilité</a>
-              </Link>
+              <a
+                className='qa_btn is_secondary'
+                href='https://www.aide-juridictionnelle.justice.fr/'
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                Vérifier mon éligibilité
+              </a>
             </div>
           </ComingSoon>
         </section>
 
         <section id='faq' className='es_faq'>
           <h2>Questions fréquentes</h2>
-          <Accordion items={FAQ.map(([q, a]) => ({ label: q, content: a }))} />
-          <div className='es_faq_ask'>
-            <button
-              type='button'
-              className='qa_btn is_outline'
-              onClick={openChat}
-            >
-              Poser une question à l’assistante
-            </button>
-          </div>
+          <p className='es_faq_lead'>
+            L&apos;assistante Qanoune répond en direct à vos questions sur les
+            e-services, les tarifs et les délais.
+          </p>
+          <button
+            type='button'
+            className='qa_btn is_primary es_faq_ask'
+            onClick={openChat}
+          >
+            Poser une question à l’assistante
+          </button>
         </section>
 
         <TestimonialsCta />
