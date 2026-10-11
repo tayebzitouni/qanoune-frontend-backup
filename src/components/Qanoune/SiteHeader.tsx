@@ -48,9 +48,10 @@ const LINKS: NavItem[] = [
   { href: '/service', label: 'E-services' },
   { href: '/reservation', label: 'Réservation' },
   {
-    href: '/guides',
-    label: 'Documentation',
+    href: '/lawasis',
+    label: 'LawAssis',
     children: [
+      { href: '/lawasis', label: 'LawAssis' },
       { href: '/guides', label: 'Guides juridiques' },
       { href: '/webinar', label: 'Webinaires' },
     ],

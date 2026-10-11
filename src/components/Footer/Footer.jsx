@@ -18,7 +18,7 @@ import { flagSrc } from '@/components/Qanoune/countryFlag'
 const PLATFORM_LINKS = [
   { href: '/annuaire', label: 'Annuaire des professionnels' },
   { href: '/service', label: 'E-services et tarifs' },
-  { href: '/guides', label: 'LawAssis — guides juridiques' },
+  { href: '/lawasis', label: 'LawAssis — guides juridiques' },
   { href: '/service#orientation', label: 'E-Orientation par matching' },
   { href: '/signup', label: 'Plans d’adhésion cabinets' },
   { href: '/#presentation_section', label: 'Présentation' },

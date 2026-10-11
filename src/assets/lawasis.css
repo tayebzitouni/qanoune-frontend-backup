@@ -1,0 +1,137 @@
+/*===== LawAssis page =====*/
+/*
+ * Styles for /lawasis, prefixed `la_`. The sections reuse the home page's
+ * prefixed ac_ classes (accueil.css); only the hero is specific to this page.
+ */
+
+.la_hero {
+  color: #fff;
+  background-image: linear-gradient(
+    135deg,
+    var(--qa-deep) 0%,
+    var(--qa-primary) 55%,
+    var(--qa-edge) 100%
+  );
+  padding: 56px 0 72px;
+}
+
+.la_hero_inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.la_countries {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.la_countries span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.la_countries img {
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.la_hero h1 {
+  max-width: 768px;
+  margin: 24px 0 0;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.la_hl {
+  position: relative;
+  display: inline-block;
+}
+
+.la_hl::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 4px;
+  height: 12px;
+  background: rgba(245, 166, 34, 0.85);
+}
+
+.la_hl > span {
+  position: relative;
+  z-index: 1;
+}
+
+.la_lead {
+  max-width: 672px;
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.la_links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.la_links a {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  text-decoration: none;
+}
+
+.la_links a:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.la_section {
+  scroll-margin-top: var(--qa-hdr-clear);
+}
+
+.la_section .ac_guide_tag svg {
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+}
+
+@media (min-width: 768px) {
+  .la_hero_inner {
+    padding: 0 24px;
+  }
+
+  .la_hero h1 {
+    font-size: 48px;
+    line-height: 48px;
+  }
+
+  .la_hero {
+    padding-bottom: 88px;
+  }
+}
