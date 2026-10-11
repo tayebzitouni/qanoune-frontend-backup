@@ -1,6 +1,5 @@
 import React, { Component } from 'react'
-import { Fade } from 'react-awesome-reveal'
-import { ImQuotesLeft } from 'react-icons/im'
+import { LuQuote } from 'react-icons/lu'
 import Slider from 'react-slick'
 
 const items = [
@@ -35,17 +34,9 @@ const items = [
 class Testimonial extends Component {
   constructor() {
     super()
-    this.next = this.next.bind(this)
-    this.previous = this.previous.bind(this)
     this.state = {
       items,
     }
-  }
-  next() {
-    this.slider.slickNext()
-  }
-  previous() {
-    this.slider.slickPrev()
   }
   render() {
     const settings = {
@@ -59,21 +50,14 @@ class Testimonial extends Component {
       slidesToScroll: 1,
       responsive: [
         {
-          breakpoint: 1200,
+          breakpoint: 992,
           settings: {
             slidesToShow: 2,
             slidesToScroll: 1,
           },
         },
         {
-          breakpoint: 1100,
-          settings: {
-            slidesToShow: 1,
-            slidesToScroll: 1,
-          },
-        },
-        {
-          breakpoint: 480,
+          breakpoint: 640,
           settings: {
             slidesToShow: 1,
             slidesToScroll: 1,
@@ -82,58 +66,29 @@ class Testimonial extends Component {
       ],
     }
     return (
-      <section
-        className='erp_testimonial_area sec_pad2'
-        id='testimonial_section'
-      >
-        <div className='container'>
-          <div className='hosting_title erp_title text-center'>
-            <Fade direction='up' duration={1300}>
-              <h2 className={`f_p f_size_30 l_height50 f_400`}>
-                Témoignages <b>utilisateurs</b> (les vrais)
-              </h2>
-            </Fade>
-          </div>
-          <div className='row'>
-            <Slider
-              ref={(c) => (this.slider = c)}
-              className='erp_testimonial_info'
-              {...settings}
-            >
-              {this.state.items.map((item) => (
-                <div className='item' key={item.id}>
-                  <div className='erp_testimonial_item'>
-                    <div className='content'>
-                      <div className='quote_point'>
-                        <ImQuotesLeft />
-                      </div>
-                      <p
-                        className={
-                          item.id === 4
-                            ? 'desc f_size_14 mt_40'
-                            : 'desc f_size_16 mt_40'
-                        }
-                      >
-                        {item.description}
-                      </p>
-                      <div className='media'>
-                        {item.image ? (
-                          <img src={item.image} width='100' alt='avatar' />
-                        ) : null}
-                        <div className='media-body'>
-                          <h5>{item.name}</h5>
-                          {item.job ? (
-                            <p className='text-orange'>{item.job}</p>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
+      <section className='ac_wrap ac_section' id='testimonial_section'>
+        <h2 className='ac_h2'>Témoignages utilisateurs (les vrais)</h2>
+        <Slider className='ac_testi_slider' {...settings}>
+          {this.state.items.map((item) => (
+            <div key={item.id}>
+              <figure className='ac_card ac_testi'>
+                <LuQuote className='ac_testi_quote' aria-hidden='true' />
+                <blockquote>{`« ${item.description} »`}</blockquote>
+                <figcaption>
+                  {item.image ? (
+                    <img className='ac_testi_avatar' src={item.image} alt='' />
+                  ) : null}
+                  <div>
+                    <p className='ac_testi_name'>{item.name}</p>
+                    {item.job ? (
+                      <p className='ac_testi_job'>{item.job}</p>
+                    ) : null}
                   </div>
-                </div>
-              ))}
-            </Slider>
-          </div>
-        </div>
+                </figcaption>
+              </figure>
+            </div>
+          ))}
+        </Slider>
       </section>
     )
   }

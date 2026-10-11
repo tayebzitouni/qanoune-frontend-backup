@@ -1,0 +1,51 @@
+import Link from 'next/link'
+import React from 'react'
+import { LuArrowRight } from 'react-icons/lu'
+
+import { CONSULTATION, ORIENTATION, Service } from '@/components/EServices/data'
+
+/*
+ * Prices and copy come from the real e-services content (EServices/data.ts),
+ * not from the design's sample figures, so the home page cannot quote a price
+ * the /service page does not.
+ */
+const OFFERS: { service: Service; href: string }[] = [
+  { service: CONSULTATION, href: '/reservation' },
+  { service: ORIENTATION, href: '/service#orientation' },
+]
+
+const EServicesBand = () => (
+  <section className='ac_wrap ac_section'>
+    <div className='ac_head'>
+      <div>
+        <h2 className='ac_h2'>Nos e-services, à prix connu d&apos;ailleurs</h2>
+        <p className='ac_lede'>
+          Des forfaits clairs, de la simple question à l&apos;accompagnement
+          durable.
+        </p>
+      </div>
+      <Link href='/service'>
+        <a className='ac_pill'>
+          Consulter nos e-services <LuArrowRight aria-hidden='true' />
+        </a>
+      </Link>
+    </div>
+    <div className='ac_svc_grid'>
+      {OFFERS.map(({ service, href }) => (
+        <Link href={href} key={service.slug}>
+          <a className='ac_card ac_svc'>
+            <p className='ac_svc_name'>{service.nom}</p>
+            <p className='ac_svc_price'>{service.prix}</p>
+            <p className='ac_svc_note'>{service.prixNote}</p>
+            <p className='ac_svc_text'>{service.baseline}</p>
+            <span className='ac_svc_more'>
+              En savoir plus <LuArrowRight aria-hidden='true' />
+            </span>
+          </a>
+        </Link>
+      ))}
+    </div>
+  </section>
+)
+
+export default EServicesBand

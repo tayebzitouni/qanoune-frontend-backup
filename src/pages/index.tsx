@@ -11,11 +11,15 @@ import {
   FlatSkill,
 } from '@/api/models/common'
 import { ListResponse } from '@/api/models/filters'
-import HomeBlog from '@/components/Blog/HomeBlogSection'
-import HomeSearchBanner from '@/components/Directory/HomeSearchBanner'
-import SectionAction from '@/components/Section/SectionAction'
+import AdhesionBand from '@/components/Accueil/AdhesionBand'
+import AdvantagesCards from '@/components/Accueil/AdvantagesCards'
+import EServicesBand from '@/components/Accueil/EServicesBand'
+import GuidesSection from '@/components/Accueil/GuidesSection'
+import HomeHero from '@/components/Accueil/HomeHero'
+import ShortcutCards from '@/components/Accueil/ShortcutCards'
+import SubjectsSection from '@/components/Accueil/SubjectsSection'
+import TrustRow from '@/components/Accueil/TrustRow'
 import SectionPresentation from '@/components/Section/SectionPresentation'
-import AdvantagesSection from '@/components/Service/AdvantagesSection'
 import Testimonial from '@/components/Testimonial/Testimonial'
 
 export type HomeProps = {
@@ -45,17 +49,23 @@ const Home = (props: HomeProps) => {
           key='ogDescription'
         />
       </Head>
-      <HomeSearchBanner
-        countries={countries}
-        cities={cities}
-        professions={professions}
-        skills={skills}
-      />
-      <AdvantagesSection />
-      <SectionPresentation />
-      <Testimonial />
-      <SectionAction />
-      <HomeBlog articles={blogList.items} />
+      <div className='ac_page'>
+        <HomeHero
+          countries={countries}
+          cities={cities}
+          professions={professions}
+          skills={skills}
+        />
+        <ShortcutCards />
+        <AdvantagesCards />
+        <TrustRow />
+        <SectionPresentation />
+        <EServicesBand />
+        <SubjectsSection />
+        <Testimonial />
+        <AdhesionBand />
+        <GuidesSection articles={blogList.items} />
+      </div>
     </>
   )
 }
