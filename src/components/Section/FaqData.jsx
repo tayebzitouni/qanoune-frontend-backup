@@ -48,7 +48,8 @@ export const FAQ_DATA = [
           <li>Les justiciables personnes physiques</li>
         </ul>
         <p>
-          Sur toute la zone <span className='text-orange'>France-Maghreb</span>
+          Sur toute la zone{' '}
+          <span className='text-orange'>France-Belgique-Maghreb</span>
         </p>
       </>
     ),

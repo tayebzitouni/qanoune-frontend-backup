@@ -158,3 +158,58 @@
   max-width: 960px;
   padding-bottom: 8px;
 }
+
+/*=========== faq page (shares the hero above) ===========*/
+
+.fq_page {
+  padding-bottom: 0;
+}
+
+.fq_search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  margin: 28px 0 0;
+  padding: 0 16px;
+  height: 48px;
+  border-radius: 9999px;
+  background: #fff;
+  color: var(--qa-muted-fg);
+}
+
+.fq_search svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.fq_search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--qa-fg);
+}
+
+.fq_list {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+}
+
+.fq_empty {
+  text-align: center;
+  color: var(--qa-muted-fg);
+}
+
+.fq_acc .es_acc_content ul {
+  padding-left: 20px;
+}
+
+.fq_acc .es_acc_content a {
+  color: var(--qa-primary);
+}
