@@ -2,16 +2,37 @@ import Link from 'next/link'
 import React from 'react'
 import { LuArrowRight } from 'react-icons/lu'
 
-import { CONSULTATION, ORIENTATION, Service } from '@/components/EServices/data'
+import {
+  CONSULTATION,
+  FORFAITS,
+  ORIENTATION,
+  Service,
+} from '@/components/EServices/data'
+import NoteBubble from '@/components/Qanoune/NoteBubble'
 
 /*
  * Prices and copy come from the real e-services content (EServices/data.ts),
  * not from the design's sample figures, so the home page cannot quote a price
  * the /service page does not.
  */
-const OFFERS: { service: Service; href: string }[] = [
+const PERSO = FORFAITS[0]
+
+const OFFERS: {
+  service: Pick<Service, 'slug' | 'nom' | 'prix' | 'baseline'>
+  href: string
+}[] = [
   { service: CONSULTATION, href: '/reservation' },
   { service: ORIENTATION, href: '/service#orientation' },
+  {
+    service: {
+      slug: PERSO.slug,
+      nom: 'Plan perso',
+      prix: PERSO.prix,
+      baseline:
+        'Une assistance juridique continue, avec 10 crédits de consultations sur les sujets de votre choix.',
+    },
+    href: '/service#perso',
+  },
 ]
 
 const EServicesBand = () => (
@@ -36,7 +57,6 @@ const EServicesBand = () => (
           <a className='ac_card ac_svc'>
             <p className='ac_svc_name'>{service.nom}</p>
             <p className='ac_svc_price'>{service.prix}</p>
-            <p className='ac_svc_note'>{service.prixNote}</p>
             <p className='ac_svc_text'>{service.baseline}</p>
             <span className='ac_svc_more'>
               En savoir plus <LuArrowRight aria-hidden='true' />
@@ -45,6 +65,10 @@ const EServicesBand = () => (
         </Link>
       ))}
     </div>
+    <NoteBubble className='ac_svc_note_bubble'>
+      Savez-vous que les services de consultation sont déductibles fiscalement,
+      profitez-en !
+    </NoteBubble>
   </section>
 )
 

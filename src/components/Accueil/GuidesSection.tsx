@@ -25,7 +25,7 @@ const GuidesSection = ({ articles }: Props) => {
             Guides <b>Juridiques</b>
           </h2>
           <p className='ac_lede'>
-            Comprendre vos droits dans la zone Euro-Maghreb.
+            Comprendre vos droits en France et en Belgique.
           </p>
         </div>
         <Link href='/lawasis'>
