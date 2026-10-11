@@ -308,6 +308,11 @@
     grid-column: auto;
   }
 
+  /* Notaire / Huissier: no Compétence field, so three fields and the button. */
+  .ac_search.is_noskill {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
+
   .ac_search .btn_search {
     width: 48px;
     padding: 0;

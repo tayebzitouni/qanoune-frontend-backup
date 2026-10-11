@@ -1,3 +1,5 @@
+import { ParsedUrlQueryInput } from 'querystring'
+
 import { useRouter } from 'next/router'
 import { FormEvent, useState } from 'react'
 import React from 'react'
@@ -11,6 +13,7 @@ import {
 } from '@/api/models/common'
 import { ListingSearch } from '@/api/models/listing'
 
+import { hasSkillFilter } from '../Annuaire/skillRule'
 import SelectField from '../SelectField'
 
 type SearchClasses = {
@@ -42,8 +45,13 @@ const SearchBar = (props: Props) => {
   }
   const [filters, setFilters] = useState<ListingSearch>(initFilters)
 
+  const showSkill = hasSkillFilter(filters?.speciality)
+
   const handleSubmit = (event: FormEvent) => {
-    const full = { ...query, ...filters, page: 1 }
+    const full: ParsedUrlQueryInput = { ...query, ...filters, page: 1 }
+    // A competence chosen before switching to a profession that has none
+    // (or left in the URL) must not reach the Annuaire.
+    if (!showSkill) delete full.skill
     event.preventDefault()
     router.push({
       pathname: '/annuaire',
@@ -56,7 +64,10 @@ const SearchBar = (props: Props) => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={classes.form}>
+    <form
+      onSubmit={handleSubmit}
+      className={showSkill ? classes.form : `${classes.form} is_noskill`}
+    >
       <SelectField
         label='Profession'
         name='speciality'
@@ -67,17 +78,19 @@ const SearchBar = (props: Props) => {
         items={professions}
         value={filters?.speciality || ''}
       />
-      <SelectField
-        label='Compétence'
-        name='skill'
-        wrapperCls={classes.group}
-        inputCls={classes.select}
-        parent='speciality'
-        parentValue={filters?.speciality}
-        onChange={onChange}
-        items={skills}
-        value={filters?.skill || ''}
-      />
+      {showSkill && (
+        <SelectField
+          label='Compétence'
+          name='skill'
+          wrapperCls={classes.group}
+          inputCls={classes.select}
+          parent='speciality'
+          parentValue={filters?.speciality}
+          onChange={onChange}
+          items={skills}
+          value={filters?.skill || ''}
+        />
+      )}
       <SelectField
         label='Pays'
         name='country'

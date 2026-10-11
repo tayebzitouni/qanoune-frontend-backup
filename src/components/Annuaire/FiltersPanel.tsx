@@ -7,6 +7,8 @@ import {
   FlatSkill,
 } from '@/api/models/common'
 
+import { hasSkillFilter } from './skillRule'
+
 /*
  * The annuaire's filter panel.
  *
@@ -40,14 +42,7 @@ type Props = {
 /** '' means "no filter"; the parent maps that to dropping the query param. */
 const ALL = ''
 
-/**
- * Professions that have no competences: a notary or a bailiff is not filtered
- * by speciality, so the Compétence filter is not offered for them.
- */
-const PROFESSIONS_WITHOUT_SKILLS = ['notaire', 'huissier']
-
-export const hasSkillFilter = (speciality?: string): boolean =>
-  !PROFESSIONS_WITHOUT_SKILLS.includes((speciality ?? '').toLowerCase())
+export { hasSkillFilter }
 
 type FieldProps = {
   id: string
