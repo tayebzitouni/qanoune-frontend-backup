@@ -31,7 +31,12 @@ const honorificFor = (speciality: Specialities): string =>
 const initialsOf = (first: string, last: string): string =>
   `${first?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase() || '?'
 
-const ProCard = ({ listing }: { listing: Listing }) => {
+type Props = {
+  listing: Listing
+  layout?: 'grid' | 'list'
+}
+
+const ProCard = ({ listing, layout = 'grid' }: Props) => {
   const {
     id,
     firstName,
@@ -57,7 +62,7 @@ const ProCard = ({ listing }: { listing: Listing }) => {
   const messageUrl = `/message/${id}`
 
   return (
-    <article className='ann_pro'>
+    <article className={`ann_pro${layout === 'list' ? ' is_list' : ''}`}>
       <div className='ann_pro_head'>
         <span className='ann_pro_avatar_wrap'>
           <ProAvatar

@@ -15,7 +15,7 @@ type Props = {
   wrapperCls?: string
   inputCls?: string
   onChange?: (a: Record<string, unknown>) => void
-  onChangeEvent?: (p: Event) => void
+  onChangeEvent?: (event: React.ChangeEvent<HTMLSelectElement>) => void
 }
 const SelectField = (props: Props) => {
   const {
@@ -43,7 +43,7 @@ const SelectField = (props: Props) => {
         )
       : []
     : items
-  const doOnChange = (e) => {
+  const doOnChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     if (onChangeEvent) {
       onChangeEvent(e)
     } else {

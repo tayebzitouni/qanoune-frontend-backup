@@ -11,7 +11,19 @@
 
 .ac_page {
   position: relative;
-  background: #fff;
+  /* Let the original Qanoune bg_10.svg on .body_wrapper show through. */
+  background: transparent;
+}
+
+.ac_page .h_action_promo_area .overlay_bg {
+  background-position: center;
+}
+
+@media (max-width: 767px) {
+  .ac_page .h_action_promo_area .overlay_bg {
+    background-attachment: scroll !important;
+    opacity: 0.16;
+  }
 }
 
 .ac_wrap {

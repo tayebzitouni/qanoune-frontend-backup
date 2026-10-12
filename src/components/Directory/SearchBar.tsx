@@ -94,6 +94,7 @@ const SearchBar = (props: Props) => {
       <SelectField
         label='Pays'
         name='country'
+        reset='city'
         wrapperCls={classes.group}
         inputCls={classes.select}
         onChange={onChange}

@@ -912,25 +912,38 @@
  */
 
 /*
- * Background: the grey from the pre-redesign footer (main.css .f_bg,
- * #eff2f9), restored at the manager's request instead of the dark indigo
- * this section first shipped with. The rounded top corners echo that same
- * rule's oversized rounded-dome shape without its absolute-positioning hack.
- * body_wrapper's own bg_10.svg (base.css) already supplies the site's
- * decorative sketch-icon pattern and keeps showing through right above this
- * section on every page; nothing here needs to repeat it.
+ * The content stays current, while the shell restores the original footer's
+ * oversized elliptical top and subtle Qanoune sketch-icon background.
  */
 .qa_ftr {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   margin-top: 64px;
-  border-radius: 40px 40px 0 0;
-  background: #eff2f9;
+  background: transparent;
   color: var(--qa-fg);
 }
 
+.qa_ftr::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  z-index: -1;
+  width: 125%;
+  transform: translateX(-50%);
+  border-radius: 100% 100% 0 0 / 120px 120px 0 0;
+  background-color: #eff2f9;
+  background-image: url('/img/bg_10.svg');
+  background-position: center top;
+  background-size: 1838px auto;
+  background-repeat: repeat-y;
+}
+
 .qa_ftr_inner {
+  position: relative;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 56px 16px 24px;
+  padding: 112px 16px 24px;
 }
 
 .qa_ftr_grid {
@@ -1062,6 +1075,7 @@
 
 @media (min-width: 768px) {
   .qa_ftr_inner {
+    padding-top: 144px;
     padding-left: 24px;
     padding-right: 24px;
   }
@@ -1074,5 +1088,17 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+}
+
+@media (max-width: 575px) {
+  .qa_ftr::before {
+    width: 150%;
+    border-radius: 100% 100% 0 0 / 72px 72px 0 0;
+    background-size: 1100px auto;
+  }
+
+  .qa_ftr_inner {
+    padding-top: 88px;
   }
 }

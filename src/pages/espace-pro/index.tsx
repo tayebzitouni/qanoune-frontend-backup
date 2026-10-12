@@ -439,43 +439,6 @@ const Page = () => {
                                     setAddress('zipcode', e.target.value)
                                   }
                                 />
-                                {citiesForCountry.length > 0 ? (
-                                  <select
-                                    className='ep_input'
-                                    aria-label='Ville'
-                                    value={form.address.city}
-                                    disabled={
-                                      form.remote || !form.address.country
-                                    }
-                                    onChange={(e) =>
-                                      setAddress('city', e.target.value)
-                                    }
-                                  >
-                                    <option value=''>
-                                      {form.address.country
-                                        ? 'Ville'
-                                        : "Choisissez d'abord un pays"}
-                                    </option>
-                                    {citiesForCountry.map((c) => (
-                                      <option
-                                        key={c.slug}
-                                        value={c.displayName}
-                                      >
-                                        {c.displayName}
-                                      </option>
-                                    ))}
-                                  </select>
-                                ) : (
-                                  <input
-                                    className='ep_input'
-                                    placeholder='Ville'
-                                    value={form.address.city}
-                                    disabled={form.remote}
-                                    onChange={(e) =>
-                                      setAddress('city', e.target.value)
-                                    }
-                                  />
-                                )}
                                 {countryOptions.length > 0 ? (
                                   <select
                                     className='ep_input'
@@ -504,6 +467,50 @@ const Page = () => {
                                     disabled={form.remote}
                                     onChange={(e) =>
                                       setAddress('country', e.target.value)
+                                    }
+                                  />
+                                )}
+                                {cities.length > 0 && !form.address.country ? (
+                                  <select
+                                    className='ep_input'
+                                    aria-label='Ville'
+                                    value=''
+                                    disabled
+                                  >
+                                    <option value=''>
+                                      Choisissez d&apos;abord un pays
+                                    </option>
+                                  </select>
+                                ) : citiesForCountry.length > 0 ? (
+                                  <select
+                                    className='ep_input'
+                                    aria-label='Ville'
+                                    value={form.address.city}
+                                    disabled={
+                                      form.remote || !form.address.country
+                                    }
+                                    onChange={(e) =>
+                                      setAddress('city', e.target.value)
+                                    }
+                                  >
+                                    <option value=''>Ville</option>
+                                    {citiesForCountry.map((c) => (
+                                      <option
+                                        key={c.slug}
+                                        value={c.displayName}
+                                      >
+                                        {c.displayName}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <input
+                                    className='ep_input'
+                                    placeholder='Ville'
+                                    value={form.address.city}
+                                    disabled={form.remote}
+                                    onChange={(e) =>
+                                      setAddress('city', e.target.value)
                                     }
                                   />
                                 )}

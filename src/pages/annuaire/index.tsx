@@ -27,7 +27,6 @@ import FiltersPanel, {
 } from '@/components/Annuaire/FiltersPanel'
 import ProCard from '@/components/Annuaire/ProCard'
 import ListPager from '@/components/Footer/ListPager'
-import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 
 /*
  * Annuaire listing.
@@ -217,11 +216,6 @@ const Page = (props: Props) => {
 
             <div>
               <div className='ann_results_head'>
-                <p className='ann_count'>
-                  <strong>{count}</strong> professionnel{count > 1 ? 's' : ''}{' '}
-                  trouvé{count > 1 ? 's' : ''}
-                </p>
-
                 <div className='ann_tools'>
                   <button
                     type='button'
@@ -282,7 +276,11 @@ const Page = (props: Props) => {
                     className={`ann_grid${view === 'grid' ? ' is_grid' : ''}`}
                   >
                     {listings.map((listing) => (
-                      <ProCard key={listing.id} listing={listing} />
+                      <ProCard
+                        key={listing.id}
+                        listing={listing}
+                        layout={view}
+                      />
                     ))}
                   </div>
                   <div className='ann_pager'>
@@ -315,8 +313,6 @@ const Page = (props: Props) => {
             </div>
           </div>
         </div>
-
-        <TestimonialsCta />
       </div>
 
       {drawerOpen && (

@@ -14,8 +14,8 @@
  */
 
 .ann_page {
-  background-color: rgba(246, 245, 255, 0.4);
-  padding-bottom: 40px;
+  /* Keep the historical Qanoune bg_10.svg visible behind the Lovable UI. */
+  background-color: transparent;
 
   /*
    * base.css sets body to 15px/28px at weight 300; the export inherits
@@ -237,23 +237,10 @@
 /*=========== results header ===========*/
 
 .ann_results_head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 12px;
-}
-
-.ann_count {
-  min-width: 0;
-  margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--qa-muted-fg);
-}
-
-.ann_count strong {
-  font-weight: 600;
-  color: var(--qa-fg);
 }
 
 .ann_tools {
@@ -631,6 +618,25 @@
 @media (min-width: 640px) {
   .ann_view_toggle {
     display: flex;
+  }
+
+  .ann_pro.is_list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-rows: auto auto auto;
+    column-gap: 24px;
+  }
+
+  .ann_pro.is_list .ann_pro_foot {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    justify-content: flex-end;
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--qa-border);
   }
 }
 

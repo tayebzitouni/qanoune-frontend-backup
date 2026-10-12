@@ -8,7 +8,7 @@ class SectionPresentation extends Component {
         <div
           className='overlay_bg'
           style={{
-            backgroundImage: 'url(img/presentation.png)',
+            backgroundImage: 'url(/img/presentation.png)',
           }}
         ></div>
         <div className='container'>

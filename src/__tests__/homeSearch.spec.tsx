@@ -25,9 +25,13 @@ const professions = [
 const skills = [
   { slug: 'droit-civil', displayName: 'Droit civil', speciality: 'avocat' },
 ]
-const countries = [{ slug: 'Belgique', displayName: 'Belgique' }]
+const countries = [
+  { slug: 'Belgique', displayName: 'Belgique' },
+  { slug: 'France', displayName: 'France' },
+]
 const cities = [
   { slug: 'Bruxelles', displayName: 'Bruxelles', country: 'Belgique' },
+  { slug: 'Paris', displayName: 'Paris', country: 'France' },
 ]
 const classes = { form: 'f', group: 'g', select: 's', btnWrap: 'b' }
 
@@ -123,5 +127,21 @@ describe('Home search', () => {
       city: 'Bruxelles',
     })
     expect(screen.queryByText('Compétence')).toBeNull()
+  })
+
+  it('reloads the city choices and clears the old city when country changes', () => {
+    const { container } = renderBar()
+    const country = field(container, 'country') as HTMLSelectElement
+
+    choose(country, 'Belgique')
+    let city = field(container, 'city') as HTMLSelectElement
+    choose(city, 'Bruxelles')
+
+    choose(country, 'France')
+    city = field(container, 'city') as HTMLSelectElement
+
+    expect(city.value).toBe('')
+    expect(within(city).queryByText('Bruxelles')).toBeNull()
+    expect(within(city).getByText('Paris')).toBeTruthy()
   })
 })

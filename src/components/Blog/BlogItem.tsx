@@ -7,10 +7,11 @@ import { Article } from '@/api/models/article'
 type Props = {
   article: Article
   className: string
+  fallbackImage?: string
 }
 
 const BlogItem = (props: Props) => {
-  const { article, className } = props
+  const { article, className, fallbackImage } = props
   const {
     cover,
     imageUrl,
@@ -23,6 +24,10 @@ const BlogItem = (props: Props) => {
   } = article
 
   const image = cover ? cover.url : imageUrl
+  const resolvedImage =
+    process.env.NEXT_PUBLIC_USE_MOCK_API === 'true' && fallbackImage
+      ? fallbackImage
+      : image || fallbackImage
 
   const options: Intl.DateTimeFormatOptions = {
     weekday: 'short',
@@ -51,10 +56,26 @@ const BlogItem = (props: Props) => {
         <Link href={URL}>
           <a>
             <div className='blog-cover'>
-              {image ? (
-                <img src={image} alt={title} />
+              {resolvedImage ? (
+                <img
+                  src={resolvedImage}
+                  alt={title}
+                  onError={(event) => {
+                    if (
+                      fallbackImage &&
+                      event.currentTarget.src !== fallbackImage
+                    ) {
+                      event.currentTarget.src = fallbackImage
+                    }
+                  }}
+                />
               ) : (
-                <img src='https://dummyimage.com/640x500/eee/aaa' alt={title} />
+                <img
+                  src={
+                    fallbackImage || 'https://dummyimage.com/640x500/eee/aaa'
+                  }
+                  alt={title}
+                />
               )}
             </div>
           </a>

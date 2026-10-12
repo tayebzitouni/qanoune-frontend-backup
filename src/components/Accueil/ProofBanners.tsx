@@ -3,15 +3,15 @@ import { LuShieldCheck, LuSparkles } from 'react-icons/lu'
 
 /*
  * The two reassurance banners under the shortcut cards, from the current
- * Qanoune Connect home. They replace the old "Pourquoi Qanoune ?" band on this
- * page (that copy now lives on /presentation).
+ * Qanoune Connect home. They complement the restored original
+ * "Pourquoi Qanoune ?" band further down the page.
  *
  * The figures — 90 % answered within 24 h, 2 500 requests a month — are the
  * design's copy, not numbers computed from the platform. They need the
  * manager's confirmation before this goes live.
  */
 const ProofBanners = () => (
-  <section className='ac_wrap ac_proof' id='presentation_section'>
+  <section className='ac_wrap ac_proof' id='proof_section'>
     <div className='ac_proof_main'>
       <span className='ac_proof_icon'>
         <LuShieldCheck aria-hidden='true' />

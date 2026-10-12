@@ -57,6 +57,7 @@ const LINKS: NavItem[] = [
     ],
   },
   { href: '/presentation', label: 'Qui sommes-nous' },
+  { href: '/faq', label: 'FAQ' },
 ]
 
 /** Marks the section, so /annuaire/<id> still highlights Annuaire. */

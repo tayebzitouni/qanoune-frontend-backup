@@ -8,6 +8,16 @@ import BlogItem from './BlogItem'
 type Props = {
   articles: Article[]
 }
+
+// These are the authentic covers used by the original Qanoune article feed.
+// They are only used when a local/mock cover cannot load; real API covers
+// always remain the primary source.
+const ORIGINAL_COVERS = [
+  'https://api.qanoune.com/yPBn8bz77.png',
+  'https://api.qanoune.com/RMUS0pSCz.png',
+  'https://api.qanoune.com/Lu68xv5O7.png',
+]
+
 const HomeBlogSection = ({ articles }: Props) => {
   if (!articles) return <></>
   return (
@@ -21,11 +31,12 @@ const HomeBlogSection = ({ articles }: Props) => {
           </Fade>
         </div>
         <div className='row'>
-          {articles.map((article) => (
+          {articles.map((article, index) => (
             <BlogItem
               key={article.slug}
               article={article}
               className='col-sm-12 col-md-6 col-lg-4'
+              fallbackImage={ORIGINAL_COVERS[index % ORIGINAL_COVERS.length]}
             />
           ))}
         </div>

@@ -327,7 +327,10 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                       name='country'
                       label='Pays'
                       inputCls='ob_select'
-                      onChangeEvent={handleChange}
+                      onChangeEvent={(event) => {
+                        handleChange(event)
+                        setFieldValue('city', '')
+                      }}
                       items={countries}
                       value={values.country}
                     />

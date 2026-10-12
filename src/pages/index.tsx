@@ -14,12 +14,13 @@ import { ListResponse } from '@/api/models/filters'
 import AdhesionBand from '@/components/Accueil/AdhesionBand'
 import AdvantagesCards from '@/components/Accueil/AdvantagesCards'
 import EServicesBand from '@/components/Accueil/EServicesBand'
-import GuidesSection from '@/components/Accueil/GuidesSection'
 import HomeHero from '@/components/Accueil/HomeHero'
 import ProofBanners from '@/components/Accueil/ProofBanners'
 import ShortcutCards from '@/components/Accueil/ShortcutCards'
 import SubjectsSection from '@/components/Accueil/SubjectsSection'
 import TrustRow from '@/components/Accueil/TrustRow'
+import HomeBlog from '@/components/Blog/HomeBlogSection'
+import SectionPresentation from '@/components/Section/SectionPresentation'
 import Testimonial from '@/components/Testimonial/Testimonial'
 
 export type HomeProps = {
@@ -59,12 +60,13 @@ const Home = (props: HomeProps) => {
         <ShortcutCards />
         <ProofBanners />
         <AdvantagesCards />
+        <SectionPresentation />
         <TrustRow />
         <AdhesionBand />
         <EServicesBand />
         <SubjectsSection />
         <Testimonial />
-        <GuidesSection articles={blogList.items} />
+        <HomeBlog articles={blogList.items} />
       </div>
     </>
   )
