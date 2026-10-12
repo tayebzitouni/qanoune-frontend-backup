@@ -25,6 +25,8 @@ export interface Listing extends Person {
   id: UUID
   speciality: Specialities
   description?: string
+  /** The professional's documents have been confirmed by an admin (#139). */
+  isConfirmed?: boolean
   viewCount?: number
   messageCount?: number
   coordinatesViewCount?: number

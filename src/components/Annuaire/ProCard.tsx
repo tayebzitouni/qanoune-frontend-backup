@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import { LuMapPin, LuMessageSquare } from 'react-icons/lu'
+import { LuBadgeCheck, LuMapPin, LuMessageSquare } from 'react-icons/lu'
 
 import Specialities from '@/api/enums/specialities.enum'
 import { Listing } from '@/api/models/listing'
@@ -18,9 +18,12 @@ import ProAvatar from './ProAvatar'
  * "pas de compétences visibles, pas de langues, pas de tarif, pas d'indication
  * « disponible en visio »" — and of those only the skills exist on `Listing`.
  *
- * So the verified badge, languages, years of experience, fee, visio/bookable
- * badges, last-seen line and social links are all absent here rather than
- * invented. They need fields on the listing (and, for availability, the
+ * The verified badge reads `listing.isConfirmed`, which DirectoryService
+ * already returns on every row (it even orders the listing by it) — the
+ * mapping from the raw API response had just been dropping the field.
+ * Languages, years of experience, fee, visio/bookable badges, last-seen line
+ * and social links stay absent: unlike isConfirmed, `Listing` has no field for
+ * any of them. They need fields on the listing (and, for availability, the
  * per-professional diary that does not exist yet) before they can be shown.
  */
 
@@ -47,6 +50,7 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
     addresses,
     avatar,
     avatarUrl,
+    isConfirmed,
   } = listing
 
   const photo = avatar?.url || avatarUrl
@@ -83,7 +87,14 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
         </span>
 
         <div className='ann_pro_ident'>
-          <h3 className='ann_pro_name'>{fullName}</h3>
+          <h3 className='ann_pro_name'>
+            <span className='ann_pro_name_text'>{fullName}</span>
+            {isConfirmed && (
+              <span className='ann_pro_badge' title='Professionnel vérifié'>
+                <LuBadgeCheck /> Vérifié
+              </span>
+            )}
+          </h3>
           <p className='ann_pro_profession'>{capitalise(speciality)}</p>
           {place && (
             <p className='ann_pro_place'>

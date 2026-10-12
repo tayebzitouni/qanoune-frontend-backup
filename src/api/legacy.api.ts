@@ -226,6 +226,10 @@ const mapListing = (listing): Listing => ({
   description: listing.description,
   speciality: listing.profession.toLowerCase(),
   avatarUrl: listing.avatar,
+  // DirectoryService already carries this on every account row (it even
+  // orders listings by it); only the frontend mapping was dropping it, which
+  // is why no card has ever shown a Vérifié badge.
+  isConfirmed: Boolean(listing.isConfirmed),
   addresses: listing.addresses
     .filter((x) => x.street || x.city || x.country)
     .map((y) => ({
