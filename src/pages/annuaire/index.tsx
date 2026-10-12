@@ -20,6 +20,11 @@ import {
 } from '@/api/models/common'
 import { ListResponse, Pager } from '@/api/models/filters'
 import { Listing, ListingSearch } from '@/api/models/listing'
+import {
+  DemoQuery,
+  isDemoMode,
+  searchDemo,
+} from '@/components/Annuaire/demoProfessionals'
 import EServicesAside from '@/components/Annuaire/EServicesAside'
 import FiltersPanel, {
   AnnuaireFilters,
@@ -47,6 +52,8 @@ type Props = {
   cities: FlatCity[]
   professions: FlatProfession[]
   skills: FlatSkill[]
+  /** The listing is the fictional staging preview, not the directory. */
+  demo?: boolean
 }
 
 /** Query keys this page owns, so unrelated ones survive a filter change. */
@@ -70,7 +77,7 @@ const labelFor = (
 }
 
 const Page = (props: Props) => {
-  const { results, countries, cities, professions, skills } = props
+  const { results, countries, cities, professions, skills, demo } = props
   const { items: listings, count } = results
 
   const router = useRouter()
@@ -270,6 +277,13 @@ const Page = (props: Props) => {
                 </div>
               )}
 
+              {demo && listings?.length > 0 && (
+                <p className='ann_demo_note'>
+                  Aperçu de démonstration : profils fictifs, affichés sans base
+                  de données.
+                </p>
+              )}
+
               {listings?.length ? (
                 <>
                   <div
@@ -356,11 +370,20 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   if (!hasSkillFilter(listingQuery.speciality as string)) {
     delete listingQuery.skill
   }
-  const results = await api.getListings(
+  let results = await api.getListings(
     listingQuery as unknown as ListingSearch & Pager,
   )
 
-  return { props: { ...countries, ...professions, results } }
+  // Staging preview only (see demoProfessionals.ts): when the directory is empty
+  // and the build opted in, show the fictional Lovable-style profiles so the page
+  // can be reviewed without a professional's real data. Real listings always win.
+  let demo = false
+  if (isDemoMode() && results.count === 0) {
+    results = searchDemo(listingQuery as DemoQuery)
+    demo = true
+  }
+
+  return { props: { ...countries, ...professions, results, demo } }
 }
 
 export default Page

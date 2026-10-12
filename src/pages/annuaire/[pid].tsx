@@ -14,6 +14,11 @@ import api from '@/api'
 import Specialities from '@/api/enums/specialities.enum'
 import { Address } from '@/api/models/address'
 import { Listing } from '@/api/models/listing'
+import {
+  findDemo,
+  isDemoId,
+  isDemoMode,
+} from '@/components/Annuaire/demoProfessionals'
 import ProAvatar from '@/components/Annuaire/ProAvatar'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
@@ -272,6 +277,15 @@ export const getServerSideProps: GetServerSideProps = async ({
   resolvedUrl,
 }) => {
   const pid = params.pid as string
+  // Staging preview: demo professionals live in the bundle, not the API.
+  if (isDemoMode() && isDemoId(pid)) {
+    const demo = findDemo(pid)
+    if (demo) {
+      const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`
+      return { props: { listing: demo, url } }
+    }
+    return { notFound: true }
+  }
   try {
     const listing = await api.getListing(pid)
     const url = `${process.env.NEXT_PUBLIC_HOSTNAME}${resolvedUrl}`

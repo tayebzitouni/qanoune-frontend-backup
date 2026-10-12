@@ -51,6 +51,7 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
     avatar,
     avatarUrl,
     isConfirmed,
+    languages,
   } = listing
 
   const photo = avatar?.url || avatarUrl
@@ -107,7 +108,7 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
 
       {description && <p className='ann_pro_desc'>{description}</p>}
 
-      {shown.length > 0 && (
+      {(shown.length > 0 || languages?.length > 0) && (
         <div className='ann_pro_tags'>
           {shown.map((skill) => (
             <span className='ann_tag' key={skill.id ?? skill.displayName}>
@@ -115,6 +116,11 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
             </span>
           ))}
           {rest > 0 && <span className='ann_tag is_more'>+{rest}</span>}
+          {languages?.map((language) => (
+            <span className='ann_tag is_lang' key={language}>
+              {language}
+            </span>
+          ))}
         </div>
       )}
 

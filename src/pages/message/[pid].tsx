@@ -22,6 +22,11 @@ import {
   MessageDraft,
   MessageReceipt,
 } from '@/api/models/message'
+import {
+  findDemo,
+  isDemoId,
+  isDemoMode,
+} from '@/components/Annuaire/demoProfessionals'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import {
   PaysField,
@@ -107,6 +112,14 @@ const Page = ({ listing, countries, cities }: Props) => {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!valid || sending) return
+
+    // A demo profile is not a real professional: never post it to the API.
+    if (isDemoId(id)) {
+      setError(
+        'Profil de démonstration : l’envoi de messages est désactivé sur cet aperçu.',
+      )
+      return
+    }
 
     setSending(true)
     setError('')
@@ -402,6 +415,13 @@ const Step = ({
 export const getServerSideProps: GetServerSideProps = async ({ params }) => {
   const pid = params.pid as string
   try {
+    // Staging preview: a demo professional lives in the bundle, not the API.
+    if (isDemoMode() && isDemoId(pid)) {
+      const demo = findDemo(pid)
+      if (!demo) return { notFound: true }
+      const { countries, cities } = await api.getCountries()
+      return { props: { listing: demo, countries, cities } }
+    }
     const [listing, { countries, cities }] = await Promise.all([
       api.getListing(pid),
       api.getCountries(),

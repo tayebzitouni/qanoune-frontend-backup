@@ -1000,3 +1000,22 @@
     align-self: start;
   }
 }
+
+/* Spoken languages on a card (demo listings only; the API has no such field yet). */
+.ann_tag.is_lang {
+  color: var(--qa-muted-fg);
+  background: transparent;
+  border: 1px solid var(--qa-border);
+}
+
+/* Staging preview notice above the demo listing. */
+.ann_demo_note {
+  margin: 16px 0 0;
+  padding: 8px 14px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+  background: var(--qa-soft);
+  border: 1px dashed var(--qa-border);
+  border-radius: 9999px;
+}
