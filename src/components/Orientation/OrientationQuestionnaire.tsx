@@ -198,7 +198,6 @@ const OrientationQuestionnaire = ({
       <section
         className={`orientation_card${paid ? '' : ' is_locked'}`}
         aria-live='polite'
-        aria-disabled={!paid}
       >
         <fieldset className='orientation_locked_preview' disabled={!paid}>
           <div className='orientation_consent'>
