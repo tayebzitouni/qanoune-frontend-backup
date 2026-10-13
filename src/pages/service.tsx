@@ -81,11 +81,13 @@ const Page = () => {
             </p>
 
             <h1>
-              Les{' '}
-              <span className='qa_highlight'>
-                <span>e-services</span>
+              <span className='es_hero_title_line'>
+                Les{' '}
+                <span className='qa_highlight'>
+                  <span>e-services</span>
+                </span>
               </span>{' '}
-              et tarifs Qanoune
+              <span className='es_hero_title_line'>et tarifs Qanoune</span>
             </h1>
             <p className='es_hero_lead'>
               Un seul parcours : faites qualifier votre besoin, obtenez votre

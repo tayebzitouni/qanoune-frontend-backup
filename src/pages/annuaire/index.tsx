@@ -21,11 +21,7 @@ import {
 import { ListResponse, Pager } from '@/api/models/filters'
 import { Listing, ListingSearch } from '@/api/models/listing'
 import { Product } from '@/api/models/product'
-import {
-  DemoQuery,
-  isDemoMode,
-  searchDemo,
-} from '@/components/Annuaire/demoProfessionals'
+import { DemoQuery, searchDemo } from '@/components/Annuaire/demoProfessionals'
 import EServicesAside from '@/components/Annuaire/EServicesAside'
 import FiltersPanel, {
   AnnuaireFilters,
@@ -38,6 +34,7 @@ import {
   OrientationQuestion,
   questionsFromProduct,
 } from '@/components/Orientation/questionnaire'
+import { DEFAULT_PAGE_SIZE } from '@/utils'
 
 /*
  * Annuaire listing.
@@ -60,8 +57,6 @@ type Props = {
   skills: FlatSkill[]
   orientationQuestions: OrientationQuestion[]
   orientationProfessionals: Listing[]
-  /** The listing is the fictional staging preview, not the directory. */
-  demo?: boolean
 }
 
 /** Query keys this page owns, so unrelated ones survive a filter change. */
@@ -93,7 +88,6 @@ const Page = (props: Props) => {
     skills,
     orientationQuestions,
     orientationProfessionals,
-    demo,
   } = props
   const { items: listings, count } = results
 
@@ -294,13 +288,6 @@ const Page = (props: Props) => {
                 </div>
               )}
 
-              {demo && listings?.length > 0 && (
-                <p className='ann_demo_note'>
-                  Aperçu de démonstration : profils fictifs, affichés sans base
-                  de données.
-                </p>
-              )}
-
               {listings?.length ? (
                 <>
                   <div
@@ -399,25 +386,38 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   if (!hasSkillFilter(listingQuery.speciality as string)) {
     delete listingQuery.skill
   }
-  let results = await api.getListings(
-    listingQuery as unknown as ListingSearch & Pager,
+  /*
+   * Keep the original Qanoune showcase profiles as the stable first entries,
+   * then append real cabinets only after administrator approval. Fetching the
+   * approved pool once lets the two sources share one predictable six-card
+   * pagination instead of making a page occasionally contain twelve cards.
+   */
+  const [realResults, staticResults] = await Promise.all([
+    api
+      .getListings({
+        ...(listingQuery as unknown as ListingSearch & Pager),
+        page: 1,
+        size: 500,
+      })
+      .catch(() => ({ items: [], count: 0, pageCount: 0 })),
+    Promise.resolve(
+      searchDemo({
+        ...(listingQuery as DemoQuery),
+        page: 1,
+        size: 500,
+      }),
+    ),
+  ])
+  const approvedProfessionals = realResults.items.filter(
+    (professional) => professional.isConfirmed,
   )
-
-  let orientationResults = await api
-    .getListings({ page: 1, size: 12 } as ListingSearch & Pager)
-    .catch(() => results)
-
-  // Staging preview only (see demoProfessionals.ts): when the directory is empty
-  // and the build opted in, show the fictional Lovable-style profiles so the page
-  // can be reviewed without a professional's real data. Real listings always win.
-  let demo = false
-  if (isDemoMode() && results.count === 0) {
-    results = searchDemo(listingQuery as DemoQuery)
-    demo = true
-  }
-
-  if (isDemoMode() && orientationResults.count === 0) {
-    orientationResults = searchDemo({ page: 1, size: 12 })
+  const allProfessionals = [...staticResults.items, ...approvedProfessionals]
+  const currentPage = Math.max(Number(query.page) || 1, 1)
+  const offset = (currentPage - 1) * DEFAULT_PAGE_SIZE
+  const results: ListResponse<Listing> = {
+    items: allProfessionals.slice(offset, offset + DEFAULT_PAGE_SIZE),
+    count: allProfessionals.length,
+    pageCount: allProfessionals.length / DEFAULT_PAGE_SIZE,
   }
 
   const orientationProduct = productResults.items.find(
@@ -429,9 +429,8 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
       ...countries,
       ...professions,
       results,
-      demo,
       orientationQuestions: questionsFromProduct(orientationProduct),
-      orientationProfessionals: orientationResults.items,
+      orientationProfessionals: allProfessionals.slice(0, 12),
     },
   }
 }

@@ -85,9 +85,6 @@ const Page = ({ plans }: Props) => {
   ).length
   const address =
     account?.addresses?.find((item) => item.priority) || account?.addresses?.[0]
-  const email =
-    account?.coordinates?.find((item) => item.type === 'email')?.content ||
-    session?.email
   const phone = account?.coordinates?.find(
     (item) => item.type === 'phone_number',
   )?.content
@@ -190,10 +187,6 @@ const Page = ({ plans }: Props) => {
                       <dd>
                         {`${account.firstName} ${account.lastName}`.trim()}
                       </dd>
-                    </div>
-                    <div>
-                      <dt>E-mail</dt>
-                      <dd>{email || 'Non renseigné'}</dd>
                     </div>
                     <div>
                       <dt>Téléphone</dt>

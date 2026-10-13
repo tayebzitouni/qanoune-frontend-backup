@@ -6,6 +6,7 @@ import {
   LuBellRing,
   LuCheck,
   LuCreditCard,
+  LuLock,
   LuRotateCcw,
   LuSend,
   LuShieldCheck,
@@ -81,6 +82,8 @@ const OrientationQuestionnaire = ({
           (subscription) =>
             subscription.status === 'succeed' &&
             !subscription.canceledAt &&
+            (!subscription.expireAt ||
+              new Date(subscription.expireAt).getTime() >= Date.now()) &&
             (isOrientationPlan(subscription.plan?.name) ||
               isOrientationPlan(subscription.plan?.displayName)),
         )
@@ -192,264 +195,292 @@ const OrientationQuestionnaire = ({
 
   return (
     <div className='orientation_agent'>
-      <section className='orientation_card' aria-live='polite'>
-        <div className='orientation_consent'>
-          <p className='orientation_reassurance'>
-            <LuShieldCheck aria-hidden='true' />
-            <span>
-              <strong>
-                90 % des demandes reçoivent une réponse en moins de 24 h.
-              </strong>{' '}
-              Notre équipe et nos technologies d’intelligence artificielle
-              s’assurent de la qualité de chaque échange.
-            </span>
-          </p>
-          <ConsentCheck
-            id='orientation-politique'
-            checked={consent.politique}
-            onChange={(checked) =>
-              setConsent({ ...consent, politique: checked })
-            }
-          >
-            J’accepte de transmettre mes données à Qanoune.com selon la
-            politique de traitement des données.
-          </ConsentCheck>
-          <ConsentCheck
-            id='orientation-cgu'
-            checked={consent.cgu}
-            onChange={(checked) => setConsent({ ...consent, cgu: checked })}
-          >
-            J’accepte les{' '}
-            <Link href='/cgu'>
-              <a>conditions générales d’utilisation</a>
-            </Link>
-            .
-          </ConsentCheck>
-          <ConsentCheck
-            id='orientation-cgv'
-            checked={consent.cgv}
-            onChange={(checked) => setConsent({ ...consent, cgv: checked })}
-          >
-            J’accepte les{' '}
-            <Link href='/cgv'>
-              <a>conditions générales de vente</a>
-            </Link>
-            .
-          </ConsentCheck>
-        </div>
-
-        <div className='orientation_progress_header'>
-          <span>
-            Étape {Math.min(index + 1, questions.length + 1)} sur{' '}
-            {questions.length + 1}
-          </span>
-          <strong>{Math.round(progress)} %</strong>
-        </div>
-        <div className='orientation_progress' aria-hidden='true'>
-          <span style={{ width: `${progress}%` }} />
-        </div>
-
-        <div
-          className='orientation_chat_history'
-          aria-label='Conversation d’orientation'
-        >
-          {questions.slice(0, index).map((item) => (
-            <React.Fragment key={item.id}>
-              <Message role='bot'>{item.label}</Message>
-              <Message role='user'>{answerLabel(item)}</Message>
-            </React.Fragment>
-          ))}
-
-          {question && (
-            <div className='orientation_current'>
-              <Message role='bot'>
-                {index === 0 && (
-                  <span className='orientation_greeting'>
-                    Bonjour 👋 Je suis l’assistant d’orientation Qanoune.
-                  </span>
-                )}
-                <strong id='orientation-question'>{question.label}</strong>
-                {question.help && <small>{question.help}</small>}
-              </Message>
-              <div
-                className='orientation_choices'
-                role={question.multiple ? 'group' : 'radiogroup'}
-              >
-                {question.options.map((option) => {
-                  const checked = selected.includes(option.id)
-                  return (
-                    <button
-                      type='button'
-                      className={
-                        checked
-                          ? 'orientation_choice is_selected'
-                          : 'orientation_choice'
-                      }
-                      key={option.id}
-                      role={question.multiple ? 'checkbox' : 'radio'}
-                      aria-checked={checked}
-                      disabled={!consentValid}
-                      onClick={() =>
-                        choose(question.id, option.id, question.multiple)
-                      }
-                    >
-                      {checked && <LuCheck aria-hidden='true' />}
-                      <span>{option.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
-              {question.multiple && (
-                <button
-                  type='button'
-                  className='qa_btn is_primary orientation_validate'
-                  disabled={!consentValid || !selected.length}
-                  onClick={() => setIndex((current) => current + 1)}
-                >
-                  Valider mes choix <LuArrowRight />
-                </button>
-              )}
-            </div>
-          )}
-
-          {questionsComplete && !contactSubmitted && (
-            <div className='orientation_current'>
-              <Message role='bot'>
+      <section
+        className={`orientation_card${paid ? '' : ' is_locked'}`}
+        aria-live='polite'
+        aria-disabled={!paid}
+      >
+        <fieldset className='orientation_locked_preview' disabled={!paid}>
+          <div className='orientation_consent'>
+            <p className='orientation_reassurance'>
+              <LuShieldCheck aria-hidden='true' />
+              <span>
                 <strong>
-                  Dernière étape : comment les professionnels retenus
-                  peuvent-ils vous joindre ?
-                </strong>
-              </Message>
-              <form
-                className='orientation_contact'
-                onSubmit={(event) => {
-                  event.preventDefault()
-                  setContactSubmitted(true)
-                }}
-              >
-                <Field label='Nom complet' id='orientation-name'>
-                  <input
-                    id='orientation-name'
-                    value={contact.name}
-                    onChange={(event) =>
-                      setContact({ ...contact, name: event.target.value })
-                    }
-                    required
-                  />
-                </Field>
-                <Field label='E-mail' id='orientation-email'>
-                  <input
-                    id='orientation-email'
-                    type='email'
-                    value={contact.email}
-                    onChange={(event) =>
-                      setContact({ ...contact, email: event.target.value })
-                    }
-                    required
-                  />
-                </Field>
-                <Field label='Pays' id='orientation-country'>
-                  <select
-                    id='orientation-country'
-                    value={contact.country}
-                    onChange={(event) =>
-                      setContact({
-                        ...contact,
-                        country: event.target.value,
-                        city: '',
-                      })
-                    }
-                    required
-                  >
-                    <option value=''>Choisir un pays</option>
-                    {countries.map((country) => (
-                      <option key={country.slug} value={country.slug}>
-                        {country.displayName}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label='Ville' id='orientation-city'>
-                  <select
-                    id='orientation-city'
-                    value={contact.city}
-                    onChange={(event) =>
-                      setContact({ ...contact, city: event.target.value })
-                    }
-                    disabled={!contact.country}
-                    required
-                  >
-                    <option value=''>Choisir une ville</option>
-                    {availableCities.map((city) => (
-                      <option
-                        key={`${city.country}-${city.slug}`}
-                        value={city.displayName}
-                      >
-                        {city.displayName}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label='Téléphone' id='orientation-phone'>
-                  <input
-                    id='orientation-phone'
-                    type='tel'
-                    value={contact.phone}
-                    onChange={(event) =>
-                      setContact({ ...contact, phone: event.target.value })
-                    }
-                    required
-                  />
-                </Field>
-                <button
-                  type='submit'
-                  className='qa_btn is_primary orientation_contact_submit'
+                  90 % des demandes reçoivent une réponse en moins de 24 h.
+                </strong>{' '}
+                Notre équipe et nos technologies d’intelligence artificielle
+                s’assurent de la qualité de chaque échange.
+              </span>
+            </p>
+            <ConsentCheck
+              id='orientation-politique'
+              checked={consent.politique}
+              onChange={(checked) =>
+                setConsent({ ...consent, politique: checked })
+              }
+            >
+              J’accepte de transmettre mes données à Qanoune.com selon la
+              politique de traitement des données.
+            </ConsentCheck>
+            <ConsentCheck
+              id='orientation-cgu'
+              checked={consent.cgu}
+              onChange={(checked) => setConsent({ ...consent, cgu: checked })}
+            >
+              J’accepte les{' '}
+              <Link href='/cgu'>
+                <a>conditions générales d’utilisation</a>
+              </Link>
+              .
+            </ConsentCheck>
+            <ConsentCheck
+              id='orientation-cgv'
+              checked={consent.cgv}
+              onChange={(checked) => setConsent({ ...consent, cgv: checked })}
+            >
+              J’accepte les{' '}
+              <Link href='/cgv'>
+                <a>conditions générales de vente</a>
+              </Link>
+              .
+            </ConsentCheck>
+          </div>
+
+          <div className='orientation_progress_header'>
+            <span>
+              Étape {Math.min(index + 1, questions.length + 1)} sur{' '}
+              {questions.length + 1}
+            </span>
+            <strong>{Math.round(progress)} %</strong>
+          </div>
+          <div className='orientation_progress' aria-hidden='true'>
+            <span style={{ width: `${progress}%` }} />
+          </div>
+
+          <div
+            className='orientation_chat_history'
+            aria-label='Conversation d’orientation'
+          >
+            {questions.slice(0, index).map((item) => (
+              <React.Fragment key={item.id}>
+                <Message role='bot'>{item.label}</Message>
+                <Message role='user'>{answerLabel(item)}</Message>
+              </React.Fragment>
+            ))}
+
+            {question && (
+              <div className='orientation_current'>
+                <Message role='bot'>
+                  {index === 0 && (
+                    <span className='orientation_greeting'>
+                      Bonjour 👋 Je suis l’assistant d’orientation Qanoune.
+                    </span>
+                  )}
+                  <strong id='orientation-question'>{question.label}</strong>
+                  {question.help && <small>{question.help}</small>}
+                </Message>
+                <div
+                  className='orientation_choices'
+                  role={question.multiple ? 'group' : 'radiogroup'}
                 >
-                  Envoyer mon besoin <LuArrowRight />
-                </button>
-              </form>
-            </div>
-          )}
+                  {question.options.map((option) => {
+                    const checked = selected.includes(option.id)
+                    return (
+                      <button
+                        type='button'
+                        className={
+                          checked
+                            ? 'orientation_choice is_selected'
+                            : 'orientation_choice'
+                        }
+                        key={option.id}
+                        role={question.multiple ? 'checkbox' : 'radio'}
+                        aria-checked={checked}
+                        disabled={!consentValid}
+                        onClick={() =>
+                          choose(question.id, option.id, question.multiple)
+                        }
+                      >
+                        {checked && <LuCheck aria-hidden='true' />}
+                        <span>{option.label}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                {question.multiple && (
+                  <button
+                    type='button'
+                    className='qa_btn is_primary orientation_validate'
+                    disabled={!consentValid || !selected.length}
+                    onClick={() => setIndex((current) => current + 1)}
+                  >
+                    Valider mes choix <LuArrowRight />
+                  </button>
+                )}
+              </div>
+            )}
 
-          {complete && (
-            <>
-              <Message role='user'>
-                {contact.name} · {contact.email} · {contact.phone}
-              </Message>
-              <Message role='bot'>
-                Merci {contact.name.split(' ')[0]} 🙌 Vos recommandations sont
-                prêtes.
-              </Message>
-            </>
-          )}
-        </div>
+            {questionsComplete && !contactSubmitted && (
+              <div className='orientation_current'>
+                <Message role='bot'>
+                  <strong>
+                    Dernière étape : comment les professionnels retenus
+                    peuvent-ils vous joindre ?
+                  </strong>
+                </Message>
+                <form
+                  className='orientation_contact'
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    setContactSubmitted(true)
+                  }}
+                >
+                  <Field label='Nom complet' id='orientation-name'>
+                    <input
+                      id='orientation-name'
+                      value={contact.name}
+                      onChange={(event) =>
+                        setContact({ ...contact, name: event.target.value })
+                      }
+                      required
+                    />
+                  </Field>
+                  <Field label='E-mail' id='orientation-email'>
+                    <input
+                      id='orientation-email'
+                      type='email'
+                      value={contact.email}
+                      onChange={(event) =>
+                        setContact({ ...contact, email: event.target.value })
+                      }
+                      required
+                    />
+                  </Field>
+                  <Field label='Pays' id='orientation-country'>
+                    <select
+                      id='orientation-country'
+                      value={contact.country}
+                      onChange={(event) =>
+                        setContact({
+                          ...contact,
+                          country: event.target.value,
+                          city: '',
+                        })
+                      }
+                      required
+                    >
+                      <option value=''>Choisir un pays</option>
+                      {countries.map((country) => (
+                        <option key={country.slug} value={country.slug}>
+                          {country.displayName}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label='Ville' id='orientation-city'>
+                    <select
+                      id='orientation-city'
+                      value={contact.city}
+                      onChange={(event) =>
+                        setContact({ ...contact, city: event.target.value })
+                      }
+                      disabled={!contact.country}
+                      required
+                    >
+                      <option value=''>Choisir une ville</option>
+                      {availableCities.map((city) => (
+                        <option
+                          key={`${city.country}-${city.slug}`}
+                          value={city.displayName}
+                        >
+                          {city.displayName}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label='Téléphone' id='orientation-phone'>
+                    <input
+                      id='orientation-phone'
+                      type='tel'
+                      value={contact.phone}
+                      onChange={(event) =>
+                        setContact({ ...contact, phone: event.target.value })
+                      }
+                      required
+                    />
+                  </Field>
+                  <button
+                    type='submit'
+                    className='qa_btn is_primary orientation_contact_submit'
+                  >
+                    Envoyer mon besoin <LuArrowRight />
+                  </button>
+                </form>
+              </div>
+            )}
 
-        <div className='orientation_composer'>
-          <span>
-            <LuSend aria-hidden='true' />
-            {!consentValid
-              ? 'Cochez les trois cases de consentement pour répondre'
-              : complete
-                ? 'Conversation terminée — vos recommandations sont prêtes'
-                : 'Répondez en choisissant une proposition ci-dessus'}
-          </span>
-          {index > 0 && (
-            <button type='button' onClick={restart}>
-              <LuRotateCcw /> Recommencer
+            {complete && (
+              <>
+                <Message role='user'>
+                  {contact.name} · {contact.email} · {contact.phone}
+                </Message>
+                <Message role='bot'>
+                  Merci {contact.name.split(' ')[0]} 🙌 Vos recommandations sont
+                  prêtes.
+                </Message>
+              </>
+            )}
+          </div>
+
+          <div className='orientation_composer'>
+            <span>
+              <LuSend aria-hidden='true' />
+              {!consentValid
+                ? 'Cochez les trois cases de consentement pour répondre'
+                : complete
+                  ? 'Conversation terminée — vos recommandations sont prêtes'
+                  : 'Répondez en choisissant une proposition ci-dessus'}
+            </span>
+            {index > 0 && (
+              <button type='button' onClick={restart}>
+                <LuRotateCcw /> Recommencer
+              </button>
+            )}
+          </div>
+
+          {index > 0 && !questionsComplete && (
+            <button
+              type='button'
+              className='orientation_back'
+              onClick={() => setIndex((current) => Math.max(current - 1, 0))}
+            >
+              <LuArrowLeft /> Précédent
             </button>
           )}
-        </div>
-
-        {index > 0 && !questionsComplete && (
-          <button
-            type='button'
-            className='orientation_back'
-            onClick={() => setIndex((current) => Math.max(current - 1, 0))}
-          >
-            <LuArrowLeft /> Précédent
-          </button>
-        )}
+        </fieldset>
       </section>
+
+      {!paid && (
+        <div className='orientation_payment orientation_gate'>
+          <span className='orientation_payment_badge'>
+            <LuLock aria-hidden='true' /> Accès verrouillé
+          </span>
+          <h3>Débloquez l’assistant E‑Orientation</h3>
+          <p>
+            Vous pouvez consulter l’aperçu du parcours, mais les réponses et le
+            formulaire restent désactivés jusqu’à la confirmation du paiement.
+          </p>
+          <p className='orientation_payment_security'>
+            <LuShieldCheck /> Paiement sécurisé · accès lié à votre espace
+            client.
+          </p>
+          <Link href={orderHref}>
+            <a className='qa_btn is_gold is_lg'>
+              <LuCreditCard /> Payer 15 € (2 000 DZD) et commencer
+            </a>
+          </Link>
+        </div>
+      )}
 
       {complete && (
         <section
@@ -491,38 +522,13 @@ const OrientationQuestionnaire = ({
             </p>
           )}
 
-          {!paid ? (
-            <div className='orientation_payment'>
-              <span className='orientation_payment_badge'>
-                Option payante · 15 € (2 000 DZD)
-              </span>
-              <h3>
-                Levez le voile sur les professionnels les plus compatibles
-              </h3>
-              <p>
-                Découvrez leurs profils complets et leurs coordonnées. Les
-                cartes deviennent accessibles dès confirmation du paiement
-                sécurisé.
-              </p>
-              <p className='orientation_payment_security'>
-                <LuShieldCheck /> Paiement sécurisé via le parcours Qanoune
-                existant.
-              </p>
-              <Link href={orderHref}>
-                <a className='qa_btn is_gold is_lg'>
-                  <LuCreditCard /> Payer 15 € et débloquer les profils
-                </a>
-              </Link>
-            </div>
-          ) : (
-            <div className='orientation_unlocked'>
-              <LuCheck />
-              <span>
-                <strong>Profils débloqués.</strong> Vous pouvez maintenant
-                ouvrir les fiches et contacter les professionnels.
-              </span>
-            </div>
-          )}
+          <div className='orientation_unlocked'>
+            <LuCheck />
+            <span>
+              <strong>Profils débloqués.</strong> Vous pouvez maintenant ouvrir
+              les fiches et contacter les professionnels.
+            </span>
+          </div>
         </section>
       )}
     </div>

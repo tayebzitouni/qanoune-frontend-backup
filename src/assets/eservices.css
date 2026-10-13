@@ -126,6 +126,10 @@
   color: #fff;
 }
 
+.es_hero_title_line {
+  display: inline;
+}
+
 .es_hero_lead {
   max-width: 672px; /* export max-w-2xl */
   margin: 16px 0 0;
@@ -157,6 +161,27 @@
 .es_hero_links a:hover {
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
+}
+
+@media (max-width: 767px) {
+  .es_hero h1 {
+    max-width: 100%;
+    font-size: clamp(30px, 8.8vw, 38px);
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+
+  .es_hero_title_line {
+    display: block;
+  }
+
+  .es_hero_title_line + .es_hero_title_line {
+    margin-top: 8px;
+  }
+
+  .es_hero h1 .qa_highlight span {
+    padding-inline: 4px;
+  }
 }
 
 /*=========== à la carte ===========*/
