@@ -1,273 +1,207 @@
 # Qanoune staging deployment
 
-## 1. Purpose
+## Purpose and scope
 
-This procedure deploys verified Qanoune changes to <https://staging.qanoune.com> while keeping production read-only and unchanged.
+This runbook deploys verified Qanoune changes to `https://staging.qanoune.com` without modifying production. Production is read-only during this workflow.
 
-## 2. Branch
-
-Deploy only the verified feature branch:
+The deployment branch is `feature/lovable-qanoun-ui`:
 
 ```powershell
-git branch --show-current
+git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend branch --show-current
+git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend status --short --branch
 ```
 
-Expected output: `feature/lovable-qanoun-ui`.
+Local repositories:
 
-## 3. Local repository
+- Frontend: `C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend`
+- Backend: `C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\backend`
+- Staging kit: `C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\staging-kit`
 
-Frontend repository:
+## Architecture
 
-```text
-C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend
-```
+| Component           | Staging value                                          |
+| ------------------- | ------------------------------------------------------ |
+| Public URL          | `https://staging.qanoune.com`                          |
+| VPS                 | `72.62.187.140`                                        |
+| Install directory   | `/opt/qanoune-staging`                                 |
+| Installer directory | `/root/staging-kit`                                    |
+| Compose project     | `qanoune-staging`                                      |
+| Frontend            | `qanoune-staging-frontend`, `127.0.0.1:3100`           |
+| Backend             | `qanoune-staging-backend`, `127.0.0.1:5100`            |
+| PostgreSQL          | `qanoune-staging-postgres`, database `qanoune_staging` |
+| Network             | `qanoune-staging_staging`                              |
 
-## 4. Staging architecture
+The source phase refreshes `/opt/qanoune-staging/src`, retains the existing isolated database volume, writes staging-only frontend settings, and copies the current staging Compose file. The app phase normalizes Windows line endings in the staging copy, applies the existing Docker build safeguards, then rebuilds the backend and frontend.
 
-| Component                     | Current staging value                  |
-| ----------------------------- | -------------------------------------- |
-| Public URL                    | `https://staging.qanoune.com`          |
-| VPS                           | `root@72.62.187.140`                   |
-| Frontend container            | `qanoune-staging-frontend`             |
-| Frontend host port            | `127.0.0.1:3100`                       |
-| Backend container             | `qanoune-staging-backend`              |
-| Backend host port             | `127.0.0.1:5100`                       |
-| PostgreSQL container          | `qanoune-staging-postgres`             |
-| Database                      | `qanoune_staging`                      |
-| Docker network                | `qanoune-staging_staging`              |
-| Staging application directory | `/opt/qanoune-staging`                 |
-| Deployment kit                | `/root/staging-kit`                    |
-| Installer                     | `/root/staging-kit/install-staging.sh` |
+## Production safety
 
-The compose project is `qanoune-staging`. Staging e-mail and payment credentials are disabled placeholders. Never replace them with real credentials for a UI review deployment.
+Never modify `/opt/qanoune`, production containers, production nginx, production DNS, production databases, production credentials, or production data. Never run production migrations, restart production services, or copy private production rows into staging. Do not merge this branch to `main` as part of a staging deployment.
 
-## 5. Production safety
+Normal deployments must not run `bash install-staging.sh db`, `nginx`, `tls`, or `rollback`. The existing staging database is reused. Secrets remain in `/opt/qanoune-staging/.env` and must never be printed, copied into an archive, or committed.
 
-Never modify `/opt/qanoune`, production source, production containers, production nginx, production databases, production DNS, production credentials, or production data. Never run production migrations, restart production containers, run `docker compose down` against production, or copy private production rows into staging. Production checks in this procedure are read-only.
+## Local verification
 
-## 6. Local pre-deploy checks
-
-First understand the working tree:
+The frontend has no dedicated `typecheck` script. Use the package's real scripts plus TypeScript directly:
 
 ```powershell
-git branch --show-current
-git status --short
-```
-
-The commands supported by the current `package.json` are:
-
-```powershell
+cd C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend
 corepack yarn install
 corepack yarn tsc --noEmit
-corepack yarn test:unit
 corepack yarn lint
+corepack yarn test:unit
 corepack yarn build
 ```
 
-The staging installer normalizes Windows CRLF line endings in its staging copy before building. Do not weaken that protection. A local lint failure must still be reviewed and reported; do not hide it by skipping verification.
+For backend changes, inspect `package.json` and run its existing lint, test, typecheck/build scripts before packaging. Also test affected API flows against the isolated local or staging database as appropriate.
 
-## 7. Archive creation
+## Archive creation
 
-The existing frontend archives use a flat repository-root layout and a filename containing the seven-character commit SHA, for example `frontend-7cb9a20.tar.gz`. The archive metadata identifies the full Git commit, confirming that `git archive` is the established format.
+The deployed archives are exact committed Git trees. This is the verified archive layout used by the installer: files are at archive root, with no repository wrapper directory, `.git`, `node_modules`, `.next`, build output, or untracked secrets.
 
-After committing and pushing the verified branch:
-
-```powershell
-$deploySha = git rev-parse --short=7 HEAD
-$frontendArchive = "C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\frontend-$deploySha.tar.gz"
-git archive --format=tar.gz --output=$frontendArchive HEAD
-git archive --format=tar HEAD | git get-tar-commit-id
-```
-
-`git archive` includes only committed files, so `.git`, `.next`, `node_modules`, untracked QA profiles, `.env.local`, and other local secrets are excluded. Confirm the contents before upload:
+After committing, substitute the actual short SHA:
 
 ```powershell
-tar -tzf $frontendArchive | Select-Object -First 30
+$FrontendSha = git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend rev-parse --short HEAD
+git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend archive --format=tar.gz --output="C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\frontend-$FrontendSha.tar.gz" HEAD
+
+$BackendSha = git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\backend rev-parse --short HEAD
+git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\backend archive --format=tar.gz --output="C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\backend-$BackendSha.tar.gz" HEAD
 ```
 
-## 8. Upload procedure
+Upload only the archives required by the change. When the staging Compose file or installer changes, upload that reviewed file separately to `/root/staging-kit`; do not package secrets.
 
-Upload the archive to `/root` without supplying credentials on the command line:
+## Upload and source refresh
+
+Examples use the existing authenticated SSH environment and contain no credential material:
 
 ```powershell
-scp $frontendArchive root@72.62.187.140:/root/
+scp C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\frontend-<sha>.tar.gz root@72.62.187.140:/root/
+scp C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\backend-<sha>.tar.gz root@72.62.187.140:/root/
 ```
 
-The backend archive already used by the verified installer is `/root/backend-3a37e10.tar.gz`. A frontend-only deployment must not replace it.
-
-## 9. VPS source refresh
-
-Inspect the live installer before each deployment, then refresh staging source with the new frontend archive explicitly selected:
-
-```bash
-ssh root@72.62.187.140
-cd /root/staging-kit
-sed -n '1,260p' install-staging.sh
-FE_ARCHIVE=/root/frontend-<sha>.tar.gz \
-BE_ARCHIVE=/root/backend-3a37e10.tar.gz \
-bash install-staging.sh source
-```
-
-The source phase extracts into `/opt/qanoune-staging/src/frontend` and `/opt/qanoune-staging/src/backend`, copies the staging compose file, retains the existing staging-only secret file, and writes the staging frontend environment override.
-
-## 10. Installer phases
-
-- `preflight`: first-install collision, archive, disk and DNS checks. Existing staging containers make some checks intentionally fail, so it is not the normal redeploy command.
-- `source`: refreshes the source archives and staging environment files.
-- `db`: creates and initializes the staging database. **Never run this for a normal UI deployment.**
-- `app`: normalizes line endings, applies staging-only Dockerfile/environment protections, builds and recreates the staging backend/frontend, and scans the frontend bundle for a production API base.
-- `nginx`: first-install nginx configuration only. Do not run for a normal UI deployment.
-- `tls`: first-install certificate setup only. Do not run for a normal UI deployment.
-- `verify`: read-only production/staging health and isolation checks.
-- `rollback`: removes the staging stack. Do not run during a normal deployment.
-
-For a normal frontend deployment use only `source`, detached `app`, and `verify`.
-
-## 11. Detached build procedure
-
-Before starting, perform the duplicate-process check in the next section. Then launch exactly one detached build:
+Before deployment, inspect the live installer and confirm no deployment is running:
 
 ```bash
 cd /root/staging-kit
-deploy_log=/root/staging-deploy-<sha>.log
-deploy_pid=/root/staging-deploy-<sha>.pid
-nohup env FE_ARCHIVE=/root/frontend-<sha>.tar.gz \
-  BE_ARCHIVE=/root/backend-3a37e10.tar.gz \
-  bash install-staging.sh app \
-  </dev/null >"$deploy_log" 2>&1 &
-echo $! >"$deploy_pid"
-cat "$deploy_pid"
+sed -n '1,260p' install-staging.sh
+pgrep -af 'install-staging.sh (source|app|verify)' || true
+docker ps --format '{{.Names}}\t{{.Status}}' | grep '^qanoune-staging-' || true
 ```
 
-Monitor without starting another build:
+Run the source phase with the exact uploaded archives. Both variables are required because the source phase unpacks both trees:
 
 ```bash
-pid=$(cat /root/staging-deploy-<sha>.pid)
-ps -p "$pid" -o pid,ppid,etime,stat,cmd
-tail -n 100 -f /root/staging-deploy-<sha>.log
+cd /root/staging-kit
+nohup env FE_ARCHIVE=/root/frontend-<frontend-sha>.tar.gz BE_ARCHIVE=/root/backend-<backend-sha>.tar.gz \
+  bash install-staging.sh source </dev/null > /root/qanoune-staging-source.log 2>&1 &
+echo $! > /root/qanoune-staging-source.pid
 ```
 
-When the PID exits, inspect the end of the log and the compose state. Success requires the installer to reach its production-API bundle checks without an `ABORT` or build error; container and HTTP verification are still mandatory.
-
-## 12. Duplicate process prevention
-
-Run before launching `app`:
+Monitor it without launching a duplicate:
 
 ```bash
-ps -eo pid,ppid,etime,cmd | grep -E '[i]nstall-staging\.sh app|[d]ocker (compose|build)|[b]uildx'
+cat /root/qanoune-staging-source.pid
+ps -p "$(cat /root/qanoune-staging-source.pid)" -o pid=,stat=,etime=,cmd= || true
+tail -n 100 /root/qanoune-staging-source.log
 ```
 
-If a prior PID file exists, inspect it and its log. If SSH drops, reconnect and inspect the same PID/log. Never blindly restart the build.
+Proceed only when the source process has exited successfully and its log has no error.
 
-## 13. Container verification
+## Installer phases
+
+- `preflight`: initial read-only port, container, disk, archive, and DNS checks. Existing staging containers make some first-install checks intentionally fail on a re-run; inspect rather than bypass safeguards.
+- `source`: unpack frontend/backend archives, preserve staging secrets, refresh source, and copy the staging Compose definition.
+- `db`: first installation only. Starts staging PostgreSQL and imports schema only. **Never run for normal deployments.**
+- `app`: normalize line endings, enforce the staging Dockerfile/environment safeguards, then build and recreate the staging backend/frontend.
+- `nginx`: first installation only. Do not run for normal deployments.
+- `tls`: first installation/certificate setup only. Do not run for normal deployments.
+- `verify`: read-only staging, production health, bundle, network, database target, mail, and payment configuration checks.
+- `rollback`: removes staging and its database volume. Never run during a normal deployment.
+
+Run the app phase detached so an SSH drop cannot kill the Docker build:
 
 ```bash
-docker ps -a --filter name=qanoune-staging \
-  --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'
+cd /root/staging-kit
+pgrep -af 'install-staging.sh (source|app|verify)' || true
+nohup bash install-staging.sh app </dev/null > /root/qanoune-staging-app.log 2>&1 &
+echo $! > /root/qanoune-staging-app.pid
+```
+
+Inspect the same PID and log after reconnecting:
+
+```bash
+ps -p "$(cat /root/qanoune-staging-app.pid)" -o pid=,stat=,etime=,cmd= || true
+tail -n 150 /root/qanoune-staging-app.log
+```
+
+Do not start another build merely because SSH disconnected. A finished PID plus a successful end of log and healthy containers indicates completion; a non-zero/error log requires diagnosis before any retry.
+
+## Verification
+
+Container and loopback checks:
+
+```bash
+docker ps --format '{{.Names}}\t{{.Status}}' | grep -E '^qanoune-staging-(frontend|backend|postgres)\b'
+curl -fsS -o /dev/null -w 'frontend %{http_code}\n' http://127.0.0.1:3100/
+curl -fsS -o /dev/null -w 'backend %{http_code}\n' http://127.0.0.1:5100/health
+curl -fsS -o /dev/null -w 'public %{http_code}\n' https://staging.qanoune.com/
+```
+
+Frontend bundle safety:
+
+```bash
+docker exec qanoune-staging-frontend sh -c "grep -rlE 'api\.qanoune\.com/(public|api)' /app/.next 2>/dev/null | head -3 || true"
+docker exec qanoune-staging-frontend sh -c "grep -rlE 'staging\.qanoune\.com/public/api/v1' /app/.next 2>/dev/null | head -2"
+```
+
+The first command must be empty; the second must find the staging API base. The static legal PDF may still reference the production hostname, but the production API base must not.
+
+Database and network isolation checks are read-only:
+
+```bash
 docker inspect -f '{{.Name}}: {{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' \
   qanoune-staging-postgres qanoune-staging-backend qanoune-staging-frontend
-```
-
-All three staging containers must be running; the frontend must become healthy.
-
-## 14. Port verification
-
-```bash
-curl -sS -o /dev/null -w 'frontend 3100 -> %{http_code}\n' --max-time 20 http://127.0.0.1:3100/
-curl -sS -o /dev/null -w 'backend 5100 -> %{http_code}\n' --max-time 20 http://127.0.0.1:5100/health
-```
-
-## 15. Public verification
-
-```bash
-curl -sS -o /dev/null -w 'staging -> %{http_code}\n' --max-time 20 https://staging.qanoune.com/
-curl -sS -o /dev/null -w 'staging health -> %{http_code}\n' --max-time 20 https://staging.qanoune.com/health
-```
-
-Open all changed routes at desktop, tablet, and mobile widths. Confirm the requested UI, interactions, assets, console, and absence of horizontal overflow.
-
-## 16. Frontend bundle safety
-
-The current installer performs this check and stops the staging frontend if it fails:
-
-```bash
-docker exec qanoune-staging-frontend sh -c \
-  "grep -rlE 'api\.qanoune\.com/(public|api)' /app/.next 2>/dev/null | head -3"
-```
-
-Expected output is empty. Confirm the staging API base is present:
-
-```bash
-docker exec qanoune-staging-frontend sh -c \
-  "grep -rlE 'staging\.qanoune\.com/public/api/v1' /app/.next 2>/dev/null | head -2"
-```
-
-## 17. Database safety
-
-Read names only from the backend environment, and inspect counts without altering data:
-
-```bash
-docker exec qanoune-staging-backend sh -c \
-  'echo DB_HOST=$DB_HOST DB_NAME=$DB_NAME DB_USERNAME=$DB_USERNAME FRONT_HOST=$FRONT_HOST'
+docker exec qanoune-staging-backend sh -c 'echo DB_HOST=$DB_HOST DB_NAME=$DB_NAME DB_USERNAME=$DB_USERNAME FRONT_HOST=$FRONT_HOST'
 docker exec qanoune-staging-postgres psql -U qanoune_staging -d qanoune_staging -Atc \
   "select 'tables', count(*) from information_schema.tables where table_schema='public' union all select 'migrations', count(*) from migrations"
-docker exec qanoune-staging-backend sh -c \
-  'getent hosts qanoune-postgres || echo "production database host not resolvable (expected)"'
+docker exec qanoune-staging-backend sh -c 'getent hosts qanoune-postgres || echo not-resolvable'
 ```
 
-Expected database name and user are `qanoune_staging`. Do not run migrations or the installer `db` phase for a UI deployment.
+Visually verify the changed routes at 1920, 1440, 1366, 1024, 768, 430, 390, and 375 pixels, including console errors, overflow, interactions, and API requests.
 
-## 18. Production health verification
-
-Read-only checks only:
+Production checks remain read-only:
 
 ```bash
-curl -sS -o /dev/null -w 'production web -> %{http_code}\n' --max-time 20 https://qanoune.com/
-curl -sS -o /dev/null -w 'production API -> %{http_code}\n' --max-time 20 https://api.qanoune.com/health
+curl -fsS -o /dev/null -w '%{http_code}\n' https://qanoune.com/
+curl -fsS -o /dev/null -w '%{http_code}\n' https://api.qanoune.com/health
 docker ps --format '{{.Names}}\t{{.Status}}' | grep -E '^qanoune-(frontend|backend|postgres|dashboard)\b'
 ```
 
-Do not restart, recreate, or edit any production resource.
+## Failure and rollback behavior
 
-## 19. Rollback and failure behavior
+- Upload failure: keep the current staging containers running; re-upload the exact committed archive.
+- SSH drop: reconnect, inspect the recorded PID and log, and never launch a duplicate process blindly.
+- Source failure: stop before `app`; correct the archive or source issue only.
+- Docker build failure: keep production untouched, inspect `/root/qanoune-staging-app.log`, correct the staging source, and redeploy one process.
+- Frontend/backend health failure: inspect only the affected staging container logs and configuration. Do not run `db`, `nginx`, or production commands.
+- Public HTTP failure: verify loopback first, then inspect the existing staging vhost read-only; do not replace nginx architecture during an app deploy.
+- Visual failure: do not declare success. Fix locally, rerun checks, commit, archive, and redeploy.
+- Database failure: do not reset or recreate staging. Diagnose connection/configuration and preserve the volume.
 
-- Archive creation or upload failure: stop; do not run `source` or `app`.
-- SSH disconnect: reconnect, inspect the saved PID and log, and keep monitoring the existing process.
-- Docker build failure: stop, preserve the log, diagnose the staging build, and do not touch production.
-- Frontend failure: inspect the staging frontend logs and compose status; do not run database, nginx, or TLS phases.
-- Backend failure after a frontend-only refresh: inspect staging backend logs and the preserved staging database; do not reset the database.
-- Port/public HTTP failure: inspect staging containers and nginx read-only, then stop before any unrelated phase.
-- Visual verification failure: leave production unchanged, correct the feature branch, rerun local checks, and deploy a new commit/archive.
+## Final checklist
 
-The installer `rollback` phase removes the entire staging stack and volume and is not the normal response to a UI failure. Use it only when explicitly authorized.
-
-## 20. Final checklist
-
-- [ ] Correct branch
-- [ ] Working tree understood
-- [ ] Tests passed
-- [ ] Typecheck passed
-- [ ] Lint result reviewed
-- [ ] Build passed
-- [ ] Commit created
-- [ ] Feature branch pushed
-- [ ] Commit-addressed archive created and inspected
-- [ ] Archive uploaded
-- [ ] No duplicate deployment process
-- [ ] Only `source`, detached `app`, and `verify` run
-- [ ] Staging build completed successfully
-- [ ] Frontend healthy
-- [ ] Backend healthy
-- [ ] PostgreSQL healthy/running
-- [ ] Port 3100 responds
-- [ ] Port 5100 responds
+- [ ] Correct branch and working trees understood
+- [ ] Typecheck, lint, relevant tests, and builds passed
+- [ ] Visual/responsive checks passed
+- [ ] Commits created and pushed
+- [ ] Exact Git archives created and uploaded
+- [ ] No duplicate deployment process running
+- [ ] Only required `source`, `app`, and read-only `verify` phases used
+- [ ] Staging frontend, backend, and PostgreSQL healthy
+- [ ] Ports 3100 and 5100 respond
 - [ ] `https://staging.qanoune.com` returns 200
-- [ ] Changed pages verified visually and interactively
-- [ ] No production API base in staging bundle
-- [ ] Staging backend still uses `qanoune_staging`
-- [ ] Staging network cannot resolve the production database host
-- [ ] Production website healthy
-- [ ] Production API healthy
+- [ ] Requested UI and flows verified on staging
+- [ ] Staging bundle contains no production API base
+- [ ] Backend targets only `qanoune_staging`
+- [ ] Production website and API healthy (read-only checks)
 - [ ] Production containers untouched
-
-Update this document in the same commit whenever the verified deployment process changes.
