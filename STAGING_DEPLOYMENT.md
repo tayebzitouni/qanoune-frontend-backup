@@ -15,21 +15,23 @@ Local repositories:
 
 - Frontend: `C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend`
 - Backend: `C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\backend`
+- Dashboard: `C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\dashboard`
 - Staging kit: `C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\staging-kit`
 
 ## Architecture
 
-| Component           | Staging value                                          |
-| ------------------- | ------------------------------------------------------ |
-| Public URL          | `https://staging.qanoune.com`                          |
-| VPS                 | `72.62.187.140`                                        |
-| Install directory   | `/opt/qanoune-staging`                                 |
-| Installer directory | `/root/staging-kit`                                    |
-| Compose project     | `qanoune-staging`                                      |
-| Frontend            | `qanoune-staging-frontend`, `127.0.0.1:3100`           |
-| Backend             | `qanoune-staging-backend`, `127.0.0.1:5100`            |
-| PostgreSQL          | `qanoune-staging-postgres`, database `qanoune_staging` |
-| Network             | `qanoune-staging_staging`                              |
+| Component           | Staging value                                                      |
+| ------------------- | ------------------------------------------------------------------ |
+| Public URL          | `https://staging.qanoune.com`                                      |
+| VPS                 | `72.62.187.140`                                                    |
+| Install directory   | `/opt/qanoune-staging`                                             |
+| Installer directory | `/root/staging-kit`                                                |
+| Compose project     | `qanoune-staging`                                                  |
+| Frontend            | `qanoune-staging-frontend`, `127.0.0.1:3100`                       |
+| Backend             | `qanoune-staging-backend`, `127.0.0.1:5100`                        |
+| Admin dashboard     | `qanoune-staging-dashboard`, `127.0.0.1:4100`, `/admin-dashboard/` |
+| PostgreSQL          | `qanoune-staging-postgres`, database `qanoune_staging`             |
+| Network             | `qanoune-staging_staging`                                          |
 
 The source phase refreshes `/opt/qanoune-staging/src`, retains the existing isolated database volume, writes staging-only frontend settings, and copies the current staging Compose file. The app phase normalizes Windows line endings in the staging copy, applies the existing Docker build safeguards, then rebuilds the backend and frontend.
 
@@ -66,6 +68,9 @@ git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\frontend archive --f
 
 $BackendSha = git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\backend rev-parse --short HEAD
 git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\backend archive --format=tar.gz --output="C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\backend-$BackendSha.tar.gz" HEAD
+
+$DashboardSha = git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\dashboard rev-parse --short HEAD
+git -C C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\Qanoun\dashboard archive --format=tar.gz --output="C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\dashboard-$DashboardSha.tar.gz" HEAD
 ```
 
 Upload only the archives required by the change. When the staging Compose file or installer changes, upload that reviewed file separately to `/root/staging-kit`; do not package secrets.
@@ -77,6 +82,7 @@ Examples use the existing authenticated SSH environment and contain no credentia
 ```powershell
 scp C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\frontend-<sha>.tar.gz root@72.62.187.140:/root/
 scp C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\backend-<sha>.tar.gz root@72.62.187.140:/root/
+scp C:\Users\tayeb\OneDrive\Desktop\juridi_Qanoun\dashboard-<sha>.tar.gz root@72.62.187.140:/root/
 ```
 
 Before deployment, inspect the live installer and confirm no deployment is running:
@@ -92,7 +98,7 @@ Run the source phase with the exact uploaded archives. Both variables are requir
 
 ```bash
 cd /root/staging-kit
-nohup env FE_ARCHIVE=/root/frontend-<frontend-sha>.tar.gz BE_ARCHIVE=/root/backend-<backend-sha>.tar.gz \
+nohup env FE_ARCHIVE=/root/frontend-<frontend-sha>.tar.gz BE_ARCHIVE=/root/backend-<backend-sha>.tar.gz DASH_ARCHIVE=/root/dashboard-<dashboard-sha>.tar.gz \
   bash install-staging.sh source </dev/null > /root/qanoune-staging-source.log 2>&1 &
 echo $! > /root/qanoune-staging-source.pid
 ```
@@ -110,9 +116,9 @@ Proceed only when the source process has exited successfully and its log has no 
 ## Installer phases
 
 - `preflight`: initial read-only port, container, disk, archive, and DNS checks. Existing staging containers make some first-install checks intentionally fail on a re-run; inspect rather than bypass safeguards.
-- `source`: unpack frontend/backend archives, preserve staging secrets, refresh source, and copy the staging Compose definition.
+- `source`: unpack frontend/backend/dashboard archives, preserve staging secrets, refresh source, and copy the staging Compose definition.
 - `db`: first installation only. Starts staging PostgreSQL and imports schema only. **Never run for normal deployments.**
-- `app`: normalize line endings, enforce the staging Dockerfile/environment safeguards, then build and recreate the staging backend/frontend.
+- `app`: normalize line endings, enforce the staging Dockerfile/environment safeguards, then build and recreate the staging backend/frontend/dashboard.
 - `nginx`: first installation only. Do not run for normal deployments.
 - `tls`: first installation/certificate setup only. Do not run for normal deployments.
 - `verify`: read-only staging, production health, bundle, network, database target, mail, and payment configuration checks.
@@ -141,9 +147,10 @@ Do not start another build merely because SSH disconnected. A finished PID plus 
 Container and loopback checks:
 
 ```bash
-docker ps --format '{{.Names}}\t{{.Status}}' | grep -E '^qanoune-staging-(frontend|backend|postgres)\b'
+docker ps --format '{{.Names}}\t{{.Status}}' | grep -E '^qanoune-staging-(frontend|backend|dashboard|postgres)\b'
 curl -fsS -o /dev/null -w 'frontend %{http_code}\n' http://127.0.0.1:3100/
 curl -fsS -o /dev/null -w 'backend %{http_code}\n' http://127.0.0.1:5100/health
+curl -fsS -o /dev/null -w 'dashboard %{http_code}\n' http://127.0.0.1:4100/
 curl -fsS -o /dev/null -w 'public %{http_code}\n' https://staging.qanoune.com/
 ```
 
@@ -160,7 +167,7 @@ Database and network isolation checks are read-only:
 
 ```bash
 docker inspect -f '{{.Name}}: {{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' \
-  qanoune-staging-postgres qanoune-staging-backend qanoune-staging-frontend
+  qanoune-staging-postgres qanoune-staging-backend qanoune-staging-frontend qanoune-staging-dashboard
 docker exec qanoune-staging-backend sh -c 'echo DB_HOST=$DB_HOST DB_NAME=$DB_NAME DB_USERNAME=$DB_USERNAME FRONT_HOST=$FRONT_HOST'
 docker exec qanoune-staging-postgres psql -U qanoune_staging -d qanoune_staging -Atc \
   "select 'tables', count(*) from information_schema.tables where table_schema='public' union all select 'migrations', count(*) from migrations"
@@ -197,8 +204,8 @@ docker ps --format '{{.Names}}\t{{.Status}}' | grep -E '^qanoune-(frontend|backe
 - [ ] Exact Git archives created and uploaded
 - [ ] No duplicate deployment process running
 - [ ] Only required `source`, `app`, and read-only `verify` phases used
-- [ ] Staging frontend, backend, and PostgreSQL healthy
-- [ ] Ports 3100 and 5100 respond
+- [ ] Staging frontend, backend, dashboard, and PostgreSQL healthy
+- [ ] Ports 3100, 4100, and 5100 respond
 - [ ] `https://staging.qanoune.com` returns 200
 - [ ] Requested UI and flows verified on staging
 - [ ] Staging bundle contains no production API base

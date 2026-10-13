@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { LuUser, LuChevronDown, LuLogOut, LuMenu, LuX } from 'react-icons/lu'
 
 import { Session } from '@/api/models/session'
-import { useSession } from '@/components/session/SessionProvider'
+import { signInHref, useSession } from '@/components/session/SessionProvider'
 import { t } from '@/i18n'
 
 /*
@@ -75,7 +75,10 @@ const isCurrent = (pathname: string, item: NavItem): boolean => {
 const ACCOUNT_MENU = '__account'
 
 /** Pages that make no sense once signed out, so signing out must leave them. */
-const SESSION_ONLY = ['/mes-rendez-vous', '/espace-pro']
+const SESSION_ONLY = ['/mes-rendez-vous', '/espace-pro', '/mon-espace']
+
+const accountSpaceHref = (session: Session): string =>
+  session.accountType.toUpperCase() === 'CLIENT' ? '/mon-espace' : '/espace-pro'
 
 const fullName = (s: Session): string =>
   [s.firstName, s.lastName].filter(Boolean).join(' ') || s.email
@@ -276,7 +279,7 @@ const SiteHeader = () => {
                         {t('nav_signed_in_as')}
                         <strong>{session.email}</strong>
                       </p>
-                      <Link href='/espace-pro'>
+                      <Link href={accountSpaceHref(session)}>
                         <a role='menuitem' onClick={() => setOpenMenu(null)}>
                           <LuUser /> {t('nav_my_space')}
                         </a>
@@ -295,10 +298,8 @@ const SiteHeader = () => {
                 </div>
               ) : (
                 <>
-                  <Link href='/login'>
-                    <a className='qa_btn is_outline qa_hdr_find'>
-                      Se connecter
-                    </a>
+                  <Link href={signInHref('/mon-espace')}>
+                    <a className='qa_btn is_outline qa_hdr_find'>Mon espace</a>
                   </Link>
                   <Link href='/espace-cabinet'>
                     <a className='qa_btn is_primary qa_hdr_cta'>
@@ -370,7 +371,7 @@ const SiteHeader = () => {
               ))}
               {loading ? null : session ? (
                 <>
-                  <Link href='/espace-pro'>
+                  <Link href={accountSpaceHref(session)}>
                     <a onClick={() => setDrawerOpen(false)}>
                       {t('nav_my_space')}
                     </a>
@@ -386,12 +387,12 @@ const SiteHeader = () => {
                 </>
               ) : (
                 <>
-                  <Link href='/login'>
+                  <Link href={signInHref('/mon-espace')}>
                     <a
                       className='qa_btn is_outline is_full'
                       onClick={() => setDrawerOpen(false)}
                     >
-                      Se connecter
+                      Mon espace
                     </a>
                   </Link>
                   <Link href='/espace-cabinet'>

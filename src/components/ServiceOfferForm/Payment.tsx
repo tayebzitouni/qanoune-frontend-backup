@@ -194,6 +194,7 @@ const CheckoutForm = (props: Props) => {
 const HostedCheckout = ({ request, submitRequest, back }: Props) => {
   const [processing, setProcessing] = useState(false)
   const [message, setMessage] = useState('')
+  const isOrientation = request.job.meta?.purchaseKind === 'e-orientation'
 
   const start = async () => {
     setProcessing(true)
@@ -221,8 +222,9 @@ const HostedCheckout = ({ request, submitRequest, back }: Props) => {
     <div className='hosted_checkout'>
       <h4>Paiement sécurisé</h4>
       <p>
-        Votre compte sera créé avec l’abonnement choisi. Vous serez ensuite
-        redirigé vers la page de paiement sécurisée.
+        Votre compte sera créé avec{' '}
+        {isOrientation ? 'votre accès E-Orientation' : 'l’abonnement choisi'}.
+        Vous serez ensuite redirigé vers la page de paiement sécurisée.
       </p>
       {message && <div className='alert alert-warning'>{message}</div>}
       <button
@@ -233,7 +235,9 @@ const HostedCheckout = ({ request, submitRequest, back }: Props) => {
       >
         {processing
           ? 'Préparation du paiement…'
-          : `Payer ${request.payment.amount} €`}
+          : `Payer ${request.payment.amount} €${
+              isOrientation ? ' / 2 000 DA' : ''
+            }`}
       </button>
       <button type='button' onClick={back} className='btn btn_default'>
         Retour

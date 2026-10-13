@@ -129,6 +129,7 @@ const getProductType = (x: Plan): ProductType =>
  * api/planPricing.
  */
 const getProductSubtitle = (x: Plan): string => {
+  if (x.name === 'e-orientation') return '15 € ou 2 000 DA'
   let v = 'gratuite'
   if (x.name === 'e-consultation') {
     v = `à partir de ${x.price} €`
@@ -154,18 +155,24 @@ const mapProduct = (x: Plan): Product => ({
   subtitle: getProductSubtitle(x),
   displayName: x.displayName,
   description: x.description || '',
-  price: x.price,
-  priceDzd: x.priceDzd ?? null,
-  termDays: x.termDays,
-  termDaysDzd: x.termDaysDzd ?? null,
-  isRecurring: x.isRecurring,
+  // E-Orientation is a fixed one-off entitlement. Keep this contract in the
+  // client while older database rows still carry the former tariff; the
+  // backend independently enforces the same figures.
+  price: x.name === 'e-orientation' ? 15 : x.price,
+  priceDzd: x.name === 'e-orientation' ? 2000 : x.priceDzd ?? null,
+  termDays: x.name === 'e-orientation' ? 365 : x.termDays,
+  termDaysDzd: x.name === 'e-orientation' ? 365 : x.termDaysDzd ?? null,
+  isRecurring: x.name === 'e-orientation' ? false : x.isRecurring,
   expectMessage: [
     'laide-juridictionnelle',
     'e-consultation',
     'e-orientation',
   ].includes(x.name),
   category: x.category || '',
-  payment: x.price ? PaymentProvider.STRIPE : PaymentProvider.FREE,
+  payment:
+    x.price || x.name === 'e-orientation'
+      ? PaymentProvider.STRIPE
+      : PaymentProvider.FREE,
   market: x.type,
   rank: x.rank,
   live: x.isPublished,

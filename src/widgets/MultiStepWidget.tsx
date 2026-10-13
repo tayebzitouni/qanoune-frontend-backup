@@ -3,6 +3,7 @@ import React from 'react'
 import { useState } from 'react'
 
 import api from '@/api'
+import AccountAPI from '@/api/account.api'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
@@ -11,6 +12,7 @@ import CheckoutForm from '@/components/ServiceOfferForm/Payment'
 import PlanInfoStep from '@/components/ServiceOfferForm/PlanInfoStep'
 import RecapStep from '@/components/ServiceOfferForm/RecapStep'
 import Result from '@/components/ServiceOfferForm/Result'
+import { useSession } from '@/components/session/SessionProvider'
 
 type Props = {
   plans: Product[]
@@ -28,7 +30,10 @@ const MultiStep = ({
   countries,
   cities,
 }: Props) => {
+  const { session } = useSession()
   const [step, setStep] = useState(0)
+  const [purchaseError, setPurchaseError] = useState('')
+  const [purchasing, setPurchasing] = useState(false)
   const defaultProduct = plans.find((x) => x.slug === defaultPlan)
 
   const [requestValues, setRequestValues] = useState<ProductRequest>({
@@ -65,6 +70,49 @@ const MultiStep = ({
 
   const back = (to?: number) => {
     setStep((step) => to || step - 1)
+  }
+
+  if (
+    step === 0 &&
+    defaultProduct?.slug === 'e-orientation' &&
+    session?.accountType.toUpperCase() === 'CLIENT'
+  ) {
+    const purchase = async () => {
+      setPurchasing(true)
+      setPurchaseError('')
+      try {
+        window.location.assign(await AccountAPI.changePlan(defaultProduct.id))
+      } catch (cause) {
+        setPurchaseError(
+          cause instanceof Error
+            ? cause.message
+            : 'Impossible de préparer le paiement',
+        )
+        setPurchasing(false)
+      }
+    }
+
+    return (
+      <div className='hosted_checkout'>
+        <h4>Débloquer E-Orientation</h4>
+        <p>
+          Votre compte est reconnu. Le paiement active immédiatement les profils
+          recommandés dans l’Annuaire.
+        </p>
+        <strong>15 € / 2 000 DA</strong>
+        {purchaseError && (
+          <div className='alert alert-warning'>{purchaseError}</div>
+        )}
+        <button
+          type='button'
+          className='btn_blue btn_three'
+          onClick={purchase}
+          disabled={purchasing}
+        >
+          {purchasing ? 'Préparation du paiement…' : 'Payer et débloquer'}
+        </button>
+      </div>
+    )
   }
 
   switch (step) {

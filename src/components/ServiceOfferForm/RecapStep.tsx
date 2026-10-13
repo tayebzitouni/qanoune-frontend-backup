@@ -92,7 +92,12 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
 
         <div className='col-md-12'>
           <div>Montant:</div>
-          <h6>{payment.amount} €</h6>
+          <h6>
+            {payment.amount} €
+            {currentPlan?.priceDzd
+              ? ` / ${currentPlan.priceDzd.toLocaleString('fr-FR')} DA`
+              : ''}
+          </h6>
         </div>
       </div>
 

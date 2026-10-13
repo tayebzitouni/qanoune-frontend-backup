@@ -13,7 +13,7 @@ import { validateClientInfo } from './validationSchema'
 
 type Props = {
   plans: Product[]
-  next: () => void
+  next: (to?: number) => void
   initialValues: ProductRequest
   updateRequest: (p: ProductRequest) => void
   countries: FlatCountry[]
@@ -25,9 +25,10 @@ const ClientInfoStep = (props: Props) => {
     initialValues.job.productId,
   )
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
-  const isSubscription =
+  const requiresClientAccount =
     selectedPlan?.slug === 'abonnement-particulier' ||
-    selectedPlan?.slug?.startsWith('abonnement-')
+    selectedPlan?.slug?.startsWith('abonnement-') ||
+    selectedPlan?.slug === 'e-orientation'
 
   const handleSubmit = async (values: ProductRequest) => {
     const { client, job, acceptTerms } = values
@@ -35,20 +36,25 @@ const ClientInfoStep = (props: Props) => {
     const currentPlan = plans.find((plan) => plan.id === job.productId)
     updateRequest({
       client,
-      job: { ...job, meta: job.meta || {} },
+      job: {
+        ...job,
+        meta: { ...(job.meta || {}), purchaseKind: currentPlan?.slug || '' },
+      },
       payment: { amount: currentPlan.price || 0 },
       acceptTerms,
       acceptSales: values.acceptSales,
       acceptCharter: values.acceptCharter,
     })
-    next()
+    // Matching answers already came from the orientation assistant. Skip the
+    // obsolete feature-price choice and continue to the normal recap/payment.
+    next(currentPlan?.slug === 'e-orientation' ? 2 : undefined)
   }
 
   return (
     <Formik
       enableReinitialize
       initialValues={{ ...initialValues }}
-      validationSchema={validateClientInfo(isSubscription)}
+      validationSchema={validateClientInfo(requiresClientAccount)}
       onSubmit={handleSubmit}
     >
       {({ values, errors, handleBlur, setFieldValue }) => (
@@ -103,7 +109,7 @@ const ClientInfoStep = (props: Props) => {
                 )}
               </div>
             </div>
-            {isSubscription && (
+            {requiresClientAccount && (
               <>
                 <div className='col-lg-6'>
                   <div className='form-group text_box'>

@@ -1022,11 +1022,11 @@
   }
 }
 
-/* Languages are visually distinct from the dark-blue competence pills. */
+/* Languages stay distinct from competences while using the requested blue. */
 .ann_tag.is_lang {
-  color: #a91562;
-  background: rgba(232, 36, 153, 0.08);
-  border: 1px solid rgba(232, 36, 153, 0.28);
+  color: #fff;
+  background: var(--qa-primary);
+  border: 1px solid var(--qa-primary);
 }
 
 /* Staging preview notice above the demo listing. */
