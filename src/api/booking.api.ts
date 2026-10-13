@@ -62,6 +62,48 @@ const asBookingError = (error: unknown, fallback: string): BookingError => {
   )
 }
 
+/**
+ * Safe frontend-only data for the explicit local preview mode.
+ *
+ * Production and staging never enter this branch. It lets the booking form be
+ * reviewed without pointing a temporary public tunnel at a real backend, while
+ * `book` below still refuses to create or charge anything.
+ */
+const localPreview = process.env.NEXT_PUBLIC_USE_MOCK_API === 'true'
+const LOCAL_ECONSULTATION: ConsultationType = {
+  id: '00000000-0000-4000-8000-00000000e001',
+  name: 'E-Consultation de qualification',
+  description:
+    "Un échange de 30 minutes avec un conseiller de l'équipe Qanoune.",
+  durationMinutes: 30,
+  priceAmount: 2900,
+  currency: 'EUR',
+  priceAmountDzd: 800000,
+}
+
+const localPreviewSlots = (from: Date, to: Date): Slot[] => {
+  const slots: Slot[] = []
+  const cursor = new Date(from)
+  cursor.setUTCHours(0, 0, 0, 0)
+
+  while (cursor < to && slots.length < 36) {
+    // Match the platform schedule: Sunday to Thursday.
+    if ([0, 1, 2, 3, 4].includes(cursor.getUTCDay())) {
+      for (const hour of [9, 11, 14]) {
+        const start = new Date(cursor)
+        start.setUTCHours(hour, 0, 0, 0)
+        if (start > from && start < to) {
+          const end = new Date(start.getTime() + 30 * 60 * 1000)
+          slots.push({ start: start.toISOString(), end: end.toISOString() })
+        }
+      }
+    }
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+  }
+
+  return slots
+}
+
 /** Calls through the Next proxy, which holds the token. */
 const proxied = async (
   path: string,
@@ -94,6 +136,8 @@ const BookingAPI = {
   getConsultationTypes: async (
     professionalId?: UUID,
   ): Promise<ConsultationType[]> => {
+    if (localPreview && !professionalId) return [LOCAL_ECONSULTATION]
+
     try {
       const { data } = await client.get('/appointments/consultation-types', {
         params: professionalId ? { professionalId } : {},
@@ -112,6 +156,10 @@ const BookingAPI = {
     from: Date
     to: Date
   }): Promise<Slot[]> => {
+    if (localPreview && !params.professionalId) {
+      return localPreviewSlots(params.from, params.to)
+    }
+
     try {
       const { data } = await client.get('/appointments/availability', {
         params: {
@@ -190,6 +238,13 @@ const BookingAPI = {
     returnUrl: string
     failUrl: string
   }): Promise<HeldSlot> => {
+    if (localPreview) {
+      throw new BookingError(
+        'Prévisualisation locale : aucune réservation ni aucun paiement réel n’a été envoyé.',
+        503,
+      )
+    }
+
     try {
       const { data } = await client.post('/appointments/book', params)
       return data

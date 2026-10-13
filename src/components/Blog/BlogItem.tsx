@@ -4,6 +4,8 @@ import { FaArrowRight, FaClock, FaCommentAlt } from 'react-icons/fa'
 
 import { Article } from '@/api/models/article'
 
+import { articleCoverUrl } from './articleMedia'
+
 type Props = {
   article: Article
   className: string
@@ -12,18 +14,9 @@ type Props = {
 
 const BlogItem = (props: Props) => {
   const { article, className, fallbackImage } = props
-  const {
-    cover,
-    imageUrl,
-    publishedAt,
-    slug,
-    country,
-    title,
-    subtitle,
-    commentsCount,
-  } = article
+  const { publishedAt, slug, country, title, subtitle, commentsCount } = article
 
-  const image = cover ? cover.url : imageUrl
+  const image = articleCoverUrl(article)
   const resolvedImage =
     process.env.NEXT_PUBLIC_USE_MOCK_API === 'true' && fallbackImage
       ? fallbackImage
@@ -61,19 +54,15 @@ const BlogItem = (props: Props) => {
                   src={resolvedImage}
                   alt={title}
                   onError={(event) => {
-                    if (
-                      fallbackImage &&
-                      event.currentTarget.src !== fallbackImage
-                    ) {
-                      event.currentTarget.src = fallbackImage
+                    const fallback = fallbackImage || '/img/presentation.png'
+                    if (!event.currentTarget.src.endsWith(fallback)) {
+                      event.currentTarget.src = fallback
                     }
                   }}
                 />
               ) : (
                 <img
-                  src={
-                    fallbackImage || 'https://dummyimage.com/640x500/eee/aaa'
-                  }
+                  src={fallbackImage || '/img/presentation.png'}
                   alt={title}
                 />
               )}

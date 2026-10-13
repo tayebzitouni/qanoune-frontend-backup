@@ -288,7 +288,7 @@ const Page = ({ professionals }: Props) => {
               <Link href='/signup'>
                 <a className='qa_btn is_gold is_lg'>Référencer mon cabinet</a>
               </Link>
-              <Link href='/service#orientation'>
+              <Link href='/orientation'>
                 <a className='qa_btn is_lg pn_ghost'>
                   Être orienté gratuitement
                 </a>

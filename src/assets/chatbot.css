@@ -19,6 +19,12 @@
   bottom: 176px;
 }
 
+@media (max-width: 600px) {
+  .qc_root.has_banner {
+    bottom: 104px;
+  }
+}
+
 .qc_launcher {
   display: inline-flex;
   align-items: center;

@@ -1,6 +1,11 @@
 import Link from 'next/link'
 import React from 'react'
-import { LuBadgeCheck, LuMapPin, LuMessageSquare } from 'react-icons/lu'
+import {
+  LuBadgeCheck,
+  LuClock,
+  LuMapPin,
+  LuMessageSquare,
+} from 'react-icons/lu'
 
 import Specialities from '@/api/enums/specialities.enum'
 import { Listing } from '@/api/models/listing'
@@ -34,6 +39,18 @@ const honorificFor = (speciality: Specialities): string =>
 const initialsOf = (first: string, last: string): string =>
   `${first?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase() || '?'
 
+const formatLastConnection = (value: string): string => {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return value
+
+  // SSR runs in the server timezone while visitors can be elsewhere. An
+  // explicit platform timezone keeps the HTML identical during hydration.
+  return new Intl.DateTimeFormat('fr-FR', {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(parsed)
+}
+
 type Props = {
   listing: Listing
   layout?: 'grid' | 'list'
@@ -52,6 +69,8 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
     avatarUrl,
     isConfirmed,
     languages,
+    yearsExperience,
+    lastLoginAt,
   } = listing
 
   const photo = avatar?.url || avatarUrl
@@ -121,6 +140,20 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
               {language}
             </span>
           ))}
+        </div>
+      )}
+
+      {(typeof yearsExperience === 'number' || lastLoginAt) && (
+        <div className='ann_pro_meta'>
+          {typeof yearsExperience === 'number' && (
+            <span>{yearsExperience} ans d&apos;expérience</span>
+          )}
+          {lastLoginAt && (
+            <span>
+              <LuClock /> Dernière connexion :{' '}
+              {formatLastConnection(lastLoginAt)}
+            </span>
+          )}
         </div>
       )}
 

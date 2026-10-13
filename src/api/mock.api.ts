@@ -1,5 +1,8 @@
 import { faker } from '@faker-js/faker'
 
+import AccountType from './enums/account.type.enum'
+import PaymentProvider from './enums/payment.provider.enum'
+import ProductType from './enums/product.type.enum'
 import articleFactory from './factories/articleFactory'
 import categoryFactory from './factories/categoryFactory'
 import commentFactory from './factories/commentFactory'
@@ -15,7 +18,7 @@ import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
 import { Listing, ListingSearch } from './models/listing'
 import { PaymentResponse, ProductRequest } from './models/payment'
-import { ProductSearch } from './models/product'
+import { Product, ProductSearch } from './models/product'
 import { TagSearch } from './models/tag'
 import { WebinarSearch } from './models/webinar'
 import { flatCities, flatCountries, flatProfessions, flatSkills } from './utils'
@@ -23,6 +26,147 @@ import { flatCities, flatCountries, flatProfessions, flatSkills } from './utils'
 const waitFor = (seconds: number): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, seconds * 1000))
 }
+
+/** Stable public offers for the frontend-only ordering preview. */
+const previewOffers: Product[] = [
+  {
+    id: 'mock-e-consultation',
+    slug: 'e-consultation',
+    displayName: 'E-Consultation de qualification',
+    subtitle: '29 € par consultation',
+    description: 'Un échange de 30 minutes avec un conseiller Qanoune.',
+    price: 29,
+    rank: 1,
+    type: ProductType.PRESTATION,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.CLIENT,
+    live: true,
+    expectMessage: true,
+    features: [],
+  },
+  {
+    id: 'mock-e-orientation',
+    slug: 'e-orientation',
+    displayName: 'E-Orientation',
+    subtitle: '15 € · environ 2 265 DA',
+    description: 'Qualification et sélection de trois cabinets adaptés.',
+    price: 15,
+    priceDzd: 2265,
+    rank: 2,
+    type: ProductType.PRESTATION,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.CLIENT,
+    live: true,
+    expectMessage: true,
+    features: [],
+  },
+  {
+    id: 'mock-abonnement-particulier',
+    slug: 'abonnement-particulier',
+    displayName: 'Qanoune Perso',
+    subtitle: '250 € / an · 10 e-consultations',
+    description: 'Dix crédits d’e-consultation utilisables pendant douze mois.',
+    price: 250,
+    rank: 3,
+    type: ProductType.PACK,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.CLIENT,
+    live: true,
+    expectMessage: false,
+    features: [],
+  },
+  {
+    id: 'mock-abonnement-start-up',
+    slug: 'abonnement-start-up',
+    displayName: 'Qanoune Start',
+    subtitle: 'À partir de 250 € / mois',
+    description: 'Accompagnement juridique des indépendants et startups.',
+    price: 250,
+    rank: 4,
+    type: ProductType.PLAN,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.CLIENT,
+    live: true,
+    expectMessage: true,
+    features: [],
+  },
+  {
+    id: 'mock-abonnement-business',
+    slug: 'abonnement-entreprises-pme-mpi-tpe',
+    displayName: 'Qanoune Business',
+    subtitle: 'À partir de 350 € / mois',
+    description: 'Pilotage juridique pour TPE, PME et PMI.',
+    price: 350,
+    rank: 5,
+    type: ProductType.PLAN,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.CLIENT,
+    live: true,
+    expectMessage: true,
+    features: [],
+  },
+  {
+    id: 'mock-contractek',
+    slug: 'contractek',
+    displayName: 'Contratèque',
+    subtitle: 'Modèles à partir de 19 €',
+    description: 'Demande de personnalisation d’un modèle contractuel.',
+    price: 19,
+    rank: 6,
+    type: ProductType.PRESTATION,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.CLIENT,
+    live: true,
+    expectMessage: true,
+    features: [],
+  },
+]
+
+const previewProPlans: Product[] = [
+  {
+    id: 'mock-plan-marhaba',
+    slug: 'plan-marhaba',
+    displayName: 'Marhaba',
+    subtitle: 'Gratuit pendant 3 mois',
+    description: 'Découvrez le réseau Qanoune.',
+    price: 0,
+    rank: 1,
+    type: ProductType.PLAN,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.PRO,
+    live: true,
+    features: [],
+  },
+  {
+    id: 'mock-plan-oustad',
+    slug: 'plan-oustad',
+    displayName: 'Oustad',
+    subtitle: 'Visibilité et outils professionnels',
+    description: 'Développez votre présence en ligne.',
+    price: 35,
+    priceDzd: 60000,
+    rank: 2,
+    type: ProductType.PLAN,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.PRO,
+    live: true,
+    features: [],
+  },
+  {
+    id: 'mock-plan-suits',
+    slug: 'plan-suits',
+    displayName: 'Suits',
+    subtitle: 'Profil professionnel vérifié',
+    description: 'Plan vérifié avec justificatifs.',
+    price: 59,
+    rank: 3,
+    type: ProductType.PLAN,
+    payment: PaymentProvider.STRIPE,
+    market: AccountType.PRO,
+    live: true,
+    features: [],
+  },
+]
 
 const MockAPI: IAPI = {
   register: async (payload: Registration) => {
@@ -34,6 +178,22 @@ const MockAPI: IAPI = {
   },
 
   getProducts: async (query: ProductSearch & Pager) => {
+    if (!query.market) {
+      return {
+        count: previewOffers.length,
+        pageCount: 1,
+        items: previewOffers,
+      }
+    }
+
+    if (query.market === AccountType.PRO) {
+      return {
+        count: previewProPlans.length,
+        pageCount: 1,
+        items: previewProPlans,
+      }
+    }
+
     const rand = faker.datatype.number({ min: 2, max: 7 })
     const { size = 6 } = query
     return {

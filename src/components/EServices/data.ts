@@ -48,18 +48,16 @@ export const ORIENTATION: Service = {
   slug: 'e-orientation',
   nom: 'E-Orientation',
   eyebrow: 'Mise en relation « Suits »',
-  prix: '0 €',
-  prixNote:
-    'Matching algorithmique gratuit · mise en relation directe qualifiée 15 €',
+  prix: '15 €',
+  prixNote: '≈ 2 265 DA · tarif indicatif au taux officiel',
   baseline:
-    "Trouvez le bon cabinet en quelques questions. Notre assistant croise votre matière, votre pays, votre langue, votre budget et votre disponibilité avec notre annuaire vérifié. Le matching est gratuit ; pour 15 €, vous accédez immédiatement aux coordonnées des trois profils retenus, qui s'engagent à vous répondre sous 24 h.",
-  delai:
-    'Matching immédiat · réponse sous 24 h uniquement avec la mise en relation directe (15 €)',
+    'Trouvez le bon cabinet en quelques questions. Notre assistant croise votre matière, votre pays, votre langue, votre budget et votre disponibilité avec notre annuaire vérifié. Le service complet coûte 15 € et donne accès aux coordonnées des trois profils retenus.',
+  delai: 'Matching immédiat · mise en relation qualifiée à 15 €',
   inclus: [
-    "Parcours conversationnel gratuit avec l'assistant Qanoune",
+    "Qualification guidée de votre besoin avec l'assistant Qanoune",
     'Matching algorithmique sur matière, pays, langue, budget et disponibilité',
     'Trois profils vérifiés retenus pour votre besoin',
-    'Option 15 € : vue complète des trois profils avec e-mail et téléphone',
+    'Vue complète des trois profils avec e-mail et téléphone',
   ],
   workflow: [],
 }
@@ -68,7 +66,7 @@ export const CONTRACTEK: Service = {
   slug: 'contractek',
   nom: 'Contratèque',
   eyebrow: 'Modèles de contrats',
-  prix: 'dès 19 €',
+  prix: 'à partir de 19 €',
   prixNote: 'par modèle',
   baseline:
     'La bibliothèque de modèles contractuels Qanoune : documents personnalisables, audit et relecture par un conseiller.',
@@ -88,7 +86,7 @@ export const AIDE: Service = {
   prix: 'gratuite',
   prixNote: 'Sous conditions de ressources',
   baseline:
-    "Nous vous aidons à constituer votre dossier d'aide juridictionnelle et à faire valoir vos droits.",
+    "En France uniquement, nous vous aidons à constituer votre dossier d'aide juridictionnelle et à trouver un avocat qui accepte ces dossiers.",
   delai: 'Instruction sous 5 jours',
   inclus: [
     'Vérification de votre éligibilité',
@@ -102,7 +100,10 @@ export const AIDE: Service = {
       'Quelques questions sur votre situation et vos ressources.',
     ],
     ['Constitution du dossier', 'Liste des pièces et aide au remplissage.'],
-    ['Dépôt', 'Transmission au bureau compétent de votre pays.'],
+    [
+      'Dépôt',
+      "Transmission au bureau d'aide juridictionnelle compétent en France.",
+    ],
     ['Suivi', 'Information jusqu’à la désignation du professionnel.'],
   ],
 }
@@ -177,7 +178,7 @@ export const FORFAITS: Forfait[] = [
     ],
     cta: 'Choisir Qanoune Start',
     engagement: '12 mois',
-    available: false,
+    available: true,
   },
   {
     slug: 'business',
@@ -198,7 +199,7 @@ export const FORFAITS: Forfait[] = [
     ],
     cta: 'Choisir Qanoune Business',
     engagement: '12 mois',
-    available: false,
+    available: true,
   },
 ]
 
@@ -209,7 +210,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     'Quelle différence entre E-Consultation et E-Orientation ?',
-    "L'E-Consultation est un entretien humain de qualification (visio, dès 0 €). L'E-Orientation est un service de matching : un chatbot vous interroge, croise vos données avec l'annuaire et vous propose les cabinets les plus pertinents ; le forfait de 29 € débloque la mise en relation qualifiée.",
+    "L'E-Consultation est un entretien humain de qualification à 29 €. L'E-Orientation est un service de matching à 15 € : un assistant vous interroge, croise vos données avec l'annuaire et vous propose les cabinets les plus pertinents.",
   ],
   [
     'Que couvre le secrétariat juridique externalisé ?',

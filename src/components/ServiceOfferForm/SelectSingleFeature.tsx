@@ -38,7 +38,9 @@ const SelectSingleFeature = (props: Props) => {
       <p>{plan.description}</p>
       <Formik
         initialValues={request.job}
-        validationSchema={validateSingleFeature}
+        validationSchema={
+          plan.features?.length ? validateSingleFeature : undefined
+        }
         onSubmit={handleSubmit}
       >
         {({ values, errors }) => (

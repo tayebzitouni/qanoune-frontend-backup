@@ -22,7 +22,7 @@ const OFFERS: {
   href: string
 }[] = [
   { service: CONSULTATION, href: '/reservation' },
-  { service: ORIENTATION, href: '/service#orientation' },
+  { service: ORIENTATION, href: '/orientation' },
   {
     service: {
       slug: PERSO.slug,

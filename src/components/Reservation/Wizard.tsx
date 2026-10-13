@@ -14,6 +14,7 @@ import {
   LuFileUp,
   LuPhone,
   LuAlertTriangle,
+  LuRefreshCw,
   LuVideo,
 } from 'react-icons/lu'
 
@@ -24,6 +25,7 @@ import {
   Slot,
 } from '@/api/models/booking'
 import { FlatCountry } from '@/api/models/common'
+import { flatCities, flatCountries } from '@/api/utils'
 import {
   BOOKING_HORIZON_DAYS,
   dayOfMonth,
@@ -115,6 +117,7 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
 
   const [offering, setOffering] = useState<ApiConsultationType | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [slots, setSlots] = useState<Slot[]>([])
   const [slotsLoading, setSlotsLoading] = useState(true)
@@ -140,27 +143,59 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
    * text. COUNTRIES (static) is kept as the Pays options until this resolves
    * and as a fallback if it fails, so the field is never empty.
    */
-  const [countries, setCountries] = useState<FlatCountry[]>([])
-  const [cities, setCities] = useState<VilleOption[]>([])
+  /*
+   * Start with Qanoune's maintained country/city catalogue. The staging API
+   * can be temporarily unavailable or lag behind the frontend (Belgium was
+   * missing there during review); falling back to an empty list turned Ville
+   * back into a text box. API values are merged in when they arrive, while the
+   * catalogue guarantees that supported countries, including Belgique, always
+   * keep a real city selector.
+   */
+  const [countries, setCountries] = useState<FlatCountry[]>(flatCountries)
+  const [cities, setCities] = useState<VilleOption[]>(flatCities)
   useEffect(() => {
     let cancelled = false
     api
       .getCountries()
       .then((res) => {
         if (cancelled) return
-        setCountries(res.countries)
-        setCities(res.cities as VilleOption[])
+        setCountries(
+          Array.from(
+            new Map(
+              [...res.countries, ...flatCountries].map((country) => [
+                country.displayName,
+                country,
+              ]),
+            ).values(),
+          ),
+        )
+        setCities(
+          Array.from(
+            new Map(
+              [...(res.cities as VilleOption[]), ...flatCities].map((city) => [
+                `${city.country}:${city.displayName}`,
+                city,
+              ]),
+            ).values(),
+          ),
+        )
       })
       .catch(() => {
-        // Pays stays on the static COUNTRIES list; Ville stays free text.
+        // The maintained catalogue remains available; no text-box regression.
       })
     return () => {
       cancelled = true
     }
   }, [])
-  const countryOptions = countries.length
-    ? [...countries.map((c) => c.displayName), 'Autre pays']
-    : COUNTRIES
+  const countryOptions = [
+    ...countries.map((c) => c.displayName),
+    ...COUNTRIES.filter(
+      (name) =>
+        name !== 'Autre pays' &&
+        !countries.some((country) => country.displayName === name),
+    ),
+    'Autre pays',
+  ]
 
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -265,6 +300,9 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
   useEffect(() => {
     let cancelled = false
 
+    setLoadError(null)
+    setSlotsLoading(true)
+
     BookingAPI.getConsultationTypes()
       .then((list) => {
         if (cancelled) return
@@ -289,7 +327,7 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
     return () => {
       cancelled = true
     }
-  }, [loadSlots])
+  }, [loadSlots, reloadKey])
 
   /** What must be true before leaving each step. */
   const problemsFor = (index: number): Record<string, string> => {
@@ -421,18 +459,26 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
     }
   }
 
-  if (loadError) {
-    return (
-      <div className='resa_card is_wizard'>
-        <p className='resa_alert'>
-          <LuAlertTriangle /> {loadError}
-        </p>
-      </div>
-    )
-  }
-
   return (
     <div className='resa_card is_wizard'>
+      {loadError && (
+        <div className='resa_alert resa_load_alert'>
+          <LuAlertTriangle />
+          <span>
+            <strong>Agenda momentanément indisponible.</strong>
+            {loadError}. Vous pouvez consulter le formulaire ci-dessous et
+            réessayer sans perdre votre choix.
+          </span>
+          <button
+            type='button'
+            className='qa_btn is_outline'
+            onClick={() => setReloadKey((key) => key + 1)}
+          >
+            <LuRefreshCw /> Réessayer
+          </button>
+        </div>
+      )}
+
       <div className='resa_steps'>
         {ETAPES.map((e, i) => (
           <span key={e} className={i <= etape ? 'is_active' : undefined}>
@@ -786,7 +832,12 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
           <LuArrowLeft /> {etape === 0 ? 'Annuler' : 'Retour'}
         </button>
         {etape < ETAPES.length - 1 ? (
-          <button type='button' className='qa_btn is_primary' onClick={next}>
+          <button
+            type='button'
+            className='qa_btn is_primary'
+            onClick={next}
+            disabled={!offering || Boolean(loadError)}
+          >
             Continuer <LuArrowRight />
           </button>
         ) : (

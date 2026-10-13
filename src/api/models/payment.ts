@@ -26,10 +26,22 @@ export interface JobRequest {
 }
 
 export interface ProductRequest {
-  client: Person
+  client: Person & {
+    country?: string
+    city?: string
+    password?: string
+    confirmPassword?: string
+  }
   job: JobRequest
   payment: PaymentInfo
   acceptTerms: boolean
+  acceptSales?: boolean
+  acceptCharter?: boolean
+}
+
+export interface CheckoutResponse {
+  checkoutUrl: string
+  accountId?: UUID
 }
 
 export interface PaymentRequest {

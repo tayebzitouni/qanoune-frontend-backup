@@ -123,7 +123,7 @@ export const FAQ_DATA = [
         : si vous divorcez c’est un avocat ayant une compétence en droit de la
         famille ou statut personnel qu’il vous faudra contacter, si vous ne
         savez pas qui contacter , consulter le service&nbsp;
-        <Link href='/service#orientation'>E-Orientation.</Link>
+        <Link href='/orientation'>E-Orientation.</Link>
       </>
     ),
   },

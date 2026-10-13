@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { flatCities, flatCountries } from '@/api/utils'
 import { VilleField, VilleOption } from '@/components/Reservation/ContactFields'
 
 const CITIES: VilleOption[] = [
@@ -37,6 +38,27 @@ describe('VilleField', () => {
     expect(options).toContain('Anvers')
     expect(options).not.toContain('Alger')
     expect(options).not.toContain('Paris')
+  })
+
+  it('keeps Belgium and Belgian cities in the maintained fallback catalogue', () => {
+    expect(
+      flatCountries.some((country) => country.displayName === 'Belgique'),
+    ).toBe(true)
+
+    render(
+      <VilleField
+        value=''
+        onChange={() => undefined}
+        country='Belgique'
+        cities={flatCities}
+      />,
+    )
+
+    const select = screen.getByRole('combobox') as HTMLSelectElement
+    const options = Array.from(select.options).map((option) => option.text)
+    expect(options).toContain('Bruxelles')
+    expect(options).toContain('Liège')
+    expect(screen.queryByPlaceholderText('Votre ville')).toBeNull()
   })
 
   it('offers only Algerian cities when the country is Algérie', () => {

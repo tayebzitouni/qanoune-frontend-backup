@@ -1,8 +1,10 @@
 import { Field, Form, Formik } from 'formik'
 import Link from 'next/link'
 import React from 'react'
+import { useState } from 'react'
 import PhoneInput from 'react-phone-input-2'
 
+import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 
@@ -14,9 +16,18 @@ type Props = {
   next: () => void
   initialValues: ProductRequest
   updateRequest: (p: ProductRequest) => void
+  countries: FlatCountry[]
+  cities: FlatCity[]
 }
 const ClientInfoStep = (props: Props) => {
-  const { plans, next, initialValues, updateRequest } = props
+  const { plans, next, initialValues, updateRequest, countries, cities } = props
+  const [selectedPlanId, setSelectedPlanId] = useState(
+    initialValues.job.productId,
+  )
+  const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
+  const isSubscription =
+    selectedPlan?.slug === 'abonnement-particulier' ||
+    selectedPlan?.slug?.startsWith('abonnement-')
 
   const handleSubmit = async (values: ProductRequest) => {
     const { client, job, acceptTerms } = values
@@ -24,9 +35,11 @@ const ClientInfoStep = (props: Props) => {
     const currentPlan = plans.find((plan) => plan.id === job.productId)
     updateRequest({
       client,
-      job: { ...job, meta: {} },
+      job: { ...job, meta: job.meta || {} },
       payment: { amount: currentPlan.price || 0 },
       acceptTerms,
+      acceptSales: values.acceptSales,
+      acceptCharter: values.acceptCharter,
     })
     next()
   }
@@ -35,7 +48,7 @@ const ClientInfoStep = (props: Props) => {
     <Formik
       enableReinitialize
       initialValues={{ ...initialValues }}
-      validationSchema={validateClientInfo}
+      validationSchema={validateClientInfo(isSubscription)}
       onSubmit={handleSubmit}
     >
       {({ values, errors, handleBlur, setFieldValue }) => (
@@ -48,7 +61,15 @@ const ClientInfoStep = (props: Props) => {
                 qu&apos;il vous faut
               </p>
               <div className='form-group text_box'>
-                <Field as='select' className='select-css' name='job.productId'>
+                <Field
+                  as='select'
+                  className='select-css'
+                  name='job.productId'
+                  onChange={(event) => {
+                    setSelectedPlanId(event.target.value)
+                    setFieldValue('job.productId', event.target.value)
+                  }}
+                >
                   <option value=''>
                     Sélectionnez la prestation souhaitée*
                   </option>
@@ -82,6 +103,93 @@ const ClientInfoStep = (props: Props) => {
                 )}
               </div>
             </div>
+            {isSubscription && (
+              <>
+                <div className='col-lg-6'>
+                  <div className='form-group text_box'>
+                    <Field
+                      as='select'
+                      className='select-css'
+                      name='client.country'
+                      onChange={(event) => {
+                        setFieldValue('client.country', event.target.value)
+                        setFieldValue('client.city', '')
+                      }}
+                    >
+                      <option value=''>Pays*</option>
+                      {countries.map((country) => (
+                        <option value={country.displayName} key={country.slug}>
+                          {country.displayName}
+                        </option>
+                      ))}
+                    </Field>
+                    {errors.client?.country && (
+                      <div className='error_msg_input'>
+                        {errors.client.country}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className='col-lg-6'>
+                  <div className='form-group text_box'>
+                    <Field
+                      as='select'
+                      className='select-css'
+                      name='client.city'
+                      disabled={!values.client.country}
+                    >
+                      <option value=''>
+                        {values.client.country
+                          ? 'Ville*'
+                          : 'Choisissez d’abord le pays'}
+                      </option>
+                      {cities
+                        .filter(
+                          (city) => city.country === values.client.country,
+                        )
+                        .map((city) => (
+                          <option value={city.displayName} key={city.slug}>
+                            {city.displayName}
+                          </option>
+                        ))}
+                    </Field>
+                    {errors.client?.city && (
+                      <div className='error_msg_input'>
+                        {errors.client.city}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className='col-lg-6'>
+                  <div className='form-group text_box'>
+                    <Field
+                      type='password'
+                      name='client.password'
+                      placeholder='Mot de passe Mon espace*'
+                    />
+                    {errors.client?.password && (
+                      <div className='error_msg_input'>
+                        {errors.client.password}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className='col-lg-6'>
+                  <div className='form-group text_box'>
+                    <Field
+                      type='password'
+                      name='client.confirmPassword'
+                      placeholder='Confirmer le mot de passe*'
+                    />
+                    {errors.client?.confirmPassword && (
+                      <div className='error_msg_input'>
+                        {errors.client.confirmPassword}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
             <div className='col-lg-6'>
               <div className='form-group text_box'>
                 <Field
@@ -140,15 +248,56 @@ const ClientInfoStep = (props: Props) => {
                   />
                   <span className='checkmark'></span>
                   <span className='label_text'>
-                    J&apos;accepte&nbsp; les
+                    J&apos;accepte les{' '}
                     <Link href='/conditions'>
                       conditions d&apos;utilisation
-                    </Link>{' '}
-                    et
-                    <Link href='/termes'> la charte professionnelle </Link>
+                    </Link>
                   </span>
                   {errors.acceptTerms && (
                     <div className='error_msg_input'>{errors.acceptTerms}</div>
+                  )}
+                </label>
+              </div>
+            </div>
+            <div className='col-md-12 col-sm-12 form-group text_box'>
+              <div className='remember'>
+                <label className='checkbox'>
+                  <Field
+                    type='checkbox'
+                    name='acceptSales'
+                    className='checkmark'
+                  />
+                  <span className='checkmark'></span>
+                  <span className='label_text'>
+                    J&apos;accepte les{' '}
+                    <Link href='/conditions'>
+                      conditions générales de vente
+                    </Link>
+                    .
+                  </span>
+                  {errors.acceptSales && (
+                    <div className='error_msg_input'>{errors.acceptSales}</div>
+                  )}
+                </label>
+              </div>
+            </div>
+            <div className='col-md-12 col-sm-12 form-group text_box'>
+              <div className='remember'>
+                <label className='checkbox'>
+                  <Field
+                    type='checkbox'
+                    name='acceptCharter'
+                    className='checkmark'
+                  />
+                  <span className='checkmark'></span>
+                  <span className='label_text'>
+                    J&apos;accepte la{' '}
+                    <Link href='/termes'>charte professionnelle</Link>.
+                  </span>
+                  {errors.acceptCharter && (
+                    <div className='error_msg_input'>
+                      {errors.acceptCharter}
+                    </div>
                   )}
                 </label>
               </div>

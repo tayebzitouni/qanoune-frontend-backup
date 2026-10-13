@@ -3,25 +3,35 @@ import React from 'react'
 
 import { Article } from '@/api/models/article'
 
+import { articleCoverUrl } from './articleMedia'
+
 type Props = {
   post: Article
 }
 const BlogItem = ({ post }: Props) => {
-  const { publishedAt, cover, imageUrl, author, title, slug } = post
+  const { publishedAt, author, title, slug } = post
   const articleDate = new Date(publishedAt).toLocaleDateString('fr-FR', {
     weekday: 'short',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   })
-  const image = cover ? cover.url : imageUrl
+  const image = articleCoverUrl(post)
   const authorName = author ? `${author.firstName} ${author.lastName}` : 'Admin'
   return (
     <div className='media post_item'>
       {image ? (
-        <img src={image} alt={title} />
+        <img
+          src={image}
+          alt={title}
+          onError={(event) => {
+            if (!event.currentTarget.src.endsWith('/img/presentation.png')) {
+              event.currentTarget.src = '/img/presentation.png'
+            }
+          }}
+        />
       ) : (
-        <img src='https://dummyimage.com/640x500/eee/aaa' alt={title} />
+        <img src='/img/presentation.png' alt={title} />
       )}
       <div className='media-body'>
         <Link href={`/guides/${slug}`}>

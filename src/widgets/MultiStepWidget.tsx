@@ -3,6 +3,7 @@ import React from 'react'
 import { useState } from 'react'
 
 import api from '@/api'
+import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
 import ClientInfoStep from '@/components/ServiceOfferForm/ClientInfoStep'
@@ -14,8 +15,19 @@ import Result from '@/components/ServiceOfferForm/Result'
 type Props = {
   plans: Product[]
   defaultPlan: string
+  defaultMessage?: string
+  defaultFeature?: string
+  countries: FlatCountry[]
+  cities: FlatCity[]
 }
-const MultiStep = ({ plans, defaultPlan }: Props) => {
+const MultiStep = ({
+  plans,
+  defaultPlan,
+  defaultMessage = '',
+  defaultFeature = '',
+  countries,
+  cities,
+}: Props) => {
   const [step, setStep] = useState(0)
   const defaultProduct = plans.find((x) => x.slug === defaultPlan)
 
@@ -25,16 +37,22 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
       lastName: '',
       email: '',
       phoneNumber: '',
+      country: '',
+      city: '',
+      password: '',
+      confirmPassword: '',
     },
     job: {
       productId: defaultProduct?.id || '',
-      message: '',
-      meta: {},
+      message: defaultMessage,
+      meta: defaultFeature ? { feature: defaultFeature } : {},
     },
     payment: {
       amount: 0,
     },
     acceptTerms: false,
+    acceptSales: false,
+    acceptCharter: false,
   })
 
   const updateFormData = (values: Partial<ProductRequest>) => {
@@ -54,6 +72,8 @@ const MultiStep = ({ plans, defaultPlan }: Props) => {
       return (
         <ClientInfoStep
           plans={plans}
+          countries={countries}
+          cities={cities}
           initialValues={requestValues}
           next={next}
           updateRequest={updateFormData}

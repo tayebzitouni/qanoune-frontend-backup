@@ -11,6 +11,7 @@ import BlogComments from '@/components/Blog/BlogComments'
 import BlogShare from '@/components/Blog/BlogShare'
 import Breadcrumb from '@/components/Section/Breadcrumb'
 
+import { articleCoverUrl, publicArticleContent } from './articleMedia'
 import CommentForm from './CommentForm'
 import ContentTable from './ContentTable'
 
@@ -27,9 +28,9 @@ const decodeHtml = (html: string) => {
 }
 
 const BlogPage = ({ blog, url }: Props) => {
-  const { id, author, title, content, cover, imageUrl, commentsCount, slug } =
-    blog
-  const image = cover ? cover.url : imageUrl
+  const { id, author, title, content, commentsCount, slug } = blog
+  const image = articleCoverUrl(blog)
+  const repairedContent = publicArticleContent(content)
 
   const publishedAt = new Date(blog.publishedAt)
   const month = new Intl.DateTimeFormat('fr-FR', {
@@ -43,7 +44,7 @@ const BlogPage = ({ blog, url }: Props) => {
   }
   const authorName = `${author.firstName} ${author.lastName}`
 
-  const rawContent = parse(content)
+  const rawContent = parse(repairedContent)
 
   const [headers, setHeaders] = useState<string[]>([])
 
@@ -80,8 +81,15 @@ const BlogPage = ({ blog, url }: Props) => {
               <div className='blog_single mb_50'>
                 <img
                   className='img-fluid'
-                  src={image || 'https://dummyimage.com/640x500/eee/aaa'}
+                  src={image || '/img/presentation.png'}
                   alt={title}
+                  onError={(event) => {
+                    if (
+                      !event.currentTarget.src.endsWith('/img/presentation.png')
+                    ) {
+                      event.currentTarget.src = '/img/presentation.png'
+                    }
+                  }}
                 />
 
                 <div className='blog_content'>
@@ -98,7 +106,7 @@ const BlogPage = ({ blog, url }: Props) => {
                   <div
                     className='f_400 mb-30'
                     id='content'
-                    dangerouslySetInnerHTML={{ __html: content }}
+                    dangerouslySetInnerHTML={{ __html: repairedContent }}
                   />
                   <BlogShare articleUrl={url} slug={slug} />
 

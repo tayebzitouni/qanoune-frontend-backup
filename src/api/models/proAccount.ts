@@ -14,7 +14,19 @@ import { Upload } from './upload'
  * allowed to see about themselves, which is everything on their own record.
  */
 export interface ProAccountPlanSubscription {
-  plan?: { name?: string; displayName?: string }
+  id?: UUID
+  status?: string
+  amount?: number
+  currency?: string
+  startAt?: string | null
+  expireAt?: string | null
+  canceledAt?: string | null
+  plan?: {
+    id?: UUID
+    name?: string
+    displayName?: string
+    price?: number
+  }
 }
 
 export interface ProAccount {

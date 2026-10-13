@@ -56,11 +56,11 @@
   line-height: 1.1;
   letter-spacing: -0.01em;
   text-wrap: balance;
+  color: #fff;
 }
 .ob_hero h1 .ob_hl {
   color: var(--ob-gold);
   position: relative;
-  white-space: nowrap;
 }
 .ob_hero p {
   margin: 16px 0 0;
@@ -88,14 +88,14 @@
 .ob_steps {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 @media (min-width: 640px) {
   .ob_steps {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 .ob_step {
@@ -251,6 +251,20 @@
   color: var(--ob-primary-deep);
 }
 
+.ob_consents {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius);
+}
+
+.ob_consents .ob_err {
+  margin-top: -8px;
+  padding-left: 30px;
+}
+
 /* ---------- plan cards ---------- */
 .ob_plans {
   display: grid;
@@ -299,6 +313,63 @@
   font-size: 12px;
   color: var(--ob-muted);
   line-height: 1.4;
+}
+.ob_step_intro {
+  margin: 0 0 18px;
+  color: var(--ob-muted);
+  font-size: 13.5px;
+}
+.ob_plan_features {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--ob-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.ob_plan_features span {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ob_plan_features svg {
+  flex-shrink: 0;
+  color: var(--ob-success);
+}
+.ob_review h2 {
+  margin: 0;
+  color: var(--ob-primary-deep);
+  font-size: 22px;
+}
+.ob_review > p {
+  margin: 8px 0 22px;
+  color: var(--ob-muted);
+  overflow-wrap: anywhere;
+}
+.ob_review_plan {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--ob-border);
+  border-radius: 18px;
+  background: var(--ob-primary-soft);
+  color: var(--ob-primary-deep);
+}
+.ob_review_plan strong {
+  color: var(--ob-magenta);
+}
+.ob_review_journey {
+  margin: 22px 0 0;
+  padding-left: 20px;
+  color: var(--ob-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.ob_review_journey li + li {
+  margin-top: 8px;
 }
 .ob_detail {
   margin-top: 16px;
@@ -436,4 +507,51 @@
   color: var(--ob-primary);
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+@media (max-width: 479px) {
+  .ob_hero {
+    padding-top: 40px;
+  }
+
+  .ob_hero h1 {
+    font-size: 28px;
+    line-height: 1.18;
+  }
+
+  .ob_wrap {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .ob_card {
+    border-radius: 22px;
+    padding: 18px;
+  }
+
+  .ob_step {
+    gap: 5px;
+  }
+  .ob_step_dot {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+    font-size: 12px;
+  }
+  .ob_step_label {
+    font-size: 11px;
+  }
+
+  .ob_nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ob_btn {
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
 }

@@ -68,6 +68,26 @@ const AccountAPI = {
     }
     return (await res.json()) as ProAccount
   },
+
+  /** Open the real hosted checkout for an upgrade or downgrade. */
+  changePlan: async (planId: string): Promise<string> => {
+    const res = await fetch('/api/account/subscription', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ planId }),
+    })
+    if (!res.ok) {
+      throw new AccountError(
+        await messageFrom(res, 'Impossible de préparer le paiement'),
+        res.status,
+      )
+    }
+    const data = (await res.json()) as { checkoutUrl?: string }
+    if (!data.checkoutUrl) {
+      throw new AccountError('Le paiement sécurisé est indisponible', 503)
+    }
+    return data.checkoutUrl
+  },
 }
 
 export default AccountAPI

@@ -1,19 +1,41 @@
 import * as Yup from 'yup'
 
-export const validateClientInfo = Yup.object().shape({
-  client: Yup.object().shape({
-    firstName: Yup.string().required('Ce champ est requis'),
-    lastName: Yup.string().required('Ce champ est requis'),
-    email: Yup.string()
-      .email('E-mail invalide')
-      .required('Ce champ est requis'),
-    phoneNumber: Yup.string().required('Ce champ est requis').min(3),
-  }),
-  job: Yup.object().shape({
-    productId: Yup.string().required('Ce champ est requis'),
-  }),
-  acceptTerms: Yup.bool().oneOf([true], 'Accepter les CGU/CP est requis'),
-})
+export const validateClientInfo = (isSubscription = false) =>
+  Yup.object().shape({
+    client: Yup.object().shape({
+      firstName: Yup.string().required('Ce champ est requis'),
+      lastName: Yup.string().required('Ce champ est requis'),
+      email: Yup.string()
+        .email('E-mail invalide')
+        .required('Ce champ est requis'),
+      phoneNumber: Yup.string().required('Ce champ est requis').min(3),
+      country: isSubscription
+        ? Yup.string().required('Le pays est requis pour le paiement')
+        : Yup.string().optional(),
+      city: isSubscription
+        ? Yup.string().required('La ville est requise')
+        : Yup.string().optional(),
+      password: isSubscription
+        ? Yup.string()
+            .min(8, '8 caractères minimum')
+            .required('Créez un mot de passe pour Mon espace')
+        : Yup.string().optional(),
+      confirmPassword: isSubscription
+        ? Yup.string()
+            .oneOf(
+              [Yup.ref('password')],
+              'Les mots de passe ne correspondent pas',
+            )
+            .required('Confirmez le mot de passe')
+        : Yup.string().optional(),
+    }),
+    job: Yup.object().shape({
+      productId: Yup.string().required('Ce champ est requis'),
+    }),
+    acceptTerms: Yup.bool().oneOf([true], 'Accepter les CGU/CP est requis'),
+    acceptSales: Yup.bool().oneOf([true], 'Accepter les CGV est requis'),
+    acceptCharter: Yup.bool().oneOf([true], 'Accepter la charte est requis'),
+  })
 
 export const validateSingleFeature = Yup.object().shape({
   message: Yup.string().optional(),

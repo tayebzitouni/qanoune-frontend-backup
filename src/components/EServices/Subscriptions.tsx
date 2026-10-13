@@ -8,11 +8,15 @@ import { FORFAITS, ORDER_URL } from './data'
  * "Forfaits particuliers et entreprises": the three plan cards on a soft band,
  * from the current Qanoune Connect design (#abonnements).
  *
- * Only Qanoune Perso can be bought: it is the published "Abonnement
- * Particulier" plan, ordered through /offre-de-service. Start and Business are
- * shown but their button is disabled — the matching plans are unpublished in
- * the backend, and a live button would lead to a funnel that cannot sell them.
+ * Every card opens the real ordering funnel. The API catalogue remains the
+ * authority on whether a plan can actually be purchased.
  */
+const planSlug = {
+  perso: 'abonnement-particulier',
+  start: 'abonnement-start-up',
+  business: 'abonnement-entreprises-pme-mpi-tpe',
+} as const
+
 const Subscriptions = () => (
   <section id='abonnements' className='es_subs'>
     <div className='es_wide'>
@@ -58,24 +62,11 @@ const Subscriptions = () => (
             </ul>
 
             <div className='es_plan_foot'>
-              {f.available ? (
-                <Link href={ORDER_URL}>
-                  <a className='qa_btn is_gold is_full'>
-                    {f.cta} <LuArrowRight />
-                  </a>
-                </Link>
-              ) : (
-                <>
-                  <button
-                    type='button'
-                    className='qa_btn is_gold is_full'
-                    disabled
-                  >
-                    {f.cta} <LuArrowRight />
-                  </button>
-                  <p className='es_plan_soon'>Bientôt disponible</p>
-                </>
-              )}
+              <Link href={`${ORDER_URL}?plan=${planSlug[f.slug]}`}>
+                <a className='qa_btn is_gold is_full'>
+                  {f.cta} <LuArrowRight />
+                </a>
+              </Link>
               {f.mention && <p className='es_plan_mention'>{f.mention}</p>}
             </div>
 

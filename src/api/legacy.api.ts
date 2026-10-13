@@ -17,7 +17,11 @@ import {
   ListingSearch,
   SpecialitiesList,
 } from './models/listing'
-import { ProductRequest, PaymentResponse } from './models/payment'
+import {
+  CheckoutResponse,
+  ProductRequest,
+  PaymentResponse,
+} from './models/payment'
 import { Person } from './models/person'
 import { Product, ProductSearch } from './models/product'
 import { Tag, TagSearch } from './models/tag'
@@ -68,6 +72,10 @@ type LegacyProductRequest = Person & {
   PAYMENT_ORDER_ID?: string
   PAYMENT_ENTENT_ID?: string
   with3Dsecure?: boolean
+  country?: string
+  city?: string
+  password?: string
+  type?: string
 }
 
 type LegacyProductResponse = {
@@ -151,7 +159,11 @@ const mapProduct = (x: Plan): Product => ({
   termDays: x.termDays,
   termDaysDzd: x.termDaysDzd ?? null,
   isRecurring: x.isRecurring,
-  expectMessage: ['laide-juridictionnelle', 'e-consultation'].includes(x.name),
+  expectMessage: [
+    'laide-juridictionnelle',
+    'e-consultation',
+    'e-orientation',
+  ].includes(x.name),
   category: x.category || '',
   payment: x.price ? PaymentProvider.STRIPE : PaymentProvider.FREE,
   market: x.type,
@@ -230,6 +242,12 @@ const mapListing = (listing): Listing => ({
   // orders listings by it); only the frontend mapping was dropping it, which
   // is why no card has ever shown a Vérifié badge.
   isConfirmed: Boolean(listing.isConfirmed),
+  languages: Array.isArray(listing.languages) ? listing.languages : undefined,
+  yearsExperience:
+    typeof listing.yearsExperience === 'number'
+      ? listing.yearsExperience
+      : listing.onboardingData?.suits?.yearsExperience,
+  lastLoginAt: listing.lastLoginAt || listing.user?.lastLoginAt,
   addresses: listing.addresses
     .filter((x) => x.street || x.city || x.country)
     .map((y) => ({
@@ -248,6 +266,10 @@ const mapProductRequest = (r: ProductRequest): LegacyProductRequest => ({
   PAYMENT_ORDER_ID: r.payment.meta?.paymentOrderId,
   PAYMENT_ENTENT_ID: r.payment.meta?.paymentIntentId,
   with3Dsecure: r.payment.meta?.with3Dsecure as boolean,
+  country: r.client.country,
+  city: r.client.city,
+  password: r.client.password,
+  type: 'client',
 })
 
 const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({
@@ -265,9 +287,18 @@ const mapPaymentResponse = (r: LegacyProductResponse): PaymentResponse => ({
 const LegacyAPI: IAPI = {
   submitRequest: async (
     request: ProductRequest,
-  ): Promise<PaymentResponse | void> => {
+  ): Promise<CheckoutResponse | PaymentResponse | void> => {
     try {
-      await client.post('/accounts/client', mapProductRequest(request))
+      const response = await client.post(
+        '/accounts/client',
+        mapProductRequest(request),
+      )
+      if (response.data?.checkoutUrl) {
+        return {
+          checkoutUrl: response.data.checkoutUrl,
+          accountId: response.data.id,
+        }
+      }
     } catch (error) {
       if (error.response && error.response.status === 402) {
         return mapPaymentResponse(error.response.data)

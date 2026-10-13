@@ -35,7 +35,9 @@ type FormValues = {
   acceptsLegalAid: boolean
   cardId: File | null
   cardPro: File | null
-  acceptTerms: boolean
+  acceptCgu: boolean
+  acceptCgv: boolean
+  acceptCharter: boolean
 }
 
 type Props = {
@@ -45,7 +47,7 @@ type Props = {
   plans: Product[]
 }
 
-const STEPS = ['Compte', 'Plan'] as const
+const STEPS = ['Compte', 'Plan', 'Validation'] as const
 
 /** Fields that must be valid before leaving the "Compte" step. */
 const COMPTE_FIELDS = [
@@ -59,8 +61,24 @@ const COMPTE_FIELDS = [
   'city',
   'street',
   'phoneNumber',
-  'acceptTerms',
+  'acceptCgu',
+  'acceptCgv',
+  'acceptCharter',
 ]
+
+const isFranceCountry = (value: string, countries: FlatCountry[]): boolean => {
+  if (
+    value === Countries.FRANCE ||
+    value.toLocaleLowerCase('fr') === 'france'
+  ) {
+    return true
+  }
+  return countries.some(
+    (country) =>
+      country.slug === value &&
+      country.displayName.toLocaleLowerCase('fr') === 'france',
+  )
+}
 
 const SignupForm = ({ plans, countries, cities, professions }: Props) => {
   const [etape, setEtape] = useState(0)
@@ -128,7 +146,11 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
         },
       ],
       password: values.password,
-      acceptsLegalAid: values.acceptsLegalAid,
+      // French legal aid is only available to lawyers practising in France.
+      acceptsLegalAid:
+        values.speciality === Specialities.AVOCAT &&
+        isFranceCountry(values.country, countries) &&
+        values.acceptsLegalAid,
       cardId: values.cardId,
       cardPro: values.cardPro,
     })
@@ -150,7 +172,9 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
     acceptsLegalAid: false,
     cardId: null,
     cardPro: null,
-    acceptTerms: false,
+    acceptCgu: false,
+    acceptCgv: false,
+    acceptCharter: false,
   }
 
   return (
@@ -261,7 +285,12 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                       name='speciality'
                       label='Profession'
                       inputCls='ob_select'
-                      onChangeEvent={handleChange}
+                      onChangeEvent={(event) => {
+                        handleChange(event)
+                        if (event.target.value !== Specialities.AVOCAT) {
+                          setFieldValue('acceptsLegalAid', false)
+                        }
+                      }}
                       items={professions}
                       value={values.speciality}
                     />
@@ -285,7 +314,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                     <span className='ob_label'>Téléphone</span>
                     <PhoneInput
                       inputProps={{ name: 'phoneNumber' }}
-                      preferredCountries={['dz', 'fr', 'tn', 'ma']}
+                      preferredCountries={['dz', 'fr', 'be', 'tn', 'ma']}
                       onChange={(phone) => setFieldValue('phoneNumber', phone)}
                       onBlur={handleBlur}
                       value={values.phoneNumber}
@@ -330,6 +359,9 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                       onChangeEvent={(event) => {
                         handleChange(event)
                         setFieldValue('city', '')
+                        if (!isFranceCountry(event.target.value, countries)) {
+                          setFieldValue('acceptsLegalAid', false)
+                        }
                       }}
                       items={countries}
                       value={values.country}
@@ -364,47 +396,89 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                     {err('street')}
                   </div>
 
-                  <div className='ob_full ob_box'>
-                    <label className='ob_check'>
-                      <input
-                        type='checkbox'
-                        name='acceptsLegalAid'
-                        checked={values.acceptsLegalAid}
-                        onChange={handleChange}
-                      />
-                      <span>
-                        J&apos;accepte les dossiers d&apos;
-                        <strong>aide juridictionnelle</strong>. Ce critère est
-                        croisé avec vos compétences pour apparaître dans les
-                        recherches dédiées.
-                      </span>
-                    </label>
-                  </div>
+                  {values.speciality === Specialities.AVOCAT &&
+                    isFranceCountry(values.country, countries) && (
+                      <div className='ob_full ob_box'>
+                        <label className='ob_check'>
+                          <input
+                            type='checkbox'
+                            name='acceptsLegalAid'
+                            checked={values.acceptsLegalAid}
+                            onChange={handleChange}
+                          />
+                          <span>
+                            J&apos;accepte les dossiers d&apos;
+                            <strong>aide juridictionnelle</strong>. Cette option
+                            est réservée aux avocats exerçant en France.
+                          </span>
+                        </label>
+                      </div>
+                    )}
 
-                  <div className='ob_full'>
+                  <div className='ob_full ob_consents'>
                     <label className='ob_check'>
                       <input
                         type='checkbox'
-                        name='acceptTerms'
-                        checked={values.acceptTerms}
+                        name='acceptCgu'
+                        checked={values.acceptCgu}
                         onChange={handleChange}
                         onBlur={handleBlur}
                       />
                       <span>
                         J&apos;accepte les{' '}
                         <Link href='/conditions'>
-                          <a>conditions d&apos;utilisation</a>
-                        </Link>{' '}
-                        et la charte professionnelle.
+                          <a>Conditions générales d&apos;utilisation (CGU)</a>
+                        </Link>
+                        .
                       </span>
                     </label>
-                    {err('acceptTerms')}
+                    {err('acceptCgu')}
+
+                    <label className='ob_check'>
+                      <input
+                        type='checkbox'
+                        name='acceptCgv'
+                        checked={values.acceptCgv}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      <span>
+                        J&apos;accepte les{' '}
+                        <Link href='/conditions'>
+                          <a>Conditions générales de vente (CGV)</a>
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {err('acceptCgv')}
+
+                    <label className='ob_check'>
+                      <input
+                        type='checkbox'
+                        name='acceptCharter'
+                        checked={values.acceptCharter}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                      <span>
+                        J&apos;accepte la{' '}
+                        <Link href='/termes'>
+                          <a>Charte professionnelle</a>
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {err('acceptCharter')}
                   </div>
                 </div>
               )}
 
               {etape === 1 && (
                 <div>
+                  <p className='ob_step_intro'>
+                    Choisissez votre formule. Le tarif et les prestations sont
+                    chargés depuis le catalogue Qanoune.
+                  </p>
                   <div className='ob_plans'>
                     {plans.map((p) => (
                       <button
@@ -421,6 +495,16 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                         </span>
                         {p.subtitle ? (
                           <span className='ob_plan_note'>{p.subtitle}</span>
+                        ) : null}
+                        {p.features?.length ? (
+                          <span className='ob_plan_features'>
+                            {p.features.slice(0, 3).map((feature) => (
+                              <span key={feature.id}>
+                                <LuCheck aria-hidden='true' />
+                                {feature.displayName}
+                              </span>
+                            ))}
+                          </span>
                         ) : null}
                       </button>
                     ))}
@@ -535,6 +619,45 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                   })()}
                 </div>
               )}
+
+              {etape === 2 &&
+                (() => {
+                  const chosen = plans.find((p) => p.id === values.productId)
+                  if (!chosen) return null
+                  const paid = Boolean(chosen.price || chosen.priceDzd)
+                  return (
+                    <div className='ob_review'>
+                      <h2>Vérifiez votre choix</h2>
+                      <p>
+                        {values.firstName} {values.lastName} · {values.email}
+                      </p>
+                      <div className='ob_review_plan'>
+                        <span>{chosen.displayName}</span>
+                        <strong>
+                          {planPriceLabel(chosen, values.country)}
+                        </strong>
+                      </div>
+                      <ol className='ob_review_journey'>
+                        <li>
+                          Votre compte professionnel est créé avec ce plan.
+                        </li>
+                        {paid && (
+                          <li>
+                            Vous passez au paiement sécurisé proposé par
+                            Qanoune.
+                          </li>
+                        )}
+                        {chosen.slug === 'plan-suits' && (
+                          <li>
+                            Votre profil reste en attente de vérification par
+                            l’équipe Qanoune avant sa publication dans
+                            l’annuaire.
+                          </li>
+                        )}
+                      </ol>
+                    </div>
+                  )
+                })()}
             </div>
 
             {errorAlert && <p className='ob_alert'>{errorAlert}</p>}
@@ -544,7 +667,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                 type='button'
                 className='ob_btn is_ghost'
                 disabled={etape === 0}
-                onClick={() => setEtape(0)}
+                onClick={() => setEtape((current) => Math.max(current - 1, 0))}
               >
                 <LuArrowLeft /> Précédent
               </button>
@@ -557,6 +680,15 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                 >
                   Continuer <LuArrowRight />
                 </button>
+              ) : etape === 1 ? (
+                <button
+                  type='button'
+                  className='ob_btn is_primary'
+                  disabled={!values.productId}
+                  onClick={() => setEtape(2)}
+                >
+                  Continuer <LuArrowRight />
+                </button>
               ) : (
                 <button
                   type='submit'
@@ -564,7 +696,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                   disabled={loading || !values.productId}
                 >
                   {loading ? <FaSpinner className='fa-spin' /> : <LuRocket />}
-                  {loading ? 'Création…' : 'Créer mon espace'}
+                  {loading ? 'Création…' : 'Confirmer mon inscription'}
                 </button>
               )}
             </div>

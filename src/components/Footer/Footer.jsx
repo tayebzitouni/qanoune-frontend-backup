@@ -19,7 +19,7 @@ const PLATFORM_LINKS = [
   { href: '/annuaire', label: 'Annuaire des professionnels' },
   { href: '/service', label: 'E-services et tarifs' },
   { href: '/lawasis', label: 'LawAssis — guides juridiques' },
-  { href: '/service#orientation', label: 'E-Orientation par matching' },
+  { href: '/orientation', label: 'E-Orientation par matching' },
   { href: '/signup', label: 'Plans d’adhésion cabinets' },
   { href: '/presentation', label: 'Qui sommes-nous' },
   { href: '/faq', label: 'FAQ' },

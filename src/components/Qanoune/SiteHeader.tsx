@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { LuUser, LuChevronDown, LuLogOut, LuMenu, LuX } from 'react-icons/lu'
 
 import { Session } from '@/api/models/session'
-import { signInHref, useSession } from '@/components/session/SessionProvider'
+import { useSession } from '@/components/session/SessionProvider'
 import { t } from '@/i18n'
 
 /*
@@ -51,9 +51,9 @@ const LINKS: NavItem[] = [
     href: '/lawasis',
     label: 'LawAssis',
     children: [
-      { href: '/lawasis', label: 'LawAssis' },
-      { href: '/guides', label: 'Guides juridiques' },
-      { href: '/webinar', label: 'Webinaires' },
+      { href: '/contractek', label: 'Contratèque' },
+      { href: '/webinar', label: 'Vidéothèque' },
+      { href: '/guides', label: 'Guides' },
     ],
   },
   { href: '/presentation', label: 'Qui sommes-nous' },
@@ -300,7 +300,7 @@ const SiteHeader = () => {
                       Se connecter
                     </a>
                   </Link>
-                  <Link href={signInHref('/espace-pro')}>
+                  <Link href='/espace-cabinet'>
                     <a className='qa_btn is_primary qa_hdr_cta'>
                       Espace cabinet
                     </a>
@@ -394,7 +394,7 @@ const SiteHeader = () => {
                       Se connecter
                     </a>
                   </Link>
-                  <Link href={signInHref('/espace-pro')}>
+                  <Link href='/espace-cabinet'>
                     <a
                       className='qa_btn is_primary is_full'
                       onClick={() => setDrawerOpen(false)}

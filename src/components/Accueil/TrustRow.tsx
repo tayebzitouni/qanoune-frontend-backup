@@ -6,7 +6,7 @@ import { flagSrc } from '@/components/Qanoune/countryFlag'
 const FLAG_COUNTRIES = ['Algérie', 'Belgique', 'France', 'Maroc', 'Tunisie']
 
 const TrustRow = () => (
-  <section className='ac_wrap' style={{ paddingBottom: 8 }}>
+  <section className='ac_wrap ac_trust_section' style={{ paddingBottom: 8 }}>
     <div className='ac_trust'>
       <div className='ac_trust_item'>
         <LuBadgeCheck aria-hidden='true' />

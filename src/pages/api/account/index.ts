@@ -17,7 +17,9 @@ import { privateApiUrl, publicApiUrl, readSession } from '@/server/session'
  * The token is httpOnly, so the page cannot attach it; this route does,
  * server-side — the same reason /api/booking exists.
  */
-const resolveOwnAccountId = async (token: string): Promise<string | null> => {
+export const resolveOwnAccountId = async (
+  token: string,
+): Promise<string | null> => {
   const res = await fetch(`${publicApiUrl()}/auth/me`, {
     headers: { authorization: `Bearer ${token}` },
   })

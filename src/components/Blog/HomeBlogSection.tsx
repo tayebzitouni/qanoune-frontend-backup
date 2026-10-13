@@ -30,7 +30,12 @@ const HomeBlogSection = ({ articles }: Props) => {
             </h2>
           </Fade>
         </div>
-        <div className='row'>
+        <p className='ac_swipe_hint'>Faites glisser pour voir les articles</p>
+        <div
+          className='row home_blog_scroller'
+          tabIndex={0}
+          aria-label='Guides juridiques, défilement horizontal sur mobile'
+        >
           {articles.map((article, index) => (
             <BlogItem
               key={article.slug}

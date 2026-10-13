@@ -77,4 +77,15 @@ describe('demo professionals (staging preview)', () => {
     expect(DEMO_PROFESSIONALS.some((p) => p.isConfirmed)).toBe(true)
     expect(DEMO_PROFESSIONALS.some((p) => !p.isConfirmed)).toBe(true)
   })
+
+  it('supplies the languages, experience and last connection shown by the cards', () => {
+    expect(
+      DEMO_PROFESSIONALS.every(
+        (p) =>
+          p.languages?.length &&
+          typeof p.yearsExperience === 'number' &&
+          p.lastLoginAt,
+      ),
+    ).toBe(true)
+  })
 })

@@ -1,7 +1,6 @@
-import React, { Component } from 'react'
+import React, { useState } from 'react'
 import { Fade } from 'react-awesome-reveal'
 import { ImQuotesLeft } from 'react-icons/im'
-import Slider from 'react-slick'
 
 const items = [
   {
@@ -17,123 +16,87 @@ const items = [
     description: 'Super Merci ! et super webinaire très très instructif',
     name: 'Amira BELQUIS BOUSSOUF,',
     job: 'CEO LEX &Tax Consulting',
-    location: 'Officer at Samumed',
   },
   {
     id: 3,
     image: '/img/avatar/placeholder_femme.png',
-    description: `Je vous remercie pour les notes que vous m'avez envoyées qui me seront utiles, encore une fois bravo pour votre sérieux et mille mercis, on vous souhaite une très bonne continuation. Bien à vous`,
+    description:
+      "Je vous remercie pour les notes que vous m'avez envoyées qui me seront utiles, encore une fois bravo pour votre sérieux et mille mercis, on vous souhaite une très bonne continuation. Bien à vous",
     name: 'Nawal ACHOU',
   },
   {
     id: 4,
-    description: `Un grand merci, vous m’avez sauvé ! Ce fut un choc pour moi de découvrir que je n'avais plus de nom de famille sur les papiers officiels et que c’est devenu (SNP). En tant qu’Algérien résident en France depuis plus de 30 ans, je ne savais pas vers qui me tourner et enfin j’ai pu trouver un avocat sur l’annuaire web, je n'étais plus seul au monde et votre équipe a été géniale à travers le suivi et les mises à jour régulières, encore bravo.`,
+    description:
+      "Un grand merci, vous m’avez sauvé ! Ce fut un choc pour moi de découvrir que je n'avais plus de nom de famille sur les papiers officiels et que c’est devenu (SNP). En tant qu’Algérien résident en France depuis plus de 30 ans, je ne savais pas vers qui me tourner et enfin j’ai pu trouver un avocat sur l’annuaire web, je n'étais plus seul au monde et votre équipe a été géniale à travers le suivi et les mises à jour régulières, encore bravo.",
     name: 'SMAINE Abdelkrim',
   },
 ]
 
-class Testimonial extends Component {
-  constructor() {
-    super()
-    this.next = this.next.bind(this)
-    this.previous = this.previous.bind(this)
-    this.state = {
-      items,
-    }
-  }
-
-  next() {
-    this.slider.slickNext()
-  }
-
-  previous() {
-    this.slider.slickPrev()
-  }
-
-  render() {
-    const settings = {
-      dots: false,
-      infinite: true,
-      speed: 500,
-      arrows: false,
-      autoplay: true,
-      autoplaySpeed: 3000,
-      slidesToShow: 3,
-      slidesToScroll: 1,
-      responsive: [
-        {
-          breakpoint: 1200,
-          settings: {
-            slidesToShow: 2,
-            slidesToScroll: 1,
-          },
-        },
-        {
-          breakpoint: 768,
-          settings: {
-            slidesToShow: 1,
-            slidesToScroll: 1,
-          },
-        },
-      ],
-    }
-
-    return (
-      <section
-        className='erp_testimonial_area sec_pad2'
-        id='testimonial_section'
+const TestimonialCard = ({ item }) => {
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <figure className='qa_card ac_testi'>
+      <ImQuotesLeft className='ac_testi_quote' aria-hidden='true' />
+      <blockquote
+        id={`testimonial-${item.id}`}
+        className={expanded ? 'is_expanded' : ''}
       >
-        <div className='container'>
-          <div className='hosting_title erp_title text-center'>
-            <Fade direction='up' duration={1300}>
-              <h2 className='f_p f_size_30 l_height50 f_400'>
-                Témoignages <b>utilisateurs</b> (les vrais)
-              </h2>
-            </Fade>
-          </div>
-          <div className='row'>
-            <Slider
-              ref={(slider) => (this.slider = slider)}
-              className='erp_testimonial_info'
-              {...settings}
-            >
-              {this.state.items.map((item) => (
-                <div className='item' key={item.id}>
-                  <div className='erp_testimonial_item'>
-                    <div className='content'>
-                      <div className='quote_point'>
-                        <ImQuotesLeft />
-                      </div>
-                      <p
-                        className={
-                          item.id === 4
-                            ? 'desc f_size_14 mt_40'
-                            : 'desc f_size_16 mt_40'
-                        }
-                      >
-                        {item.description}
-                      </p>
-                      <div className='media'>
-                        {item.image ? (
-                          <img src={item.image} width='100' alt='' />
-                        ) : null}
-                        <div className='media-body'>
-                          <h5>{item.name}</h5>
-                          {item.job ? (
-                            <p className='text-orange'>{item.job}</p>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </Slider>
-          </div>
-        </div>
-      </section>
-    )
-  }
+        {item.description}
+      </blockquote>
+      {item.description.length > 170 && (
+        <button
+          type='button'
+          className='ac_testi_expand'
+          aria-controls={`testimonial-${item.id}`}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? 'Réduire' : 'Lire le témoignage entier'}
+        </button>
+      )}
+      <figcaption>
+        {item.image ? (
+          <img
+            className='ac_testi_avatar'
+            src={item.image}
+            alt=''
+            width='44'
+            height='44'
+            loading='lazy'
+          />
+        ) : null}
+        <span>
+          <span className='ac_testi_name'>{item.name}</span>
+          {item.job ? <span className='ac_testi_job'>{item.job}</span> : null}
+        </span>
+      </figcaption>
+    </figure>
+  )
 }
+
+const Testimonial = () => (
+  <section className='erp_testimonial_area sec_pad2' id='testimonial_section'>
+    <div className='container'>
+      <div className='hosting_title erp_title text-center'>
+        <Fade direction='up' duration={1300}>
+          <h2 className='f_p f_size_30 l_height50 f_400'>
+            Témoignages <b>utilisateurs</b> (les vrais)
+          </h2>
+        </Fade>
+      </div>
+
+      <p className='ac_swipe_hint'>Faites glisser pour voir les témoignages</p>
+      <div
+        className='ac_testi_slider'
+        tabIndex='0'
+        aria-label='Témoignages utilisateurs, défilement horizontal sur mobile'
+      >
+        {items.map((item) => (
+          <TestimonialCard item={item} key={item.id} />
+        ))}
+      </div>
+    </div>
+  </section>
+)
 
 export default Testimonial

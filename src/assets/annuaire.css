@@ -528,6 +528,27 @@
   background: var(--qa-soft);
 }
 
+.ann_pro_meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: -2px;
+  color: var(--qa-muted-fg);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ann_pro_meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ann_pro_meta svg {
+  width: 13px;
+  height: 13px;
+}
+
 .ann_pro_foot {
   display: flex;
   align-items: center;
@@ -1001,11 +1022,11 @@
   }
 }
 
-/* Spoken languages on a card (demo listings only; the API has no such field yet). */
+/* Languages are visually distinct from the dark-blue competence pills. */
 .ann_tag.is_lang {
-  color: var(--qa-muted-fg);
-  background: transparent;
-  border: 1px solid var(--qa-border);
+  color: #a91562;
+  background: rgba(232, 36, 153, 0.08);
+  border: 1px solid rgba(232, 36, 153, 0.28);
 }
 
 /* Staging preview notice above the demo listing. */
@@ -1018,4 +1039,215 @@
   background: var(--qa-soft);
   border: 1px dashed var(--qa-border);
   border-radius: 9999px;
+}
+
+/*=========== full E-Orientation panel ===========*/
+
+.ann_orientation {
+  margin-top: 64px;
+  padding: 64px 0;
+  color: #fff;
+  background: radial-gradient(
+      circle at 90% 10%,
+      rgba(232, 36, 153, 0.28),
+      transparent 32%
+    ),
+    linear-gradient(135deg, var(--qa-deep), var(--qa-primary));
+}
+
+.ann_orientation_inner {
+  display: grid;
+  gap: 36px;
+}
+
+.ann_orientation_eyebrow {
+  margin: 0 0 8px;
+  color: var(--qa-gold);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ann_orientation_intro h2 {
+  max-width: 620px;
+  margin: 0;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.12;
+  font-weight: 600;
+}
+
+.ann_orientation_intro > p:not(.ann_orientation_eyebrow) {
+  max-width: 620px;
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.ann_orientation_price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 24px 0 18px;
+}
+
+.ann_orientation_price strong {
+  color: var(--qa-gold);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.ann_orientation_price span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.ann_orientation_steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ann_orientation_steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--qa-r-xl);
+  backdrop-filter: blur(8px);
+}
+
+.ann_orientation_step_icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--qa-deep);
+  background: var(--qa-gold);
+  border-radius: 50%;
+}
+
+.ann_orientation_step_icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ann_orientation_steps small,
+.ann_orientation_steps strong,
+.ann_orientation_steps li > span:last-child > span {
+  display: block;
+}
+
+.ann_orientation_steps small {
+  color: var(--qa-gold);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ann_orientation_steps strong {
+  margin-top: 2px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ann_orientation_steps li > span:last-child > span {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (min-width: 900px) {
+  .ann_orientation_inner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+    align-items: center;
+  }
+}
+
+@media (max-width: 479px) {
+  .ann_orientation {
+    margin-top: 44px;
+    padding: 44px 0;
+  }
+
+  .ann_orientation_inner {
+    gap: 28px;
+  }
+
+  .ann_orientation_intro .qa_btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* The current Lovable E-Orientation is the complete white assistant panel,
+   embedded after the directory, rather than the retired blue promo banner. */
+.ann_orientation {
+  margin-top: 64px;
+  padding: 72px 0 84px;
+  color: #171251;
+  background: #fff;
+  overflow-x: hidden;
+}
+
+.ann_orientation_head {
+  margin-bottom: 42px;
+  text-align: center;
+}
+
+.ann_orientation_head h2 {
+  margin: 0;
+  color: #171251;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(30px, 4.3vw, 47px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.ann_orientation_head > span {
+  display: block;
+  width: 90px;
+  height: 5px;
+  margin: 20px auto;
+  border-radius: 999px;
+  background: #f39a08;
+}
+
+.ann_orientation_head p {
+  max-width: 790px;
+  margin: 0 auto;
+  color: #686287;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+@media (max-width: 767px) {
+  .ann_orientation {
+    margin-top: 44px;
+    padding: 50px 0 60px;
+  }
+  .ann_orientation_head {
+    margin-bottom: 28px;
+  }
+  .ann_orientation_head h2 {
+    font-size: 29px;
+  }
+  .ann_orientation_head p {
+    font-size: 15px;
+  }
 }

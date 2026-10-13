@@ -2,7 +2,6 @@ import { faker } from '@faker-js/faker'
 import * as Factory from 'factory.ts'
 
 import addressFactory from './addressFactory'
-import avatarFactory from './avatarFactory'
 import imageFactory from './imageFactory'
 import phoneFactory from './phoneFactory'
 import skillFactory from './skillFactory'
@@ -20,6 +19,18 @@ export default Factory.Sync.makeFactory<Listing>({
   email: Factory.each(() => faker.internet.email()),
   phoneNumber: Factory.each(() => faker.phone.number('### ### ###')),
   description: Factory.each(() => faker.lorem.sentence()),
+  // Local preview metadata. The real API remains authoritative outside mock
+  // mode; these fields simply let the directory design be reviewed end to end.
+  isConfirmed: true,
+  languages: Factory.each(() =>
+    faker.helpers
+      .shuffle(['Français', 'Arabe', 'Anglais'])
+      .slice(0, faker.datatype.number({ min: 1, max: 3 })),
+  ),
+  yearsExperience: Factory.each(() =>
+    faker.datatype.number({ min: 2, max: 28 }),
+  ),
+  lastLoginAt: Factory.each(() => faker.date.recent(6).toISOString()),
   coordinates: Factory.each(() => phoneFactory.buildList(2)),
   addresses: Factory.each(() => addressFactory.buildList(1)),
   speciality: Factory.each(() =>
@@ -28,7 +39,9 @@ export default Factory.Sync.makeFactory<Listing>({
   skills: Factory.each(() =>
     skillFactory.buildList(faker.datatype.number({ min: 2, max: 7 })),
   ),
-  avatar: Factory.each(() => avatarFactory.build()),
+  // Initials are deterministic and offline-safe in the local preview. Faker's
+  // remote IPFS avatar URLs regularly fail DNS and flood the browser console.
+  avatar: null as unknown as Listing['avatar'],
   card: Factory.each(() =>
     imageFactory.build({ namespace: FileNamespace.CARD }),
   ),

@@ -13,7 +13,6 @@ import {
   AIDE,
   CONSULTATION,
   CONTRACTEK,
-  ORDER_URL,
   ORIENTATION,
   PAYS_COUVERTS,
   RESERVATION_URL,
@@ -113,24 +112,20 @@ const Page = () => {
               ctaHref={RESERVATION_URL}
             />
             <div id='orientation' className='es_cards_slot'>
-              <ComingSoon>
-                <ServiceCard
-                  service={ORIENTATION}
-                  icon={LuUsers}
-                  cta="Lancer l'E-orientation"
-                  ctaHref={ORDER_URL}
-                />
-              </ComingSoon>
+              <ServiceCard
+                service={ORIENTATION}
+                icon={LuUsers}
+                cta="Lancer l'E-orientation"
+                ctaHref='/orientation'
+              />
             </div>
             <div id='contractek' className='es_cards_slot'>
-              <ComingSoon>
-                <ServiceCard
-                  service={CONTRACTEK}
-                  icon={LuFileSignature}
-                  cta='Ouvrir la Contratèque'
-                  ctaHref={ORDER_URL}
-                />
-              </ComingSoon>
+              <ServiceCard
+                service={CONTRACTEK}
+                icon={LuFileSignature}
+                cta='Ouvrir la Contratèque'
+                ctaHref='/contractek'
+              />
             </div>
           </div>
 

@@ -6,12 +6,9 @@ type Props = {
 }
 
 /**
- * Note officielle Qanoune : avatar de l'assistante + bandeau crème arrondi.
- * Ported from the Qanoune Connect export (components/qanoune/note-bubble.tsx).
- *
- * The export shipped four avatar poses and used pose 3 on the e-services page.
- * Only pose 1 is carried over here: the other three PNGs are 600–690 kB each,
- * which is not worth spending on a 64 px avatar.
+ * Official Qanoune note. On phones it becomes a compact disclosure so a long
+ * explanation does not occupy most of the screen; from tablet size upward the
+ * complete note remains visible as before.
  */
 const NoteBubble = (props: PropsWithChildren<Props>) => {
   const { title = 'À noter :', className, children } = props
@@ -27,11 +24,17 @@ const NoteBubble = (props: PropsWithChildren<Props>) => {
           loading='lazy'
         />
       </span>
-      <div className='qa_note_body'>
-        <p>
-          <strong>{title}</strong> {children}
-        </p>
-      </div>
+      <details className='qa_note_details'>
+        <summary className='qa_note_summary'>
+          <span>{title}</span>
+          <span className='qa_note_more'>Lire</span>
+        </summary>
+        <div className='qa_note_body'>
+          <p>
+            <strong className='qa_note_title'>{title}</strong> {children}
+          </p>
+        </div>
+      </details>
     </div>
   )
 }

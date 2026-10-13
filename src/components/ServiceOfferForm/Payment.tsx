@@ -12,14 +12,20 @@ import {
 import React from 'react'
 import { useState } from 'react'
 
-import { ProductRequest, PaymentResponse } from '@/api/models/payment'
+import {
+  CheckoutResponse,
+  ProductRequest,
+  PaymentResponse,
+} from '@/api/models/payment'
 
 type Props = {
   back: () => void
   next: () => void
   request: ProductRequest
   updateRequest: (p: Partial<ProductRequest>) => void
-  submitRequest: (request: ProductRequest) => Promise<PaymentResponse | void>
+  submitRequest: (
+    request: ProductRequest,
+  ) => Promise<CheckoutResponse | PaymentResponse | void>
 }
 
 const CARD_OPTIONS: StripeCardElementOptions = {
@@ -83,7 +89,7 @@ const ErrorMessage = ({ children }) => (
 )
 
 const CheckoutForm = (props: Props) => {
-  const { request, updateRequest, submitRequest, back } = props
+  const { request, updateRequest, submitRequest, back, next } = props
   const values = { ...request }
   const { client } = values
 
@@ -130,7 +136,16 @@ const CheckoutForm = (props: Props) => {
       }
       const response = await submitRequest(values)
 
-      if (response && response.providerCode === '12') {
+      if (response && 'checkoutUrl' in response) {
+        window.location.assign(response.checkoutUrl)
+        return
+      }
+
+      if (
+        response &&
+        'providerCode' in response &&
+        response.providerCode === '12'
+      ) {
         const { paymentIntent } = await stripe.handleCardAction(
           response.providerMeta.clientSecretKey,
         )
@@ -146,6 +161,7 @@ const CheckoutForm = (props: Props) => {
         }
       }
       updateRequest(values)
+      next()
     }
 
     setProcessing(false)
@@ -175,6 +191,57 @@ const CheckoutForm = (props: Props) => {
   )
 }
 
+const HostedCheckout = ({ request, submitRequest, back }: Props) => {
+  const [processing, setProcessing] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const start = async () => {
+    setProcessing(true)
+    setMessage('')
+    try {
+      const response = await submitRequest(request)
+      if (response && 'checkoutUrl' in response) {
+        window.location.assign(response.checkoutUrl)
+        return
+      }
+      setMessage(
+        'Le paiement hébergé n’est pas disponible dans cette prévisualisation locale.',
+      )
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Impossible de démarrer le paiement sécurisé.',
+      )
+    }
+    setProcessing(false)
+  }
+
+  return (
+    <div className='hosted_checkout'>
+      <h4>Paiement sécurisé</h4>
+      <p>
+        Votre compte sera créé avec l’abonnement choisi. Vous serez ensuite
+        redirigé vers la page de paiement sécurisée.
+      </p>
+      {message && <div className='alert alert-warning'>{message}</div>}
+      <button
+        type='button'
+        className='btn_blue btn_three'
+        onClick={start}
+        disabled={processing}
+      >
+        {processing
+          ? 'Préparation du paiement…'
+          : `Payer ${request.payment.amount} €`}
+      </button>
+      <button type='button' onClick={back} className='btn btn_default'>
+        Retour
+      </button>
+    </div>
+  )
+}
+
 const ELEMENTS_OPTIONS: StripeElementsOptions = {
   fonts: [
     {
@@ -185,12 +252,17 @@ const ELEMENTS_OPTIONS: StripeElementsOptions = {
 
 // Make sure to call `loadStripe` outside of a component’s render to avoid
 // recreating the `Stripe` object on every render.
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY)
+const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY
+const stripePromise = stripeKey ? loadStripe(stripeKey) : Promise.resolve(null)
 
 const Payment = (props: Props) => {
   const { back, next, updateRequest, submitRequest, request } = props
   if (request.payment.amount <= 0) {
     next()
+  }
+
+  if (request.client.password) {
+    return <HostedCheckout {...props} />
   }
 
   return (

@@ -9,7 +9,11 @@ import {
   ListingSearch,
   SpecialitiesList,
 } from './models/listing'
-import { ProductRequest, PaymentResponse } from './models/payment'
+import {
+  CheckoutResponse,
+  ProductRequest,
+  PaymentResponse,
+} from './models/payment'
 import { Product, ProductSearch } from './models/product'
 import { Tag, TagSearch } from './models/tag'
 import { Webinar, WebinarSearch } from './models/webinar'
@@ -22,7 +26,9 @@ export interface IAPI {
   getTags: (query: TagSearch & Pager) => Promise<ListResponse<Tag>>
   getProfessions: () => Promise<SpecialitiesList>
   getCountries: () => Promise<CountriesList>
-  submitRequest: (request: ProductRequest) => Promise<PaymentResponse | void>
+  submitRequest: (
+    request: ProductRequest,
+  ) => Promise<CheckoutResponse | PaymentResponse | void>
   submitComment: (comment: Comment) => Promise<Comment>
   getArticles: (query: ArticleSearch & Pager) => Promise<ListResponse<Article>>
   getArticle: (id: string) => Promise<Article>

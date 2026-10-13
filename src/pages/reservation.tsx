@@ -4,6 +4,9 @@ import React, { useCallback, useState } from 'react'
 
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 import FeaturedPros from '@/components/Reservation/FeaturedPros'
+import OfferChoice, {
+  ReservationOffer,
+} from '@/components/Reservation/OfferChoice'
 import SummaryCard from '@/components/Reservation/SummaryCard'
 import Wizard from '@/components/Reservation/Wizard'
 
@@ -18,6 +21,7 @@ const Page = () => {
    * visitor saw "8 000,00 DZD" beside "29 €" on the same screen.
    */
   const [priceLabel, setPriceLabel] = useState<string>()
+  const [offer, setOffer] = useState<ReservationOffer | null>(null)
   const handlePriceChange = useCallback((label: string) => {
     setPriceLabel(label)
   }, [])
@@ -53,19 +57,26 @@ const Page = () => {
               de qualification
             </h1>
             <p className='resa_hero_lead'>
-              Un échange de 30 minutes avec un conseiller de la plateforme pour
-              qualifier votre problématique, faciliter votre orientation vers le
-              professionnel le mieux adapté et éviter de perdre du temps avec le
-              mauvais interlocuteur. Tarif unique : {priceLabel ?? '29 €'}.
+              Choisissez une consultation de 30 minutes à{' '}
+              <strong className='resa_hero_price'>
+                {priceLabel ?? '29 €'}
+              </strong>{' '}
+              ou l’abonnement Qanoune Perso à{' '}
+              <strong className='resa_hero_price'>250 € / an</strong>, qui
+              inclut 10 e-consultations.
             </p>
           </div>
         </section>
 
         <div className='resa_funnel'>
-          <div className='resa_funnel_grid'>
-            <Wizard onPriceChange={handlePriceChange} />
-            <SummaryCard priceLabel={priceLabel} />
-          </div>
+          <OfferChoice value={offer} onChange={setOffer} />
+
+          {offer === 'single' && (
+            <div className='resa_funnel_grid resa_funnel_selected'>
+              <Wizard onPriceChange={handlePriceChange} />
+              <SummaryCard priceLabel={priceLabel} />
+            </div>
+          )}
         </div>
 
         <FeaturedPros />

@@ -8,9 +8,11 @@ export default Yup.object().shape({
   city: Yup.string().required('Ce champ est requis'),
   phoneNumber: Yup.string().required('Ce champ est requis').min(3),
   street: Yup.string().required('Ce champ est requis').min(3),
-  acceptTerms: Yup.bool().oneOf(
+  acceptCgu: Yup.bool().oneOf([true], 'Vous devez accepter les CGU'),
+  acceptCgv: Yup.bool().oneOf([true], 'Vous devez accepter les CGV'),
+  acceptCharter: Yup.bool().oneOf(
     [true],
-    'Accepter les CGU et la charte est requis',
+    'Vous devez accepter la charte professionnelle',
   ),
   productId: Yup.string()
     .required('Ce champ est requis')

@@ -20,6 +20,7 @@ import {
 } from '@/api/models/common'
 import { ListResponse, Pager } from '@/api/models/filters'
 import { Listing, ListingSearch } from '@/api/models/listing'
+import { Product } from '@/api/models/product'
 import {
   DemoQuery,
   isDemoMode,
@@ -30,8 +31,13 @@ import FiltersPanel, {
   AnnuaireFilters,
   hasSkillFilter,
 } from '@/components/Annuaire/FiltersPanel'
+import OrientationCta from '@/components/Annuaire/OrientationCta'
 import ProCard from '@/components/Annuaire/ProCard'
 import ListPager from '@/components/Footer/ListPager'
+import {
+  OrientationQuestion,
+  questionsFromProduct,
+} from '@/components/Orientation/questionnaire'
 
 /*
  * Annuaire listing.
@@ -52,6 +58,8 @@ type Props = {
   cities: FlatCity[]
   professions: FlatProfession[]
   skills: FlatSkill[]
+  orientationQuestions: OrientationQuestion[]
+  orientationProfessionals: Listing[]
   /** The listing is the fictional staging preview, not the directory. */
   demo?: boolean
 }
@@ -77,7 +85,16 @@ const labelFor = (
 }
 
 const Page = (props: Props) => {
-  const { results, countries, cities, professions, skills, demo } = props
+  const {
+    results,
+    countries,
+    cities,
+    professions,
+    skills,
+    orientationQuestions,
+    orientationProfessionals,
+    demo,
+  } = props
   const { items: listings, count } = results
 
   const router = useRouter()
@@ -316,7 +333,7 @@ const Page = (props: Props) => {
                     >
                       Réinitialiser les filtres
                     </button>
-                    <Link href='/service#orientation'>
+                    <Link href='/orientation'>
                       <a className='qa_btn is_primary'>
                         Demander une E-Orientation
                       </a>
@@ -327,6 +344,13 @@ const Page = (props: Props) => {
             </div>
           </div>
         </div>
+
+        <OrientationCta
+          questions={orientationQuestions}
+          professionals={orientationProfessionals}
+          countries={countries}
+          cities={cities}
+        />
       </div>
 
       {drawerOpen && (
@@ -362,8 +386,13 @@ const Page = (props: Props) => {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {
-  const countries = await api.getCountries()
-  const professions = await api.getProfessions()
+  const [countries, professions, productResults] = await Promise.all([
+    api.getCountries(),
+    api.getProfessions(),
+    api
+      .getProducts({ orderBy: 'rank', order: 'asc' })
+      .catch(() => ({ items: [] as Product[], count: 0, pageCount: 0 })),
+  ])
   // A competence left in the URL from before the profession changed would
   // match nothing for a profession that has none.
   const listingQuery = { ...query }
@@ -374,6 +403,10 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
     listingQuery as unknown as ListingSearch & Pager,
   )
 
+  let orientationResults = await api
+    .getListings({ page: 1, size: 12 } as ListingSearch & Pager)
+    .catch(() => results)
+
   // Staging preview only (see demoProfessionals.ts): when the directory is empty
   // and the build opted in, show the fictional Lovable-style profiles so the page
   // can be reviewed without a professional's real data. Real listings always win.
@@ -383,7 +416,24 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
     demo = true
   }
 
-  return { props: { ...countries, ...professions, results, demo } }
+  if (isDemoMode() && orientationResults.count === 0) {
+    orientationResults = searchDemo({ page: 1, size: 12 })
+  }
+
+  const orientationProduct = productResults.items.find(
+    (item) => item.slug === 'e-orientation',
+  )
+
+  return {
+    props: {
+      ...countries,
+      ...professions,
+      results,
+      demo,
+      orientationQuestions: questionsFromProduct(orientationProduct),
+      orientationProfessionals: orientationResults.items,
+    },
+  }
 }
 
 export default Page

@@ -1,29 +1,13 @@
 import React from 'react'
-import { LuShieldCheck, LuSparkles } from 'react-icons/lu'
+import { LuSparkles } from 'react-icons/lu'
 
 /*
- * The two reassurance banners under the shortcut cards, from the current
- * Qanoune Connect home. They complement the restored original
- * "Pourquoi Qanoune ?" band further down the page.
- *
- * The figures — 90 % answered within 24 h, 2 500 requests a month — are the
- * design's copy, not numbers computed from the platform. They need the
- * manager's confirmation before this goes live.
+ * Verified monthly activity statement under the shortcut cards.
+ * The former "90 % in 24 h" panel was removed after client review: it was a
+ * design claim, not a figure backed by the platform.
  */
 const ProofBanners = () => (
   <section className='ac_wrap ac_proof' id='proof_section'>
-    <div className='ac_proof_main'>
-      <span className='ac_proof_icon'>
-        <LuShieldCheck aria-hidden='true' />
-      </span>
-      <p>
-        <strong>
-          90 % des demandes reçoivent une réponse en moins de 24 h.
-        </strong>{' '}
-        Notre équipe et nos technologies d&apos;intelligence artificielle
-        s&apos;assurent de la qualité de chaque échange.
-      </p>
-    </div>
     <p className='ac_proof_stat'>
       <LuSparkles aria-hidden='true' />
       <span>

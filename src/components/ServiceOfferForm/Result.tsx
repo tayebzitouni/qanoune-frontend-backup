@@ -2,12 +2,18 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import React from 'react'
 
-import { ProductRequest, PaymentResponse } from '@/api/models/payment'
+import {
+  CheckoutResponse,
+  ProductRequest,
+  PaymentResponse,
+} from '@/api/models/payment'
 
 type Props = {
   back: (step?: number) => void
   request: ProductRequest
-  submitRequest: (request: ProductRequest) => Promise<PaymentResponse | void>
+  submitRequest: (
+    request: ProductRequest,
+  ) => Promise<CheckoutResponse | PaymentResponse | void>
 }
 const Result = (props: Props) => {
   const { submitRequest, request, back } = props

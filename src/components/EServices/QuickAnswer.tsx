@@ -97,12 +97,12 @@ const QuickAnswer = () => (
             </li>
           </ul>
           <div className='es_quick_actions'>
-            <Link href='/service#orientation'>
+            <Link href='/orientation'>
               <a className='qa_btn is_primary is_lg'>
                 Lancer l&apos;orientation
               </a>
             </Link>
-            <Link href='/service#orientation'>
+            <Link href='/orientation'>
               <a className='qa_btn is_outline is_lg es_quick_alt'>
                 J&apos;essaie le service «&nbsp;Suits&nbsp;»
               </a>

@@ -4,6 +4,7 @@ import React from 'react'
 
 import api from '@/api'
 import { Article } from '@/api/models/article'
+import { articleCoverUrl } from '@/components/Blog/articleMedia'
 import BlogPage from '@/components/Blog/BlogPage'
 import Layout from '@/Layouts/Layout'
 
@@ -13,10 +14,9 @@ type Props = {
 }
 
 const Page = ({ article, url }: Props) => {
-  const { subtitle, title, author, cover, imageUrl, publishedAt, tags } =
-    article
+  const { subtitle, title, author, publishedAt, tags } = article
   const authorName = `${author.firstName} ${author.lastName}`
-  const image = cover ? cover.url : imageUrl
+  const image = articleCoverUrl(article)
 
   return (
     <>

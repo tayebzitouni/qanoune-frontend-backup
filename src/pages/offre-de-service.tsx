@@ -3,8 +3,10 @@ import { GetServerSideProps } from 'next/types'
 import React from 'react'
 
 import api from '@/api'
+import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ListResponse } from '@/api/models/filters'
 import { Product } from '@/api/models/product'
+import { CONTRACT_MODELS } from '@/components/Contractek/data'
 import Breadcrumb from '@/components/Section/Breadcrumb'
 import Layout from '@/Layouts/Layout'
 import MultiStep from '@/widgets/MultiStepWidget'
@@ -13,10 +15,22 @@ type Props = {
   results: ListResponse<Product>
   url: string
   defaultPlan: string
+  defaultMessage: string
+  defaultFeature: string
+  countries: FlatCountry[]
+  cities: FlatCity[]
 }
 
 const Page = (props: Props) => {
-  const { url, defaultPlan, results } = props
+  const {
+    url,
+    defaultPlan,
+    defaultMessage,
+    defaultFeature,
+    countries,
+    cities,
+    results,
+  } = props
   const { items: plans } = results
 
   const title = 'Qanoune.com: Offre de service'
@@ -41,7 +55,14 @@ const Page = (props: Props) => {
         <div className='container'>
           <div className='row justify-content-center'>
             <div className='contact_form col-lg-offset-2 col-lg-8 '>
-              <MultiStep plans={plans} defaultPlan={defaultPlan} />
+              <MultiStep
+                plans={plans}
+                defaultPlan={defaultPlan}
+                defaultMessage={defaultMessage}
+                defaultFeature={defaultFeature}
+                countries={countries}
+                cities={cities}
+              />
             </div>
           </div>
         </div>
@@ -58,12 +79,36 @@ export const getServerSideProps: GetServerSideProps = async ({
     orderBy: 'rank',
     order: 'asc',
   })
+  const locationData = await api.getCountries().catch(() => ({
+    countries: [],
+    cities: [],
+  }))
+
+  const model =
+    typeof query.modele === 'string'
+      ? CONTRACT_MODELS.find((item) => item.slug === query.modele)
+      : undefined
+  const orientation =
+    typeof query.orientation === 'string'
+      ? query.orientation.slice(0, 1000)
+      : ''
+  const modelMessage = model
+    ? `Demande Contratèque : ${model.title} (${model.price} €).${
+        query.audit === '1'
+          ? ' Option audit et relecture sous 48 h demandée.'
+          : ''
+      } Pays à préciser avec le client.`
+    : ''
 
   return {
     props: {
       results,
       url: resolvedUrl,
       defaultPlan: query.plan || null,
+      defaultMessage: orientation || modelMessage,
+      defaultFeature: typeof query.feature === 'string' ? query.feature : '',
+      countries: locationData.countries,
+      cities: locationData.cities,
     },
   }
 }

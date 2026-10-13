@@ -234,7 +234,12 @@ const SEEDS: Seed[] = [
   },
 ]
 
-export const DEMO_PROFESSIONALS: Listing[] = SEEDS.map((s) => ({
+const DAY_MS = 24 * 60 * 60 * 1000
+// Keep preview data identical on the server and in the browser. Using
+// `Date.now()` here caused the Annuaire to hydrate with different text.
+const DEMO_LAST_LOGIN_BASE = Date.UTC(2026, 9, 13, 8, 0, 0)
+
+export const DEMO_PROFESSIONALS: Listing[] = SEEDS.map((s, index) => ({
   id: `demo-${s.slug}`,
   firstName: s.firstName,
   lastName: s.lastName,
@@ -246,6 +251,10 @@ export const DEMO_PROFESSIONALS: Listing[] = SEEDS.map((s) => ({
   addresses: [place(s.city, s.country)],
   skills: s.skills,
   languages: s.languages,
+  yearsExperience: 5 + ((index * 3) % 17),
+  lastLoginAt: new Date(
+    DEMO_LAST_LOGIN_BASE - (index % 5) * DAY_MS,
+  ).toISOString(),
 }))
 
 export const findDemo = (id: string): Listing | undefined =>

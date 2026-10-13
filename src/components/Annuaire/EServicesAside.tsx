@@ -1,7 +1,11 @@
 import Link from 'next/link'
 import React from 'react'
 
-import { CONSULTATION, RESERVATION_URL } from '@/components/EServices/data'
+import {
+  CONSULTATION,
+  ORIENTATION,
+  RESERVATION_URL,
+} from '@/components/EServices/data'
 
 /*
  * "Nos e-services" block under the annuaire filters, as in the Qanoune Connect
@@ -26,14 +30,14 @@ const EServicesAside = () => (
     </div>
 
     <div className='ann_es_card'>
-      <p className='ann_es_eyebrow'>E-orientation · gratuite</p>
+      <p className='ann_es_eyebrow'>E-orientation · {ORIENTATION.prix}</p>
       <p className='ann_es_text'>
-        Notre assistant qualifie votre besoin et le transmet aux cabinets les
-        plus compatibles.
+        Notre assistant qualifie votre besoin et sélectionne trois cabinets
+        compatibles. {ORIENTATION.prixNote}.
       </p>
-      <Link href='/service#orientation'>
+      <Link href='/orientation'>
         <a className='qa_btn is_outline ann_es_btn'>
-          Découvrir l&apos;E-orientation
+          Lancer l&apos;E-orientation
         </a>
       </Link>
     </div>

@@ -27,8 +27,11 @@ export interface Listing extends Person {
   description?: string
   /** The professional's documents have been confirmed by an admin (#139). */
   isConfirmed?: boolean
-  /** Spoken languages. The API does not return it yet; only demo listings set it. */
+  /** Spoken languages when exposed by the directory API. */
   languages?: string[]
+  /** Optional public profile metadata; rendered only when the API supplies it. */
+  yearsExperience?: number
+  lastLoginAt?: string
   viewCount?: number
   messageCount?: number
   coordinatesViewCount?: number
