@@ -15,7 +15,7 @@ const StatefulChoice = () => {
 describe('public service choices', () => {
   it('states the paid E-Orientation price and indicative dinar equivalent', () => {
     expect(ORIENTATION.prix).toBe('15 €')
-    expect(ORIENTATION.prixNote).toContain('2 265 DA')
+    expect(ORIENTATION.prixNote).toContain('2 000 DZD')
     expect(ORIENTATION.baseline).not.toContain('gratuit')
   })
 

@@ -1022,11 +1022,11 @@
   }
 }
 
-/* Languages stay distinct from competences while using the requested blue. */
+/* Languages use the same navy treatment as the other profile tags. */
 .ann_tag.is_lang {
   color: #fff;
-  background: var(--qa-primary);
-  border: 1px solid var(--qa-primary);
+  background: var(--qa-deep);
+  border: 1px solid var(--qa-deep);
 }
 
 /* Staging preview notice above the demo listing. */

@@ -113,6 +113,54 @@ const perTerm = (termDays?: number | null): string => {
   return `/ ${termDays} jours`
 }
 
+type ClientOfferPrice = {
+  euro: number
+  dzd: number
+  termDays: number
+  label: string
+}
+
+/**
+ * Public client prices agreed for the Qanoune catalogue.
+ *
+ * These values also exist at the server-side charging boundary. Keeping the
+ * presentation contract here prevents stale database rows (notably the old
+ * free E-Consultation and 29 EUR E-Orientation rows) from being shown to a
+ * client while the backend charges the corrected amount.
+ */
+const CLIENT_OFFER_PRICES: Record<string, ClientOfferPrice> = {
+  'e-consultation': {
+    euro: 29,
+    dzd: 3500,
+    termDays: 1,
+    label: '29 € / 3 500 DZD par consultation',
+  },
+  'e-orientation': {
+    euro: 15,
+    dzd: 2000,
+    termDays: 365,
+    label: '15 € / 2 000 DZD — paiement unique',
+  },
+  'abonnement-particulier': {
+    euro: 250,
+    dzd: 37500,
+    termDays: 365,
+    label: '250 € / 37 500 DZD par an',
+  },
+  'abonnement-start-up': {
+    euro: 250,
+    dzd: 37500,
+    termDays: 30,
+    label: 'à partir de 250 € / 37 500 DZD par mois',
+  },
+  'abonnement-entreprises-pme-mpi-tpe': {
+    euro: 350,
+    dzd: 52500,
+    termDays: 30,
+    label: 'à partir de 350 € / 52 500 DZD par mois',
+  },
+}
+
 const getProductType = (x: Plan): ProductType =>
   ['e-consultation', 'e-orientation'].includes(x.name)
     ? ProductType.PRESTATION
@@ -129,7 +177,8 @@ const getProductType = (x: Plan): ProductType =>
  * api/planPricing.
  */
 const getProductSubtitle = (x: Plan): string => {
-  if (x.name === 'e-orientation') return '15 € ou 2 000 DA'
+  const agreedPrice = CLIENT_OFFER_PRICES[x.name]
+  if (agreedPrice) return agreedPrice.label
   let v = 'gratuite'
   if (x.name === 'e-consultation') {
     v = `à partir de ${x.price} €`
@@ -155,14 +204,14 @@ const mapProduct = (x: Plan): Product => ({
   subtitle: getProductSubtitle(x),
   displayName: x.displayName,
   description: x.description || '',
-  // E-Orientation is a fixed one-off entitlement. Keep this contract in the
-  // client while older database rows still carry the former tariff; the
-  // backend independently enforces the same figures.
-  price: x.name === 'e-orientation' ? 15 : x.price,
-  priceDzd: x.name === 'e-orientation' ? 2000 : x.priceDzd ?? null,
-  termDays: x.name === 'e-orientation' ? 365 : x.termDays,
-  termDaysDzd: x.name === 'e-orientation' ? 365 : x.termDaysDzd ?? null,
-  isRecurring: x.name === 'e-orientation' ? false : x.isRecurring,
+  price: CLIENT_OFFER_PRICES[x.name]?.euro ?? x.price,
+  priceDzd: CLIENT_OFFER_PRICES[x.name]?.dzd ?? x.priceDzd ?? null,
+  termDays: CLIENT_OFFER_PRICES[x.name]?.termDays ?? x.termDays,
+  termDaysDzd: CLIENT_OFFER_PRICES[x.name]?.termDays ?? x.termDaysDzd ?? null,
+  isRecurring:
+    x.name === 'e-orientation' || x.name === 'e-consultation'
+      ? false
+      : x.isRecurring,
   expectMessage: [
     'laide-juridictionnelle',
     'e-consultation',
@@ -175,7 +224,7 @@ const mapProduct = (x: Plan): Product => ({
       : PaymentProvider.FREE,
   market: x.type,
   rank: x.rank,
-  live: x.isPublished,
+  live: Boolean(x.isPublished || CLIENT_OFFER_PRICES[x.name]),
   features:
     x.planGroups
       ?.map((g) =>

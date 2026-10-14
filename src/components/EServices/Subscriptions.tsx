@@ -43,6 +43,7 @@ const Subscriptions = () => (
                 <span>
                   {f.from && <span className='es_plan_from'>à partir de</span>}
                   <span className='es_plan_price'>{f.prix}</span>
+                  <span className='es_plan_local'>{f.prixLocal}</span>
                   <span className='es_plan_note'>{f.periode}</span>
                 </span>
               </div>

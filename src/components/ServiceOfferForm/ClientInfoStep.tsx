@@ -19,12 +19,33 @@ type Props = {
   countries: FlatCountry[]
   cities: FlatCity[]
 }
+
+const OFFER_ORDER = [
+  'e-consultation',
+  'e-orientation',
+  'abonnement-particulier',
+  'abonnement-start-up',
+  'abonnement-entreprises-pme-mpi-tpe',
+  'laide-juridictionnelle',
+]
+
 const ClientInfoStep = (props: Props) => {
   const { plans, next, initialValues, updateRequest, countries, cities } = props
   const [selectedPlanId, setSelectedPlanId] = useState(
     initialValues.job.productId,
   )
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
+  const visiblePlans = plans
+    .filter((plan) => plan.live)
+    .sort((left, right) => {
+      const leftIndex = OFFER_ORDER.indexOf(left.slug)
+      const rightIndex = OFFER_ORDER.indexOf(right.slug)
+      return (
+        (leftIndex === -1 ? OFFER_ORDER.length : leftIndex) -
+          (rightIndex === -1 ? OFFER_ORDER.length : rightIndex) ||
+        left.rank - right.rank
+      )
+    })
   const requiresClientAccount =
     selectedPlan?.slug === 'abonnement-particulier' ||
     selectedPlan?.slug?.startsWith('abonnement-') ||
@@ -79,15 +100,11 @@ const ClientInfoStep = (props: Props) => {
                   <option value=''>
                     Sélectionnez la prestation souhaitée*
                   </option>
-                  {plans &&
-                    plans.map(
-                      (plan) =>
-                        plan.live && (
-                          <option value={plan.id} key={plan.id}>
-                            {plan.displayName} - {plan.subtitle}
-                          </option>
-                        ),
-                    )}
+                  {visiblePlans.map((plan) => (
+                    <option value={plan.id} key={plan.id}>
+                      {plan.displayName} — {plan.subtitle}
+                    </option>
+                  ))}
                 </Field>
                 {errors.job?.productId && (
                   <div className='error_msg_input'>{errors.job.productId}</div>
@@ -105,6 +122,21 @@ const ClientInfoStep = (props: Props) => {
                 {errors.client?.firstName && (
                   <div className='error_msg_input'>
                     {errors.client.firstName}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className='col-lg-6'>
+              <div className='form-group text_box'>
+                <Field
+                  type='text'
+                  id='lastName'
+                  name='client.lastName'
+                  placeholder='Nom'
+                />
+                {errors.client?.lastName && (
+                  <div className='error_msg_input'>
+                    {errors.client.lastName}
                   </div>
                 )}
               </div>
@@ -166,51 +198,8 @@ const ClientInfoStep = (props: Props) => {
                     )}
                   </div>
                 </div>
-                <div className='col-lg-6'>
-                  <div className='form-group text_box'>
-                    <Field
-                      type='password'
-                      name='client.password'
-                      placeholder='Mot de passe Mon espace*'
-                    />
-                    {errors.client?.password && (
-                      <div className='error_msg_input'>
-                        {errors.client.password}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className='col-lg-6'>
-                  <div className='form-group text_box'>
-                    <Field
-                      type='password'
-                      name='client.confirmPassword'
-                      placeholder='Confirmer le mot de passe*'
-                    />
-                    {errors.client?.confirmPassword && (
-                      <div className='error_msg_input'>
-                        {errors.client.confirmPassword}
-                      </div>
-                    )}
-                  </div>
-                </div>
               </>
             )}
-            <div className='col-lg-6'>
-              <div className='form-group text_box'>
-                <Field
-                  type='text'
-                  id='lastName'
-                  name='client.lastName'
-                  placeholder='Nom'
-                />
-                {errors.client?.lastName && (
-                  <div className='error_msg_input'>
-                    {errors.client.lastName}
-                  </div>
-                )}
-              </div>
-            </div>
             <div className='col-lg-6'>
               <div className='form-group text_box'>
                 <Field
@@ -243,6 +232,38 @@ const ClientInfoStep = (props: Props) => {
                 </div>
               )}
             </div>
+            {requiresClientAccount && (
+              <>
+                <div className='col-lg-6'>
+                  <div className='form-group text_box'>
+                    <Field
+                      type='password'
+                      name='client.password'
+                      placeholder='Mot de passe Mon espace*'
+                    />
+                    {errors.client?.password && (
+                      <div className='error_msg_input'>
+                        {errors.client.password}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className='col-lg-6'>
+                  <div className='form-group text_box'>
+                    <Field
+                      type='password'
+                      name='client.confirmPassword'
+                      placeholder='Confirmer le mot de passe*'
+                    />
+                    {errors.client?.confirmPassword && (
+                      <div className='error_msg_input'>
+                        {errors.client.confirmPassword}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
             <div className='col-md-12 col-sm-12 form-group text_box'>
               <div className=' remember'>
                 <label className='checkbox'>
