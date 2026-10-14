@@ -161,6 +161,33 @@ describe('flattening an account into the form', () => {
 })
 
 describe('unflattening the form into an update payload', () => {
+  it('uses the latest usable subscription instead of a pending or expired one', () => {
+    const now = new Date('2026-10-14T00:00:00Z').getTime()
+    const current = account({
+      planSubscriptions: [
+        {
+          status: 'pending',
+          startAt: '2026-10-13',
+          plan: { name: 'plan-oustad' },
+        },
+        {
+          status: 'succeed',
+          startAt: '2026-01-01',
+          expireAt: '2026-04-01',
+          plan: { name: 'plan-suits' },
+        },
+        {
+          status: 'succeed',
+          startAt: '2026-09-01',
+          expireAt: '2026-11-30',
+          plan: { name: 'plan-marhaba' },
+        },
+      ],
+    })
+
+    expect(activePlanName(current, now)).toBe('plan-marhaba')
+  })
+
   it('round-trips the core fields', () => {
     const f = toProfileForm(account())
     const p = toUpdatePayload(f, account())

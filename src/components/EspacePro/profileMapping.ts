@@ -87,8 +87,31 @@ const primaryAddress = (account: ProAccount): ProfileAddress => {
 }
 
 /** The active plan's stable name (`plan-marhaba`, …), or null if unsubscribed. */
-export const activePlanName = (account: ProAccount): string | null =>
-  account.planSubscriptions?.[0]?.plan?.name ?? null
+export const activePlanName = (
+  account: ProAccount,
+  now = Date.now(),
+): string | null => {
+  const active = (account.planSubscriptions ?? [])
+    .filter((subscription) => {
+      if (
+        (subscription.status !== undefined &&
+          subscription.status !== 'succeed') ||
+        subscription.canceledAt
+      ) {
+        return false
+      }
+      if (!subscription.expireAt) return true
+      const expiry = new Date(subscription.expireAt).getTime()
+      return Number.isFinite(expiry) && expiry >= now
+    })
+    .sort((left, right) => {
+      const leftStart = new Date(left.startAt || 0).getTime()
+      const rightStart = new Date(right.startAt || 0).getTime()
+      return rightStart - leftStart
+    })[0]
+
+  return active?.plan?.name ?? null
+}
 
 /**
  * An Access Suits professional whose documents an admin has not yet verified

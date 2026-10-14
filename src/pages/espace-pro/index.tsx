@@ -12,6 +12,8 @@ import {
 
 import api from '@/api'
 import AccountAPI, { AccountError } from '@/api/account.api'
+import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
+import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
 import {
@@ -21,7 +23,8 @@ import {
   toProfileForm,
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
-import Sidebar from '@/components/EspacePro/Sidebar'
+import DashboardSection from '@/components/EspacePro/DashboardSection'
+import Sidebar, { ProSection } from '@/components/EspacePro/Sidebar'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 
 /*
@@ -51,6 +54,19 @@ const PLANS = [
 
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']
 
+const PRO_SECTIONS: ProSection[] = [
+  'home',
+  'notifications',
+  'messages',
+  'agenda',
+  'documents',
+  'articles',
+  'statistics',
+  'certifications',
+  'site',
+  'help',
+]
+
 type Section = 'apropos' | 'information' | null
 
 const Page = () => {
@@ -63,6 +79,17 @@ const Page = () => {
   const [loadError, setLoadError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [appointmentsLoading, setAppointmentsLoading] = useState(false)
+  const [messages, setMessages] = useState<ProfessionalInboxMessage[]>([])
+
+  const requestedSection =
+    typeof router.query.section === 'string' ? router.query.section : 'home'
+  const section: ProSection = PRO_SECTIONS.includes(
+    requestedSection as ProSection,
+  )
+    ? (requestedSection as ProSection)
+    : 'home'
 
   const signedIn = !sessionLoading && Boolean(session)
 
@@ -119,6 +146,21 @@ const Page = () => {
     if (signedIn) load()
   }, [signedIn, load])
 
+  useEffect(() => {
+    if (!signedIn) return
+    setAppointmentsLoading(true)
+    Promise.all([BookingAPI.professional(), BookingAPI.professionalMessages()])
+      .then(([nextAppointments, nextMessages]) => {
+        setAppointments(nextAppointments)
+        setMessages(nextMessages)
+      })
+      .catch(() => {
+        setAppointments([])
+        setMessages([])
+      })
+      .finally(() => setAppointmentsLoading(false))
+  }, [signedIn])
+
   const set = <K extends keyof ProfileForm>(key: K, value: ProfileForm[K]) =>
     setForm((f) => (f ? { ...f, [key]: value } : f))
 
@@ -171,7 +213,7 @@ const Page = () => {
       </Head>
 
       <div className='ep_shell'>
-        <Sidebar active='home' />
+        <Sidebar active={section} />
 
         <div className='ep_main'>
           <header className='ep_topbar'>
@@ -209,7 +251,7 @@ const Page = () => {
 
           {!form && !loadError && <p className='ep_loading'>Chargement…</p>}
 
-          {form && (
+          {form && section === 'home' && (
             <div className='ep_grid'>
               {/* ---- left column: identity card ---- */}
               <aside className='ep_col_side'>
@@ -592,6 +634,17 @@ const Page = () => {
                 </section>
               </div>
             </div>
+          )}
+
+          {form && account && section !== 'home' && (
+            <DashboardSection
+              section={section}
+              account={account}
+              form={form}
+              appointments={appointments}
+              appointmentsLoading={appointmentsLoading}
+              messages={messages}
+            />
           )}
         </div>
       </div>

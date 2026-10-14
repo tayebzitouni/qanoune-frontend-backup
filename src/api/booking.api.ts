@@ -10,6 +10,20 @@ import {
 } from './models/booking'
 import { UUID } from './models/common'
 
+export type ProfessionalInboxMessage = {
+  id: UUID
+  reference: string
+  subject: string
+  body: string
+  senderFirstName: string
+  senderLastName: string
+  senderEmail: string
+  senderCountry?: string | null
+  senderCity?: string | null
+  senderPhone?: string | null
+  createdAt: string
+}
+
 /**
  * The booking API, in two halves.
  *
@@ -314,6 +328,22 @@ const BookingAPI = {
   mine: async (): Promise<Appointment[]> => {
     const data = (await proxied('appointments/mine')) as {
       list?: Appointment[]
+    }
+    return data.list ?? []
+  },
+
+  /** Appointments received by the signed-in professional. */
+  professional: async (): Promise<Appointment[]> => {
+    const data = (await proxied('appointments/professional')) as {
+      list?: Appointment[]
+    }
+    return data.list ?? []
+  },
+
+  /** Messages sent from the public Annuaire to the signed-in cabinet. */
+  professionalMessages: async (): Promise<ProfessionalInboxMessage[]> => {
+    const data = (await proxied('professional-messages')) as {
+      list?: ProfessionalInboxMessage[]
     }
     return data.list ?? []
   },

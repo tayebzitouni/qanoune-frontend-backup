@@ -5,11 +5,13 @@ import { GetServerSideProps } from 'next/types'
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   LuBell,
+  LuArrowRight,
   LuCalendar,
   LuCheckCircle,
   LuCreditCard,
-  LuGauge,
   LuRefreshCw,
+  LuShieldCheck,
+  LuSparkles,
   LuUser,
 } from 'react-icons/lu'
 
@@ -56,7 +58,10 @@ const Page = ({ plans }: Props) => {
   const successful = useMemo(
     () =>
       (account?.planSubscriptions || []).filter(
-        (item) => item.status === 'succeed' && !item.canceledAt,
+        (item) =>
+          item.status === 'succeed' &&
+          !item.canceledAt &&
+          (!item.expireAt || new Date(item.expireAt).getTime() >= Date.now()),
       ),
     [account],
   )
@@ -83,6 +88,15 @@ const Page = ({ plans }: Props) => {
   const completed = appointments.filter(
     (item) => item.status === 'completed',
   ).length
+  const consumption = allowance
+    ? Math.min(100, Math.round((used / allowance) * 100))
+    : 0
+  const recentAppointments = [...appointments]
+    .sort(
+      (left, right) =>
+        new Date(right.startAt).getTime() - new Date(left.startAt).getTime(),
+    )
+    .slice(0, 3)
   const address =
     account?.addresses?.find((item) => item.priority) || account?.addresses?.[0]
   const phone = account?.coordinates?.find(
@@ -137,40 +151,154 @@ const Page = ({ plans }: Props) => {
           {!account && !error && <p>Chargement de votre espace…</p>}
           {account && (
             <>
-              <section className='cs_stats'>
-                <article>
-                  <LuGauge />
-                  <strong>{remaining}</strong>
-                  <span>consultations restantes</span>
+              <section className='cs_overview'>
+                <article className='cs_credit_card'>
+                  <div className='cs_credit_top'>
+                    <span>
+                      <LuSparkles />
+                    </span>
+                    <small>CRÉDIT CONSULTATIONS</small>
+                  </div>
+                  <div className='cs_credit_value'>
+                    <strong>{remaining}</strong>
+                    <span>sur {allowance || 0} disponibles</span>
+                  </div>
+                  <div
+                    className='cs_progress'
+                    aria-label={`${consumption} % utilisé`}
+                  >
+                    <span style={{ width: `${consumption}%` }} />
+                  </div>
+                  <p>
+                    {active
+                      ? `${used} consultation${used > 1 ? 's' : ''} utilisée${used > 1 ? 's' : ''} sur votre période actuelle.`
+                      : 'Activez un abonnement pour réserver vos consultations.'}
+                  </p>
+                  <Link href='/reservation?offer=subscription'>
+                    <a className='cs_primary_action'>
+                      Réserver une consultation <LuArrowRight />
+                    </a>
+                  </Link>
                 </article>
+
+                <div className='cs_overview_side'>
+                  <article className='cs_summary_card'>
+                    <span className='cs_summary_icon'>
+                      <LuCreditCard />
+                    </span>
+                    <div>
+                      <small>ABONNEMENT ACTUEL</small>
+                      <h2>{active?.plan?.displayName || 'Aucun abonnement'}</h2>
+                      <p>
+                        {active?.expireAt
+                          ? `Actif jusqu’au ${new Date(active.expireAt).toLocaleDateString('fr-FR')}`
+                          : 'Choisissez une offre pour activer vos avantages.'}
+                      </p>
+                    </div>
+                    <a href='#plans'>Gérer mon offre</a>
+                  </article>
+                  <article className='cs_summary_card is_orientation'>
+                    <span className='cs_summary_icon'>
+                      <LuShieldCheck />
+                    </span>
+                    <div>
+                      <small>E-ORIENTATION</small>
+                      <h2>
+                        {orientationUnlocked
+                          ? 'Accès débloqué'
+                          : 'Accès verrouillé'}
+                      </h2>
+                      <p>
+                        {orientationUnlocked
+                          ? 'Vos recommandations professionnelles sont disponibles.'
+                          : 'Débloquez la mise en relation pour 15 € / 2 000 DZD.'}
+                      </p>
+                    </div>
+                    <Link href='/annuaire#e-orientation'>
+                      <a>{orientationUnlocked ? 'Ouvrir' : 'Découvrir'}</a>
+                    </Link>
+                  </article>
+                </div>
+              </section>
+
+              <section className='cs_quick_stats'>
                 <article>
                   <LuCalendar />
-                  <strong>{upcoming}</strong>
-                  <span>rendez-vous à venir</span>
-                </article>
-                <article>
-                  <LuCreditCard />
-                  <strong>{active?.plan?.displayName || 'Aucun'}</strong>
-                  <span>abonnement actuel</span>
+                  <div>
+                    <strong>{upcoming}</strong>
+                    <span>à venir</span>
+                  </div>
                 </article>
                 <article>
                   <LuCheckCircle />
-                  <strong>{completed}</strong>
-                  <span>consultations terminées</span>
+                  <div>
+                    <strong>{completed}</strong>
+                    <span>terminées</span>
+                  </div>
+                </article>
+                <article>
+                  <LuBell />
+                  <div>
+                    <strong>{notifications.length}</strong>
+                    <span>informations</span>
+                  </div>
                 </article>
               </section>
-              <section className='cs_panel'>
-                <div>
-                  <h2>Votre abonnement</h2>
-                  <p>
-                    {active?.expireAt
-                      ? `Valable jusqu’au ${new Date(active.expireAt).toLocaleDateString('fr-FR')}.`
-                      : 'Choisissez un abonnement pour activer vos avantages.'}
-                  </p>
+
+              <section className='cs_panel cs_appointments_panel'>
+                <div className='cs_panel_heading'>
+                  <div>
+                    <p>AGENDA</p>
+                    <h2>Mes rendez-vous</h2>
+                  </div>
+                  <Link href='/mes-rendez-vous'>
+                    <a>
+                      Tout voir <LuArrowRight />
+                    </a>
+                  </Link>
                 </div>
-                <Link href='/mes-rendez-vous'>
-                  <a className='qa_btn is_secondary'>Voir mes rendez-vous</a>
-                </Link>
+                {recentAppointments.length ? (
+                  <div className='cs_appointments'>
+                    {recentAppointments.map((appointment) => (
+                      <article key={appointment.id}>
+                        <time dateTime={appointment.startAt}>
+                          <strong>
+                            {new Date(appointment.startAt).toLocaleDateString(
+                              'fr-FR',
+                              { day: '2-digit' },
+                            )}
+                          </strong>
+                          <span>
+                            {new Date(appointment.startAt).toLocaleDateString(
+                              'fr-FR',
+                              { month: 'short' },
+                            )}
+                          </span>
+                        </time>
+                        <div>
+                          <h3>
+                            {appointment.consultationType?.name ||
+                              'Consultation Qanoune'}
+                          </h3>
+                          <p>
+                            {new Date(appointment.startAt).toLocaleTimeString(
+                              'fr-FR',
+                              { hour: '2-digit', minute: '2-digit' },
+                            )}
+                          </p>
+                        </div>
+                        <span className={`cs_status is_${appointment.status}`}>
+                          {appointment.status.replace('_', ' ')}
+                        </span>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className='cs_empty_appointments'>
+                    <LuCalendar />
+                    <p>Vos prochaines réservations apparaîtront ici.</p>
+                  </div>
+                )}
               </section>
               <div className='cs_dashboard_grid'>
                 <section className='cs_panel cs_account_panel'>
@@ -217,7 +345,7 @@ const Page = ({ plans }: Props) => {
                   </ul>
                 </section>
               </div>
-              <section className='cs_plans'>
+              <section className='cs_plans' id='plans'>
                 <h2>Changer ou renouveler mon plan</h2>
                 <div className='cs_plan_grid'>
                   {plans.map((plan) => {
