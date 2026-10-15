@@ -22,7 +22,7 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^appointments\/mine$/ },
   { method: 'GET', pattern: /^appointments\/professional$/ },
-  { method: 'GET', pattern: /^professional-messages$/ },
+  { method: 'GET', pattern: /^professional-messages\/mine$/ },
   { method: 'POST', pattern: /^appointments\/hold$/ },
   { method: 'POST', pattern: new RegExp(`^appointments/${UUID}/cancel$`, 'i') },
 ]

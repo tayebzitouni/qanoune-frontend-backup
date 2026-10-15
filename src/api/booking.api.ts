@@ -342,7 +342,7 @@ const BookingAPI = {
 
   /** Messages sent from the public Annuaire to the signed-in cabinet. */
   professionalMessages: async (): Promise<ProfessionalInboxMessage[]> => {
-    const data = (await proxied('professional-messages')) as {
+    const data = (await proxied('professional-messages/mine')) as {
       list?: ProfessionalInboxMessage[]
     }
     return data.list ?? []
