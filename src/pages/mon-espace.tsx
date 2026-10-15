@@ -5,15 +5,10 @@ import { GetServerSideProps } from 'next/types'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   LuArrowRight,
-  LuBell,
   LuCalendar,
-  LuCheckCircle,
   LuCreditCard,
-  LuHistory,
   LuRefreshCw,
-  LuShieldCheck,
   LuSparkles,
-  LuUser,
   LuVideo,
 } from 'react-icons/lu'
 
@@ -45,14 +40,38 @@ const TABS: [Tab, string][] = [
 
 const ACTIVE_BOOKING = ['confirmed', 'pending_payment']
 
+const chipTone = (status: string): string =>
+  ['confirmed', 'completed', 'paid', 'succeed'].includes(status)
+    ? 'is_success'
+    : ['pending', 'pending_payment'].includes(status)
+      ? 'is_warn'
+      : [
+            'cancelled',
+            'canceled',
+            'failed',
+            'payment_failed',
+            'expired',
+          ].includes(status)
+        ? 'is_danger'
+        : ''
+
+const DateBlock = ({ iso }: { iso: string }) => (
+  <time className='cx_date' dateTime={iso}>
+    <strong>
+      {new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })}
+    </strong>
+    <span>{new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}</span>
+  </time>
+)
+
 /**
  * Mon espace — the client's own account.
  *
- * Everything here comes from one back-end reading (`/space/mine`), the same
- * the admin dashboard has of this person: the subscription and its credits,
- * every booking, every payment. The credit count is computed server-side by
- * the rule booking itself spends, so the page never shows a figure that
- * booking would then contradict.
+ * Everything comes from one back-end reading (`/space/mine`), the same the
+ * admin dashboard has of this person: the subscription and its credits, every
+ * booking, every payment. The credit count is computed server-side by the rule
+ * booking itself spends, so the page never shows a figure booking would then
+ * contradict.
  */
 const Page = ({ plans, orientation }: Props) => {
   const router = useRouter()
@@ -86,16 +105,24 @@ const Page = ({ plans, orientation }: Props) => {
     if (session && accountType === 'CLIENT') load()
   }, [session, accountType, load])
 
+  // Soonest first: the next one is the first.
   const upcomingList = useMemo(
     () =>
-      (space?.appointments ?? []).filter(
-        (item) =>
-          item.side === 'client' &&
-          ACTIVE_BOOKING.includes(item.status) &&
-          new Date(item.endAt).getTime() > Date.now(),
-      ),
+      (space?.appointments ?? [])
+        .filter(
+          (item) =>
+            item.side === 'client' &&
+            ACTIVE_BOOKING.includes(item.status) &&
+            new Date(item.endAt).getTime() > Date.now(),
+        )
+        .sort(
+          (left, right) =>
+            new Date(left.startAt).getTime() -
+            new Date(right.startAt).getTime(),
+        ),
     [space],
   )
+  const next = upcomingList[0]
 
   const notifications = useMemo(() => {
     if (!space) return []
@@ -116,7 +143,7 @@ const Page = ({ plans, orientation }: Props) => {
     }
     if (upcomingList.length) {
       items.push(
-        `${upcomingList.length} rendez-vous à venir. Prochain : ${frenchDateTime(upcomingList[upcomingList.length - 1].startAt)}.`,
+        `${upcomingList.length} rendez-vous à venir. Prochain : ${frenchDateTime(upcomingList[0].startAt)}.`,
       )
     }
     items.push(
@@ -174,7 +201,10 @@ const Page = ({ plans, orientation }: Props) => {
         Math.round((space.allowance.used / space.allowance.total) * 100),
       )
     : 0
-  const activePlanId = space?.subscription?.planName
+  const remainingPct = space?.allowance.total ? 100 - consumption : 0
+  const activePlanName = space?.subscription?.planName
+  const initials =
+    `${(account?.firstName || session?.firstName || '?')[0]}${(account?.lastName || session?.lastName || '')[0] ?? ''}`.toUpperCase()
 
   return (
     <>
@@ -182,398 +212,439 @@ const Page = ({ plans, orientation }: Props) => {
         <title>Mon espace | Qanoune</title>
         <meta name='robots' content='noindex' />
       </Head>
-      <main className='cs_page'>
-        <header className='cs_hero'>
-          <div className='cs_wrap'>
-            <p>ESPACE CLIENT</p>
-            <h1>Bonjour {account?.firstName || session?.firstName || ''}</h1>
-            <span>
-              {account
-                ? `Membre depuis le ${frenchDate(account.memberSince)} · retrouvez ici votre abonnement, vos rendez-vous et vos paiements.`
-                : 'Suivez votre abonnement et vos consultations sans perdre le fil.'}
-            </span>
+      <main className='cx_page'>
+        <header className='cx_hero'>
+          <div className='cx_wrap'>
+            <div>
+              <p className='cx_eyebrow'>ESPACE CLIENT</p>
+              <h1>Bonjour {account?.firstName || session?.firstName || ''}</h1>
+              <p className='cx_sub'>
+                {account
+                  ? `Membre depuis le ${frenchDate(account.memberSince)}. Retrouvez ici votre abonnement, vos rendez-vous et vos paiements.`
+                  : 'Suivez votre abonnement et vos consultations sans perdre le fil.'}
+              </p>
+            </div>
+            <div className='cx_hero_actions'>
+              <Link href='/reservation?offer=subscription'>
+                <a className='cx_btn is_gold'>
+                  Réserver une consultation <LuArrowRight />
+                </a>
+              </Link>
+              <a href='#plans' className='cx_btn is_glass'>
+                Mon offre
+              </a>
+            </div>
           </div>
         </header>
-        <div className='cs_wrap cs_content'>
+
+        <div className='cx_wrap'>
           {error && (
-            <div className='cs_alert' role='alert'>
+            <div className='cx_alert' role='alert'>
               {error}
             </div>
           )}
           {notice && (
-            <div className='cs_alert is_success' role='status'>
+            <div className='cx_alert is_success' role='status'>
               {notice}
             </div>
           )}
-          {!space && !error && <p>Chargement de votre espace…</p>}
+          {!space && !error && (
+            <p className='cx_loading'>Chargement de votre espace…</p>
+          )}
+
           {space && account && (
             <>
-              <section className='cs_overview'>
-                <article className='cs_credit_card'>
-                  <div className='cs_credit_top'>
-                    <span>
-                      <LuSparkles />
-                    </span>
-                    <small>CRÉDIT CONSULTATIONS</small>
-                  </div>
-                  <div className='cs_credit_value'>
-                    <strong>{space.allowance.remaining}</strong>
-                    <span>sur {space.allowance.total} disponibles</span>
-                  </div>
-                  <div
-                    className='cs_progress'
-                    aria-label={`${consumption} % utilisé`}
-                  >
-                    <span style={{ width: `${consumption}%` }} />
-                  </div>
-                  <p>
-                    {space.allowance.total
-                      ? `${space.allowance.used} consultation${space.allowance.used > 1 ? 's' : ''} utilisée${space.allowance.used > 1 ? 's' : ''} sur votre période actuelle.`
-                      : space.subscription
-                        ? 'Votre formule ne comprend pas de consultations incluses.'
-                        : 'Activez un abonnement pour réserver vos consultations.'}
-                  </p>
-                  <Link href='/reservation?offer=subscription'>
-                    <a className='cs_primary_action'>
-                      Réserver une consultation <LuArrowRight />
-                    </a>
-                  </Link>
-                </article>
-
-                <div className='cs_overview_side'>
-                  <article className='cs_summary_card'>
-                    <span className='cs_summary_icon'>
-                      <LuCreditCard />
-                    </span>
-                    <div>
-                      <small>ABONNEMENT ACTUEL</small>
-                      <h2>
-                        {space.subscription?.planDisplayName ||
-                          'Aucun abonnement'}
-                      </h2>
-                      <p>
-                        {space.subscription?.expireAt
-                          ? `Du ${frenchDate(space.subscription.startAt)} au ${frenchDate(space.subscription.expireAt)}`
-                          : 'Choisissez une offre pour activer vos avantages.'}
-                      </p>
-                    </div>
-                    <a href='#plans'>Gérer mon offre</a>
-                  </article>
-                  <article className='cs_summary_card is_orientation'>
-                    <span className='cs_summary_icon'>
-                      <LuShieldCheck />
-                    </span>
-                    <div>
-                      <small>E-ORIENTATION</small>
-                      <h2>
-                        {space.orientationUnlocked
-                          ? 'Accès débloqué'
-                          : 'Accès verrouillé'}
-                      </h2>
-                      <p>
-                        {space.orientationUnlocked
-                          ? 'Vos recommandations professionnelles sont disponibles.'
-                          : orientation
-                            ? `Débloquez la mise en relation pour ${orientation.price} €${orientation.priceDzd ? ` / ${orientation.priceDzd} DZD` : ''}.`
-                            : 'Débloquez la mise en relation avec un professionnel.'}
-                      </p>
-                    </div>
-                    <Link href='/annuaire#e-orientation'>
-                      <a>
-                        {space.orientationUnlocked ? 'Ouvrir' : 'Découvrir'}
-                      </a>
-                    </Link>
-                  </article>
-                </div>
-              </section>
-
-              <section className='cs_quick_stats'>
-                <article>
-                  <LuCalendar />
-                  <div>
-                    <strong>{upcomingList.length}</strong>
-                    <span>à venir</span>
-                  </div>
-                </article>
-                <article>
-                  <LuCheckCircle />
-                  <div>
-                    <strong>{space.summary.completed}</strong>
-                    <span>terminées</span>
-                  </div>
-                </article>
-                <article>
-                  <LuCreditCard />
-                  <div>
-                    <strong>{moneyTotals(space.summary.totalPaid)}</strong>
-                    <span>total réglé</span>
-                  </div>
-                </article>
-                <article>
-                  <LuBell />
-                  <div>
-                    <strong>{notifications.length}</strong>
-                    <span>informations</span>
-                  </div>
-                </article>
-              </section>
-
-              <section className='cs_panel cs_appointments_panel cs_history_panel'>
-                <div className='cs_panel_heading'>
-                  <div>
-                    <p>HISTORIQUE</p>
-                    <h2>
-                      <LuHistory /> Mon activité
-                    </h2>
-                  </div>
-                </div>
-                <div className='cs_tabs' role='tablist'>
-                  {TABS.map(([value, label]) => (
-                    <button
-                      type='button'
-                      role='tab'
-                      aria-selected={tab === value}
-                      className={tab === value ? 'is_active' : ''}
-                      key={value}
-                      onClick={() => setTab(value)}
+              <section className='cx_stats'>
+                <article className='cx_card'>
+                  <small className='cx_label'>Crédit consultations</small>
+                  <div className='cx_credit'>
+                    <div
+                      className='cx_ring'
+                      style={{ '--pct': remainingPct } as React.CSSProperties}
                     >
-                      {label} <span>{space[value].length}</span>
-                    </button>
-                  ))}
-                </div>
+                      <strong>
+                        {space.allowance.remaining}
+                        <span>sur {space.allowance.total}</span>
+                      </strong>
+                    </div>
+                    <div>
+                      <h2>
+                        {space.allowance.total
+                          ? `${space.allowance.used} utilisée${space.allowance.used > 1 ? 's' : ''}`
+                          : 'Pas de crédit'}
+                      </h2>
+                      <p>
+                        {space.allowance.total
+                          ? 'sur votre période actuelle'
+                          : space.subscription
+                            ? 'Votre formule n’inclut pas de consultations.'
+                            : 'Activez un abonnement pour en bénéficier.'}
+                      </p>
+                    </div>
+                  </div>
+                </article>
 
-                {tab === 'appointments' &&
-                  (space.appointments.length ? (
-                    <div className='cs_appointments cs_history_list'>
-                      {space.appointments.map((appointment) => {
-                        const cancellable =
-                          appointment.side === 'client' &&
-                          ACTIVE_BOOKING.includes(appointment.status) &&
-                          new Date(appointment.endAt).getTime() > Date.now()
-                        return (
-                          <article key={appointment.id}>
-                            <time dateTime={appointment.startAt}>
-                              <strong>
-                                {new Date(
-                                  appointment.startAt,
-                                ).toLocaleDateString('fr-FR', {
-                                  day: '2-digit',
-                                })}
-                              </strong>
-                              <span>
-                                {new Date(
-                                  appointment.startAt,
-                                ).toLocaleDateString('fr-FR', {
-                                  month: 'short',
-                                  year: '2-digit',
-                                })}
-                              </span>
-                            </time>
-                            <div>
-                              <h3>
-                                {appointment.consultationType ||
-                                  'Consultation Qanoune'}
-                              </h3>
-                              <p>
-                                {new Date(
-                                  appointment.startAt,
-                                ).toLocaleTimeString('fr-FR', {
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })}{' '}
-                                ·{' '}
-                                {appointment.side === 'client'
-                                  ? `avec ${appointment.counterpart}`
-                                  : `client : ${appointment.counterpart}`}
-                                {appointment.subject
-                                  ? ` · ${appointment.subject}`
-                                  : ''}
-                              </p>
-                              <p className='cs_history_meta'>
-                                {appointment.priceAmount
-                                  ? money(
-                                      appointment.priceAmount,
-                                      appointment.currency,
-                                    )
-                                  : 'Incluse dans votre abonnement'}
-                              </p>
-                              {appointment.meetLink &&
-                                appointment.status === 'confirmed' && (
-                                  <a
-                                    className='cs_join'
-                                    href={appointment.meetLink}
-                                    target='_blank'
-                                    rel='noopener noreferrer'
-                                  >
-                                    <LuVideo /> Rejoindre la visio
-                                  </a>
-                                )}
-                            </div>
-                            <div className='cs_history_side'>
-                              <span
-                                className={`cs_status is_${appointment.status}`}
-                              >
-                                {statusLabel(appointment.status)}
-                              </span>
-                              {cancellable && (
-                                <button
-                                  type='button'
-                                  className='cs_link_button'
-                                  disabled={cancelling === appointment.id}
-                                  onClick={() => cancelBooking(appointment)}
+                <article className='cx_card'>
+                  <small className='cx_label'>Abonnement</small>
+                  <h2>
+                    {space.subscription?.planDisplayName || 'Aucun abonnement'}
+                  </h2>
+                  <p>
+                    {space.subscription?.expireAt
+                      ? `Du ${frenchDate(space.subscription.startAt)} au ${frenchDate(space.subscription.expireAt)}`
+                      : 'Choisissez une offre pour activer vos avantages.'}
+                  </p>
+                  <div className='cx_card_foot'>
+                    {space.subscription ? (
+                      <span className='cx_chip is_success'>Actif</span>
+                    ) : (
+                      <span className='cx_chip is_warn'>Aucun plan</span>
+                    )}{' '}
+                    <a href='#plans' className='cx_link'>
+                      Gérer mon offre <LuArrowRight />
+                    </a>
+                  </div>
+                </article>
+
+                <article className='cx_card'>
+                  <small className='cx_label'>Prochain rendez-vous</small>
+                  {next ? (
+                    <>
+                      <div className='cx_next'>
+                        <DateBlock iso={next.startAt} />
+                        <div>
+                          <h2>{next.consultationType || 'Consultation'}</h2>
+                          <p>
+                            {new Date(next.startAt).toLocaleTimeString(
+                              'fr-FR',
+                              {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              },
+                            )}{' '}
+                            · avec {next.counterpart}
+                          </p>
+                        </div>
+                      </div>
+                      {next.meetLink && next.status === 'confirmed' && (
+                        <div className='cx_card_foot'>
+                          <a
+                            className='cx_btn is_primary is_full'
+                            href={next.meetLink}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                          >
+                            <LuVideo /> Rejoindre la visio
+                          </a>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <h2>Rien de prévu</h2>
+                      <p>Réservez un créneau avec un conseiller Qanoune.</p>
+                      <div className='cx_card_foot'>
+                        <Link href='/reservation?offer=subscription'>
+                          <a className='cx_btn is_outline is_full'>
+                            Réserver <LuArrowRight />
+                          </a>
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </article>
+              </section>
+
+              <div className='cx_grid'>
+                <section className='cx_panel'>
+                  <div className='cx_panel_head'>
+                    <div>
+                      <h2>Mon activité</h2>
+                      <p>
+                        {space.summary.completed} consultation
+                        {space.summary.completed > 1 ? 's' : ''} terminée
+                        {space.summary.completed > 1 ? 's' : ''} · total réglé{' '}
+                        {moneyTotals(space.summary.totalPaid)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className='cx_tabs' role='tablist'>
+                    {TABS.map(([value, label]) => (
+                      <button
+                        type='button'
+                        role='tab'
+                        aria-selected={tab === value}
+                        className={tab === value ? 'is_active' : ''}
+                        key={value}
+                        onClick={() => setTab(value)}
+                      >
+                        {label}
+                        <span>{space[value].length}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {tab === 'appointments' &&
+                    (space.appointments.length ? (
+                      <div className='cx_list'>
+                        {space.appointments.map((appointment) => {
+                          const cancellable =
+                            appointment.side === 'client' &&
+                            ACTIVE_BOOKING.includes(appointment.status) &&
+                            new Date(appointment.endAt).getTime() > Date.now()
+                          return (
+                            <article className='cx_item' key={appointment.id}>
+                              <DateBlock iso={appointment.startAt} />
+                              <div>
+                                <h3>
+                                  {appointment.consultationType ||
+                                    'Consultation Qanoune'}
+                                </h3>
+                                <p>
+                                  {new Date(
+                                    appointment.startAt,
+                                  ).toLocaleTimeString('fr-FR', {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}{' '}
+                                  ·{' '}
+                                  {appointment.side === 'client'
+                                    ? `avec ${appointment.counterpart}`
+                                    : `client : ${appointment.counterpart}`}
+                                  {appointment.subject
+                                    ? ` · ${appointment.subject}`
+                                    : ''}
+                                </p>
+                                <p>
+                                  <span className='cx_amount'>
+                                    {appointment.priceAmount
+                                      ? money(
+                                          appointment.priceAmount,
+                                          appointment.currency,
+                                        )
+                                      : 'Incluse dans votre abonnement'}
+                                  </span>
+                                </p>
+                              </div>
+                              <div className='cx_item_side'>
+                                <span
+                                  className={`cx_chip ${chipTone(appointment.status)}`}
                                 >
-                                  {cancelling === appointment.id
-                                    ? 'Annulation…'
-                                    : 'Annuler'}
-                                </button>
-                              )}
+                                  {statusLabel(appointment.status)}
+                                </span>
+                                {appointment.meetLink &&
+                                  appointment.status === 'confirmed' && (
+                                    <a
+                                      className='cx_link'
+                                      href={appointment.meetLink}
+                                      target='_blank'
+                                      rel='noopener noreferrer'
+                                    >
+                                      <LuVideo /> Rejoindre
+                                    </a>
+                                  )}
+                                {cancellable && (
+                                  <button
+                                    type='button'
+                                    className='cx_link is_danger'
+                                    disabled={cancelling === appointment.id}
+                                    onClick={() => cancelBooking(appointment)}
+                                  >
+                                    {cancelling === appointment.id
+                                      ? 'Annulation…'
+                                      : 'Annuler'}
+                                  </button>
+                                )}
+                              </div>
+                            </article>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <div className='cx_empty'>
+                        <LuCalendar />
+                        <p>Vos réservations apparaîtront ici.</p>
+                      </div>
+                    ))}
+
+                  {tab === 'payments' &&
+                    (space.payments.length ? (
+                      <div className='cx_list'>
+                        {space.payments.map((payment) => (
+                          <article
+                            className='cx_item'
+                            style={{
+                              gridTemplateColumns: 'minmax(0,1fr) auto',
+                            }}
+                            key={payment.id}
+                          >
+                            <div>
+                              <h3>{payment.label}</h3>
+                              <p>
+                                {frenchDateTime(
+                                  payment.paidAt || payment.createdAt,
+                                )}{' '}
+                                ·{' '}
+                                {GATEWAY_LABELS[payment.gateway] ??
+                                  payment.gateway}{' '}
+                                · réf. {payment.orderReference}
+                              </p>
+                            </div>
+                            <div className='cx_item_side'>
+                              <span className='cx_amount'>
+                                {money(payment.amount, payment.currency)}
+                              </span>
+                              <span
+                                className={`cx_chip ${chipTone(payment.status)}`}
+                              >
+                                {statusLabel(payment.status)}
+                              </span>
                             </div>
                           </article>
-                        )
-                      })}
-                    </div>
-                  ) : (
-                    <div className='cs_empty_appointments'>
-                      <LuCalendar />
-                      <p>Vos réservations apparaîtront ici.</p>
-                    </div>
-                  ))}
-
-                {tab === 'payments' &&
-                  (space.payments.length ? (
-                    <div className='cs_ledger'>
-                      {space.payments.map((payment) => (
-                        <article key={payment.id}>
-                          <div>
-                            <strong>{payment.label}</strong>
-                            <p>
-                              {frenchDateTime(
-                                payment.paidAt || payment.createdAt,
-                              )}{' '}
-                              ·{' '}
-                              {GATEWAY_LABELS[payment.gateway] ??
-                                payment.gateway}{' '}
-                              · réf. {payment.orderReference}
-                            </p>
-                          </div>
-                          <span className={`cs_status is_${payment.status}`}>
-                            {statusLabel(payment.status)}
-                          </span>
-                          <b>{money(payment.amount, payment.currency)}</b>
-                        </article>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className='cs_empty_appointments'>
-                      <LuCreditCard />
-                      <p>Aucun paiement pour le moment.</p>
-                    </div>
-                  ))}
-
-                {tab === 'subscriptions' &&
-                  (space.subscriptions.length ? (
-                    <div className='cs_ledger'>
-                      {space.subscriptions.map((item) => (
-                        <article key={item.id}>
-                          <div>
-                            <strong>
-                              {item.planDisplayName || item.planName}
-                            </strong>
-                            <p>
-                              {frenchDate(item.startAt)} →{' '}
-                              {frenchDate(item.expireAt)}
-                              {item.isRecurring ? ' · renouvelable' : ''}
-                            </p>
-                          </div>
-                          <span className={`cs_status is_${item.status}`}>
-                            {statusLabel(item.status)}
-                          </span>
-                          <b>{money(item.amount, item.currency)}</b>
-                        </article>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className='cs_empty_appointments'>
-                      <LuSparkles />
-                      <p>Vous n’avez pas encore d’abonnement.</p>
-                    </div>
-                  ))}
-              </section>
-
-              <div className='cs_dashboard_grid'>
-                <section className='cs_panel cs_account_panel'>
-                  <div className='cs_panel_title'>
-                    <LuUser />
-                    <div>
-                      <h2>Mes informations</h2>
-                      <p>Les données rattachées à votre compte Qanoune.</p>
-                    </div>
-                  </div>
-                  <dl className='cs_details'>
-                    <div>
-                      <dt>Nom</dt>
-                      <dd>
-                        {`${account.firstName} ${account.lastName}`.trim() ||
-                          'Non renseigné'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>E-mail</dt>
-                      <dd>{account.email || 'Non renseigné'}</dd>
-                    </div>
-                    <div>
-                      <dt>Téléphone</dt>
-                      <dd>{account.phone || 'Non renseigné'}</dd>
-                    </div>
-                    <div>
-                      <dt>Localisation</dt>
-                      <dd>
-                        {[account.city, account.country]
-                          .filter(Boolean)
-                          .join(', ') || 'Non renseignée'}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Membre depuis</dt>
-                      <dd>{frenchDate(account.memberSince)}</dd>
-                    </div>
-                    <div>
-                      <dt>Compte</dt>
-                      <dd>{account.isActivated ? 'Actif' : 'Désactivé'}</dd>
-                    </div>
-                  </dl>
-                </section>
-                <section className='cs_panel cs_notifications'>
-                  <div className='cs_panel_title'>
-                    <LuBell />
-                    <div>
-                      <h2>Notifications</h2>
-                      <p>Vos accès et prochains événements.</p>
-                    </div>
-                  </div>
-                  <ul>
-                    {notifications.map((notification) => (
-                      <li key={notification}>{notification}</li>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className='cx_empty'>
+                        <LuCreditCard />
+                        <p>Aucun paiement pour le moment.</p>
+                      </div>
                     ))}
-                  </ul>
+
+                  {tab === 'subscriptions' &&
+                    (space.subscriptions.length ? (
+                      <div className='cx_list'>
+                        {space.subscriptions.map((item) => (
+                          <article
+                            className='cx_item'
+                            style={{
+                              gridTemplateColumns: 'minmax(0,1fr) auto',
+                            }}
+                            key={item.id}
+                          >
+                            <div>
+                              <h3>{item.planDisplayName || item.planName}</h3>
+                              <p>
+                                {frenchDate(item.startAt)} →{' '}
+                                {frenchDate(item.expireAt)}
+                                {item.isRecurring ? ' · renouvelable' : ''}
+                              </p>
+                            </div>
+                            <div className='cx_item_side'>
+                              <span className='cx_amount'>
+                                {money(item.amount, item.currency)}
+                              </span>
+                              <span
+                                className={`cx_chip ${chipTone(item.status)}`}
+                              >
+                                {statusLabel(item.status)}
+                              </span>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className='cx_empty'>
+                        <LuSparkles />
+                        <p>Vous n’avez pas encore d’abonnement.</p>
+                      </div>
+                    ))}
                 </section>
+
+                <aside className='cx_side'>
+                  <section className='cx_panel'>
+                    <div className='cx_profile_head'>
+                      <span className='cx_avatar'>{initials}</span>
+                      <div>
+                        <strong>
+                          {`${account.firstName} ${account.lastName}`.trim()}
+                        </strong>
+                        <span>
+                          {account.isActivated
+                            ? 'Compte actif'
+                            : 'Compte désactivé'}
+                        </span>
+                      </div>
+                    </div>
+                    <dl className='cx_facts'>
+                      <div>
+                        <dt>E-mail</dt>
+                        <dd>{account.email || 'Non renseigné'}</dd>
+                      </div>
+                      <div>
+                        <dt>Téléphone</dt>
+                        <dd>{account.phone || 'Non renseigné'}</dd>
+                      </div>
+                      <div>
+                        <dt>Localisation</dt>
+                        <dd>
+                          {[account.city, account.country]
+                            .filter(Boolean)
+                            .join(', ') || 'Non renseignée'}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Membre depuis</dt>
+                        <dd>{frenchDate(account.memberSince)}</dd>
+                      </div>
+                    </dl>
+                  </section>
+
+                  <section className='cx_panel cx_orientation'>
+                    <h2>E-Orientation</h2>
+                    <p>
+                      {space.orientationUnlocked
+                        ? 'Accès débloqué : vos recommandations de professionnels sont disponibles.'
+                        : orientation
+                          ? `Débloquez la mise en relation avec un professionnel pour ${orientation.price} €${orientation.priceDzd ? ` / ${orientation.priceDzd} DZD` : ''}.`
+                          : 'Débloquez la mise en relation avec un professionnel.'}
+                    </p>
+                    <Link href='/annuaire#e-orientation'>
+                      <a className='cx_btn is_gold is_full'>
+                        {space.orientationUnlocked ? 'Ouvrir' : 'Découvrir'}{' '}
+                        <LuArrowRight />
+                      </a>
+                    </Link>
+                  </section>
+
+                  <section className='cx_panel'>
+                    <h2>Notifications</h2>
+                    <ul className='cx_notes'>
+                      {notifications.map((notification) => (
+                        <li key={notification}>{notification}</li>
+                      ))}
+                    </ul>
+                  </section>
+                </aside>
               </div>
-              <section className='cs_plans' id='plans'>
+
+              <section className='cx_plans' id='plans'>
                 <h2>Changer ou renouveler mon plan</h2>
-                <div className='cs_plan_grid'>
+                <p>
+                  Le paiement se fait sur la page sécurisée de notre
+                  prestataire.
+                </p>
+                <div className='cx_plan_grid'>
                   {plans.map((plan) => {
-                    const current = activePlanId === plan.slug
+                    const current = activePlanName === plan.slug
                     return (
                       <article
                         key={plan.id}
-                        className={current ? 'is_current' : ''}
+                        className={`cx_plan${current ? ' is_current' : ''}`}
                       >
-                        <h3>{plan.displayName}</h3>
+                        <h3>
+                          {plan.displayName}{' '}
+                          {current && (
+                            <span className='cx_chip is_primary'>
+                              Votre plan
+                            </span>
+                          )}
+                        </h3>
                         <p>{plan.description || plan.subtitle}</p>
                         <strong>{plan.price} €</strong>
                         <button
                           type='button'
-                          className='qa_btn is_primary is_full'
+                          className='cx_btn is_primary is_full'
                           onClick={() => changePlan(plan.id)}
                           disabled={Boolean(changing)}
                         >
