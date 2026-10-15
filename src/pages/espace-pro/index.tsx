@@ -1,10 +1,13 @@
 import Head from 'next/head'
+import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
 import {
   LuAlertTriangle,
   LuBriefcase,
   LuCheck,
+  LuHome,
+  LuLogOut,
   LuMapPin,
   LuPencil,
   LuX,
@@ -74,7 +77,7 @@ type Section = 'apropos' | 'information' | null
 
 const Page = () => {
   const router = useRouter()
-  const { session, loading: sessionLoading } = useSession()
+  const { session, loading: sessionLoading, signOut } = useSession()
 
   const [account, setAccount] = useState<ProAccount | null>(null)
   const [form, setForm] = useState<ProfileForm | null>(null)
@@ -246,6 +249,11 @@ const Page = () => {
               alt='Qanoune'
             />
             <div className='ep_topbar_user'>
+              <Link href='/'>
+                <a className='ep_topbar_link'>
+                  <LuHome aria-hidden='true' /> Retour au site
+                </a>
+              </Link>
               <span className='ep_avatar_sm' aria-hidden='true'>
                 {(
                   form?.firstName?.[0] ??
@@ -253,7 +261,17 @@ const Page = () => {
                   '?'
                 ).toUpperCase()}
               </span>
-              <span>{fullName}</span>
+              <span className='ep_topbar_name'>{fullName}</span>
+              <button
+                type='button'
+                className='ep_topbar_logout'
+                onClick={async () => {
+                  await signOut()
+                  router.replace('/')
+                }}
+              >
+                <LuLogOut aria-hidden='true' /> Déconnexion
+              </button>
             </div>
           </header>
 

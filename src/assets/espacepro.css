@@ -1385,3 +1385,93 @@
     text-align: left;
   }
 }
+
+/*=========== cabinet shell polish: labelled rail, topbar actions ===========*/
+
+.ep_rail {
+  width: 92px;
+  gap: 4px;
+  padding: 18px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.ep_rail::-webkit-scrollbar {
+  display: none;
+}
+
+.ep_rail_item {
+  flex-direction: column;
+  gap: 3px;
+  width: 76px;
+  height: 58px;
+  border-radius: 16px;
+}
+
+.ep_rail_label {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.ep_rail_item.is_active {
+  background: var(--qa-hero-gradient);
+  box-shadow: 0 14px 24px -14px rgba(42, 25, 224, 0.7);
+}
+
+.ep_topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-shadow: 0 12px 34px -28px rgba(27, 17, 120, 0.55);
+}
+
+.ep_topbar_user {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ep_topbar_link,
+.ep_topbar_logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  color: var(--qa-primary);
+  font-size: 13px;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ep_topbar_link:hover,
+.ep_topbar_logout:hover {
+  background: var(--qa-soft);
+  border-color: #cfc9f5;
+}
+
+.ep_topbar_logout {
+  color: #b42343;
+}
+
+@media (max-width: 720px) {
+  .ep_topbar {
+    padding: 12px 16px;
+  }
+
+  .ep_topbar_name {
+    display: none;
+  }
+
+  .ep_rail {
+    width: 72px;
+  }
+
+  .ep_rail_item {
+    width: 60px;
+  }
+}
