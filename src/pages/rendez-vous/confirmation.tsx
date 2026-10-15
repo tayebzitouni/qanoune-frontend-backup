@@ -37,6 +37,10 @@ type State =
 const PENDING_RETRIES = 6
 const PENDING_DELAY_MS = 3000
 
+/** "lun. 3 août à 16:30" -> "Lun. 3 août à 16:30"; the rest stays as written. */
+const upperFirst = (value: string): string =>
+  value.charAt(0).toUpperCase() + value.slice(1)
+
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, ms)
@@ -260,10 +264,7 @@ const Page = () => {
                   <Detail label='Prestation'>{summary.serviceName}</Detail>
                   <Detail label='Format'>{summary.format}</Detail>
                   <Detail label='Créneau'>
-                    <span className='text-capitalize'>
-                      {summary.startLabel}
-                    </span>{' '}
-                    ({summary.zoneLabel})
+                    {upperFirst(summary.startLabel)} ({summary.zoneLabel})
                   </Detail>
                   <Detail label='Salle Google Meet'>
                     {summary.meetLink ? (
