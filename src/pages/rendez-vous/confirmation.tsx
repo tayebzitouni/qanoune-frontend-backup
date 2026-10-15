@@ -2,199 +2,413 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
-import { FaCheckCircle, FaExclamationTriangle, FaSpinner } from 'react-icons/fa'
+import { FaSpinner } from 'react-icons/fa'
+import {
+  LuAlertTriangle,
+  LuCalendarPlus,
+  LuCheck,
+  LuClock,
+  LuMail,
+  LuVideo,
+  LuX,
+} from 'react-icons/lu'
 
 import BookingAPI from '@/api/booking.api'
-import { Appointment } from '@/api/models/booking'
-import { formatDateTime, PRACTICE_ZONE } from '@/components/Booking/format'
-import Breadcrumb from '@/components/Section/Breadcrumb'
+import {
+  BookingConfirmation,
+  ConfirmationEmail,
+  ConfirmationSummary,
+} from '@/api/models/booking'
 import Layout from '@/Layouts/Layout'
+
+type Confirmed = {
+  summary: ConfirmationSummary
+  email: ConfirmationEmail
+}
 
 type State =
   | { kind: 'checking' }
-  | {
-      kind: 'confirmed'
-      appointment: Appointment | null
-      meetLink: string | null
-    }
+  | { kind: 'confirmed'; confirmed: Confirmed | null }
+  | { kind: 'pending' }
   | { kind: 'failed'; message: string }
   | { kind: 'expired' }
+
+/** SATIM can call back after the payer is already here. */
+const PENDING_RETRIES = 6
+const PENDING_DELAY_MS = 3000
+
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms)
+  })
+
+const Detail = ({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) => (
+  <div className='bc_row'>
+    <dt>{label}</dt>
+    <dd>{children}</dd>
+  </div>
+)
+
+/**
+ * The e-mail exactly as the server renders it. Sandboxed with no permissions:
+ * it is HTML we built, but it is shown as a document, not run as part of the
+ * page.
+ */
+const EmailPreview = ({
+  email,
+  to,
+  onClose,
+}: {
+  email: ConfirmationEmail
+  to: string | null
+  onClose: () => void
+}) => {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div
+      className='bc_modal'
+      role='dialog'
+      aria-modal='true'
+      aria-label='E-mail de confirmation'
+      onClick={onClose}
+    >
+      <div className='bc_modal_box' onClick={(e) => e.stopPropagation()}>
+        <div className='bc_modal_head'>
+          <div>
+            <p>{to ? `À : ${to}` : 'E-mail de confirmation'}</p>
+            <strong>{email.subject}</strong>
+          </div>
+          <button
+            type='button'
+            className='bc_modal_close'
+            onClick={onClose}
+            aria-label='Fermer'
+          >
+            <LuX />
+          </button>
+        </div>
+        <iframe title='E-mail de confirmation' srcDoc={email.html} sandbox='' />
+      </div>
+    </div>
+  )
+}
 
 /**
  * Where the payer lands, whether they paid or the consultation was free.
  *
- * SATIM sends them back with an `orderReference` and nothing else worth
- * trusting. The booking is settled by asking the gateway server-side; the
- * browser's word decides nothing here.
+ * The gateway sends them back with an `orderReference` and nothing else worth
+ * trusting, so the booking is settled by asking the gateway server-side; the
+ * browser's word decides nothing here. A free booking carries its cancellation
+ * token instead, which is just as private.
  */
 const Page = () => {
   const router = useRouter()
   const [state, setState] = useState<State>({ kind: 'checking' })
+  const [showEmail, setShowEmail] = useState(false)
 
-  const cancellationToken = router.query.annulation as string | undefined
-  const cancelHref = cancellationToken
-    ? `${
-        typeof window === 'undefined' ? '' : window.location.origin
-      }/rendez-vous/annuler?token=${encodeURIComponent(cancellationToken)}`
-    : ''
+  const queryToken = router.query.annulation as string | undefined
 
   useEffect(() => {
-    if (!router.isReady) return
+    if (!router.isReady) return undefined
 
     const orderReference = router.query.orderReference as string | undefined
+    const token = router.query.annulation as string | undefined
     const appointmentId = router.query.rdv as string | undefined
 
-    // Free consultation: already confirmed by the time we got here, and there
-    // is no account to read it back from. The widget passed what matters in
-    // the URL, so nothing needs fetching.
-    if (!orderReference && appointmentId) {
-      setState({ kind: 'confirmed', appointment: null, meetLink: null })
-      return
+    if (!orderReference && !token) {
+      // Nothing to look the booking up by. A bare `rdv` is a legacy link from
+      // before the token travelled with it: the booking exists, its details
+      // cannot be read back.
+      setState(
+        appointmentId
+          ? { kind: 'confirmed', confirmed: null }
+          : { kind: 'failed', message: 'Référence de paiement manquante.' },
+      )
+      return undefined
     }
 
-    if (!orderReference) {
-      setState({ kind: 'failed', message: 'Référence de paiement manquante.' })
-      return
+    let stopped = false
+
+    const toState = (result: BookingConfirmation): State | 'retry' => {
+      if (result.status === 'confirmed' || result.status === 'completed') {
+        return { kind: 'confirmed', confirmed: result.confirmation }
+      }
+      // The hold ran out while the payer was on the gateway. Distinguished
+      // from a refusal because the answer is different: pick another slot,
+      // rather than try another card.
+      if (result.status === 'expired') return { kind: 'expired' }
+      if (result.status === 'pending_payment') return 'retry'
+      return {
+        kind: 'failed',
+        message:
+          'Le paiement n’a pas abouti. Aucun montant n’a été débité pour ce rendez-vous.',
+      }
     }
 
-    BookingAPI.settlePayment(orderReference)
-      .then((result) => {
-        if (result.status === 'confirmed') {
-          setState({
-            kind: 'confirmed',
-            appointment: null,
-            meetLink: result.meetLink,
-          })
-          return
-        }
+    const run = async () => {
+      try {
+        for (let attempt = 0; attempt <= PENDING_RETRIES; attempt += 1) {
+          // eslint-disable-next-line no-await-in-loop
+          const result = orderReference
+            ? await BookingAPI.settlePayment(orderReference)
+            : await BookingAPI.getConfirmation({ token: token as string })
+          if (stopped) return
 
-        // The hold ran out while the payer was on the gateway. Distinguished
-        // from a refusal because the answer is different: pick another slot,
-        // rather than try another card.
-        if (result.status === 'expired') {
-          setState({ kind: 'expired' })
-          return
+          const next = toState(result)
+          if (next !== 'retry') {
+            setState(next)
+            return
+          }
+          if (attempt === PENDING_RETRIES) break
+          // eslint-disable-next-line no-await-in-loop
+          await sleep(PENDING_DELAY_MS)
+          if (stopped) return
         }
+        setState({ kind: 'pending' })
+      } catch (e) {
+        if (!stopped) {
+          setState({ kind: 'failed', message: (e as Error).message })
+        }
+      }
+    }
 
-        setState({
-          kind: 'failed',
-          message:
-            'Le paiement n’a pas abouti. Aucun montant n’a été débité pour ce rendez-vous.',
-        })
-      })
-      .catch((e) => setState({ kind: 'failed', message: e.message }))
+    run()
+    return () => {
+      stopped = true
+    }
   }, [router.isReady, router.query])
+
+  const confirmed = state.kind === 'confirmed' ? state.confirmed : null
+  const summary = confirmed?.summary ?? null
+  const cancelToken = summary?.cancellationToken ?? queryToken
+  const cancelHref = cancelToken
+    ? `${
+        typeof window === 'undefined' ? '' : window.location.origin
+      }/rendez-vous/annuler?token=${encodeURIComponent(cancelToken)}`
+    : ''
 
   return (
     <>
       <Head>
-        <title>Votre rendez-vous</title>
+        <title>Votre rendez-vous | Qanoune</title>
       </Head>
-      <Breadcrumb breadcrumbClass='breadcrumb_area' title='Rendez-vous' />
 
-      <section className='sign_in_area sec_pad'>
-        <div className='container'>
-          <div className='row'>
-            <div className='col-lg-8 m-auto'>
-              <div className='job_info account_info'>
-                <div className='sec_title'>
-                  {state.kind === 'checking' && (
-                    <p className='text-center py-4'>
-                      <FaSpinner /> &nbsp; Vérification du paiement…
-                    </p>
-                  )}
+      <div className='bc_page'>
+        <div className='bc_card'>
+          {state.kind === 'checking' && (
+            <p className='bc_state'>
+              <FaSpinner /> &nbsp; Vérification du paiement…
+            </p>
+          )}
 
-                  {state.kind === 'confirmed' && (
+          {state.kind === 'confirmed' && (
+            <>
+              <span className='bc_badge' aria-hidden='true'>
+                <LuCheck />
+              </span>
+              <h1>
+                {summary?.free
+                  ? 'Rendez-vous confirmé'
+                  : 'Paiement reçu, rendez-vous confirmé'}
+              </h1>
+
+              {summary ? (
+                <p className='bc_lead'>
+                  {!summary.free && (
                     <>
-                      <h4 className='f_p f_600 f_size_24 t_color3'>
-                        <FaCheckCircle /> &nbsp; Rendez-vous confirmé
-                      </h4>
-
-                      {state.appointment && (
-                        <p className='f_p f_400 text-capitalize'>
-                          {formatDateTime(state.appointment.startAt)} — heure
-                          d&apos;Alger ({PRACTICE_ZONE})
-                        </p>
-                      )}
-
-                      {state.meetLink ? (
-                        <div className='alert alert-success'>
-                          <p className='mb-2'>
-                            Votre lien de visioconférence :
-                          </p>
-                          <a
-                            href={state.meetLink}
-                            target='_blank'
-                            rel='noreferrer'
-                            className='f_p f_600'
-                          >
-                            {state.meetLink}
-                          </a>
-                        </div>
-                      ) : (
-                        <div className='alert alert-info'>
-                          Le lien de visioconférence vous parviendra par email
-                          d&apos;ici quelques instants.
-                        </div>
-                      )}
-
-                      <p className='f_p f_400'>
-                        L&apos;invitation part par email, à vous comme au
-                        professionnel.
-                      </p>
-
-                      {cancellationToken && (
-                        <div className='alert alert-light border'>
-                          <p className='mb-1 f_p f_600'>
-                            Conservez ce lien pour annuler
-                          </p>
-                          <p className='mb-2 f_p f_400'>
-                            Aucun compte n&apos;est nécessaire, mais c&apos;est
-                            le seul moyen d&apos;annuler vous-même.
-                          </p>
-                          <a href={cancelHref}>{cancelHref}</a>
-                        </div>
-                      )}
+                      <strong>{summary.paidLabel}</strong>
+                      {summary.otherLabel && (
+                        <>
+                          {' '}
+                          (<span className='bc_alt'>{summary.otherLabel}</span>)
+                        </>
+                      )}{' '}
+                      réglés.{' '}
                     </>
                   )}
-
-                  {state.kind === 'expired' && (
+                  {summary.emailSent && summary.clientEmail ? (
                     <>
-                      <h4 className='f_p f_600 f_size_24 t_color3'>
-                        <FaExclamationTriangle /> &nbsp; Créneau expiré
-                      </h4>
-                      <p className='f_p f_400'>
-                        Un créneau n&apos;est retenu que quinze minutes. Le
-                        vôtre a été libéré pendant le paiement et remis à la
-                        disposition d&apos;autres clients.
-                      </p>
-                      <p className='f_p f_400'>
-                        Si un montant a été débité, il vous sera remboursé.
-                        Écrivez-nous à contact@qanoune.com en cas de doute.
-                      </p>
-                      <Link href='/annuaire'>
-                        <a className='btn_three'>Choisir un autre créneau</a>
-                      </Link>
+                      Un e-mail de confirmation a été envoyé à{' '}
+                      <strong>{summary.clientEmail}</strong>.
                     </>
+                  ) : (
+                    <>Le récapitulatif de votre rendez-vous est ci-dessous.</>
                   )}
+                </p>
+              ) : (
+                <p className='bc_lead'>
+                  Votre rendez-vous est enregistré. Les détails vous seront
+                  communiqués par e-mail.
+                </p>
+              )}
 
-                  {state.kind === 'failed' && (
-                    <>
-                      <h4 className='f_p f_600 f_size_24 t_color3'>
-                        <FaExclamationTriangle /> &nbsp; Paiement non abouti
-                      </h4>
-                      <p className='f_p f_400'>{state.message}</p>
-                      <Link href='/annuaire'>
-                        <a className='btn_three'>Reprendre la réservation</a>
-                      </Link>
-                    </>
+              {summary && (
+                <dl className='bc_details'>
+                  <Detail label='Prestation'>{summary.serviceName}</Detail>
+                  <Detail label='Format'>{summary.format}</Detail>
+                  <Detail label='Créneau'>
+                    <span className='text-capitalize'>
+                      {summary.startLabel}
+                    </span>{' '}
+                    ({summary.zoneLabel})
+                  </Detail>
+                  <Detail label='Salle Google Meet'>
+                    {summary.meetLink ? (
+                      <a
+                        href={summary.meetLink}
+                        target='_blank'
+                        rel='noreferrer'
+                      >
+                        {summary.meetLink}
+                      </a>
+                    ) : (
+                      'Communiquée avant le rendez-vous'
+                    )}
+                  </Detail>
+                </dl>
+              )}
+
+              {summary && (
+                <div className='bc_actions'>
+                  <a
+                    className='bc_btn is_primary'
+                    href={summary.calendarUrl}
+                    target='_blank'
+                    rel='noreferrer'
+                  >
+                    <LuCalendarPlus /> Ajouter à Google Agenda
+                  </a>
+                  {summary.meetLink && (
+                    <a
+                      className='bc_btn'
+                      href={summary.meetLink}
+                      target='_blank'
+                      rel='noreferrer'
+                    >
+                      <LuVideo /> Ouvrir le lien Meet
+                    </a>
+                  )}
+                  {confirmed && (
+                    <button
+                      type='button'
+                      className='bc_btn'
+                      onClick={() => setShowEmail(true)}
+                    >
+                      <LuMail /> Voir l’e-mail de confirmation
+                    </button>
                   )}
                 </div>
+              )}
+
+              {summary && <hr className='bc_rule' />}
+
+              {summary?.meetLink && (
+                <div className='bc_note'>
+                  <span className='bc_note_icon' aria-hidden='true'>
+                    Q
+                  </span>
+                  <p className='mb-0'>
+                    <strong>À noter :</strong> l’événement est créé dans le
+                    Google Agenda de l’équipe Qanoune : vous recevez
+                    l’invitation automatiquement, et tout report se synchronise
+                    des deux côtés.
+                  </p>
+                </div>
+              )}
+
+              {cancelHref && (
+                <div className='bc_cancel'>
+                  <strong>Conservez ce lien pour annuler</strong>
+                  Aucun compte n’est nécessaire, mais c’est le seul moyen
+                  d’annuler vous-même.
+                  <br />
+                  <a href={cancelHref}>{cancelHref}</a>
+                </div>
+              )}
+            </>
+          )}
+
+          {state.kind === 'pending' && (
+            <>
+              <span className='bc_badge is_warn' aria-hidden='true'>
+                <LuClock />
+              </span>
+              <h1>Paiement en cours de vérification</h1>
+              <p className='bc_lead'>
+                Votre banque n’a pas encore confirmé le paiement. Cela peut
+                prendre quelques minutes : rechargez cette page dans un instant.
+                Si un montant a été débité, votre rendez-vous sera confirmé
+                automatiquement.
+              </p>
+              <div className='bc_actions'>
+                <button
+                  type='button'
+                  className='bc_btn is_primary'
+                  onClick={() => router.reload()}
+                >
+                  Vérifier à nouveau
+                </button>
               </div>
-            </div>
-          </div>
+            </>
+          )}
+
+          {state.kind === 'expired' && (
+            <>
+              <span className='bc_badge is_warn' aria-hidden='true'>
+                <LuAlertTriangle />
+              </span>
+              <h1>Créneau expiré</h1>
+              <p className='bc_lead'>
+                Un créneau n’est retenu que quinze minutes. Le vôtre a été
+                libéré pendant le paiement et remis à la disposition d’autres
+                clients. Si un montant a été débité, il vous sera remboursé.
+                Écrivez-nous à contact@qanoune.com en cas de doute.
+              </p>
+              <div className='bc_actions'>
+                <Link href='/reservation'>
+                  <a className='bc_btn is_primary'>Choisir un autre créneau</a>
+                </Link>
+              </div>
+            </>
+          )}
+
+          {state.kind === 'failed' && (
+            <>
+              <span className='bc_badge is_warn' aria-hidden='true'>
+                <LuAlertTriangle />
+              </span>
+              <h1>Paiement non abouti</h1>
+              <p className='bc_lead'>{state.message}</p>
+              <div className='bc_actions'>
+                <Link href='/reservation'>
+                  <a className='bc_btn is_primary'>Reprendre la réservation</a>
+                </Link>
+              </div>
+            </>
+          )}
         </div>
-      </section>
+      </div>
+
+      {showEmail && confirmed && (
+        <EmailPreview
+          email={confirmed.email}
+          to={confirmed.summary.clientEmail}
+          onClose={() => setShowEmail(false)}
+        />
+      )}
     </>
   )
 }

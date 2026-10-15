@@ -3,6 +3,7 @@ import client from '@/axios'
 import {
   Appointment,
   AppointmentAttachment,
+  BookingConfirmation,
   ConsultationType,
   GatewayChoice,
   HeldSlot,
@@ -212,11 +213,7 @@ const BookingAPI = {
    */
   settlePayment: async (
     orderReference: string,
-  ): Promise<{
-    status: string
-    appointmentId: UUID | null
-    meetLink: string | null
-  }> => {
+  ): Promise<BookingConfirmation> => {
     try {
       const { data } = await client.get('/appointments/payment-return', {
         params: { orderReference },
@@ -224,6 +221,24 @@ const BookingAPI = {
       return data
     } catch (error) {
       throw asBookingError(error, 'Impossible de vérifier le paiement')
+    }
+  },
+
+  /**
+   * The confirmation of a booking, read back with the key the payer holds: the
+   * order reference a gateway returned, or the cancellation token of a booking
+   * that cost nothing. Read-only — it settles nothing.
+   */
+  getConfirmation: async (
+    key: { orderReference: string } | { token: string },
+  ): Promise<BookingConfirmation> => {
+    try {
+      const { data } = await client.get('/appointments/confirmation', {
+        params: key,
+      })
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'Impossible de retrouver ce rendez-vous')
     }
   },
 

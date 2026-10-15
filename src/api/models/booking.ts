@@ -82,6 +82,56 @@ export type GatewayChoice = {
   available?: boolean
 }
 
+/**
+ * What a paid booking is summarised as — one object behind the confirmation
+ * page, the e-mail and the e-mail preview, built server-side so none of them can
+ * disagree about the time, the price or the link.
+ */
+export type ConfirmationSummary = {
+  serviceName: string
+  format: string
+  startAt: string
+  endAt: string
+  timezone: string
+  /** "lun. 3 août à 16:30" */
+  startLabel: string
+  /** "lundi 3 août 2026 à 16:30" */
+  longStartLabel: string
+  /** "heure d’Alger" */
+  zoneLabel: string
+  /** "29 €" */
+  paidLabel: string
+  /** The other currency of the tariff, e.g. "3 500 DZD". */
+  otherLabel: string | null
+  meetLink: string | null
+  calendarUrl: string
+  clientEmail: string | null
+  /** A confirmation was handed to the mail server — never assumed. */
+  emailSent: boolean
+  firstName: string | null
+  cancellationToken: string | null
+  /** Nothing was charged. */
+  free: boolean
+}
+
+/** The confirmation e-mail, rendered exactly as it was sent. */
+export type ConfirmationEmail = {
+  subject: string
+  html: string
+  text: string
+}
+
+export type BookingConfirmation = {
+  status: string
+  appointmentId: UUID | null
+  meetLink: string | null
+  /** Null until the booking is actually confirmed. */
+  confirmation: {
+    summary: ConfirmationSummary
+    email: ConfirmationEmail
+  } | null
+}
+
 /** A document the client attached to their booking. */
 export type AppointmentAttachment = {
   id: UUID
