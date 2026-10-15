@@ -1362,3 +1362,48 @@
     padding: 22px;
   }
 }
+
+/* Cabinet entry: help link and the three steps after sign-up */
+.cabinet_gate_help {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.cabinet_gate_help a {
+  color: var(--qa-primary);
+  font-weight: 700;
+}
+
+.cabinet_gate_steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cabinet_gate_steps li {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-xl);
+}
+
+.cabinet_gate_steps strong {
+  color: var(--qa-deep);
+}
+
+.cabinet_gate_steps span {
+  color: var(--qa-muted-fg);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 720px) {
+  .cabinet_gate_steps {
+    grid-template-columns: 1fr;
+  }
+}

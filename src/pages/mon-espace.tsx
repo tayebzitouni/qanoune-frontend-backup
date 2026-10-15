@@ -2,122 +2,130 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  LuBell,
   LuArrowRight,
+  LuBell,
   LuCalendar,
   LuCheckCircle,
   LuCreditCard,
+  LuHistory,
   LuRefreshCw,
   LuShieldCheck,
   LuSparkles,
   LuUser,
+  LuVideo,
 } from 'react-icons/lu'
 
 import api from '@/api'
 import AccountAPI from '@/api/account.api'
-import BookingAPI from '@/api/booking.api'
-import { Appointment } from '@/api/models/booking'
-import { ProAccount } from '@/api/models/proAccount'
+import BookingAPI, { BookingError } from '@/api/booking.api'
 import { Product } from '@/api/models/product'
+import SpaceAPI, { AccountSpace, SpaceAppointment } from '@/api/space.api'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
+import {
+  GATEWAY_LABELS,
+  frenchDate,
+  frenchDateTime,
+  money,
+  moneyTotals,
+  statusLabel,
+} from '@/components/Space/format'
 import Layout from '@/Layouts/Layout'
 
-type Props = { plans: Product[] }
+type Props = { plans: Product[]; orientation: Product | null }
 
-const Page = ({ plans }: Props) => {
+type Tab = 'appointments' | 'payments' | 'subscriptions'
+
+const TABS: [Tab, string][] = [
+  ['appointments', 'Rendez-vous'],
+  ['payments', 'Paiements'],
+  ['subscriptions', 'Abonnements'],
+]
+
+const ACTIVE_BOOKING = ['confirmed', 'pending_payment']
+
+/**
+ * Mon espace — the client's own account.
+ *
+ * Everything here comes from one back-end reading (`/space/mine`), the same
+ * the admin dashboard has of this person: the subscription and its credits,
+ * every booking, every payment. The credit count is computed server-side by
+ * the rule booking itself spends, so the page never shows a figure that
+ * booking would then contradict.
+ */
+const Page = ({ plans, orientation }: Props) => {
   const router = useRouter()
   const { session, loading } = useSession()
-  const [account, setAccount] = useState<ProAccount | null>(null)
-  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [space, setSpace] = useState<AccountSpace | null>(null)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [changing, setChanging] = useState('')
+  const [cancelling, setCancelling] = useState('')
+  const [tab, setTab] = useState<Tab>('appointments')
+
+  const accountType = session?.accountType?.toUpperCase() ?? ''
 
   useEffect(() => {
-    if (!loading && !session) router.replace(signInHref('/mon-espace'))
-    if (!loading && session && session.accountType.toUpperCase() !== 'CLIENT') {
-      router.replace('/espace-pro')
+    if (loading) return
+    if (!session) router.replace(signInHref('/mon-espace'))
+    else if (accountType === 'PRO') router.replace('/espace-pro')
+    else if (accountType === 'ADMIN') window.location.assign('/admin')
+  }, [loading, router, session, accountType])
+
+  const load = useCallback(async () => {
+    try {
+      setError('')
+      setSpace(await SpaceAPI.mine())
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Chargement impossible')
     }
-  }, [loading, router, session])
+  }, [])
 
   useEffect(() => {
-    if (!session || session.accountType.toUpperCase() !== 'CLIENT') return
-    Promise.all([AccountAPI.getMine(), BookingAPI.mine()])
-      .then(([nextAccount, nextAppointments]) => {
-        setAccount(nextAccount)
-        setAppointments(nextAppointments)
-      })
-      .catch((cause) =>
-        setError(
-          cause instanceof Error ? cause.message : 'Chargement impossible',
-        ),
-      )
-  }, [session])
+    if (session && accountType === 'CLIENT') load()
+  }, [session, accountType, load])
 
-  const successful = useMemo(
+  const upcomingList = useMemo(
     () =>
-      (account?.planSubscriptions || []).filter(
+      (space?.appointments ?? []).filter(
         (item) =>
-          item.status === 'succeed' &&
-          !item.canceledAt &&
-          (!item.expireAt || new Date(item.expireAt).getTime() >= Date.now()),
+          item.side === 'client' &&
+          ACTIVE_BOOKING.includes(item.status) &&
+          new Date(item.endAt).getTime() > Date.now(),
       ),
-    [account],
+    [space],
   )
-  const active = successful
-    .filter((item) => item.plan?.name?.startsWith('abonnement-'))
-    .sort((a, b) => `${b.startAt || ''}`.localeCompare(`${a.startAt || ''}`))[0]
-  const orientationUnlocked = successful.some((item) =>
-    item.plan?.name?.includes('orientation'),
-  )
-  const activeSince = active?.startAt ? new Date(active.startAt).getTime() : 0
-  const used = appointments.filter(
-    (item) =>
-      (item.status === 'confirmed' || item.status === 'completed') &&
-      !item.professionalAccount &&
-      new Date(item.startAt).getTime() >= activeSince,
-  ).length
-  const allowance = active?.plan?.name === 'abonnement-particulier' ? 10 : 0
-  const remaining = Math.max(allowance - used, 0)
-  const upcoming = appointments.filter(
-    (item) =>
-      new Date(item.endAt).getTime() > Date.now() &&
-      item.status === 'confirmed',
-  ).length
-  const completed = appointments.filter(
-    (item) => item.status === 'completed',
-  ).length
-  const consumption = allowance
-    ? Math.min(100, Math.round((used / allowance) * 100))
-    : 0
-  const recentAppointments = [...appointments]
-    .sort(
-      (left, right) =>
-        new Date(right.startAt).getTime() - new Date(left.startAt).getTime(),
+
+  const notifications = useMemo(() => {
+    if (!space) return []
+    const items: string[] = []
+    if (!space.subscription) {
+      items.push(
+        'Aucun abonnement actif. Choisissez un plan pour activer vos avantages.',
+      )
+    } else if (space.subscription.expireAt) {
+      items.push(
+        `Votre abonnement est actif jusqu’au ${frenchDate(space.subscription.expireAt)}.`,
+      )
+    }
+    if (space.allowance.total) {
+      items.push(
+        `${space.allowance.remaining} consultation${space.allowance.remaining > 1 ? 's' : ''} incluse${space.allowance.remaining > 1 ? 's' : ''} restante${space.allowance.remaining > 1 ? 's' : ''} sur ${space.allowance.total}.`,
+      )
+    }
+    if (upcomingList.length) {
+      items.push(
+        `${upcomingList.length} rendez-vous à venir. Prochain : ${frenchDateTime(upcomingList[upcomingList.length - 1].startAt)}.`,
+      )
+    }
+    items.push(
+      space.orientationUnlocked
+        ? 'E-Orientation est débloquée : vos profils recommandés sont accessibles.'
+        : 'E-Orientation est verrouillée tant que la mise en relation n’est pas réglée.',
     )
-    .slice(0, 3)
-  const address =
-    account?.addresses?.find((item) => item.priority) || account?.addresses?.[0]
-  const phone = account?.coordinates?.find(
-    (item) => item.type === 'phone_number',
-  )?.content
-  const notifications = [
-    !active
-      ? 'Aucun abonnement actif. Choisissez un plan pour activer vos avantages.'
-      : null,
-    active?.expireAt
-      ? `Votre abonnement est actif jusqu’au ${new Date(
-          active.expireAt,
-        ).toLocaleDateString('fr-FR')}.`
-      : null,
-    upcoming
-      ? `${upcoming} rendez-vous confirmé${upcoming > 1 ? 's' : ''} à venir.`
-      : null,
-    orientationUnlocked
-      ? 'E-Orientation est débloquée : vos profils recommandés sont accessibles.'
-      : 'E-Orientation reste verrouillée jusqu’au paiement de 15 € / 2 000 DA.',
-  ].filter(Boolean) as string[]
+    return items
+  }, [space, upcomingList])
 
   const changePlan = async (planId: string) => {
     setChanging(planId)
@@ -129,6 +137,44 @@ const Page = ({ plans }: Props) => {
       setChanging('')
     }
   }
+
+  const cancelBooking = async (appointment: SpaceAppointment) => {
+    if (
+      !window.confirm(
+        `Annuler le rendez-vous du ${frenchDateTime(appointment.startAt)} ?`,
+      )
+    ) {
+      return
+    }
+    setCancelling(appointment.id)
+    setError('')
+    setNotice('')
+    try {
+      const result = await BookingAPI.cancel(appointment.id)
+      setNotice(
+        result.refundDue
+          ? 'Rendez-vous annulé. Un remboursement va être traité par l’équipe Qanoune.'
+          : 'Rendez-vous annulé.',
+      )
+      await load()
+    } catch (cause) {
+      setError(
+        cause instanceof BookingError || cause instanceof Error
+          ? cause.message
+          : 'L’annulation n’a pas abouti',
+      )
+    }
+    setCancelling('')
+  }
+
+  const account = space?.account
+  const consumption = space?.allowance.total
+    ? Math.min(
+        100,
+        Math.round((space.allowance.used / space.allowance.total) * 100),
+      )
+    : 0
+  const activePlanId = space?.subscription?.planName
 
   return (
     <>
@@ -142,14 +188,25 @@ const Page = ({ plans }: Props) => {
             <p>ESPACE CLIENT</p>
             <h1>Bonjour {account?.firstName || session?.firstName || ''}</h1>
             <span>
-              Suivez votre abonnement et vos consultations sans perdre le fil.
+              {account
+                ? `Membre depuis le ${frenchDate(account.memberSince)} · retrouvez ici votre abonnement, vos rendez-vous et vos paiements.`
+                : 'Suivez votre abonnement et vos consultations sans perdre le fil.'}
             </span>
           </div>
         </header>
         <div className='cs_wrap cs_content'>
-          {error && <div className='cs_alert'>{error}</div>}
-          {!account && !error && <p>Chargement de votre espace…</p>}
-          {account && (
+          {error && (
+            <div className='cs_alert' role='alert'>
+              {error}
+            </div>
+          )}
+          {notice && (
+            <div className='cs_alert is_success' role='status'>
+              {notice}
+            </div>
+          )}
+          {!space && !error && <p>Chargement de votre espace…</p>}
+          {space && account && (
             <>
               <section className='cs_overview'>
                 <article className='cs_credit_card'>
@@ -160,8 +217,8 @@ const Page = ({ plans }: Props) => {
                     <small>CRÉDIT CONSULTATIONS</small>
                   </div>
                   <div className='cs_credit_value'>
-                    <strong>{remaining}</strong>
-                    <span>sur {allowance || 0} disponibles</span>
+                    <strong>{space.allowance.remaining}</strong>
+                    <span>sur {space.allowance.total} disponibles</span>
                   </div>
                   <div
                     className='cs_progress'
@@ -170,9 +227,11 @@ const Page = ({ plans }: Props) => {
                     <span style={{ width: `${consumption}%` }} />
                   </div>
                   <p>
-                    {active
-                      ? `${used} consultation${used > 1 ? 's' : ''} utilisée${used > 1 ? 's' : ''} sur votre période actuelle.`
-                      : 'Activez un abonnement pour réserver vos consultations.'}
+                    {space.allowance.total
+                      ? `${space.allowance.used} consultation${space.allowance.used > 1 ? 's' : ''} utilisée${space.allowance.used > 1 ? 's' : ''} sur votre période actuelle.`
+                      : space.subscription
+                        ? 'Votre formule ne comprend pas de consultations incluses.'
+                        : 'Activez un abonnement pour réserver vos consultations.'}
                   </p>
                   <Link href='/reservation?offer=subscription'>
                     <a className='cs_primary_action'>
@@ -188,10 +247,13 @@ const Page = ({ plans }: Props) => {
                     </span>
                     <div>
                       <small>ABONNEMENT ACTUEL</small>
-                      <h2>{active?.plan?.displayName || 'Aucun abonnement'}</h2>
+                      <h2>
+                        {space.subscription?.planDisplayName ||
+                          'Aucun abonnement'}
+                      </h2>
                       <p>
-                        {active?.expireAt
-                          ? `Actif jusqu’au ${new Date(active.expireAt).toLocaleDateString('fr-FR')}`
+                        {space.subscription?.expireAt
+                          ? `Du ${frenchDate(space.subscription.startAt)} au ${frenchDate(space.subscription.expireAt)}`
                           : 'Choisissez une offre pour activer vos avantages.'}
                       </p>
                     </div>
@@ -204,18 +266,22 @@ const Page = ({ plans }: Props) => {
                     <div>
                       <small>E-ORIENTATION</small>
                       <h2>
-                        {orientationUnlocked
+                        {space.orientationUnlocked
                           ? 'Accès débloqué'
                           : 'Accès verrouillé'}
                       </h2>
                       <p>
-                        {orientationUnlocked
+                        {space.orientationUnlocked
                           ? 'Vos recommandations professionnelles sont disponibles.'
-                          : 'Débloquez la mise en relation pour 15 € / 2 000 DZD.'}
+                          : orientation
+                            ? `Débloquez la mise en relation pour ${orientation.price} €${orientation.priceDzd ? ` / ${orientation.priceDzd} DZD` : ''}.`
+                            : 'Débloquez la mise en relation avec un professionnel.'}
                       </p>
                     </div>
                     <Link href='/annuaire#e-orientation'>
-                      <a>{orientationUnlocked ? 'Ouvrir' : 'Découvrir'}</a>
+                      <a>
+                        {space.orientationUnlocked ? 'Ouvrir' : 'Découvrir'}
+                      </a>
                     </Link>
                   </article>
                 </div>
@@ -225,15 +291,22 @@ const Page = ({ plans }: Props) => {
                 <article>
                   <LuCalendar />
                   <div>
-                    <strong>{upcoming}</strong>
+                    <strong>{upcomingList.length}</strong>
                     <span>à venir</span>
                   </div>
                 </article>
                 <article>
                   <LuCheckCircle />
                   <div>
-                    <strong>{completed}</strong>
+                    <strong>{space.summary.completed}</strong>
                     <span>terminées</span>
+                  </div>
+                </article>
+                <article>
+                  <LuCreditCard />
+                  <div>
+                    <strong>{moneyTotals(space.summary.totalPaid)}</strong>
+                    <span>total réglé</span>
                   </div>
                 </article>
                 <article>
@@ -245,61 +318,188 @@ const Page = ({ plans }: Props) => {
                 </article>
               </section>
 
-              <section className='cs_panel cs_appointments_panel'>
+              <section className='cs_panel cs_appointments_panel cs_history_panel'>
                 <div className='cs_panel_heading'>
                   <div>
-                    <p>AGENDA</p>
-                    <h2>Mes rendez-vous</h2>
+                    <p>HISTORIQUE</p>
+                    <h2>
+                      <LuHistory /> Mon activité
+                    </h2>
                   </div>
-                  <Link href='/mes-rendez-vous'>
-                    <a>
-                      Tout voir <LuArrowRight />
-                    </a>
-                  </Link>
                 </div>
-                {recentAppointments.length ? (
-                  <div className='cs_appointments'>
-                    {recentAppointments.map((appointment) => (
-                      <article key={appointment.id}>
-                        <time dateTime={appointment.startAt}>
-                          <strong>
-                            {new Date(appointment.startAt).toLocaleDateString(
-                              'fr-FR',
-                              { day: '2-digit' },
-                            )}
-                          </strong>
-                          <span>
-                            {new Date(appointment.startAt).toLocaleDateString(
-                              'fr-FR',
-                              { month: 'short' },
-                            )}
+                <div className='cs_tabs' role='tablist'>
+                  {TABS.map(([value, label]) => (
+                    <button
+                      type='button'
+                      role='tab'
+                      aria-selected={tab === value}
+                      className={tab === value ? 'is_active' : ''}
+                      key={value}
+                      onClick={() => setTab(value)}
+                    >
+                      {label} <span>{space[value].length}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {tab === 'appointments' &&
+                  (space.appointments.length ? (
+                    <div className='cs_appointments cs_history_list'>
+                      {space.appointments.map((appointment) => {
+                        const cancellable =
+                          appointment.side === 'client' &&
+                          ACTIVE_BOOKING.includes(appointment.status) &&
+                          new Date(appointment.endAt).getTime() > Date.now()
+                        return (
+                          <article key={appointment.id}>
+                            <time dateTime={appointment.startAt}>
+                              <strong>
+                                {new Date(
+                                  appointment.startAt,
+                                ).toLocaleDateString('fr-FR', {
+                                  day: '2-digit',
+                                })}
+                              </strong>
+                              <span>
+                                {new Date(
+                                  appointment.startAt,
+                                ).toLocaleDateString('fr-FR', {
+                                  month: 'short',
+                                  year: '2-digit',
+                                })}
+                              </span>
+                            </time>
+                            <div>
+                              <h3>
+                                {appointment.consultationType ||
+                                  'Consultation Qanoune'}
+                              </h3>
+                              <p>
+                                {new Date(
+                                  appointment.startAt,
+                                ).toLocaleTimeString('fr-FR', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}{' '}
+                                ·{' '}
+                                {appointment.side === 'client'
+                                  ? `avec ${appointment.counterpart}`
+                                  : `client : ${appointment.counterpart}`}
+                                {appointment.subject
+                                  ? ` · ${appointment.subject}`
+                                  : ''}
+                              </p>
+                              <p className='cs_history_meta'>
+                                {appointment.priceAmount
+                                  ? money(
+                                      appointment.priceAmount,
+                                      appointment.currency,
+                                    )
+                                  : 'Incluse dans votre abonnement'}
+                              </p>
+                              {appointment.meetLink &&
+                                appointment.status === 'confirmed' && (
+                                  <a
+                                    className='cs_join'
+                                    href={appointment.meetLink}
+                                    target='_blank'
+                                    rel='noopener noreferrer'
+                                  >
+                                    <LuVideo /> Rejoindre la visio
+                                  </a>
+                                )}
+                            </div>
+                            <div className='cs_history_side'>
+                              <span
+                                className={`cs_status is_${appointment.status}`}
+                              >
+                                {statusLabel(appointment.status)}
+                              </span>
+                              {cancellable && (
+                                <button
+                                  type='button'
+                                  className='cs_link_button'
+                                  disabled={cancelling === appointment.id}
+                                  onClick={() => cancelBooking(appointment)}
+                                >
+                                  {cancelling === appointment.id
+                                    ? 'Annulation…'
+                                    : 'Annuler'}
+                                </button>
+                              )}
+                            </div>
+                          </article>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <div className='cs_empty_appointments'>
+                      <LuCalendar />
+                      <p>Vos réservations apparaîtront ici.</p>
+                    </div>
+                  ))}
+
+                {tab === 'payments' &&
+                  (space.payments.length ? (
+                    <div className='cs_ledger'>
+                      {space.payments.map((payment) => (
+                        <article key={payment.id}>
+                          <div>
+                            <strong>{payment.label}</strong>
+                            <p>
+                              {frenchDateTime(
+                                payment.paidAt || payment.createdAt,
+                              )}{' '}
+                              ·{' '}
+                              {GATEWAY_LABELS[payment.gateway] ??
+                                payment.gateway}{' '}
+                              · réf. {payment.orderReference}
+                            </p>
+                          </div>
+                          <span className={`cs_status is_${payment.status}`}>
+                            {statusLabel(payment.status)}
                           </span>
-                        </time>
-                        <div>
-                          <h3>
-                            {appointment.consultationType?.name ||
-                              'Consultation Qanoune'}
-                          </h3>
-                          <p>
-                            {new Date(appointment.startAt).toLocaleTimeString(
-                              'fr-FR',
-                              { hour: '2-digit', minute: '2-digit' },
-                            )}
-                          </p>
-                        </div>
-                        <span className={`cs_status is_${appointment.status}`}>
-                          {appointment.status.replace('_', ' ')}
-                        </span>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <div className='cs_empty_appointments'>
-                    <LuCalendar />
-                    <p>Vos prochaines réservations apparaîtront ici.</p>
-                  </div>
-                )}
+                          <b>{money(payment.amount, payment.currency)}</b>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className='cs_empty_appointments'>
+                      <LuCreditCard />
+                      <p>Aucun paiement pour le moment.</p>
+                    </div>
+                  ))}
+
+                {tab === 'subscriptions' &&
+                  (space.subscriptions.length ? (
+                    <div className='cs_ledger'>
+                      {space.subscriptions.map((item) => (
+                        <article key={item.id}>
+                          <div>
+                            <strong>
+                              {item.planDisplayName || item.planName}
+                            </strong>
+                            <p>
+                              {frenchDate(item.startAt)} →{' '}
+                              {frenchDate(item.expireAt)}
+                              {item.isRecurring ? ' · renouvelable' : ''}
+                            </p>
+                          </div>
+                          <span className={`cs_status is_${item.status}`}>
+                            {statusLabel(item.status)}
+                          </span>
+                          <b>{money(item.amount, item.currency)}</b>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className='cs_empty_appointments'>
+                      <LuSparkles />
+                      <p>Vous n’avez pas encore d’abonnement.</p>
+                    </div>
+                  ))}
               </section>
+
               <div className='cs_dashboard_grid'>
                 <section className='cs_panel cs_account_panel'>
                   <div className='cs_panel_title'>
@@ -313,20 +513,33 @@ const Page = ({ plans }: Props) => {
                     <div>
                       <dt>Nom</dt>
                       <dd>
-                        {`${account.firstName} ${account.lastName}`.trim()}
+                        {`${account.firstName} ${account.lastName}`.trim() ||
+                          'Non renseigné'}
                       </dd>
                     </div>
                     <div>
+                      <dt>E-mail</dt>
+                      <dd>{account.email || 'Non renseigné'}</dd>
+                    </div>
+                    <div>
                       <dt>Téléphone</dt>
-                      <dd>{phone || 'Non renseigné'}</dd>
+                      <dd>{account.phone || 'Non renseigné'}</dd>
                     </div>
                     <div>
                       <dt>Localisation</dt>
                       <dd>
-                        {[address?.city, address?.country]
+                        {[account.city, account.country]
                           .filter(Boolean)
                           .join(', ') || 'Non renseignée'}
                       </dd>
+                    </div>
+                    <div>
+                      <dt>Membre depuis</dt>
+                      <dd>{frenchDate(account.memberSince)}</dd>
+                    </div>
+                    <div>
+                      <dt>Compte</dt>
+                      <dd>{account.isActivated ? 'Actif' : 'Désactivé'}</dd>
                     </div>
                   </dl>
                 </section>
@@ -349,7 +562,7 @@ const Page = ({ plans }: Props) => {
                 <h2>Changer ou renouveler mon plan</h2>
                 <div className='cs_plan_grid'>
                   {plans.map((plan) => {
-                    const current = active?.plan?.id === plan.id
+                    const current = activePlanId === plan.slug
                     return (
                       <article
                         key={plan.id}
@@ -391,6 +604,10 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
       plans: products.items.filter(
         (item) => item.live && item.slug.startsWith('abonnement-'),
       ),
+      orientation:
+        products.items.find(
+          (item) => item.live && item.slug.includes('orientation'),
+        ) ?? null,
     },
   }
 }

@@ -572,3 +572,169 @@
     padding: 19px;
   }
 }
+
+/* Client space: full history, information and cancellation */
+
+.cs_quick_stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cs_alert.is_success {
+  color: #146c49;
+  border-color: #b6e6d0;
+  background: #edfaf3;
+}
+
+.cs_history_panel .cs_panel_heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs_tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 26px;
+  border-bottom: 1px solid #e8e5f5;
+}
+
+.cs_tabs button {
+  padding: 8px 16px;
+  color: #5f5878;
+  font-weight: 700;
+  border: 1px solid #e5e1f6;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cs_tabs button span {
+  margin-left: 4px;
+  color: #77718f;
+  font-weight: 600;
+}
+
+.cs_tabs button.is_active {
+  color: #fff;
+  border-color: #3825e4;
+  background: #3825e4;
+}
+
+.cs_tabs button.is_active span {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.cs_history_list .cs_history_meta {
+  color: #5f5878;
+  font-weight: 600;
+}
+
+.cs_history_side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cs_link_button {
+  padding: 0;
+  color: #b42343;
+  font-weight: 700;
+  font-size: 12px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cs_link_button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.cs_join {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: #3825e4;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.cs_ledger article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 26px;
+  border-bottom: 1px solid #eeebf8;
+}
+
+.cs_ledger article:last-child {
+  border-bottom: 0;
+}
+
+.cs_ledger strong {
+  display: block;
+  color: #171251;
+}
+
+.cs_ledger p {
+  margin: 3px 0 0;
+  color: #77718f;
+  font-size: 12px;
+}
+
+.cs_ledger b {
+  min-width: 96px;
+  color: #171251;
+  text-align: right;
+}
+
+.cs_status.is_paid,
+.cs_status.is_succeed {
+  color: #087a4b;
+  background: #e7f8f0;
+}
+
+.cs_status.is_pending,
+.cs_status.is_pending_payment {
+  color: #986500;
+  background: #fff3d4;
+}
+
+.cs_status.is_failed,
+.cs_status.is_payment_failed,
+.cs_status.is_cancelled,
+.cs_status.is_canceled {
+  color: #bc3151;
+  background: #ffe9ed;
+}
+
+@media (max-width: 1100px) {
+  .cs_quick_stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .cs_tabs,
+  .cs_ledger article {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .cs_ledger article {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cs_ledger b {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .cs_history_side {
+    align-items: flex-start;
+  }
+}

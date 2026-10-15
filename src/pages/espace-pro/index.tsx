@@ -16,7 +16,9 @@ import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
+import SpaceAPI, { AccountSpace } from '@/api/space.api'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
+import DocumentSlot from '@/components/EspacePro/DocumentSlot'
 import {
   ProfileForm,
   activePlanName,
@@ -25,7 +27,9 @@ import {
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
 import Sidebar, { ProSection } from '@/components/EspacePro/Sidebar'
+import WeeklyHoursCard from '@/components/EspacePro/WeeklyHoursCard'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
+import { frenchDate } from '@/components/Space/format'
 
 /*
  * Espace professionnel — the pro's own profile.
@@ -52,14 +56,13 @@ const PLANS = [
   { name: 'plan-suits', label: 'Access Suits' },
 ]
 
-const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']
-
 const PRO_SECTIONS: ProSection[] = [
   'home',
   'notifications',
   'messages',
   'agenda',
   'documents',
+  'billing',
   'articles',
   'statistics',
   'certifications',
@@ -91,7 +94,18 @@ const Page = () => {
     ? (requestedSection as ProSection)
     : 'home'
 
-  const signedIn = !sessionLoading && Boolean(session)
+  const accountType = session?.accountType?.toUpperCase() ?? ''
+  const signedIn = !sessionLoading && Boolean(session) && accountType === 'PRO'
+  const [space, setSpace] = useState<AccountSpace | null>(null)
+
+  // Another kind of account has its own place: a client's space is on the
+  // site, the team's is the admin back-office. Send them there instead of
+  // showing a cabinet profile that cannot load for them.
+  useEffect(() => {
+    if (sessionLoading || !session) return
+    if (accountType === 'CLIENT') router.replace('/mon-espace')
+    if (accountType === 'ADMIN') window.location.assign('/admin')
+  }, [sessionLoading, session, accountType, router])
 
   /** Real countries/cities (same GET /countries used by Annuaire and signup). */
   const [countries, setCountries] = useState<FlatCountry[]>([])
@@ -145,6 +159,15 @@ const Page = () => {
   useEffect(() => {
     if (signedIn) load()
   }, [signedIn, load])
+
+  // Subscription, payments and invoices-to-be: the same reading the admin
+  // dashboard has of this cabinet.
+  useEffect(() => {
+    if (!signedIn) return
+    SpaceAPI.mine()
+      .then(setSpace)
+      .catch(() => setSpace(null))
+  }, [signedIn])
 
   useEffect(() => {
     if (!signedIn) return
@@ -277,20 +300,7 @@ const Page = () => {
                   </div>
                 </div>
 
-                <div className='ep_card ep_hours'>
-                  <h2>Horaires</h2>
-                  <ul>
-                    {DAYS.map((d) => (
-                      <li key={d}>
-                        <span>{d}</span>
-                        <span className='ep_muted'>—</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className='ep_soon_note'>
-                    Configuration des horaires à venir.
-                  </p>
-                </div>
+                <WeeklyHoursCard />
 
                 <div className='ep_card ep_plans'>
                   <h2>Plan d’abonnement</h2>
@@ -302,14 +312,22 @@ const Page = () => {
                         className={`ep_plan${active ? ' is_active' : ''}`}
                       >
                         <span>{p.label}</span>
-                        {active ? (
-                          <span className='ep_plan_tag'>Actuel</span>
-                        ) : (
-                          <span className='ep_plan_up'>Upgrade</span>
-                        )}
+                        {active && <span className='ep_plan_tag'>Actuel</span>}
                       </div>
                     )
                   })}
+                  {space?.subscription?.expireAt && (
+                    <p className='ep_soon_note'>
+                      {space.subscription.planDisplayName} · valable jusqu’au{' '}
+                      {frenchDate(space.subscription.expireAt)}.
+                    </p>
+                  )}
+                  <a
+                    className='ep_plan_contact'
+                    href='mailto:contact@qanoune.com?subject=Changer%20de%20formule'
+                  >
+                    Changer de formule →
+                  </a>
                 </div>
               </aside>
 
@@ -602,20 +620,18 @@ const Page = () => {
                         </div>
 
                         <div className='ep_info_wide ep_docs'>
-                          <div className='ep_doc'>
-                            <span className='ep_label'>Carte d’identité</span>
-                            <div className='ep_doc_slot ep_soon'>
-                              Téléversement bientôt disponible
-                            </div>
-                          </div>
-                          <div className='ep_doc'>
-                            <span className='ep_label'>
-                              Carte professionnelle
-                            </span>
-                            <div className='ep_doc_slot ep_soon'>
-                              Téléversement bientôt disponible
-                            </div>
-                          </div>
+                          <DocumentSlot
+                            kind='identity'
+                            label='Carte d’identité'
+                            present={Boolean(account?.cardId)}
+                            onUploaded={load}
+                          />
+                          <DocumentSlot
+                            kind='professional'
+                            label='Carte professionnelle'
+                            present={Boolean(account?.cardPro)}
+                            onUploaded={load}
+                          />
                         </div>
                       </div>
                     )
@@ -644,6 +660,8 @@ const Page = () => {
               appointments={appointments}
               appointmentsLoading={appointmentsLoading}
               messages={messages}
+              space={space}
+              onDocumentUploaded={load}
             />
           )}
         </div>

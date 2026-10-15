@@ -23,6 +23,12 @@ const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^appointments\/mine$/ },
   { method: 'GET', pattern: /^appointments\/professional$/ },
   { method: 'GET', pattern: /^professional-messages\/mine$/ },
+  // The signed-in person's own space (subscriptions, bookings, payments), and
+  // a cabinet's weekly hours. None takes an id: the back end reads the account
+  // from the token.
+  { method: 'GET', pattern: /^space\/mine$/ },
+  { method: 'GET', pattern: /^space\/hours$/ },
+  { method: 'PUT', pattern: /^space\/hours$/ },
   { method: 'POST', pattern: /^appointments\/hold$/ },
   { method: 'POST', pattern: new RegExp(`^appointments/${UUID}/cancel$`, 'i') },
 ]
@@ -49,6 +55,8 @@ export default async function handler(
     return
   }
 
+  const hasBody = method === 'POST' || method === 'PUT'
+
   // Query string is forwarded, the path is not taken from it: `path` has
   // already been matched against the allowlist above.
   const [, search = ''] = (req.url ?? '').split('?')
@@ -58,9 +66,9 @@ export default async function handler(
     method,
     headers: {
       authorization: `Bearer ${cookie.token}`,
-      ...(method === 'POST' ? { 'content-type': 'application/json' } : {}),
+      ...(hasBody ? { 'content-type': 'application/json' } : {}),
     },
-    body: method === 'POST' ? JSON.stringify(req.body ?? {}) : undefined,
+    body: hasBody ? JSON.stringify(req.body ?? {}) : undefined,
   })
 
   const body = await upstream.text()

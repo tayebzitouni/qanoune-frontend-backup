@@ -5,6 +5,7 @@ import {
   LuBell,
   LuBookOpen,
   LuCalendarCheck,
+  LuCreditCard,
   LuFileText,
   LuHelpCircle,
   LuHome,
@@ -19,6 +20,7 @@ export type ProSection =
   | 'messages'
   | 'agenda'
   | 'documents'
+  | 'billing'
   | 'articles'
   | 'statistics'
   | 'certifications'
@@ -59,6 +61,12 @@ const ITEMS: Item[] = [
     label: 'Documents',
     icon: <LuFileText />,
     href: '/espace-pro?section=documents',
+  },
+  {
+    key: 'billing',
+    label: 'Abonnement et paiements',
+    icon: <LuCreditCard />,
+    href: '/espace-pro?section=billing',
   },
   {
     key: 'articles',

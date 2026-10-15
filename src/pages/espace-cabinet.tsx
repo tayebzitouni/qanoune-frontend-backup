@@ -84,13 +84,48 @@ const Page = () => {
                     Connectez-vous avec votre compte professionnel pour gérer
                     votre profil, votre plan et les informations du cabinet.
                   </p>
+                  <ul>
+                    <li>
+                      <LuShieldCheck /> Agenda, messages et statistiques réels
+                    </li>
+                    <li>
+                      <LuShieldCheck /> Documents, abonnement et paiements
+                    </li>
+                  </ul>
                   <Link href={signInHref('/espace-pro')}>
                     <a className='qa_btn is_outline is_full'>
                       Se connecter <LuArrowRight />
                     </a>
                   </Link>
+                  <p className='cabinet_gate_help'>
+                    <Link href='/forgot'>
+                      <a>Mot de passe oublié ?</a>
+                    </Link>
+                  </p>
                 </article>
               </div>
+
+              <ol className='cabinet_gate_steps' aria-label='Comment ça marche'>
+                <li>
+                  <strong>1. Inscription</strong>
+                  <span>
+                    Votre profil, votre plan et vos pièces justificatives.
+                  </span>
+                </li>
+                <li>
+                  <strong>2. Validation</strong>
+                  <span>
+                    L’équipe Qanoune vérifie vos documents avant publication.
+                  </span>
+                </li>
+                <li>
+                  <strong>3. Mise en ligne</strong>
+                  <span>
+                    Votre fiche apparaît dans l’Annuaire et votre espace est
+                    actif.
+                  </span>
+                </li>
+              </ol>
             </>
           )}
         </div>

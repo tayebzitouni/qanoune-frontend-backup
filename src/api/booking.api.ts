@@ -119,7 +119,7 @@ const localPreviewSlots = (from: Date, to: Date): Slot[] => {
 }
 
 /** Calls through the Next proxy, which holds the token. */
-const proxied = async (
+export const proxied = async (
   path: string,
   init: RequestInit = {},
 ): Promise<unknown> => {
