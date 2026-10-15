@@ -16,6 +16,7 @@ import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
+import DashboardSection from '@/components/EspacePro/DashboardSection'
 import {
   ProfileForm,
   activePlanName,
@@ -23,7 +24,6 @@ import {
   toProfileForm,
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
-import DashboardSection from '@/components/EspacePro/DashboardSection'
 import Sidebar, { ProSection } from '@/components/EspacePro/Sidebar'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 

@@ -3,7 +3,6 @@ import React from 'react'
 import {
   LuArrowRight,
   LuAward,
-  LuBell,
   LuBookOpen,
   LuCalendarCheck,
   LuCheckCircle,
@@ -18,8 +17,8 @@ import {
   LuTrendingUp,
 } from 'react-icons/lu'
 
-import { Appointment } from '@/api/models/booking'
 import { ProfessionalInboxMessage } from '@/api/booking.api'
+import { Appointment } from '@/api/models/booking'
 import { ProAccount, ProAccountPlanSubscription } from '@/api/models/proAccount'
 
 import { ProfileForm } from './profileMapping'
