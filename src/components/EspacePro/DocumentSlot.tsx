@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react'
-import { LuCheckCircle, LuFileText, LuUpload } from 'react-icons/lu'
+import { LuUpload } from 'react-icons/lu'
 
 import SpaceAPI, { DocumentKind } from '@/api/space.api'
+import { Badge, Button, cx } from '@/components/Lv/ui'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const ACCEPT = 'application/pdf,image/jpeg,image/png'
@@ -59,21 +60,32 @@ const DocumentSlot = ({ kind, label, present, onUploaded }: Props) => {
   }
 
   return (
-    <div className='ep_doc'>
-      <span className='ep_label'>{label}</span>
-      <div className={`ep_doc_slot${present ? ' is_present' : ''}`}>
-        <span className='ep_doc_state'>
-          {present ? <LuCheckCircle /> : <LuFileText />}
+    <div
+      className={cx(
+        'rounded-2xl border bg-card p-5 shadow-card',
+        present ? 'border-success/40' : 'border-border',
+      )}
+    >
+      <div className='flex items-start justify-between gap-3'>
+        <div>
+          <p className='text-sm font-semibold text-primary-deep'>{label}</p>
+          <p className='mt-0.5 text-xs text-muted-foreground'>
+            PDF, JPEG ou PNG · 10 Mo maximum
+          </p>
+        </div>
+        <Badge tone={present ? 'success' : 'warn'}>
           {present ? 'Document reçu' : 'Document manquant'}
-        </span>
-        <button
-          type='button'
-          className='ep_doc_upload'
+        </Badge>
+      </div>
+      <div className='mt-4'>
+        <Button
+          variant={present ? 'outline' : 'primary'}
+          size='sm'
           onClick={() => input.current?.click()}
           disabled={busy}
         >
           <LuUpload /> {busy ? 'Envoi…' : present ? 'Remplacer' : 'Téléverser'}
-        </button>
+        </Button>
         <input
           ref={input}
           type='file'
@@ -84,12 +96,16 @@ const DocumentSlot = ({ kind, label, present, onUploaded }: Props) => {
         />
       </div>
       {sent && !error && (
-        <p className='ep_note'>
+        <p className='mt-3 text-xs text-muted-foreground'>
           Document envoyé. L’équipe Qanoune va le vérifier avant de confirmer
           votre profil.
         </p>
       )}
-      {error && <p className='ep_note is_error'>{error}</p>}
+      {error && (
+        <p role='alert' className='mt-3 text-xs text-destructive'>
+          {error}
+        </p>
+      )}
     </div>
   )
 }

@@ -16,6 +16,7 @@
 @source '../../src/components/Admin';
 @source '../../src/components/Cabinet';
 @source '../../src/components/Client';
+@source '../../src/components/EspacePro';
 @source '../../src/pages/admin';
 @source '../../src/pages/espace-pro';
 @source '../../src/pages/mon-espace.tsx';

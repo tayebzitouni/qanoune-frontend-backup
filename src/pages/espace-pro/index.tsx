@@ -1,17 +1,6 @@
-import Head from 'next/head'
-import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
-import {
-  LuAlertTriangle,
-  LuBriefcase,
-  LuCheck,
-  LuHome,
-  LuLogOut,
-  LuMapPin,
-  LuPencil,
-  LuX,
-} from 'react-icons/lu'
+import { LuCheck, LuMapPin, LuPencil, LuX } from 'react-icons/lu'
 
 import api from '@/api'
 import AccountAPI, { AccountError } from '@/api/account.api'
@@ -20,6 +9,11 @@ import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
 import SpaceAPI, { AccountSpace } from '@/api/space.api'
+import {
+  ProSection,
+  PRO_SECTIONS,
+  cabinetNav,
+} from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
 import DocumentSlot from '@/components/EspacePro/DocumentSlot'
 import {
@@ -29,48 +23,43 @@ import {
   toProfileForm,
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
-import Sidebar, { ProSection } from '@/components/EspacePro/Sidebar'
-import WeeklyHoursCard from '@/components/EspacePro/WeeklyHoursCard'
+import SpaceFrame from '@/components/Lv/SpaceFrame'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Hero,
+  INPUT,
+  Notice,
+  Skeletons,
+  cx,
+} from '@/components/Lv/ui'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import { frenchDate } from '@/components/Space/format'
 
 /*
- * Espace professionnel — the pro's own profile.
+ * Espace professionnel — the pro's own space.
  *
- * Ported from the "Qanoune Dashboard" mockup. Reads and edits the signed-in
- * professional's own account through /api/account, which fixes the account id
- * from the session so a pro can only touch their own record.
+ * Reads and edits the signed-in professional's own account through
+ * /api/account, which fixes the account id from the session so a pro can only
+ * touch their own record. The other sections (dashboard, appointments,
+ * availability, billing…) read the same real data through DashboardSection.
  *
- * Each card edits in place behind its pencil. Every save sends the whole
- * account, because the update contract requires the always-present fields
- * (name, sex, activation) on every call — so one form state backs all the cards
- * and a section save flushes the lot.
+ * Each card of the profile edits in place behind its pencil. Every save sends
+ * the whole account, because the update contract requires the always-present
+ * fields (name, sex, activation) on every call — so one form state backs all the
+ * cards and a section save flushes the lot.
  *
  * Deliberately not wired yet, and marked as such in the UI rather than faked:
- *  - document and photo uploads (need multipart through the proxy);
  *  - Présence digitale (website + social links need new coordinate types on the
- *    back end — see the onboarding/profile specs);
- *  - the weekly hours (not part of the account payload).
+ *    back end — see the onboarding/profile specs).
  */
 
 const PLANS = [
   { name: 'plan-marhaba', label: 'Access' },
   { name: 'plan-oustad', label: 'Access Plus' },
   { name: 'plan-suits', label: 'Access Suits' },
-]
-
-const PRO_SECTIONS: ProSection[] = [
-  'home',
-  'notifications',
-  'messages',
-  'agenda',
-  'documents',
-  'billing',
-  'articles',
-  'statistics',
-  'certifications',
-  'site',
-  'help',
 ]
 
 type Section = 'apropos' | 'information' | null
@@ -90,12 +79,14 @@ const Page = () => {
   const [messages, setMessages] = useState<ProfessionalInboxMessage[]>([])
 
   const requestedSection =
-    typeof router.query.section === 'string' ? router.query.section : 'home'
+    typeof router.query.section === 'string'
+      ? router.query.section
+      : 'dashboard'
   const section: ProSection = PRO_SECTIONS.includes(
     requestedSection as ProSection,
   )
     ? (requestedSection as ProSection)
-    : 'home'
+    : 'dashboard'
 
   const accountType = session?.accountType?.toUpperCase() ?? ''
   const signedIn = !sessionLoading && Boolean(session) && accountType === 'PRO'
@@ -230,461 +221,435 @@ const Page = () => {
     ? `${form.firstName} ${form.lastName}`.trim() || session?.firstName || ''
     : ''
   const plan = account ? activePlanName(account) : null
+  const waiting = sessionLoading || !session || accountType !== 'PRO'
 
   return (
-    <>
-      <Head>
-        <title>Mon profil | Espace professionnel Qanoune</title>
-        <meta name='robots' content='noindex' />
-      </Head>
+    <SpaceFrame
+      title='Espace cabinet'
+      spaceLabel='Espace cabinet'
+      groups={cabinetNav(section, { messages: messages.length || undefined })}
+      user={{ name: fullName || 'Mon cabinet', role: 'Cabinet partenaire' }}
+      waiting={waiting}
+      onLogout={async () => {
+        await signOut()
+        router.replace('/')
+      }}
+    >
+      {loadError && <Notice tone='error'>{loadError}</Notice>}
 
-      <div className='ep_shell'>
-        <Sidebar active={section} />
+      {account && isVerificationPending(account) && (
+        <Notice tone='warn'>
+          Votre compte Access Suits est en attente de vérification. Vous pouvez
+          compléter votre profil ; il apparaîtra dans l’annuaire une fois vos
+          pièces validées par notre équipe.
+        </Notice>
+      )}
 
-        <div className='ep_main'>
-          <header className='ep_topbar'>
-            <img
-              className='ep_topbar_logo'
-              src='/img/logo_qa.svg'
-              alt='Qanoune'
-            />
-            <div className='ep_topbar_user'>
-              <Link href='/'>
-                <a className='ep_topbar_link'>
-                  <LuHome aria-hidden='true' /> Retour au site
-                </a>
-              </Link>
-              <span className='ep_avatar_sm' aria-hidden='true'>
-                {(
-                  form?.firstName?.[0] ??
-                  session?.firstName?.[0] ??
-                  '?'
-                ).toUpperCase()}
-              </span>
-              <span className='ep_topbar_name'>{fullName}</span>
-              <button
-                type='button'
-                className='ep_topbar_logout'
-                onClick={async () => {
-                  await signOut()
-                  router.replace('/')
-                }}
-              >
-                <LuLogOut aria-hidden='true' /> Déconnexion
-              </button>
-            </div>
-          </header>
+      {!form && !loadError && <Skeletons count={4} />}
 
-          {loadError && (
-            <p className='ep_alert is_error'>
-              <LuAlertTriangle /> {loadError}
-            </p>
-          )}
-
-          {account && isVerificationPending(account) && (
-            <p className='ep_alert is_pending'>
-              <LuAlertTriangle /> Votre compte Access Suits est en attente de
-              vérification. Vous pouvez compléter votre profil ; il apparaîtra
-              dans l&apos;annuaire une fois vos pièces validées par notre
-              équipe.
-            </p>
-          )}
-
-          {!form && !loadError && <p className='ep_loading'>Chargement…</p>}
-
-          {form && section === 'home' && (
-            <div className='ep_grid'>
-              {/* ---- left column: identity card ---- */}
-              <aside className='ep_col_side'>
-                <div className='ep_card ep_id'>
-                  <span className='ep_id_photo' aria-hidden='true'>
-                    {(form.firstName[0] ?? '?').toUpperCase()}
-                    {(form.lastName[0] ?? '').toUpperCase()}
-                  </span>
-                  <h1 className='ep_id_name'>{fullName || '—'}</h1>
-                  <p className='ep_id_role'>
+      {form && section === 'home' && (
+        <>
+          <Hero
+            title='Mon profil'
+            subtitle='Ce que les clients voient de votre cabinet, et ce que l’équipe Qanoune vérifie.'
+          />
+          <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'>
+            {/* ---- left column: identity card ---- */}
+            <aside className='space-y-6'>
+              <Card>
+                <div className='flex flex-col items-center text-center'>
+                  <Avatar size='lg' name={fullName || '?'} />
+                  <h2 className='mt-3 text-lg font-semibold text-primary-deep'>
+                    {fullName || '—'}
+                  </h2>
+                  <p className='text-sm text-muted-foreground'>
                     {form.profession || 'Professionnel'}
                   </p>
-
-                  <div className='ep_counters'>
-                    <div className='ep_counter'>
-                      <strong>{form.visitCount}</strong>
-                      <span>visites</span>
-                    </div>
-                    <div className='ep_counter'>
-                      <strong>{form.phoneClickCount}</strong>
-                      <span>clics téléphone</span>
-                    </div>
+                </div>
+                <div className='mt-4 grid grid-cols-2 gap-3 text-center'>
+                  <div className='rounded-xl bg-primary-soft p-3'>
+                    <strong className='block text-lg text-primary-deep'>
+                      {form.visitCount}
+                    </strong>
+                    <span className='text-xs text-muted-foreground'>
+                      visites
+                    </span>
+                  </div>
+                  <div className='rounded-xl bg-primary-soft p-3'>
+                    <strong className='block text-lg text-primary-deep'>
+                      {form.phoneClickCount}
+                    </strong>
+                    <span className='text-xs text-muted-foreground'>
+                      clics téléphone
+                    </span>
                   </div>
                 </div>
+              </Card>
 
-                <WeeklyHoursCard />
-
-                <div className='ep_card ep_plans'>
-                  <h2>Plan d’abonnement</h2>
+              <Card title='Plan d’abonnement'>
+                <ul className='space-y-2'>
                   {PLANS.map((p) => {
                     const active = plan === p.name
                     return (
-                      <div
+                      <li
                         key={p.name}
-                        className={`ep_plan${active ? ' is_active' : ''}`}
+                        className={cx(
+                          'flex items-center justify-between rounded-xl border px-3 py-2 text-sm',
+                          active
+                            ? 'border-gold bg-gold/10 font-medium text-primary-deep'
+                            : 'border-border text-muted-foreground',
+                        )}
                       >
                         <span>{p.label}</span>
-                        {active && <span className='ep_plan_tag'>Actuel</span>}
-                      </div>
+                        {active && <Badge tone='warn'>Actuel</Badge>}
+                      </li>
                     )
                   })}
-                  {space?.subscription?.expireAt && (
-                    <p className='ep_soon_note'>
-                      {space.subscription.planDisplayName} · valable jusqu’au{' '}
-                      {frenchDate(space.subscription.expireAt)}.
-                    </p>
-                  )}
-                  <a
-                    className='ep_plan_contact'
-                    href='mailto:contact@qanoune.com?subject=Changer%20de%20formule'
-                  >
-                    Changer de formule →
-                  </a>
-                </div>
-              </aside>
-
-              {/* ---- right column: the editable cards ---- */}
-              <div className='ep_col_main'>
-                {saveError && (
-                  <p className='ep_alert is_error'>
-                    <LuAlertTriangle /> {saveError}
+                </ul>
+                {space?.subscription?.expireAt && (
+                  <p className='mt-3 text-xs text-muted-foreground'>
+                    {space.subscription.planDisplayName} · valable jusqu’au{' '}
+                    {frenchDate(space.subscription.expireAt)}.
                   </p>
                 )}
+                <a
+                  className='mt-3 inline-block text-sm font-medium text-primary hover:underline'
+                  href='mailto:contact@qanoune.com?subject=Changer%20de%20formule'
+                >
+                  Changer de formule →
+                </a>
+              </Card>
+            </aside>
 
-                {/* À propos */}
-                <section className='ep_card'>
-                  <div className='ep_card_head'>
-                    <h2>À propos</h2>
-                    <EditControls
-                      editing={editing === 'apropos'}
-                      saving={saving}
-                      onEdit={() => setEditing('apropos')}
-                      onCancel={cancel}
-                      onSave={save}
-                    />
-                  </div>
+            {/* ---- right column: the editable cards ---- */}
+            <div className='space-y-6'>
+              {saveError && <Notice tone='error'>{saveError}</Notice>}
 
-                  <label className='ep_label'>Profession</label>
-                  {editing === 'apropos' ? (
+              <Card
+                title='À propos'
+                action={
+                  <EditControls
+                    editing={editing === 'apropos'}
+                    saving={saving}
+                    onEdit={() => setEditing('apropos')}
+                    onCancel={cancel}
+                    onSave={save}
+                  />
+                }
+              >
+                <div className='space-y-4'>
+                  <Field
+                    label='Profession'
+                    readOnly={editing !== 'apropos'}
+                    value={form.profession}
+                  >
                     <input
-                      className='ep_input'
+                      className={INPUT}
                       value={form.profession}
                       onChange={(e) => set('profession', e.target.value)}
                     />
-                  ) : (
-                    <p className='ep_readonly'>{form.profession || '—'}</p>
-                  )}
-
-                  <label className='ep_label'>Présentation</label>
-                  {editing === 'apropos' ? (
+                  </Field>
+                  <Field
+                    label='Présentation'
+                    readOnly={editing !== 'apropos'}
+                    value={form.description}
+                  >
                     <textarea
-                      className='ep_input ep_textarea'
+                      className={cx(INPUT, 'h-auto py-2')}
                       rows={5}
                       value={form.description}
                       onChange={(e) => set('description', e.target.value)}
                     />
-                  ) : (
-                    <p className='ep_readonly'>{form.description || '—'}</p>
-                  )}
-                </section>
+                  </Field>
+                </div>
+              </Card>
 
-                {/* Information */}
-                <section className='ep_card'>
-                  <div className='ep_card_head'>
-                    <h2>Information</h2>
-                    <EditControls
-                      editing={editing === 'information'}
-                      saving={saving}
-                      onEdit={() => setEditing('information')}
-                      onCancel={cancel}
-                      onSave={save}
-                    />
-                  </div>
-
-                  {(() => {
-                    const ro = editing !== 'information'
-                    return (
-                      <div className='ep_info_grid'>
-                        <Field
-                          label='Nom & prénom'
-                          readOnly={ro}
-                          value={fullName}
-                        >
-                          <div className='ep_two'>
-                            <input
-                              className='ep_input'
-                              placeholder='Prénom'
-                              value={form.firstName}
-                              onChange={(e) => set('firstName', e.target.value)}
-                            />
-                            <input
-                              className='ep_input'
-                              placeholder='Nom'
-                              value={form.lastName}
-                              onChange={(e) => set('lastName', e.target.value)}
-                            />
-                          </div>
-                        </Field>
-
-                        <Field
-                          label='Genre'
-                          readOnly={ro}
-                          value={
-                            form.sex === 'homme'
-                              ? 'Homme'
-                              : form.sex === 'femme'
-                                ? 'Femme'
-                                : ''
-                          }
-                        >
-                          <select
-                            className='ep_input'
-                            value={form.sex}
-                            onChange={(e) => set('sex', e.target.value)}
-                          >
-                            <option value=''>—</option>
-                            <option value='homme'>Homme</option>
-                            <option value='femme'>Femme</option>
-                          </select>
-                        </Field>
-
-                        <Field
-                          label='Téléphone'
-                          readOnly={ro}
-                          value={form.phone}
-                          note='Le numéro ne s’affiche au public que dans les plans Plus et Suits.'
-                        >
+              <Card
+                title='Information'
+                action={
+                  <EditControls
+                    editing={editing === 'information'}
+                    saving={saving}
+                    onEdit={() => setEditing('information')}
+                    onCancel={cancel}
+                    onSave={save}
+                  />
+                }
+              >
+                {(() => {
+                  const ro = editing !== 'information'
+                  return (
+                    <div className='grid gap-4 sm:grid-cols-2'>
+                      <Field
+                        label='Nom & prénom'
+                        readOnly={ro}
+                        value={fullName}
+                      >
+                        <div className='grid grid-cols-2 gap-2'>
                           <input
-                            className='ep_input'
-                            value={form.phone}
-                            onChange={(e) => set('phone', e.target.value)}
+                            className={INPUT}
+                            placeholder='Prénom'
+                            value={form.firstName}
+                            onChange={(e) => set('firstName', e.target.value)}
                           />
-                        </Field>
-
-                        <Field
-                          label='E-mail professionnel'
-                          readOnly={ro}
-                          value={form.email}
-                        >
                           <input
-                            className='ep_input'
-                            type='email'
-                            value={form.email}
-                            onChange={(e) => set('email', e.target.value)}
+                            className={INPUT}
+                            placeholder='Nom'
+                            value={form.lastName}
+                            onChange={(e) => set('lastName', e.target.value)}
                           />
-                        </Field>
-
-                        <div className='ep_info_wide'>
-                          <label className='ep_label'>Adresse</label>
-                          {ro ? (
-                            <p className='ep_readonly'>
-                              <LuMapPin />{' '}
-                              {form.remote
-                                ? `${form.address.city || '—'} (à distance)`
-                                : [
-                                    form.address.street,
-                                    form.address.zipcode,
-                                    form.address.city,
-                                    form.address.country,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(', ') || '—'}
-                            </p>
-                          ) : (
-                            <>
-                              <input
-                                className='ep_input'
-                                placeholder='Ex : rue du bon coeur'
-                                value={form.address.street}
-                                disabled={form.remote}
-                                onChange={(e) =>
-                                  setAddress('street', e.target.value)
-                                }
-                              />
-                              <div className='ep_three'>
-                                <input
-                                  className='ep_input'
-                                  placeholder='Code postal'
-                                  value={form.address.zipcode}
-                                  disabled={form.remote}
-                                  onChange={(e) =>
-                                    setAddress('zipcode', e.target.value)
-                                  }
-                                />
-                                {countryOptions.length > 0 ? (
-                                  <select
-                                    className='ep_input'
-                                    aria-label='Pays'
-                                    value={form.address.country}
-                                    disabled={form.remote}
-                                    onChange={(e) => {
-                                      setAddress('country', e.target.value)
-                                      // A city from the previous country does
-                                      // not exist in the new one's list.
-                                      setAddress('city', '')
-                                    }}
-                                  >
-                                    <option value=''>Pays</option>
-                                    {countryOptions.map((c) => (
-                                      <option key={c} value={c}>
-                                        {c}
-                                      </option>
-                                    ))}
-                                  </select>
-                                ) : (
-                                  <input
-                                    className='ep_input'
-                                    placeholder='Pays'
-                                    value={form.address.country}
-                                    disabled={form.remote}
-                                    onChange={(e) =>
-                                      setAddress('country', e.target.value)
-                                    }
-                                  />
-                                )}
-                                {cities.length > 0 && !form.address.country ? (
-                                  <select
-                                    className='ep_input'
-                                    aria-label='Ville'
-                                    value=''
-                                    disabled
-                                  >
-                                    <option value=''>
-                                      Choisissez d&apos;abord un pays
-                                    </option>
-                                  </select>
-                                ) : citiesForCountry.length > 0 ? (
-                                  <select
-                                    className='ep_input'
-                                    aria-label='Ville'
-                                    value={form.address.city}
-                                    disabled={
-                                      form.remote || !form.address.country
-                                    }
-                                    onChange={(e) =>
-                                      setAddress('city', e.target.value)
-                                    }
-                                  >
-                                    <option value=''>Ville</option>
-                                    {citiesForCountry.map((c) => (
-                                      <option
-                                        key={c.slug}
-                                        value={c.displayName}
-                                      >
-                                        {c.displayName}
-                                      </option>
-                                    ))}
-                                  </select>
-                                ) : (
-                                  <input
-                                    className='ep_input'
-                                    placeholder='Ville'
-                                    value={form.address.city}
-                                    disabled={form.remote}
-                                    onChange={(e) =>
-                                      setAddress('city', e.target.value)
-                                    }
-                                  />
-                                )}
-                              </div>
-                              <label className='ep_check'>
-                                <input
-                                  type='checkbox'
-                                  checked={form.remote}
-                                  onChange={(e) =>
-                                    set('remote', e.target.checked)
-                                  }
-                                />
-                                <span>
-                                  Je n’ai pas encore d’adresse ou j’exerce à
-                                  distance (je remplis uniquement la ville)
-                                </span>
-                              </label>
-                            </>
-                          )}
                         </div>
+                      </Field>
 
-                        <div className='ep_info_wide'>
-                          <label className='ep_label'>Compétences</label>
-                          {ro ? (
-                            <div className='ep_tags'>
-                              {form.skills.length ? (
-                                form.skills.map((s) => (
-                                  <span className='ep_tag' key={s}>
-                                    {s}
-                                  </span>
-                                ))
-                              ) : (
-                                <span className='ep_muted'>—</span>
-                              )}
-                            </div>
-                          ) : (
-                            <textarea
-                              className='ep_input ep_textarea'
-                              rows={2}
-                              placeholder='Une compétence par ligne'
-                              value={form.skills.join('\n')}
+                      <Field
+                        label='Genre'
+                        readOnly={ro}
+                        value={
+                          form.sex === 'homme'
+                            ? 'Homme'
+                            : form.sex === 'femme'
+                              ? 'Femme'
+                              : ''
+                        }
+                      >
+                        <select
+                          className={INPUT}
+                          value={form.sex}
+                          onChange={(e) => set('sex', e.target.value)}
+                        >
+                          <option value=''>—</option>
+                          <option value='homme'>Homme</option>
+                          <option value='femme'>Femme</option>
+                        </select>
+                      </Field>
+
+                      <Field
+                        label='Téléphone'
+                        readOnly={ro}
+                        value={form.phone}
+                        note='Le numéro ne s’affiche au public que dans les plans Plus et Suits.'
+                      >
+                        <input
+                          className={INPUT}
+                          value={form.phone}
+                          onChange={(e) => set('phone', e.target.value)}
+                        />
+                      </Field>
+
+                      <Field
+                        label='E-mail professionnel'
+                        readOnly={ro}
+                        value={form.email}
+                      >
+                        <input
+                          className={INPUT}
+                          type='email'
+                          value={form.email}
+                          onChange={(e) => set('email', e.target.value)}
+                        />
+                      </Field>
+
+                      <div className='sm:col-span-2'>
+                        <Label>Adresse</Label>
+                        {ro ? (
+                          <p className='flex items-center gap-1.5 text-sm'>
+                            <LuMapPin className='size-4 text-primary' />
+                            {form.remote
+                              ? `${form.address.city || '—'} (à distance)`
+                              : [
+                                  form.address.street,
+                                  form.address.zipcode,
+                                  form.address.city,
+                                  form.address.country,
+                                ]
+                                  .filter(Boolean)
+                                  .join(', ') || '—'}
+                          </p>
+                        ) : (
+                          <div className='space-y-2'>
+                            <input
+                              className={INPUT}
+                              placeholder='Ex : rue du bon coeur'
+                              value={form.address.street}
+                              disabled={form.remote}
                               onChange={(e) =>
-                                set('skills', e.target.value.split('\n'))
+                                setAddress('street', e.target.value)
                               }
                             />
-                          )}
-                        </div>
-
-                        <div className='ep_info_wide ep_docs'>
-                          <DocumentSlot
-                            kind='identity'
-                            label='Carte d’identité'
-                            present={Boolean(account?.cardId)}
-                            onUploaded={load}
-                          />
-                          <DocumentSlot
-                            kind='professional'
-                            label='Carte professionnelle'
-                            present={Boolean(account?.cardPro)}
-                            onUploaded={load}
-                          />
-                        </div>
+                            <div className='grid gap-2 sm:grid-cols-3'>
+                              <input
+                                className={INPUT}
+                                placeholder='Code postal'
+                                value={form.address.zipcode}
+                                disabled={form.remote}
+                                onChange={(e) =>
+                                  setAddress('zipcode', e.target.value)
+                                }
+                              />
+                              {countryOptions.length > 0 ? (
+                                <select
+                                  className={INPUT}
+                                  aria-label='Pays'
+                                  value={form.address.country}
+                                  disabled={form.remote}
+                                  onChange={(e) => {
+                                    setAddress('country', e.target.value)
+                                    // A city from the previous country does
+                                    // not exist in the new one's list.
+                                    setAddress('city', '')
+                                  }}
+                                >
+                                  <option value=''>Pays</option>
+                                  {countryOptions.map((c) => (
+                                    <option key={c} value={c}>
+                                      {c}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input
+                                  className={INPUT}
+                                  placeholder='Pays'
+                                  value={form.address.country}
+                                  disabled={form.remote}
+                                  onChange={(e) =>
+                                    setAddress('country', e.target.value)
+                                  }
+                                />
+                              )}
+                              {cities.length > 0 && !form.address.country ? (
+                                <select
+                                  className={INPUT}
+                                  aria-label='Ville'
+                                  value=''
+                                  disabled
+                                >
+                                  <option value=''>
+                                    Choisissez d&apos;abord un pays
+                                  </option>
+                                </select>
+                              ) : citiesForCountry.length > 0 ? (
+                                <select
+                                  className={INPUT}
+                                  aria-label='Ville'
+                                  value={form.address.city}
+                                  disabled={
+                                    form.remote || !form.address.country
+                                  }
+                                  onChange={(e) =>
+                                    setAddress('city', e.target.value)
+                                  }
+                                >
+                                  <option value=''>Ville</option>
+                                  {citiesForCountry.map((c) => (
+                                    <option key={c.slug} value={c.displayName}>
+                                      {c.displayName}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input
+                                  className={INPUT}
+                                  placeholder='Ville'
+                                  value={form.address.city}
+                                  disabled={form.remote}
+                                  onChange={(e) =>
+                                    setAddress('city', e.target.value)
+                                  }
+                                />
+                              )}
+                            </div>
+                            <label className='flex items-start gap-2 text-sm'>
+                              <input
+                                type='checkbox'
+                                className='mt-1'
+                                checked={form.remote}
+                                onChange={(e) =>
+                                  set('remote', e.target.checked)
+                                }
+                              />
+                              <span>
+                                Je n’ai pas encore d’adresse ou j’exerce à
+                                distance (je remplis uniquement la ville)
+                              </span>
+                            </label>
+                          </div>
+                        )}
                       </div>
-                    )
-                  })()}
-                </section>
 
-                {/* Présence digitale — display only for now */}
-                <section className='ep_card'>
-                  <div className='ep_card_head'>
-                    <h2>Présence digitale</h2>
-                  </div>
-                  <p className='ep_soon_note'>
-                    <LuBriefcase /> Le site web et les réseaux sociaux arrivent
-                    prochainement (ils nécessitent une évolution du back-end).
-                  </p>
-                </section>
-              </div>
+                      <div className='sm:col-span-2'>
+                        <Label>Compétences</Label>
+                        {ro ? (
+                          <div className='flex flex-wrap gap-2'>
+                            {form.skills.length ? (
+                              form.skills.map((s) => (
+                                <Badge tone='info' key={s}>
+                                  {s}
+                                </Badge>
+                              ))
+                            ) : (
+                              <span className='text-sm text-muted-foreground'>
+                                —
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <textarea
+                            className={cx(INPUT, 'h-auto py-2')}
+                            rows={3}
+                            placeholder='Une compétence par ligne'
+                            value={form.skills.join('\n')}
+                            onChange={(e) =>
+                              set('skills', e.target.value.split('\n'))
+                            }
+                          />
+                        )}
+                      </div>
+
+                      <div className='grid gap-4 sm:col-span-2 sm:grid-cols-2'>
+                        <DocumentSlot
+                          kind='identity'
+                          label='Carte d’identité'
+                          present={Boolean(account?.cardId)}
+                          onUploaded={load}
+                        />
+                        <DocumentSlot
+                          kind='professional'
+                          label='Carte professionnelle'
+                          present={Boolean(account?.cardPro)}
+                          onUploaded={load}
+                        />
+                      </div>
+                    </div>
+                  )
+                })()}
+              </Card>
+
+              {/* Présence digitale — display only for now */}
+              <Card title='Présence digitale'>
+                <p className='text-sm text-muted-foreground'>
+                  Le site web et les réseaux sociaux arrivent prochainement (ils
+                  nécessitent une évolution du back-end).
+                </p>
+              </Card>
             </div>
-          )}
+          </div>
+        </>
+      )}
 
-          {form && account && section !== 'home' && (
-            <DashboardSection
-              section={section}
-              account={account}
-              form={form}
-              appointments={appointments}
-              appointmentsLoading={appointmentsLoading}
-              messages={messages}
-              space={space}
-              onDocumentUploaded={load}
-            />
-          )}
-        </div>
-      </div>
-    </>
+      {form && account && section !== 'home' && (
+        <DashboardSection
+          section={section}
+          account={account}
+          form={form}
+          appointments={appointments}
+          appointmentsLoading={appointmentsLoading}
+          messages={messages}
+          space={space}
+          onDocumentUploaded={load}
+        />
+      )}
+    </SpaceFrame>
   )
 }
 
@@ -702,36 +667,36 @@ const EditControls = ({
   onSave: () => void
 }) =>
   editing ? (
-    <div className='ep_edit_actions'>
-      <button
-        type='button'
-        className='ep_icon_btn'
+    <div className='flex gap-2'>
+      <Button
+        variant='outline'
+        size='sm'
         onClick={onCancel}
         disabled={saving}
         aria-label='Annuler'
       >
-        <LuX />
-      </button>
-      <button
-        type='button'
-        className='ep_icon_btn is_primary'
+        <LuX /> Annuler
+      </Button>
+      <Button
+        size='sm'
         onClick={onSave}
         disabled={saving}
         aria-label='Enregistrer'
       >
-        <LuCheck />
-      </button>
+        <LuCheck /> {saving ? 'Envoi…' : 'Enregistrer'}
+      </Button>
     </div>
   ) : (
-    <button
-      type='button'
-      className='ep_icon_btn'
-      onClick={onEdit}
-      aria-label='Modifier'
-    >
-      <LuPencil />
-    </button>
+    <Button variant='outline' size='sm' onClick={onEdit} aria-label='Modifier'>
+      <LuPencil /> Modifier
+    </Button>
   )
+
+const Label = ({ children }: { children: React.ReactNode }) => (
+  <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+    {children}
+  </span>
+)
 
 const Field = ({
   label,
@@ -746,14 +711,18 @@ const Field = ({
   note?: string
   children: React.ReactNode
 }) => (
-  <div className='ep_field'>
-    <label className='ep_label'>{label}</label>
-    {readOnly ? <p className='ep_readonly'>{value || '—'}</p> : children}
-    {note && <p className='ep_note'>{note}</p>}
+  <div>
+    <Label>{label}</Label>
+    {readOnly ? (
+      <p className='whitespace-pre-line text-sm'>{value || '—'}</p>
+    ) : (
+      children
+    )}
+    {note && <p className='mt-1 text-xs text-muted-foreground'>{note}</p>}
   </div>
 )
 
-// The dashboard is a full-bleed shell: no public site header or footer.
+// The cabinet space is a full-bleed shell: no public site header or footer.
 Page.getLayout = (page: React.ReactNode) => page
 
 export default Page

@@ -1,4 +1,3 @@
-import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
@@ -6,10 +5,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   LuArrowRight,
   LuCalendar,
+  LuCalendarCheck,
   LuCreditCard,
+  LuLayoutDashboard,
   LuRefreshCw,
   LuSparkles,
+  LuUser,
   LuVideo,
+  LuWallet,
 } from 'react-icons/lu'
 
 import api from '@/api'
@@ -17,6 +20,24 @@ import AccountAPI from '@/api/account.api'
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import { Product } from '@/api/models/product'
 import SpaceAPI, { AccountSpace, SpaceAppointment } from '@/api/space.api'
+import { statusTone } from '@/components/Admin/labels'
+import SpaceFrame from '@/components/Lv/SpaceFrame'
+import { NavGroup } from '@/components/Lv/SpaceShell'
+import {
+  Avatar,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  CardLink,
+  EmptyState,
+  Hero,
+  Notice,
+  Progress,
+  Skeletons,
+  StatCard,
+  cx,
+} from '@/components/Lv/ui'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import {
   GATEWAY_LABELS,
@@ -26,42 +47,69 @@ import {
   moneyTotals,
   statusLabel,
 } from '@/components/Space/format'
-import Layout from '@/Layouts/Layout'
 
 type Props = { plans: Product[]; orientation: Product | null }
 
-type Tab = 'appointments' | 'payments' | 'subscriptions'
+type Section = 'overview' | 'appointments' | 'payments' | 'plans' | 'profile'
 
-const TABS: [Tab, string][] = [
-  ['appointments', 'Rendez-vous'],
-  ['payments', 'Paiements'],
-  ['subscriptions', 'Abonnements'],
+const SECTIONS: {
+  key: Section
+  label: string
+  icon: NavGroup['items'][0]['icon']
+}[] = [
+  { key: 'overview', label: 'Aperçu', icon: LuLayoutDashboard },
+  { key: 'appointments', label: 'Rendez-vous', icon: LuCalendarCheck },
+  { key: 'payments', label: 'Paiements', icon: LuCreditCard },
+  { key: 'plans', label: 'Mon offre', icon: LuSparkles },
+  { key: 'profile', label: 'Mon profil', icon: LuUser },
 ]
+
+const hrefFor = (section: Section): string =>
+  section === 'overview' ? '/mon-espace' : `/mon-espace?section=${section}`
 
 const ACTIVE_BOOKING = ['confirmed', 'pending_payment']
 
-const chipTone = (status: string): string =>
-  ['confirmed', 'completed', 'paid', 'succeed'].includes(status)
-    ? 'is_success'
-    : ['pending', 'pending_payment'].includes(status)
-      ? 'is_warn'
-      : [
-            'cancelled',
-            'canceled',
-            'failed',
-            'payment_failed',
-            'expired',
-          ].includes(status)
-        ? 'is_danger'
-        : ''
+const timeOf = (iso: string): string =>
+  new Date(iso).toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 
-const DateBlock = ({ iso }: { iso: string }) => (
-  <time className='cx_date' dateTime={iso}>
-    <strong>
+const DateTile = ({ iso }: { iso: string }) => (
+  <time
+    dateTime={iso}
+    className='grid size-14 shrink-0 place-items-center rounded-xl bg-primary-soft text-center leading-tight text-primary-deep'
+  >
+    <span className='text-lg font-semibold'>
       {new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })}
-    </strong>
-    <span>{new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}</span>
+    </span>
+    <span className='text-[0.7rem] uppercase'>
+      {new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}
+    </span>
   </time>
+)
+
+const LedgerRow = ({
+  title,
+  detail,
+  status,
+  amount,
+}: {
+  title: string
+  detail: string
+  status: string
+  amount: string
+}) => (
+  <li className='flex flex-wrap items-center gap-x-4 gap-y-2 py-3'>
+    <div className='min-w-0 flex-1'>
+      <p className='truncate text-sm font-medium text-primary-deep'>{title}</p>
+      <p className='truncate text-xs text-muted-foreground'>{detail}</p>
+    </div>
+    <Badge tone={statusTone(status)}>{statusLabel(status)}</Badge>
+    <span className='w-28 text-right text-sm font-semibold text-primary-deep'>
+      {amount}
+    </span>
+  </li>
 )
 
 /**
@@ -75,13 +123,17 @@ const DateBlock = ({ iso }: { iso: string }) => (
  */
 const Page = ({ plans, orientation }: Props) => {
   const router = useRouter()
-  const { session, loading } = useSession()
+  const { session, loading, signOut } = useSession()
   const [space, setSpace] = useState<AccountSpace | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [changing, setChanging] = useState('')
   const [cancelling, setCancelling] = useState('')
-  const [tab, setTab] = useState<Tab>('appointments')
+
+  const requested =
+    typeof router.query.section === 'string' ? router.query.section : ''
+  const section: Section =
+    SECTIONS.find((item) => item.key === requested)?.key ?? 'overview'
 
   const accountType = session?.accountType?.toUpperCase() ?? ''
 
@@ -201,470 +253,470 @@ const Page = ({ plans, orientation }: Props) => {
         Math.round((space.allowance.used / space.allowance.total) * 100),
       )
     : 0
-  const remainingPct = space?.allowance.total ? 100 - consumption : 0
   const activePlanName = space?.subscription?.planName
-  const initials =
-    `${(account?.firstName || session?.firstName || '?')[0]}${(account?.lastName || session?.lastName || '')[0] ?? ''}`.toUpperCase()
+  const name =
+    `${account?.firstName || session?.firstName || ''} ${account?.lastName || session?.lastName || ''}`.trim()
+
+  const groups: NavGroup[] = [
+    {
+      title: 'Mon espace',
+      items: SECTIONS.map((item) => ({
+        href: hrefFor(item.key),
+        label: item.label,
+        icon: item.icon,
+        active: item.key === section,
+        count:
+          item.key === 'appointments' && upcomingList.length
+            ? upcomingList.length
+            : undefined,
+      })),
+    },
+  ]
+
+  const heroActions = (
+    <ButtonLink href='/reservation?offer=subscription' variant='gold'>
+      Réserver une consultation <LuArrowRight />
+    </ButtonLink>
+  )
+
+  const appointmentCard = (
+    appointment: SpaceAppointment,
+    withCancel?: boolean,
+  ) => {
+    const cancellable =
+      withCancel &&
+      appointment.side === 'client' &&
+      ACTIVE_BOOKING.includes(appointment.status) &&
+      new Date(appointment.endAt).getTime() > Date.now()
+    return (
+      <article
+        key={appointment.id}
+        className='flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'
+      >
+        <DateTile iso={appointment.startAt} />
+        <div className='min-w-0 flex-1'>
+          <h3 className='text-sm font-semibold text-primary-deep'>
+            {appointment.consultationType || 'Consultation Qanoune'}
+          </h3>
+          <p className='text-sm text-muted-foreground'>
+            {timeOf(appointment.startAt)} ·{' '}
+            {appointment.side === 'client'
+              ? `avec ${appointment.counterpart}`
+              : `client : ${appointment.counterpart}`}
+            {appointment.subject ? ` · ${appointment.subject}` : ''}
+          </p>
+          <p className='text-xs font-medium text-primary'>
+            {appointment.priceAmount
+              ? money(appointment.priceAmount, appointment.currency)
+              : 'Incluse dans votre abonnement'}
+          </p>
+        </div>
+        <div className='flex flex-col items-end gap-2'>
+          <Badge tone={statusTone(appointment.status)}>
+            {statusLabel(appointment.status)}
+          </Badge>
+          <div className='flex flex-wrap gap-2'>
+            {appointment.meetLink && appointment.status === 'confirmed' && (
+              <ButtonLink
+                size='sm'
+                variant='outline'
+                href={appointment.meetLink}
+                external
+              >
+                <LuVideo /> Rejoindre
+              </ButtonLink>
+            )}
+            {cancellable && (
+              <Button
+                size='sm'
+                variant='danger'
+                disabled={cancelling === appointment.id}
+                onClick={() => cancelBooking(appointment)}
+              >
+                {cancelling === appointment.id ? 'Annulation…' : 'Annuler'}
+              </Button>
+            )}
+          </div>
+        </div>
+      </article>
+    )
+  }
+
+  const hero = {
+    overview: {
+      title: `Bonjour ${account?.firstName || session?.firstName || ''}`,
+      subtitle: account
+        ? `Membre depuis le ${frenchDate(account.memberSince)}. Retrouvez ici votre abonnement, vos rendez-vous et vos paiements.`
+        : 'Suivez votre abonnement et vos consultations sans perdre le fil.',
+    },
+    appointments: {
+      title: 'Mes rendez-vous',
+      subtitle: 'Vos consultations passées et à venir.',
+    },
+    payments: {
+      title: 'Paiements',
+      subtitle: 'Chaque règlement et chaque période d’abonnement.',
+    },
+    plans: {
+      title: 'Mon offre',
+      subtitle: 'Changez ou renouvelez votre plan en toute sécurité.',
+    },
+    profile: {
+      title: 'Mon profil',
+      subtitle: 'Les informations rattachées à votre compte.',
+    },
+  }[section]
 
   return (
-    <>
-      <Head>
-        <title>Mon espace | Qanoune</title>
-        <meta name='robots' content='noindex' />
-      </Head>
-      <main className='cx_page'>
-        <header className='cx_hero'>
-          <div className='cx_wrap'>
-            <div>
-              <p className='cx_eyebrow'>ESPACE CLIENT</p>
-              <h1>Bonjour {account?.firstName || session?.firstName || ''}</h1>
-              <p className='cx_sub'>
-                {account
-                  ? `Membre depuis le ${frenchDate(account.memberSince)}. Retrouvez ici votre abonnement, vos rendez-vous et vos paiements.`
-                  : 'Suivez votre abonnement et vos consultations sans perdre le fil.'}
+    <SpaceFrame
+      title='Mon espace'
+      spaceLabel='Espace client'
+      groups={groups}
+      user={{ name: name || 'Mon compte', role: 'Client' }}
+      waiting={loading || !session || accountType !== 'CLIENT'}
+      onLogout={async () => {
+        await signOut()
+        router.replace('/')
+      }}
+    >
+      <Hero title={hero.title} subtitle={hero.subtitle} actions={heroActions} />
+
+      {error && <Notice tone='error'>{error}</Notice>}
+      {notice && <Notice tone='success'>{notice}</Notice>}
+      {!space && !error && <Skeletons count={4} />}
+
+      {space && account && section === 'overview' && (
+        <>
+          <div className='grid gap-4 md:grid-cols-3'>
+            <Card title='Crédit consultations'>
+              <p className='text-3xl font-semibold text-primary-deep'>
+                {space.allowance.remaining}
+                <span className='ml-1 text-base font-normal text-muted-foreground'>
+                  sur {space.allowance.total}
+                </span>
               </p>
-            </div>
-            <div className='cx_hero_actions'>
-              <Link href='/reservation?offer=subscription'>
-                <a className='cx_btn is_gold'>
-                  Réserver une consultation <LuArrowRight />
-                </a>
-              </Link>
-              <a href='#plans' className='cx_btn is_glass'>
-                Mon offre
-              </a>
+              <Progress
+                className='mt-3'
+                value={consumption}
+                label='Consultations utilisées'
+              />
+              <p className='mt-2 text-sm text-muted-foreground'>
+                {space.allowance.total
+                  ? `${space.allowance.used} utilisée${space.allowance.used > 1 ? 's' : ''} sur votre période actuelle`
+                  : space.subscription
+                    ? 'Votre formule n’inclut pas de consultations.'
+                    : 'Activez un abonnement pour en bénéficier.'}
+              </p>
+            </Card>
+
+            <Card title='Abonnement'>
+              <p className='text-lg font-semibold text-primary-deep'>
+                {space.subscription?.planDisplayName || 'Aucun abonnement'}
+              </p>
+              <p className='mt-1 text-sm text-muted-foreground'>
+                {space.subscription?.expireAt
+                  ? `Du ${frenchDate(space.subscription.startAt)} au ${frenchDate(space.subscription.expireAt)}`
+                  : 'Choisissez une offre pour activer vos avantages.'}
+              </p>
+              <div className='mt-3 flex items-center justify-between'>
+                {space.subscription ? (
+                  <Badge tone='success'>Actif</Badge>
+                ) : (
+                  <Badge tone='warn'>Aucun plan</Badge>
+                )}
+                <CardLink href={hrefFor('plans')}>Gérer mon offre</CardLink>
+              </div>
+            </Card>
+
+            <Card title='Prochain rendez-vous'>
+              {next ? (
+                <>
+                  <div className='flex items-center gap-3'>
+                    <DateTile iso={next.startAt} />
+                    <div className='min-w-0'>
+                      <p className='truncate text-sm font-semibold text-primary-deep'>
+                        {next.consultationType || 'Consultation'}
+                      </p>
+                      <p className='truncate text-sm text-muted-foreground'>
+                        {timeOf(next.startAt)} · avec {next.counterpart}
+                      </p>
+                    </div>
+                  </div>
+                  {next.meetLink && next.status === 'confirmed' && (
+                    <ButtonLink
+                      className='mt-3 w-full'
+                      href={next.meetLink}
+                      external
+                    >
+                      <LuVideo /> Rejoindre la visio
+                    </ButtonLink>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className='text-sm text-muted-foreground'>
+                    Rien de prévu. Réservez un créneau avec un conseiller
+                    Qanoune.
+                  </p>
+                  <ButtonLink
+                    className='mt-3 w-full'
+                    variant='outline'
+                    href='/reservation?offer=subscription'
+                  >
+                    Réserver <LuArrowRight />
+                  </ButtonLink>
+                </>
+              )}
+            </Card>
+          </div>
+
+          <div className='mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+            <Card
+              title='Mon activité'
+              action={
+                <CardLink href={hrefFor('appointments')}>
+                  Tous mes rendez-vous
+                </CardLink>
+              }
+            >
+              <p className='mb-4 text-sm text-muted-foreground'>
+                {space.summary.completed} consultation
+                {space.summary.completed > 1 ? 's' : ''} terminée
+                {space.summary.completed > 1 ? 's' : ''} · total réglé{' '}
+                {moneyTotals(space.summary.totalPaid)}
+              </p>
+              {upcomingList.length ? (
+                <div className='space-y-3'>
+                  {upcomingList
+                    .slice(0, 3)
+                    .map((appointment) => appointmentCard(appointment, true))}
+                </div>
+              ) : (
+                <EmptyState
+                  icon={<LuCalendar />}
+                  title='Aucun rendez-vous à venir'
+                >
+                  Vos réservations apparaîtront ici.
+                </EmptyState>
+              )}
+            </Card>
+
+            <div className='space-y-6'>
+              <Card title='E-Orientation'>
+                <p className='text-sm text-muted-foreground'>
+                  {space.orientationUnlocked
+                    ? 'Accès débloqué : vos recommandations de professionnels sont disponibles.'
+                    : orientation
+                      ? `Débloquez la mise en relation avec un professionnel pour ${orientation.price} €${orientation.priceDzd ? ` / ${orientation.priceDzd} DZD` : ''}.`
+                      : 'Débloquez la mise en relation avec un professionnel.'}
+                </p>
+                <ButtonLink
+                  className='mt-3 w-full'
+                  variant='gold'
+                  href='/annuaire#e-orientation'
+                >
+                  {space.orientationUnlocked ? 'Ouvrir' : 'Découvrir'}{' '}
+                  <LuArrowRight />
+                </ButtonLink>
+              </Card>
+
+              <Card title='Notifications'>
+                <ul className='space-y-2'>
+                  {notifications.map((notification) => (
+                    <li
+                      key={notification}
+                      className='rounded-xl bg-primary-soft px-3 py-2 text-sm text-primary-deep'
+                    >
+                      {notification}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
             </div>
           </div>
-        </header>
+        </>
+      )}
 
-        <div className='cx_wrap'>
-          {error && (
-            <div className='cx_alert' role='alert'>
-              {error}
-            </div>
-          )}
-          {notice && (
-            <div className='cx_alert is_success' role='status'>
-              {notice}
-            </div>
-          )}
-          {!space && !error && (
-            <p className='cx_loading'>Chargement de votre espace…</p>
-          )}
+      {space &&
+        account &&
+        section === 'appointments' &&
+        (space.appointments.length ? (
+          <div className='space-y-3'>
+            {space.appointments.map((appointment) =>
+              appointmentCard(appointment, true),
+            )}
+          </div>
+        ) : (
+          <EmptyState icon={<LuCalendar />} title='Aucun rendez-vous'>
+            Vos réservations apparaîtront ici.
+          </EmptyState>
+        ))}
 
-          {space && account && (
-            <>
-              <section className='cx_stats'>
-                <article className='cx_card'>
-                  <small className='cx_label'>Crédit consultations</small>
-                  <div className='cx_credit'>
-                    <div
-                      className='cx_ring'
-                      style={{ '--pct': remainingPct } as React.CSSProperties}
-                    >
-                      <strong>
-                        {space.allowance.remaining}
-                        <span>sur {space.allowance.total}</span>
-                      </strong>
-                    </div>
-                    <div>
-                      <h2>
-                        {space.allowance.total
-                          ? `${space.allowance.used} utilisée${space.allowance.used > 1 ? 's' : ''}`
-                          : 'Pas de crédit'}
-                      </h2>
-                      <p>
-                        {space.allowance.total
-                          ? 'sur votre période actuelle'
-                          : space.subscription
-                            ? 'Votre formule n’inclut pas de consultations.'
-                            : 'Activez un abonnement pour en bénéficier.'}
-                      </p>
-                    </div>
-                  </div>
-                </article>
+      {space && account && section === 'payments' && (
+        <>
+          <div className='grid gap-4 sm:grid-cols-3'>
+            <StatCard
+              icon={<LuWallet />}
+              value={moneyTotals(space.summary.totalPaid)}
+              label='Total réglé'
+            />
+            <StatCard
+              icon={<LuCreditCard />}
+              value={space.payments.length}
+              label='Paiements'
+            />
+            <StatCard
+              icon={<LuSparkles />}
+              value={space.subscriptions.length}
+              label='Périodes d’abonnement'
+            />
+          </div>
 
-                <article className='cx_card'>
-                  <small className='cx_label'>Abonnement</small>
-                  <h2>
-                    {space.subscription?.planDisplayName || 'Aucun abonnement'}
-                  </h2>
-                  <p>
-                    {space.subscription?.expireAt
-                      ? `Du ${frenchDate(space.subscription.startAt)} au ${frenchDate(space.subscription.expireAt)}`
-                      : 'Choisissez une offre pour activer vos avantages.'}
-                  </p>
-                  <div className='cx_card_foot'>
-                    {space.subscription ? (
-                      <span className='cx_chip is_success'>Actif</span>
-                    ) : (
-                      <span className='cx_chip is_warn'>Aucun plan</span>
-                    )}{' '}
-                    <a href='#plans' className='cx_link'>
-                      Gérer mon offre <LuArrowRight />
-                    </a>
-                  </div>
-                </article>
+          <div className='mt-6 space-y-6'>
+            <Card title='Paiements'>
+              {space.payments.length ? (
+                <ul className='divide-y divide-border'>
+                  {space.payments.map((payment) => (
+                    <LedgerRow
+                      key={payment.id}
+                      title={payment.label}
+                      detail={`${frenchDateTime(payment.paidAt || payment.createdAt)} · ${
+                        GATEWAY_LABELS[payment.gateway] ?? payment.gateway
+                      } · réf. ${payment.orderReference}`}
+                      status={payment.status}
+                      amount={money(payment.amount, payment.currency)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState icon={<LuCreditCard />} title='Aucun paiement'>
+                  Aucun paiement pour le moment.
+                </EmptyState>
+              )}
+            </Card>
 
-                <article className='cx_card'>
-                  <small className='cx_label'>Prochain rendez-vous</small>
-                  {next ? (
-                    <>
-                      <div className='cx_next'>
-                        <DateBlock iso={next.startAt} />
-                        <div>
-                          <h2>{next.consultationType || 'Consultation'}</h2>
-                          <p>
-                            {new Date(next.startAt).toLocaleTimeString(
-                              'fr-FR',
-                              {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              },
-                            )}{' '}
-                            · avec {next.counterpart}
-                          </p>
-                        </div>
-                      </div>
-                      {next.meetLink && next.status === 'confirmed' && (
-                        <div className='cx_card_foot'>
-                          <a
-                            className='cx_btn is_primary is_full'
-                            href={next.meetLink}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                          >
-                            <LuVideo /> Rejoindre la visio
-                          </a>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <h2>Rien de prévu</h2>
-                      <p>Réservez un créneau avec un conseiller Qanoune.</p>
-                      <div className='cx_card_foot'>
-                        <Link href='/reservation?offer=subscription'>
-                          <a className='cx_btn is_outline is_full'>
-                            Réserver <LuArrowRight />
-                          </a>
-                        </Link>
-                      </div>
-                    </>
+            <Card title='Abonnements'>
+              {space.subscriptions.length ? (
+                <ul className='divide-y divide-border'>
+                  {space.subscriptions.map((item) => (
+                    <LedgerRow
+                      key={item.id}
+                      title={item.planDisplayName || item.planName || '—'}
+                      detail={`${frenchDate(item.startAt)} → ${frenchDate(item.expireAt)}${
+                        item.isRecurring ? ' · renouvelable' : ''
+                      }`}
+                      status={item.status}
+                      amount={money(item.amount, item.currency)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState icon={<LuSparkles />} title='Pas d’abonnement'>
+                  Vous n’avez pas encore d’abonnement.
+                </EmptyState>
+              )}
+            </Card>
+          </div>
+        </>
+      )}
+
+      {space && account && section === 'plans' && (
+        <>
+          <p className='mb-4 text-sm text-muted-foreground'>
+            Le paiement se fait sur la page sécurisée de notre prestataire.
+          </p>
+          <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
+            {plans.map((plan) => {
+              const current = activePlanName === plan.slug
+              return (
+                <article
+                  key={plan.id}
+                  className={cx(
+                    'flex flex-col rounded-2xl border bg-card p-5 shadow-card',
+                    current
+                      ? 'border-gold ring-1 ring-gold/50'
+                      : 'border-border',
                   )}
+                >
+                  <div className='flex items-start justify-between gap-2'>
+                    <h3 className='text-base font-semibold text-primary-deep'>
+                      {plan.displayName}
+                    </h3>
+                    {current && <Badge tone='warn'>Votre plan</Badge>}
+                  </div>
+                  <p className='mt-2 flex-1 text-sm text-muted-foreground'>
+                    {plan.description || plan.subtitle}
+                  </p>
+                  <p className='mt-4 text-2xl font-semibold text-primary-deep'>
+                    {plan.price} €
+                  </p>
+                  <Button
+                    className='mt-4 w-full'
+                    onClick={() => changePlan(plan.id)}
+                    disabled={Boolean(changing)}
+                  >
+                    <LuRefreshCw />{' '}
+                    {changing === plan.id
+                      ? 'Redirection…'
+                      : current
+                        ? 'Renouveler'
+                        : 'Choisir ce plan'}
+                  </Button>
                 </article>
-              </section>
+              )
+            })}
+          </div>
+        </>
+      )}
 
-              <div className='cx_grid'>
-                <section className='cx_panel'>
-                  <div className='cx_panel_head'>
-                    <div>
-                      <h2>Mon activité</h2>
-                      <p>
-                        {space.summary.completed} consultation
-                        {space.summary.completed > 1 ? 's' : ''} terminée
-                        {space.summary.completed > 1 ? 's' : ''} · total réglé{' '}
-                        {moneyTotals(space.summary.totalPaid)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className='cx_tabs' role='tablist'>
-                    {TABS.map(([value, label]) => (
-                      <button
-                        type='button'
-                        role='tab'
-                        aria-selected={tab === value}
-                        className={tab === value ? 'is_active' : ''}
-                        key={value}
-                        onClick={() => setTab(value)}
-                      >
-                        {label}
-                        <span>{space[value].length}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {tab === 'appointments' &&
-                    (space.appointments.length ? (
-                      <div className='cx_list'>
-                        {space.appointments.map((appointment) => {
-                          const cancellable =
-                            appointment.side === 'client' &&
-                            ACTIVE_BOOKING.includes(appointment.status) &&
-                            new Date(appointment.endAt).getTime() > Date.now()
-                          return (
-                            <article className='cx_item' key={appointment.id}>
-                              <DateBlock iso={appointment.startAt} />
-                              <div>
-                                <h3>
-                                  {appointment.consultationType ||
-                                    'Consultation Qanoune'}
-                                </h3>
-                                <p>
-                                  {new Date(
-                                    appointment.startAt,
-                                  ).toLocaleTimeString('fr-FR', {
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })}{' '}
-                                  ·{' '}
-                                  {appointment.side === 'client'
-                                    ? `avec ${appointment.counterpart}`
-                                    : `client : ${appointment.counterpart}`}
-                                  {appointment.subject
-                                    ? ` · ${appointment.subject}`
-                                    : ''}
-                                </p>
-                                <p>
-                                  <span className='cx_amount'>
-                                    {appointment.priceAmount
-                                      ? money(
-                                          appointment.priceAmount,
-                                          appointment.currency,
-                                        )
-                                      : 'Incluse dans votre abonnement'}
-                                  </span>
-                                </p>
-                              </div>
-                              <div className='cx_item_side'>
-                                <span
-                                  className={`cx_chip ${chipTone(appointment.status)}`}
-                                >
-                                  {statusLabel(appointment.status)}
-                                </span>
-                                {appointment.meetLink &&
-                                  appointment.status === 'confirmed' && (
-                                    <a
-                                      className='cx_link'
-                                      href={appointment.meetLink}
-                                      target='_blank'
-                                      rel='noopener noreferrer'
-                                    >
-                                      <LuVideo /> Rejoindre
-                                    </a>
-                                  )}
-                                {cancellable && (
-                                  <button
-                                    type='button'
-                                    className='cx_link is_danger'
-                                    disabled={cancelling === appointment.id}
-                                    onClick={() => cancelBooking(appointment)}
-                                  >
-                                    {cancelling === appointment.id
-                                      ? 'Annulation…'
-                                      : 'Annuler'}
-                                  </button>
-                                )}
-                              </div>
-                            </article>
-                          )
-                        })}
-                      </div>
-                    ) : (
-                      <div className='cx_empty'>
-                        <LuCalendar />
-                        <p>Vos réservations apparaîtront ici.</p>
-                      </div>
-                    ))}
-
-                  {tab === 'payments' &&
-                    (space.payments.length ? (
-                      <div className='cx_list'>
-                        {space.payments.map((payment) => (
-                          <article
-                            className='cx_item'
-                            style={{
-                              gridTemplateColumns: 'minmax(0,1fr) auto',
-                            }}
-                            key={payment.id}
-                          >
-                            <div>
-                              <h3>{payment.label}</h3>
-                              <p>
-                                {frenchDateTime(
-                                  payment.paidAt || payment.createdAt,
-                                )}{' '}
-                                ·{' '}
-                                {GATEWAY_LABELS[payment.gateway] ??
-                                  payment.gateway}{' '}
-                                · réf. {payment.orderReference}
-                              </p>
-                            </div>
-                            <div className='cx_item_side'>
-                              <span className='cx_amount'>
-                                {money(payment.amount, payment.currency)}
-                              </span>
-                              <span
-                                className={`cx_chip ${chipTone(payment.status)}`}
-                              >
-                                {statusLabel(payment.status)}
-                              </span>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className='cx_empty'>
-                        <LuCreditCard />
-                        <p>Aucun paiement pour le moment.</p>
-                      </div>
-                    ))}
-
-                  {tab === 'subscriptions' &&
-                    (space.subscriptions.length ? (
-                      <div className='cx_list'>
-                        {space.subscriptions.map((item) => (
-                          <article
-                            className='cx_item'
-                            style={{
-                              gridTemplateColumns: 'minmax(0,1fr) auto',
-                            }}
-                            key={item.id}
-                          >
-                            <div>
-                              <h3>{item.planDisplayName || item.planName}</h3>
-                              <p>
-                                {frenchDate(item.startAt)} →{' '}
-                                {frenchDate(item.expireAt)}
-                                {item.isRecurring ? ' · renouvelable' : ''}
-                              </p>
-                            </div>
-                            <div className='cx_item_side'>
-                              <span className='cx_amount'>
-                                {money(item.amount, item.currency)}
-                              </span>
-                              <span
-                                className={`cx_chip ${chipTone(item.status)}`}
-                              >
-                                {statusLabel(item.status)}
-                              </span>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className='cx_empty'>
-                        <LuSparkles />
-                        <p>Vous n’avez pas encore d’abonnement.</p>
-                      </div>
-                    ))}
-                </section>
-
-                <aside className='cx_side'>
-                  <section className='cx_panel'>
-                    <div className='cx_profile_head'>
-                      <span className='cx_avatar'>{initials}</span>
-                      <div>
-                        <strong>
-                          {`${account.firstName} ${account.lastName}`.trim()}
-                        </strong>
-                        <span>
-                          {account.isActivated
-                            ? 'Compte actif'
-                            : 'Compte désactivé'}
-                        </span>
-                      </div>
-                    </div>
-                    <dl className='cx_facts'>
-                      <div>
-                        <dt>E-mail</dt>
-                        <dd>{account.email || 'Non renseigné'}</dd>
-                      </div>
-                      <div>
-                        <dt>Téléphone</dt>
-                        <dd>{account.phone || 'Non renseigné'}</dd>
-                      </div>
-                      <div>
-                        <dt>Localisation</dt>
-                        <dd>
-                          {[account.city, account.country]
-                            .filter(Boolean)
-                            .join(', ') || 'Non renseignée'}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Membre depuis</dt>
-                        <dd>{frenchDate(account.memberSince)}</dd>
-                      </div>
-                    </dl>
-                  </section>
-
-                  <section className='cx_panel cx_orientation'>
-                    <h2>E-Orientation</h2>
-                    <p>
-                      {space.orientationUnlocked
-                        ? 'Accès débloqué : vos recommandations de professionnels sont disponibles.'
-                        : orientation
-                          ? `Débloquez la mise en relation avec un professionnel pour ${orientation.price} €${orientation.priceDzd ? ` / ${orientation.priceDzd} DZD` : ''}.`
-                          : 'Débloquez la mise en relation avec un professionnel.'}
-                    </p>
-                    <Link href='/annuaire#e-orientation'>
-                      <a className='cx_btn is_gold is_full'>
-                        {space.orientationUnlocked ? 'Ouvrir' : 'Découvrir'}{' '}
-                        <LuArrowRight />
-                      </a>
-                    </Link>
-                  </section>
-
-                  <section className='cx_panel'>
-                    <h2>Notifications</h2>
-                    <ul className='cx_notes'>
-                      {notifications.map((notification) => (
-                        <li key={notification}>{notification}</li>
-                      ))}
-                    </ul>
-                  </section>
-                </aside>
+      {space && account && section === 'profile' && (
+        <Card>
+          <div className='flex items-center gap-4'>
+            <Avatar size='lg' name={name || '?'} />
+            <div>
+              <p className='text-lg font-semibold text-primary-deep'>{name}</p>
+              <Badge tone={account.isActivated ? 'success' : 'danger'}>
+                {account.isActivated ? 'Compte actif' : 'Compte désactivé'}
+              </Badge>
+            </div>
+          </div>
+          <dl className='mt-6 grid gap-4 sm:grid-cols-2'>
+            {[
+              ['E-mail', account.email || 'Non renseigné'],
+              ['Téléphone', account.phone || 'Non renseigné'],
+              [
+                'Localisation',
+                [account.city, account.country].filter(Boolean).join(', ') ||
+                  'Non renseignée',
+              ],
+              ['Membre depuis', frenchDate(account.memberSince)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+                  {label}
+                </dt>
+                <dd className='mt-1 text-sm'>{value}</dd>
               </div>
-
-              <section className='cx_plans' id='plans'>
-                <h2>Changer ou renouveler mon plan</h2>
-                <p>
-                  Le paiement se fait sur la page sécurisée de notre
-                  prestataire.
-                </p>
-                <div className='cx_plan_grid'>
-                  {plans.map((plan) => {
-                    const current = activePlanName === plan.slug
-                    return (
-                      <article
-                        key={plan.id}
-                        className={`cx_plan${current ? ' is_current' : ''}`}
-                      >
-                        <h3>
-                          {plan.displayName}{' '}
-                          {current && (
-                            <span className='cx_chip is_primary'>
-                              Votre plan
-                            </span>
-                          )}
-                        </h3>
-                        <p>{plan.description || plan.subtitle}</p>
-                        <strong>{plan.price} €</strong>
-                        <button
-                          type='button'
-                          className='cx_btn is_primary is_full'
-                          onClick={() => changePlan(plan.id)}
-                          disabled={Boolean(changing)}
-                        >
-                          <LuRefreshCw />{' '}
-                          {changing === plan.id
-                            ? 'Redirection…'
-                            : current
-                              ? 'Renouveler'
-                              : 'Choisir ce plan'}
-                        </button>
-                      </article>
-                    )
-                  })}
-                </div>
-              </section>
-            </>
-          )}
-        </div>
-      </main>
-    </>
+            ))}
+          </dl>
+          <p className='mt-6 text-sm text-muted-foreground'>
+            Pour modifier ces informations, écrivez-nous à{' '}
+            <a
+              className='font-medium text-primary hover:underline'
+              href='mailto:contact@qanoune.com'
+            >
+              contact@qanoune.com
+            </a>
+            .{' '}
+            <Link href='/'>
+              <a className='font-medium text-primary hover:underline'>
+                Retour au site
+              </a>
+            </Link>
+          </p>
+        </Card>
+      )}
+    </SpaceFrame>
   )
 }
 
@@ -683,10 +735,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
   }
 }
 
-Page.getLayout = (page: React.ReactNode) => (
-  <Layout mClass='menu_four hosting_menu' nClass='w_menu' slogo='sticky_logo'>
-    {page}
-  </Layout>
-)
+// The client space is a full-bleed shell: no public site header or footer.
+Page.getLayout = (page: React.ReactNode) => page
 
 export default Page
