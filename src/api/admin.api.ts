@@ -1,0 +1,236 @@
+/*
+ * The back-office's way to the API.
+ *
+ * Every call goes through /api/admin-proxy (pages/api/admin-proxy), which
+ * attaches the session cookie server-side — nothing here holds a token. A call
+ * that changes state carries the custom header the proxy requires, which a
+ * cross-site form cannot set.
+ */
+
+const PROXY = '/api/admin-proxy'
+const ADMIN_HEADER = 'x-qanoune-admin'
+
+export class AdminError extends Error {
+  status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'AdminError'
+    this.status = status
+  }
+}
+
+/** The back end answers {message: '{"fr":…}'} or a plain string. */
+const readableMessage = async (res: Response, fallback: string) => {
+  try {
+    const body = await res.json()
+    const raw = typeof body === 'string' ? body : body?.message
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw)
+        return parsed.fr || parsed.en || fallback
+      } catch {
+        return raw.length < 240 ? raw : fallback
+      }
+    }
+  } catch {
+    // keep the fallback
+  }
+  return fallback
+}
+
+type Params = Record<string, string | number | boolean | null | undefined>
+
+const withQuery = (path: string, params?: Params): string => {
+  if (!params) return path
+  const query = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value))
+    }
+  })
+  const text = query.toString()
+  return text ? `${path}?${text}` : path
+}
+
+const send = async (
+  path: string,
+  init: RequestInit = {},
+  fallback = 'La requête n’a pas pu aboutir.',
+): Promise<Response> => {
+  const method = (init.method ?? 'GET').toUpperCase()
+  const headers: Record<string, string> = {
+    ...(method === 'GET' ? {} : { [ADMIN_HEADER]: '1' }),
+    ...(init.body && !(init.body instanceof FormData)
+      ? { 'content-type': 'application/json' }
+      : {}),
+  }
+
+  let res: Response
+  try {
+    res = await fetch(`${PROXY}/${path.replace(/^\/+/, '')}`, {
+      credentials: 'same-origin',
+      ...init,
+      headers: { ...headers, ...(init.headers as Record<string, string>) },
+    })
+  } catch {
+    throw new AdminError(
+      'Le serveur ne répond pas. Réessayez dans un instant.',
+      0,
+    )
+  }
+
+  if (!res.ok) {
+    throw new AdminError(await readableMessage(res, fallback), res.status)
+  }
+  return res
+}
+
+const json = async <T>(res: Response): Promise<T> => {
+  if (res.status === 204) return undefined as unknown as T
+  const text = await res.text()
+  return (text ? JSON.parse(text) : undefined) as T
+}
+
+export type Listing<T> = { count: number; list: T[] }
+
+export const AdminAPI = {
+  get: async <T>(path: string, params?: Params): Promise<T> =>
+    json<T>(await send(withQuery(path, params))),
+
+  post: async <T = void>(path: string, body?: unknown): Promise<T> =>
+    json<T>(
+      await send(path, {
+        method: 'POST',
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    ),
+
+  put: async <T = void>(path: string, body?: unknown): Promise<T> =>
+    json<T>(
+      await send(path, {
+        method: 'PUT',
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    ),
+
+  del: async <T = void>(path: string): Promise<T> =>
+    json<T>(await send(path, { method: 'DELETE' })),
+
+  blob: async (path: string): Promise<Blob> =>
+    (await send(path, {}, 'Le document n’a pas pu être ouvert.')).blob(),
+}
+
+/* --------------------------------- shapes ----------------------------------- */
+
+export type AdminSubscription = {
+  id: string
+  status: string
+  amount: number
+  currency: string
+  paymentMethod: string
+  isRecurring: boolean
+  startAt: string | null
+  expireAt: string | null
+  canceledAt?: string | null
+  plan?: { name: string; displayName: string }
+  account?: { id: string; firstName: string; lastName: string }
+}
+
+export type AdminAccount = {
+  id: string
+  type: 'PRO' | 'CLIENT' | 'ADMIN'
+  firstName: string
+  lastName: string
+  profession?: string | null
+  isConfirmed: boolean
+  isActivated: boolean
+  createdAt: string
+  cardId?: string | null
+  cardPro?: string | null
+  user?: { email: string } | null
+  addresses?: { city?: string | null; country?: string | null }[]
+  coordinates?: { type: string; content: string }[]
+  planSubscriptions?: AdminSubscription[]
+}
+
+export type AdminAppointment = {
+  id: string
+  status: string
+  startAt: string
+  /** Minor units (centimes). */
+  priceAmount: number
+  currency: string
+  meetLink: string | null
+  subject: string | null
+  consultationType?: { name: string }
+  clientAccount?: { id: string; firstName: string; lastName: string }
+  professionalAccount?: {
+    id: string
+    firstName: string
+    lastName: string
+  } | null
+}
+
+export type AdminPayment = {
+  id: string
+  kind: string
+  label: string
+  gateway: string
+  status: string
+  amount: number
+  currency: string
+  orderReference: string
+  createdAt: string
+  paidAt: string | null
+  account: {
+    id: string
+    firstName: string
+    lastName: string
+    type: string
+  } | null
+}
+
+export type PaymentsLedger = Listing<AdminPayment> & {
+  totals: {
+    paid: Record<string, number>
+    refunded: Record<string, number>
+    byStatus: Record<string, number>
+  }
+}
+
+export type PlatformSummary = {
+  appointments: Record<string, number>
+  messages: number
+  revenue: Record<string, number>
+  activeSubscriptions: number
+  revenueByMonth: Record<string, Record<string, number>>
+  subscriptionsByPlan: { planName: string; name: string; count: number }[]
+}
+
+export type AdminMessage = {
+  id: string
+  reference: string
+  subject: string
+  body: string
+  senderFirstName: string
+  senderLastName: string
+  senderEmail: string
+  createdAt: string
+  professionalAccount?: { id: string; firstName: string; lastName: string }
+}
+
+export const accountName = (
+  account?: { firstName?: string; lastName?: string } | null,
+  fallback = 'Équipe Qanoune',
+): string => {
+  if (!account) return fallback
+  return [account.firstName, account.lastName].filter(Boolean).join(' ') || '—'
+}
+
+export const accountContact = (
+  account: AdminAccount,
+  type: 'email' | 'phone_number',
+): string | null =>
+  account.coordinates?.find((item) => item.type === type)?.content ??
+  (type === 'email' ? account.user?.email ?? null : null)

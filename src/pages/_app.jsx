@@ -1,3 +1,4 @@
+import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 import React from 'react'
 import { CookiesProvider } from 'react-cookie'
@@ -51,6 +52,8 @@ const defaultLayout = (page) => {
 const MyApp = ({ Component, ...props }) => {
   // Use the layout defined at the page level, if available
   const getLayout = Component.getLayout || defaultLayout
+  // The back-office is not the public site: no cookie banner over its tables.
+  const inAdmin = useRouter().pathname.startsWith('/admin')
   useEffect(() => {
     if (
       process.env.NEXT_PUBLIC_GA_KEY &&
@@ -66,17 +69,19 @@ const MyApp = ({ Component, ...props }) => {
       <SessionProvider>
         {getLayout(<Component {...props.pageProps} />)}
       </SessionProvider>
-      <CookieConsent
-        location='bottom'
-        buttonText="J'accepte"
-        cookieName='qanouneAcceptCookie'
-        className='cookies_banner'
-        style={{ background: '#fff', color: '#333' }}
-        expires={150}
-      >
-        Ce site utilise des cookies pour améliorer l&apos;expérience
-        utilisateur.&nbsp;
-      </CookieConsent>
+      {!inAdmin && (
+        <CookieConsent
+          location='bottom'
+          buttonText="J'accepte"
+          cookieName='qanouneAcceptCookie'
+          className='cookies_banner'
+          style={{ background: '#fff', color: '#333' }}
+          expires={150}
+        >
+          Ce site utilise des cookies pour améliorer l&apos;expérience
+          utilisateur.&nbsp;
+        </CookieConsent>
+      )}
     </CookiesProvider>
   )
 }

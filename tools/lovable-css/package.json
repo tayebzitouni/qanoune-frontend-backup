@@ -1,0 +1,13 @@
+{
+  "name": "lovable-css",
+  "private": true,
+  "type": "module",
+  "description": "Generates public/lovable/lv.css (the admin, cabinet and client design) from the classes used in src/components/Lv and the space pages.",
+  "scripts": {
+    "build": "tailwindcss -i ./input.css -o ../../public/lovable/lv.css --minify && node split.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.2.4",
+    "tailwindcss": "4.2.4"
+  }
+}

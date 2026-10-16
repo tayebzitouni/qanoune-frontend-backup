@@ -1,0 +1,259 @@
+import React, { useState } from 'react'
+import { LuCalendarDays, LuSearch, LuVideo } from 'react-icons/lu'
+
+import {
+  AdminAppointment,
+  AdminAPI,
+  accountName,
+  Listing,
+} from '@/api/admin.api'
+import AdminFrame from '@/components/Admin/AdminFrame'
+import { statusLabel, statusTone } from '@/components/Admin/labels'
+import useAsync from '@/components/Admin/useAsync'
+import {
+  Badge,
+  Button,
+  EmptyState,
+  FilterBar,
+  Hero,
+  INPUT,
+  Notice,
+  Skeletons,
+  TableWrap,
+  TBody,
+  Td,
+  THead,
+} from '@/components/Lv/ui'
+import { frenchDateTime, money } from '@/components/Space/format'
+
+const PAGE_SIZE = 25
+
+const STATUSES: [string, string][] = [
+  ['confirmed', 'Confirmé'],
+  ['pending_payment', 'En attente de paiement'],
+  ['completed', 'Terminé'],
+  ['cancelled', 'Annulé'],
+  ['expired', 'Expiré'],
+  ['refunded', 'Remboursé'],
+  ['payment_failed', 'Paiement échoué'],
+]
+
+const Page = () => {
+  const [status, setStatus] = useState('')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(0)
+  const [working, setWorking] = useState('')
+  const [actionError, setActionError] = useState('')
+
+  const { data, loading, error, reload } = useAsync(
+    () =>
+      AdminAPI.get<Listing<AdminAppointment>>('appointments/admin', {
+        limit: PAGE_SIZE,
+        page,
+        status: status || undefined,
+        search: search.trim(),
+      }),
+    [status, search, page],
+  )
+
+  const changeStatus = async (appointment: AdminAppointment, next: string) => {
+    setWorking(appointment.id)
+    setActionError('')
+    try {
+      await AdminAPI.put(`appointments/admin/${appointment.id}/status`, {
+        status: next,
+      })
+      await reload()
+    } catch (e) {
+      setActionError((e as Error).message)
+    } finally {
+      setWorking('')
+    }
+  }
+
+  const rows = data?.list ?? []
+  const pages = Math.max(Math.ceil((data?.count ?? 0) / PAGE_SIZE), 1)
+
+  return (
+    <AdminFrame title='Rendez-vous'>
+      <Hero
+        title='Rendez-vous'
+        subtitle='Statut, montant et lien de visioconférence. Les changements de statut sont visibles par les clients et les cabinets.'
+      />
+
+      <FilterBar className='sm:grid-cols-2 sm:max-w-2xl'>
+        <label className='relative'>
+          <span className='sr-only'>Rechercher</span>
+          <LuSearch className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+          <input
+            className={`${INPUT} pl-9`}
+            placeholder='Client, cabinet, sujet…'
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              setPage(0)
+            }}
+          />
+        </label>
+        <label>
+          <span className='sr-only'>Statut</span>
+          <select
+            className={INPUT}
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value)
+              setPage(0)
+            }}
+          >
+            <option value=''>Tous les statuts</option>
+            {STATUSES.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </FilterBar>
+
+      {(error || actionError) && (
+        <Notice tone='error'>{error || actionError}</Notice>
+      )}
+
+      {loading && !data ? (
+        <Skeletons count={6} />
+      ) : rows.length ? (
+        <>
+          <TableWrap>
+            <THead
+              columns={[
+                'Date',
+                'Cabinet',
+                'Client',
+                'Type',
+                'Montant',
+                'Statut',
+                'Lien',
+                'Actions',
+              ]}
+            />
+            <TBody>
+              {rows.map((appointment) => (
+                <tr key={appointment.id} className='hover:bg-muted/40'>
+                  <Td className='whitespace-nowrap'>
+                    {frenchDateTime(appointment.startAt)}
+                  </Td>
+                  <Td>
+                    {accountName(
+                      appointment.professionalAccount,
+                      'Équipe Qanoune',
+                    )}
+                  </Td>
+                  <Td>{accountName(appointment.clientAccount, '—')}</Td>
+                  <Td>
+                    <span className='inline-flex items-center gap-1.5'>
+                      <LuVideo className='size-4 text-primary' />
+                      Visio
+                    </span>
+                  </Td>
+                  <Td className='whitespace-nowrap'>
+                    {money(appointment.priceAmount / 100, appointment.currency)}
+                  </Td>
+                  <Td>
+                    <Badge tone={statusTone(appointment.status)}>
+                      {statusLabel(appointment.status)}
+                    </Badge>
+                  </Td>
+                  <Td>
+                    {appointment.meetLink ? (
+                      <a
+                        href={appointment.meetLink}
+                        target='_blank'
+                        rel='noreferrer'
+                        className='text-primary hover:underline'
+                      >
+                        Meet
+                      </a>
+                    ) : (
+                      '—'
+                    )}
+                  </Td>
+                  <Td>
+                    <div className='flex flex-wrap gap-1.5'>
+                      {appointment.status === 'confirmed' && (
+                        <Button
+                          size='sm'
+                          disabled={working === appointment.id}
+                          onClick={() => changeStatus(appointment, 'completed')}
+                        >
+                          Terminer
+                        </Button>
+                      )}
+                      {['pending_payment', 'confirmed'].includes(
+                        appointment.status,
+                      ) && (
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          disabled={working === appointment.id}
+                          onClick={() => changeStatus(appointment, 'cancelled')}
+                        >
+                          Annuler
+                        </Button>
+                      )}
+                      {['confirmed', 'completed'].includes(
+                        appointment.status,
+                      ) && (
+                        <Button
+                          size='sm'
+                          variant='ghost'
+                          disabled={working === appointment.id}
+                          onClick={() => changeStatus(appointment, 'refunded')}
+                        >
+                          Marquer remboursé
+                        </Button>
+                      )}
+                    </div>
+                  </Td>
+                </tr>
+              ))}
+            </TBody>
+          </TableWrap>
+
+          {pages > 1 && (
+            <div className='mt-4 flex items-center justify-between text-sm text-muted-foreground'>
+              <span>
+                Page {page + 1} sur {pages} · {data?.count} rendez-vous
+              </span>
+              <div className='flex gap-2'>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  disabled={page === 0}
+                  onClick={() => setPage(page - 1)}
+                >
+                  Précédent
+                </Button>
+                <Button
+                  variant='outline'
+                  size='sm'
+                  disabled={page + 1 >= pages}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Suivant
+                </Button>
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <EmptyState icon={<LuCalendarDays />} title='Aucun rendez-vous'>
+          Les réservations apparaîtront ici dès qu’un client en prendra une.
+        </EmptyState>
+      )}
+    </AdminFrame>
+  )
+}
+
+Page.getLayout = (page: React.ReactNode) => page
+
+export default Page
