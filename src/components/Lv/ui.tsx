@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import React from 'react'
-import { LuArrowLeft } from 'react-icons/lu'
+import React, { useEffect } from 'react'
+import { LuArrowLeft, LuSearch, LuX } from 'react-icons/lu'
 
 /*
  * The building blocks of the admin, cabinet and client spaces. Class strings
@@ -418,5 +418,155 @@ export const Progress = ({
         transform: `translateX(-${100 - Math.min(Math.max(value, 0), 100)}%)`,
       }}
     />
+  </div>
+)
+
+/* --------------------------------- overlays ---------------------------------- */
+
+/**
+ * A panel that slides over the page from the right, for looking at one thing
+ * (a consultation, a client) without leaving the list it came from. Escape and
+ * a click outside both close it.
+ */
+export const SidePanel = ({
+  title,
+  subtitle,
+  onClose,
+  children,
+}: {
+  title: React.ReactNode
+  subtitle?: React.ReactNode
+  onClose: () => void
+  children: React.ReactNode
+}) => {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  return (
+    <div className='fixed inset-0 z-50' role='dialog' aria-modal='true'>
+      <button
+        type='button'
+        aria-label='Fermer'
+        className='absolute inset-0 cursor-default bg-primary-deep/50'
+        onClick={onClose}
+      />
+      <aside className='absolute right-0 top-0 flex h-full w-full max-w-xl flex-col bg-background shadow-lift'>
+        <header className='bg-hero-gradient flex items-start justify-between gap-3 px-5 py-4 text-primary-foreground'>
+          <div className='min-w-0'>
+            <h2 className='truncate text-lg font-semibold'>{title}</h2>
+            {subtitle && (
+              <p className='text-sm text-primary-foreground/80'>{subtitle}</p>
+            )}
+          </div>
+          <button
+            type='button'
+            aria-label='Fermer'
+            onClick={onClose}
+            className='rounded-md p-1.5 text-primary-foreground/80 hover:bg-primary-foreground/10'
+          >
+            <LuX className='size-5' />
+          </button>
+        </header>
+        <div className='flex-1 space-y-5 overflow-y-auto bg-muted/30 p-5'>
+          {children}
+        </div>
+      </aside>
+    </div>
+  )
+}
+
+/* ---------------------------------- controls --------------------------------- */
+
+/** Pill tabs: one choice among a few, with an optional count on each. */
+export const Pills = <T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+}: {
+  value: T
+  onChange: (next: T) => void
+  options: { value: T; label: string; count?: number }[]
+  label: string
+}) => (
+  <div
+    className='flex flex-wrap items-center gap-2'
+    role='tablist'
+    aria-label={label}
+  >
+    {options.map((option) => (
+      <button
+        type='button'
+        role='tab'
+        key={option.value}
+        aria-selected={value === option.value}
+        onClick={() => onChange(option.value)}
+        className={cx(
+          'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+          value === option.value
+            ? 'bg-primary text-primary-foreground'
+            : 'bg-card text-primary-deep ring-1 ring-border hover:bg-primary-soft',
+        )}
+      >
+        {option.label}
+        {option.count !== undefined && (
+          <span
+            className={cx(
+              'rounded-full px-1.5 text-xs',
+              value === option.value
+                ? 'bg-primary-foreground/20'
+                : 'bg-muted text-muted-foreground',
+            )}
+          >
+            {option.count}
+          </span>
+        )}
+      </button>
+    ))}
+  </div>
+)
+
+/** A search box with its icon. */
+export const SearchField = ({
+  value,
+  onChange,
+  placeholder,
+  label = 'Rechercher',
+}: {
+  value: string
+  onChange: (next: string) => void
+  placeholder: string
+  label?: string
+}) => (
+  <label className='relative block'>
+    <span className='sr-only'>{label}</span>
+    <LuSearch className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+    <input
+      className={`${INPUT} pl-9`}
+      placeholder={placeholder}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  </label>
+)
+
+/** A labelled read-only fact: small caption, then the value. */
+export const Fact = ({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) => (
+  <div className='min-w-0'>
+    <dt className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+      {label}
+    </dt>
+    <dd className='mt-0.5 break-words text-sm'>{children}</dd>
   </div>
 )

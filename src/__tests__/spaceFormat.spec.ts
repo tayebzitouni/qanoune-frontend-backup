@@ -4,6 +4,7 @@ import {
   lastMonths,
   money,
   moneyTotals,
+  relativeTime,
   monthKey,
   statusLabel,
 } from '@/components/Space/format'
@@ -35,5 +36,24 @@ describe('space formatting', () => {
 
   it('keys an instant by its local month', () => {
     expect(monthKey(new Date(2026, 9, 15, 12).toISOString())).toBe('2026-10')
+  })
+})
+
+describe('relativeTime', () => {
+  const now = new Date('2026-10-16T12:00:00Z')
+  const ago = (ms: number) => new Date(now.getTime() - ms).toISOString()
+
+  it('words the recent past in French', () => {
+    expect(relativeTime(ago(10_000), now)).toBe('à l’instant')
+    expect(relativeTime(ago(5 * 60_000), now)).toBe('il y a 5 min')
+    expect(relativeTime(ago(3 * 3_600_000), now)).toBe('il y a 3 h')
+    expect(relativeTime(ago(30 * 3_600_000), now)).toBe('hier')
+    expect(relativeTime(ago(3 * 24 * 3_600_000), now)).toBe('il y a 3 j')
+  })
+
+  it('falls back to a short date after a week, and to nothing for no date', () => {
+    expect(relativeTime(ago(20 * 24 * 3_600_000), now)).toMatch(/\d{2}/)
+    expect(relativeTime(null, now)).toBe('')
+    expect(relativeTime('not a date', now)).toBe('')
   })
 })

@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { LuEye, LuPlus, LuTrash2 } from 'react-icons/lu'
+import React, { useMemo, useState } from 'react'
+import { LuEye, LuPencil, LuPlus, LuTrash2, LuX } from 'react-icons/lu'
 
 import { AdminAPI, Listing } from '@/api/admin.api'
 import {
@@ -10,6 +10,8 @@ import {
   Hero,
   INPUT,
   Notice,
+  Pills,
+  SearchField,
   Skeletons,
   Tone,
 } from '@/components/Lv/ui'
@@ -18,9 +20,13 @@ import AdminFrame from './AdminFrame'
 import useAsync from './useAsync'
 
 /*
- * Guides (articles) and events share one admin page: a creation panel beside a
- * grid of what exists, with publish / archive and delete on each card. The two
- * differ only in their fields and their statuses, which the page passes in.
+ * Guides (articles) and events share one page: a form beside a grid of what
+ * exists, with search, a status filter, and publish / archive, edit and delete
+ * on each card. The two differ only in their fields and their statuses, which
+ * the page passes in.
+ *
+ * `ContentManager` is the body, so the cabinet space can offer the same tool
+ * for its own articles; `ContentAdmin` wraps it in the admin frame.
  *
  * Content is HTML (the public site renders it as such). The rich-text editor of
  * the previous back-office is not part of this page.
@@ -30,13 +36,22 @@ export type ContentItem = {
   id: string
   title: string
   subtitle?: string | null
+  content?: string | null
+  country?: string | null
+  imageUrl?: string | null
   status?: string
   isPublished?: boolean
+  isActivated?: boolean
   viewsCount?: number
   createdAt: string
   updatedAt?: string
   startAt?: string
+  endAt?: string | null
+  price?: number | null
+  videoUrl?: string | null
+  calendlyEvent?: string | null
   categories?: { displayName: string }[]
+  tags?: { name?: string; displayName?: string }[]
 }
 
 export type FieldSpec = {
@@ -49,13 +64,21 @@ export type FieldSpec = {
   multiple?: boolean
 }
 
-type Props = {
-  title: string
-  heroTitle: string
-  heroSubtitle: string
+/** What the person may do with one item (a cabinet's article in review: nothing). */
+export type Permissions = {
+  edit: boolean
+  status: boolean
+  remove: boolean
+  /** Said under the card when something is locked. */
+  note?: string
+}
+
+export type ManagerProps = {
   noun: string
   createLabel: string
   endpoint: 'articles' | 'events'
+  /** Where the list is read from, when it is not the endpoint itself. */
+  listPath?: string
   fields: FieldSpec[]
   describe: (item: ContentItem) => {
     kicker: string
@@ -66,7 +89,18 @@ type Props = {
   }
   /** What to send to change a status, given whether it should become public. */
   statusBody: (publish: boolean) => Record<string, unknown>
+  /** Extra form fields an update needs besides the visible ones. */
+  updateExtras?: (item: ContentItem) => Record<string, string>
+  allowed?: (item: ContentItem) => Permissions
   optionsPath?: string
+  /** Shown above the form, to say what happens after saving. */
+  hint?: string
+}
+
+type Props = ManagerProps & {
+  title: string
+  heroTitle: string
+  heroSubtitle: string
 }
 
 type Options = {
@@ -74,20 +108,71 @@ type Options = {
   categoryOptions?: { displayName: string }[]
 }
 
-const ContentAdmin = ({
-  title,
-  heroTitle,
-  heroSubtitle,
+const ALL: Permissions = { edit: true, status: true, remove: true }
+
+/** `2026-10-22T09:30:00Z` → what a datetime-local input shows, in local time. */
+export const toLocalInput = (iso?: string | null): string => {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+/** The form values of an item being edited. */
+export const valuesOf = (
+  item: ContentItem,
+  fields: FieldSpec[],
+): Record<string, string> =>
+  Object.fromEntries(
+    fields.map((field) => {
+      const raw = (item as unknown as Record<string, unknown>)[field.name]
+      if (field.name === 'categories') {
+        return [
+          field.name,
+          (item.categories ?? []).map((entry) => entry.displayName).join(', '),
+        ]
+      }
+      if (field.name === 'tags') {
+        return [
+          field.name,
+          (item.tags ?? [])
+            .map((entry) => entry.name ?? entry.displayName ?? '')
+            .filter(Boolean)
+            .join(', '),
+        ]
+      }
+      if (field.type === 'datetime-local') {
+        return [field.name, toLocalInput(raw as string | null)]
+      }
+      return [field.name, raw === null || raw === undefined ? '' : String(raw)]
+    }),
+  )
+
+/** The public site stores content as an HTML-attribute-safe string. */
+const toStored = (html: string): string => html.replace(/"/g, '&quot;')
+const fromStored = (html?: string | null): string =>
+  (html ?? '').replace(/&quot;/g, '"')
+
+export const ContentManager = ({
   noun,
   createLabel,
   endpoint,
+  listPath,
   fields,
   describe,
   statusBody,
+  updateExtras,
+  allowed,
   optionsPath,
-}: Props) => {
+  hint,
+}: ManagerProps) => {
   const list = useAsync(
-    () => AdminAPI.get<Listing<ContentItem>>(endpoint, { limit: 50, page: 0 }),
+    () =>
+      AdminAPI.get<Listing<ContentItem>>(listPath ?? endpoint, {
+        limit: 100,
+        page: 0,
+      }),
     [],
   )
   const options = useAsync(
@@ -102,12 +187,15 @@ const ContentAdmin = ({
   const [form, setForm] = useState<Record<string, string>>(blank)
   const [content, setContent] = useState('')
   const [cover, setCover] = useState<File | null>(null)
+  const [editing, setEditing] = useState<ContentItem | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{
     tone: 'success' | 'error'
     text: string
   } | null>(null)
   const [working, setWorking] = useState('')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
 
   const optionsFor = (field: FieldSpec): string[] => {
     if (field.options) return field.options
@@ -120,7 +208,23 @@ const ContentAdmin = ({
     return []
   }
 
-  const create = async (event: React.FormEvent) => {
+  const reset = () => {
+    setForm(blank())
+    setContent('')
+    setCover(null)
+    setEditing(null)
+  }
+
+  const startEdit = (item: ContentItem) => {
+    setEditing(item)
+    setForm(valuesOf(item, fields))
+    setContent(fromStored(item.content))
+    setCover(null)
+    setNotice(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     setSaving(true)
     setNotice(null)
@@ -138,19 +242,28 @@ const ContentAdmin = ({
           data.append(field.name, raw)
         }
       })
-      // The public site stores the content as an HTML attribute-safe string.
-      data.append('content', content.replace(/"/g, '&quot;'))
+      data.append('content', toStored(content))
+      if (editing) {
+        Object.entries(updateExtras?.(editing) ?? {}).forEach(([key, value]) =>
+          data.append(key, value),
+        )
+      }
       if (cover) data.append('coverImage', cover)
 
       // FormData carries its own content-type, so it goes through unwrapped.
-      const res = await fetch(`/api/admin-proxy/${endpoint}`, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'x-qanoune-admin': '1' },
-        body: data,
-      })
+      const res = await fetch(
+        `/api/admin-proxy/${endpoint}${editing ? `/${editing.id}` : ''}`,
+        {
+          method: editing ? 'PUT' : 'POST',
+          credentials: 'same-origin',
+          headers: { 'x-qanoune-admin': '1' },
+          body: data,
+        },
+      )
       if (!res.ok) {
-        let message = 'La création a échoué.'
+        let message = editing
+          ? 'La modification a échoué.'
+          : 'La création a échoué.'
         try {
           const body = await res.json()
           const raw = typeof body === 'string' ? body : body?.message
@@ -167,10 +280,11 @@ const ContentAdmin = ({
         throw new Error(message)
       }
 
-      setForm(blank())
-      setContent('')
-      setCover(null)
-      setNotice({ tone: 'success', text: `${noun} créé.` })
+      setNotice({
+        tone: 'success',
+        text: editing ? `${noun} modifié.` : `${noun} créé.`,
+      })
+      reset()
       await list.reload()
     } catch (e) {
       setNotice({ tone: 'error', text: (e as Error).message })
@@ -203,6 +317,7 @@ const ContentAdmin = ({
     setNotice(null)
     try {
       await AdminAPI.del(`${endpoint}/${item.id}`)
+      if (editing?.id === item.id) reset()
       await list.reload()
     } catch (e) {
       setNotice({ tone: 'error', text: (e as Error).message })
@@ -213,10 +328,29 @@ const ContentAdmin = ({
 
   const items = list.data?.list ?? []
 
-  return (
-    <AdminFrame title={title}>
-      <Hero title={heroTitle} subtitle={heroSubtitle} />
+  // One filter per status the items actually have, so it never offers an empty
+  // choice.
+  const badges = useMemo(() => {
+    const counts = new Map<string, number>()
+    items.forEach((item) => {
+      const { badge } = describe(item)
+      counts.set(badge, (counts.get(badge) ?? 0) + 1)
+    })
+    return Array.from(counts.entries())
+  }, [items, describe])
 
+  const shown = items.filter((item) => {
+    const info = describe(item)
+    if (filter !== 'all' && info.badge !== filter) return false
+    const needle = search.trim().toLowerCase()
+    return (
+      !needle ||
+      `${item.title} ${item.subtitle ?? ''}`.toLowerCase().includes(needle)
+    )
+  })
+
+  return (
+    <>
       {(list.error || notice) && (
         <Notice tone={notice?.tone ?? 'error'}>
           {notice?.text ?? list.error}
@@ -224,8 +358,21 @@ const ContentAdmin = ({
       )}
 
       <div className='grid gap-6 lg:grid-cols-[360px_1fr]'>
-        <Card title={createLabel} className='qanoune-form h-fit'>
-          <form onSubmit={create} className='grid gap-3'>
+        <Card
+          title={editing ? `Modifier « ${editing.title} »` : createLabel}
+          className='qanoune-form h-fit'
+          action={
+            editing && (
+              <Button size='sm' variant='ghost' onClick={reset}>
+                <LuX /> Annuler
+              </Button>
+            )
+          }
+        >
+          {hint && !editing && (
+            <p className='mb-3 text-xs text-muted-foreground'>{hint}</p>
+          )}
+          <form onSubmit={submit} className='grid gap-3'>
             {fields.map((field) => {
               const choices = optionsFor(field)
               return (
@@ -270,7 +417,7 @@ const ContentAdmin = ({
               Contenu (HTML)
               <textarea
                 required
-                rows={6}
+                rows={8}
                 className='mt-1 w-full rounded-md p-3 text-sm'
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
@@ -278,6 +425,11 @@ const ContentAdmin = ({
             </label>
             <label className='text-sm'>
               Image de couverture
+              {editing?.imageUrl && (
+                <span className='block text-xs text-muted-foreground'>
+                  Laissez vide pour garder l’image actuelle.
+                </span>
+              )}
               <input
                 type='file'
                 accept='image/*'
@@ -286,58 +438,126 @@ const ContentAdmin = ({
               />
             </label>
             <Button type='submit' disabled={saving} className='mt-1'>
-              <LuPlus /> {saving ? 'Création…' : 'Créer'}
+              {editing ? <LuPencil /> : <LuPlus />}{' '}
+              {saving
+                ? 'Enregistrement…'
+                : editing
+                  ? 'Enregistrer les modifications'
+                  : 'Créer'}
             </Button>
           </form>
         </Card>
 
         <div>
+          {items.length > 0 && (
+            <div className='mb-4 space-y-3'>
+              <SearchField
+                value={search}
+                onChange={setSearch}
+                placeholder={`Rechercher un ${noun.toLowerCase()}`}
+              />
+              {badges.length > 1 && (
+                <Pills
+                  label='Filtrer par statut'
+                  value={filter}
+                  onChange={setFilter}
+                  options={[
+                    { value: 'all', label: 'Tous', count: items.length },
+                    ...badges.map(([badge, count]) => ({
+                      value: badge,
+                      label: badge,
+                      count,
+                    })),
+                  ]}
+                />
+              )}
+            </div>
+          )}
+
           {list.loading && !list.data ? (
             <Skeletons count={4} />
-          ) : items.length ? (
+          ) : shown.length ? (
             <div className='grid gap-4 sm:grid-cols-2'>
-              {items.map((item) => {
+              {shown.map((item) => {
                 const info = describe(item)
+                const can = allowed?.(item) ?? ALL
                 return (
                   <article
                     key={item.id}
-                    className='rounded-2xl border border-border bg-card p-5 shadow-card'
+                    className='overflow-hidden rounded-2xl border border-border bg-card shadow-card'
                   >
-                    <div className='flex items-start justify-between gap-2'>
-                      <p className='text-xs font-medium uppercase tracking-wide text-gold-foreground'>
-                        {info.kicker}
+                    {item.imageUrl && (
+                      <img
+                        src={item.imageUrl}
+                        alt=''
+                        loading='lazy'
+                        className='h-32 w-full object-cover'
+                        onError={(event) => {
+                          // A cover that cannot load is simply not shown.
+                          event.currentTarget.style.display = 'none'
+                        }}
+                      />
+                    )}
+                    <div className='p-5'>
+                      <div className='flex items-start justify-between gap-2'>
+                        <p className='text-xs font-medium uppercase tracking-wide text-gold-foreground'>
+                          {info.kicker}
+                        </p>
+                        <Badge tone={info.tone}>{info.badge}</Badge>
+                      </div>
+                      <h3 className='mt-2 font-semibold text-primary-deep'>
+                        {item.title}
+                      </h3>
+                      <p className='mt-2 flex items-center gap-1.5 text-xs text-muted-foreground'>
+                        <LuEye className='size-3.5' />
+                        {info.meta}
                       </p>
-                      <Badge tone={info.tone}>{info.badge}</Badge>
-                    </div>
-                    <h3 className='mt-2 font-semibold text-primary-deep'>
-                      {item.title}
-                    </h3>
-                    <p className='mt-2 flex items-center gap-1.5 text-xs text-muted-foreground'>
-                      <LuEye className='size-3.5' />
-                      {info.meta}
-                    </p>
-                    <div className='mt-4 flex flex-wrap gap-2'>
-                      <Button
-                        size='sm'
-                        variant={info.published ? 'outline' : 'primary'}
-                        disabled={working === item.id}
-                        onClick={() => setPublished(item, !info.published)}
-                      >
-                        {info.published ? 'Archiver' : 'Publier'}
-                      </Button>
-                      <Button
-                        size='sm'
-                        variant='danger'
-                        disabled={working === item.id}
-                        onClick={() => remove(item)}
-                      >
-                        <LuTrash2 /> Supprimer
-                      </Button>
+                      {can.note && (
+                        <p className='mt-2 text-xs text-muted-foreground'>
+                          {can.note}
+                        </p>
+                      )}
+                      <div className='mt-4 flex flex-wrap gap-2'>
+                        {can.edit && (
+                          <Button
+                            size='sm'
+                            variant='outline'
+                            disabled={working === item.id}
+                            onClick={() => startEdit(item)}
+                          >
+                            <LuPencil /> Modifier
+                          </Button>
+                        )}
+                        {can.status && (
+                          <Button
+                            size='sm'
+                            variant={info.published ? 'outline' : 'primary'}
+                            disabled={working === item.id}
+                            onClick={() => setPublished(item, !info.published)}
+                          >
+                            {info.published ? 'Archiver' : 'Publier'}
+                          </Button>
+                        )}
+                        {can.remove && (
+                          <Button
+                            size='sm'
+                            variant='danger'
+                            disabled={working === item.id}
+                            onClick={() => remove(item)}
+                          >
+                            <LuTrash2 /> Supprimer
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </article>
                 )
               })}
             </div>
+          ) : items.length ? (
+            <EmptyState title='Aucun résultat'>
+              Modifiez la recherche ou le filtre.
+            </EmptyState>
           ) : (
             <EmptyState title={`Aucun ${noun.toLowerCase()} pour le moment`}>
               Créez le premier avec le formulaire.
@@ -345,8 +565,20 @@ const ContentAdmin = ({
           )}
         </div>
       </div>
-    </AdminFrame>
+    </>
   )
 }
+
+const ContentAdmin = ({
+  title,
+  heroTitle,
+  heroSubtitle,
+  ...manager
+}: Props) => (
+  <AdminFrame title={title}>
+    <Hero title={heroTitle} subtitle={heroSubtitle} />
+    <ContentManager {...manager} />
+  </AdminFrame>
+)
 
 export default ContentAdmin

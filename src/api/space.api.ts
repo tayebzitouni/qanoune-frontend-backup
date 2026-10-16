@@ -35,6 +35,9 @@ export type SpacePayment = {
   amount: number
   currency: string
   orderReference: string
+  /** The consultation this paid for, when it paid for one. */
+  appointmentId?: string | null
+  planSubscriptionId?: string | null
   failureReason: string | null
   createdAt: string
   paidAt: string | null
@@ -55,6 +58,94 @@ export type SpaceSubscription = {
   canceledAt: string | null
   usable: boolean
   createdAt: string
+}
+
+/** A payment a client made for one of this cabinet's consultations. */
+export type ReceivedPayment = SpacePayment & {
+  payer: string
+}
+
+export type NotificationItem = {
+  id: string
+  type: string
+  title: string
+  body: string | null
+  /** A path on the site. */
+  link: string | null
+  read: boolean
+  createdAt: string
+}
+
+export type NotificationList = { list: NotificationItem[]; unread: number }
+
+export type RefundState = {
+  state: 'eligible' | 'due' | 'not_due' | 'done'
+  cutoffHours: number
+  refundableUntil: string | null
+  message: string
+}
+
+/** One consultation, as the signed-in side may see it. */
+export type ConsultationView = {
+  id: string
+  viewer: 'client' | 'professional' | 'admin'
+  status: string
+  startAt: string
+  endAt: string
+  timezone: string
+  subject: string | null
+  clientNote: string | null
+  consultation: { name: string; durationMinutes: number | null }
+  price: { amount: number; currency: string }
+  meetLink: string | null
+  /** The compte rendu both sides read. */
+  summary: string | null
+  cancellation: { at: string; reason: string | null } | null
+  client: {
+    name: string
+    email?: string | null
+    phone?: string | null
+    location: string | null
+  }
+  professional: {
+    name: string
+    profession: string | null
+    location: string | null
+  }
+  payment: {
+    id: string
+    orderReference: string
+    gateway: string
+    status: string
+    amount: number
+    currency: string
+    paidAt: string | null
+    refundedAt: string | null
+    invoiceAvailable: boolean
+  } | null
+  attachments: {
+    id: string
+    originalName: string
+    mimeType: string
+    sizeBytes: number
+  }[]
+  refund: RefundState | null
+  /** Only present for the cabinet and the team. */
+  professionalNotes?: string | null
+  can: { editNotes: boolean; complete: boolean; cancel: boolean }
+}
+
+export type ClientSummary = {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  location: string | null
+  consultations: number
+  upcoming: number
+  lastConsultationAt: string | null
+  nextConsultationAt: string | null
+  paid: Record<string, number>
 }
 
 export type AccountSpace = {
@@ -89,9 +180,14 @@ export type AccountSpace = {
     completed: number
     cancelled: number
     totalPaid: Record<string, number>
+    /** A cabinet only: what clients paid for its consultations, net of refunds. */
+    totalReceived?: Record<string, number>
+    refunded?: Record<string, number>
   }
   appointments: SpaceAppointment[]
   payments: SpacePayment[]
+  /** A cabinet only. */
+  received?: ReceivedPayment[]
   subscriptions: SpaceSubscription[]
 }
 
@@ -106,9 +202,83 @@ export type WeeklyHours = { timezone: string; hours: WeeklyHour[] }
 
 export type DocumentKind = 'identity' | 'professional'
 
+/** Post one file as multipart and turn the back end's refusal into words. */
+const postFile = async (
+  url: string,
+  field: string,
+  file: File,
+): Promise<void> => {
+  const form = new FormData()
+  form.append(field, file)
+
+  const res = await fetch(url, { method: 'POST', body: form })
+  if (res.ok) return
+
+  let message = 'Le fichier n’a pas pu être envoyé'
+  try {
+    const body = await res.json()
+    const raw = typeof body === 'string' ? body : body?.message
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw)
+        message = parsed.fr || parsed.en || message
+      } catch {
+        if (raw.length < 200) message = raw
+      }
+    }
+  } catch {
+    // keep the generic message
+  }
+  throw new BookingError(message, res.status)
+}
+
 const SpaceAPI = {
   mine: async (): Promise<AccountSpace> =>
     (await proxied('space/mine')) as AccountSpace,
+
+  /** The people this cabinet has consulted. */
+  clients: async (): Promise<ClientSummary[]> =>
+    ((await proxied('space/clients')) as { list: ClientSummary[] }).list,
+
+  /** Where a payment's invoice opens (a printable page, in a new tab). */
+  invoiceUrl: (paymentId: string): string =>
+    `/api/booking/space/invoice/${paymentId}`,
+
+  consultation: async (id: string): Promise<ConsultationView> =>
+    (await proxied(`appointments/${id}/detail`)) as ConsultationView,
+
+  /** The cabinet's private notes and/or the summary shared with the client. */
+  saveNotes: async (
+    id: string,
+    notes: { professionalNotes?: string; consultationSummary?: string },
+  ): Promise<ConsultationView> =>
+    (await proxied(`appointments/${id}/notes`, {
+      method: 'PUT',
+      body: JSON.stringify(notes),
+    })) as ConsultationView,
+
+  complete: async (id: string): Promise<ConsultationView> =>
+    (await proxied(`appointments/${id}/complete`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    })) as ConsultationView,
+
+  notifications: async (limit = 30): Promise<NotificationList> =>
+    (await proxied(`notifications/mine?limit=${limit}`)) as NotificationList,
+
+  readNotification: async (id: string): Promise<void> => {
+    await proxied(`notifications/${id}/read`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    })
+  },
+
+  readAllNotifications: async (): Promise<void> => {
+    await proxied('notifications/read-all', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    })
+  },
 
   hours: async (): Promise<WeeklyHours> =>
     (await proxied('space/hours')) as WeeklyHours,
@@ -120,33 +290,12 @@ const SpaceAPI = {
     })) as WeeklyHours,
 
   /** Send one verification document. The account goes back to "to confirm". */
-  uploadDocument: async (kind: DocumentKind, file: File): Promise<void> => {
-    const form = new FormData()
-    form.append('document', file)
+  uploadDocument: async (kind: DocumentKind, file: File): Promise<void> =>
+    postFile(`/api/account/document/${kind}`, 'document', file),
 
-    const res = await fetch(`/api/account/document/${kind}`, {
-      method: 'POST',
-      body: form,
-    })
-    if (res.ok) return
-
-    let message = 'Le document n’a pas pu être envoyé'
-    try {
-      const body = await res.json()
-      const raw = typeof body === 'string' ? body : body?.message
-      if (typeof raw === 'string') {
-        try {
-          const parsed = JSON.parse(raw)
-          message = parsed.fr || parsed.en || message
-        } catch {
-          if (raw.length < 200) message = raw
-        }
-      }
-    } catch {
-      // keep the generic message
-    }
-    throw new BookingError(message, res.status)
-  },
+  /** Change the profile photo. */
+  uploadAvatar: async (file: File): Promise<void> =>
+    postFile('/api/account/avatar', 'avatar', file),
 }
 
 export default SpaceAPI

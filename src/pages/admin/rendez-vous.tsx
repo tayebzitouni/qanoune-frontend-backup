@@ -24,6 +24,7 @@ import {
   Td,
   THead,
 } from '@/components/Lv/ui'
+import ConsultationPanel from '@/components/Space/ConsultationPanel'
 import { frenchDateTime, money } from '@/components/Space/format'
 
 const PAGE_SIZE = 25
@@ -44,6 +45,7 @@ const Page = () => {
   const [page, setPage] = useState(0)
   const [working, setWorking] = useState('')
   const [actionError, setActionError] = useState('')
+  const [opened, setOpened] = useState<string | null>(null)
 
   const { data, loading, error, reload } = useAsync(
     () =>
@@ -179,6 +181,13 @@ const Page = () => {
                   </Td>
                   <Td>
                     <div className='flex flex-wrap gap-1.5'>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => setOpened(appointment.id)}
+                      >
+                        Détails
+                      </Button>
                       {appointment.status === 'confirmed' && (
                         <Button
                           size='sm'
@@ -249,6 +258,14 @@ const Page = () => {
         <EmptyState icon={<LuCalendarDays />} title='Aucun rendez-vous'>
           Les réservations apparaîtront ici dès qu’un client en prendra une.
         </EmptyState>
+      )}
+
+      {opened && (
+        <ConsultationPanel
+          appointmentId={opened}
+          onClose={() => setOpened(null)}
+          onChanged={reload}
+        />
       )}
     </AdminFrame>
   )

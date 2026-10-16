@@ -13,6 +13,8 @@ type Props = {
   groups: NavGroup[]
   user: { name: string; role: string }
   onLogout: () => void
+  /** The notification bell, shown in the header. */
+  headerExtra?: React.ReactNode
   /** While the session is still being read, or a redirect is under way. */
   waiting?: boolean
   children: React.ReactNode
@@ -29,6 +31,7 @@ const SpaceFrame = ({
   groups,
   user,
   onLogout,
+  headerExtra,
   waiting,
   children,
 }: Props) => (
@@ -48,6 +51,7 @@ const SpaceFrame = ({
           groups={groups}
           user={user}
           onLogout={onLogout}
+          headerExtra={headerExtra}
         >
           {children}
         </SpaceShell>

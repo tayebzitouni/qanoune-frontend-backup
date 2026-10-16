@@ -9,6 +9,7 @@ import {
   LuHelpCircle,
   LuLayoutDashboard,
   LuMessageSquare,
+  LuUsers,
   LuMonitor,
   LuPieChart,
   LuUser,
@@ -22,6 +23,7 @@ export type ProSection =
   | 'notifications'
   | 'messages'
   | 'agenda'
+  | 'clients'
   | 'availability'
   | 'documents'
   | 'billing'
@@ -43,6 +45,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
     entries: [
       { key: 'dashboard', label: 'Tableau de bord', icon: LuLayoutDashboard },
       { key: 'agenda', label: 'Rendez-vous', icon: LuCalendarCheck },
+      { key: 'clients', label: 'Mes clients', icon: LuUsers },
       { key: 'availability', label: 'Disponibilités', icon: LuCalendarClock },
       { key: 'billing', label: 'Abonnement et paiements', icon: LuCreditCard },
     ],
@@ -57,10 +60,10 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
     ],
   },
   {
-    title: 'Visibilité',
+    title: 'Communication',
     entries: [
-      { key: 'messages', label: 'Messages', icon: LuMessageSquare },
       { key: 'notifications', label: 'Notifications', icon: LuBell },
+      { key: 'messages', label: 'Messages', icon: LuMessageSquare },
       { key: 'statistics', label: 'Statistiques', icon: LuPieChart },
       { key: 'articles', label: 'Articles', icon: LuBookOpen },
     ],

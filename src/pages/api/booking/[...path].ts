@@ -29,6 +29,22 @@ const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^space\/mine$/ },
   { method: 'GET', pattern: /^space\/hours$/ },
   { method: 'PUT', pattern: /^space\/hours$/ },
+  // A cabinet's own clients, and the printable invoice behind a payment (the
+  // back end checks that the caller is the payer, the cabinet or the team).
+  { method: 'GET', pattern: /^space\/clients$/ },
+  { method: 'GET', pattern: new RegExp(`^space/invoice/${UUID}$`, 'i') },
+  // One consultation as each side sees it, the cabinet's notes on it, and its
+  // closing. The back end decides who is part of it.
+  { method: 'GET', pattern: new RegExp(`^appointments/${UUID}/detail$`, 'i') },
+  { method: 'PUT', pattern: new RegExp(`^appointments/${UUID}/notes$`, 'i') },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^appointments/${UUID}/complete$`, 'i'),
+  },
+  // The bell: the person's own notifications, never anyone else's.
+  { method: 'GET', pattern: /^notifications\/mine$/ },
+  { method: 'POST', pattern: /^notifications\/read-all$/ },
+  { method: 'POST', pattern: new RegExp(`^notifications/${UUID}/read$`, 'i') },
   { method: 'POST', pattern: /^appointments\/hold$/ },
   { method: 'POST', pattern: new RegExp(`^appointments/${UUID}/cancel$`, 'i') },
 ]

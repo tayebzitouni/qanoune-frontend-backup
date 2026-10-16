@@ -3,11 +3,9 @@ import React, { useMemo, useState } from 'react'
 import {
   LuArrowRight,
   LuAward,
-  LuBookOpen,
   LuCalendarCheck,
   LuCheckCircle,
   LuClock3,
-  LuCreditCard,
   LuExternalLink,
   LuHelpCircle,
   LuMessageSquare,
@@ -22,33 +20,37 @@ import { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { ProAccount, ProAccountPlanSubscription } from '@/api/models/proAccount'
 import SpaceAPI, { AccountSpace } from '@/api/space.api'
-import { statusTone } from '@/components/Admin/labels'
 import {
   Avatar,
   Badge,
+  Button,
   ButtonLink,
   Card,
   CardLink,
   EmptyState,
   Hero,
   Notice,
+  SearchField,
   Skeletons,
   StatCard,
   cx,
 } from '@/components/Lv/ui'
 import WeekEditor from '@/components/Lv/WeekEditor'
 import {
-  GATEWAY_LABELS,
   frenchDate,
   frenchDateTime,
   lastMonths,
-  money,
   monthKey,
   moneyTotals,
-  statusLabel,
 } from '@/components/Space/format'
+import { NotificationsPanel } from '@/components/Space/Notifications'
+import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
 
+import AgendaSection from './AgendaSection'
+import ArticlesSection from './ArticlesSection'
+import BillingSection from './BillingSection'
 import { ProSection, hrefFor } from './cabinetNav'
+import ClientsSection from './ClientsSection'
 import DocumentSlot from './DocumentSlot'
 import { ProfileForm } from './profileMapping'
 
@@ -62,13 +64,15 @@ type Props = {
   space: AccountSpace | null
   /** Reload the account after a document was sent. */
   onDocumentUploaded: () => void | Promise<void>
+  /** Open one consultation in the shared panel (notes, summary, payment). */
+  onOpenConsultation: (appointmentId: string) => void
 }
 
 const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   dashboard: ['Tableau de bord', 'Votre cabinet en un coup d’œil.'],
   notifications: [
     'Notifications',
-    'Les informations importantes de votre cabinet, au même endroit.',
+    'Réservations, messages, décisions de l’équipe : tout ce qui s’est passé sur votre cabinet.',
   ],
   messages: [
     'Messages',
@@ -76,7 +80,11 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   ],
   agenda: [
     'Rendez-vous',
-    'Suivez les consultations réservées avec votre cabinet.',
+    'Suivez les consultations réservées avec votre cabinet, notez ce qui s’y est dit et partagez le compte rendu.',
+  ],
+  clients: [
+    'Mes clients',
+    'Les personnes que vous avez consultées, avec leurs coordonnées et leur historique.',
   ],
   availability: [
     'Disponibilités',
@@ -88,11 +96,11 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   ],
   billing: [
     'Abonnement et paiements',
-    'Votre formule, ses échéances et l’historique de vos règlements.',
+    'Ce que vos clients ont réglé, les factures, les remboursements, et votre propre abonnement.',
   ],
   articles: [
     'Articles et publications',
-    'Partagez votre expertise et retrouvez vos contenus Qanoune.',
+    'Partagez votre expertise : vos articles sont relus par l’équipe puis publiés dans les Guides.',
   ],
   statistics: [
     'Statistiques',
@@ -127,41 +135,12 @@ const usableSubscription = (
 
 const INACTIVE = ['cancelled', 'expired', 'payment_failed']
 
-const AGENDA_FILTERS = [
-  ['coming', 'À venir'],
-  ['past', 'Passés'],
-  ['all', 'Tous'],
-] as const
-
-type AgendaFilter = (typeof AGENDA_FILTERS)[number][0]
-
 const clientName = (appointment: Appointment): string =>
   [appointment.clientAccount?.firstName, appointment.clientAccount?.lastName]
     .filter(Boolean)
     .join(' ') || 'Client Qanoune'
 
-const timeOf = (iso: string): string =>
-  new Date(iso).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-
-/** The day and month of an appointment, as a small badge. */
-const DateTile = ({ iso }: { iso: string }) => (
-  <time
-    dateTime={iso}
-    className='grid size-14 shrink-0 place-items-center rounded-xl bg-primary-soft text-center leading-tight text-primary-deep'
-  >
-    <span className='text-lg font-semibold'>
-      {new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })}
-    </span>
-    <span className='text-[0.7rem] uppercase'>
-      {new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}
-    </span>
-  </time>
-)
-
-const Row = ({
+const Todo = ({
   icon,
   title,
   children,
@@ -192,8 +171,14 @@ const Row = ({
   </li>
 )
 
-const AppointmentRow = ({ appointment }: { appointment: Appointment }) => (
-  <article className='flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'>
+const AppointmentRow = ({
+  appointment,
+  onOpen,
+}: {
+  appointment: Appointment
+  onOpen: (appointmentId: string) => void
+}) => (
+  <article className='flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'>
     <DateTile iso={appointment.startAt} />
     <div className='min-w-0 flex-1'>
       <h3 className='truncate text-sm font-semibold text-primary-deep'>
@@ -214,34 +199,11 @@ const AppointmentRow = ({ appointment }: { appointment: Appointment }) => (
         </a>
       )}
     </div>
-    <Badge tone={statusTone(appointment.status)}>
-      {statusLabel(appointment.status)}
-    </Badge>
+    <StatusBadge status={appointment.status} />
+    <Button size='sm' variant='outline' onClick={() => onOpen(appointment.id)}>
+      Détails
+    </Button>
   </article>
-)
-
-/** One block of a ledger: a label, a line of detail, a status and an amount. */
-const LedgerRow = ({
-  title,
-  detail,
-  status,
-  amount,
-}: {
-  title: string
-  detail: string
-  status: string
-  amount: string
-}) => (
-  <li className='flex flex-wrap items-center gap-x-4 gap-y-2 py-3'>
-    <div className='min-w-0 flex-1'>
-      <p className='truncate text-sm font-medium text-primary-deep'>{title}</p>
-      <p className='truncate text-xs text-muted-foreground'>{detail}</p>
-    </div>
-    <Badge tone={statusTone(status)}>{statusLabel(status)}</Badge>
-    <span className='w-28 text-right text-sm font-semibold text-primary-deep'>
-      {amount}
-    </span>
-  </li>
 )
 
 const DashboardSection = ({
@@ -253,9 +215,10 @@ const DashboardSection = ({
   messages,
   space,
   onDocumentUploaded,
+  onOpenConsultation,
 }: Props) => {
   const [title, subtitle] = TITLES[section]
-  const [agendaFilter, setAgendaFilter] = useState<AgendaFilter>('coming')
+  const [messageSearch, setMessageSearch] = useState('')
   const active = usableSubscription(account.planSubscriptions)
   const confirmed = appointments.filter((item) => item.status === 'confirmed')
   const completed = appointments.filter((item) => item.status === 'completed')
@@ -265,6 +228,10 @@ const DashboardSection = ({
       (left, right) =>
         new Date(left.startAt).getTime() - new Date(right.startAt).getTime(),
     )
+  // Over, but never closed: the cabinet still has notes to write or to confirm.
+  const toClose = confirmed.filter(
+    (item) => new Date(item.endAt).getTime() < Date.now(),
+  )
   const trial = active?.plan?.name === 'plan-marhaba'
   const daysLeft = active?.expireAt
     ? Math.max(
@@ -298,26 +265,16 @@ const DashboardSection = ({
     }))
   }, [appointments])
 
-  const visibleAppointments = useMemo(() => {
-    const now = Date.now()
-    const sorted = [...appointments].sort(
-      (left, right) =>
-        new Date(right.startAt).getTime() - new Date(left.startAt).getTime(),
+  const shownMessages = useMemo(() => {
+    const needle = messageSearch.trim().toLowerCase()
+    return messages.filter(
+      (message) =>
+        !needle ||
+        `${message.senderFirstName} ${message.senderLastName} ${message.subject} ${message.body} ${message.reference}`
+          .toLowerCase()
+          .includes(needle),
     )
-    if (agendaFilter === 'coming') {
-      return sorted
-        .filter(
-          (item) =>
-            new Date(item.endAt).getTime() >= now &&
-            !INACTIVE.includes(item.status),
-        )
-        .reverse()
-    }
-    if (agendaFilter === 'past') {
-      return sorted.filter((item) => new Date(item.endAt).getTime() < now)
-    }
-    return sorted
-  }, [appointments, agendaFilter])
+  }, [messages, messageSearch])
 
   const planBadge = (
     <span className='rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium text-primary-foreground'>
@@ -344,6 +301,16 @@ const DashboardSection = ({
               </Link>
             </Notice>
           )}
+          {toClose.length > 0 && (
+            <Notice tone='info'>
+              {toClose.length} consultation{toClose.length > 1 ? 's' : ''}{' '}
+              terminée{toClose.length > 1 ? 's' : ''} à clôturer : ajoutez vos
+              notes et le compte rendu pour votre client.{' '}
+              <Link href={hrefFor('agenda')}>
+                <a className='font-medium underline'>Ouvrir l’agenda</a>
+              </Link>
+            </Notice>
+          )}
 
           <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
             <StatCard
@@ -363,8 +330,14 @@ const DashboardSection = ({
             />
             <StatCard
               icon={<LuWallet />}
-              value={moneyTotals(space?.summary.totalPaid)}
-              label='Total réglé'
+              value={moneyTotals(space?.summary.totalReceived)}
+              label='Encaissé auprès des clients'
+              hint={
+                space?.summary.refunded &&
+                Object.keys(space.summary.refunded).length
+                  ? `Remboursé : ${moneyTotals(space.summary.refunded)}`
+                  : undefined
+              }
             />
             <StatCard
               icon={<LuTrendingUp />}
@@ -387,6 +360,7 @@ const DashboardSection = ({
                     <AppointmentRow
                       key={appointment.id}
                       appointment={appointment}
+                      onOpen={onOpenConsultation}
                     />
                   ))}
                 </div>
@@ -416,8 +390,14 @@ const DashboardSection = ({
               </Card>
               <Card title='Raccourcis'>
                 <div className='flex flex-wrap gap-2'>
+                  <ButtonLink href={hrefFor('clients')} variant='outline'>
+                    Mes clients
+                  </ButtonLink>
                   <ButtonLink href={hrefFor('availability')} variant='outline'>
                     Mes disponibilités
+                  </ButtonLink>
+                  <ButtonLink href={hrefFor('articles')} variant='outline'>
+                    Écrire un article
                   </ButtonLink>
                   <ButtonLink href={hrefFor('home')} variant='outline'>
                     Modifier mon profil
@@ -430,169 +410,157 @@ const DashboardSection = ({
       )}
 
       {section === 'notifications' && (
-        <ul className='space-y-3'>
-          <Row
-            icon={<LuShieldCheck />}
-            tone={account.isConfirmed ? 'success' : 'warn'}
-            title={
-              account.isConfirmed
-                ? 'Profil professionnel vérifié'
-                : 'Vérification du profil en cours'
-            }
-          >
-            {account.isConfirmed
-              ? 'Votre fiche peut apparaître dans l’Annuaire Qanoune.'
-              : 'Complétez vos informations et vos documents pour accélérer la validation.'}
-          </Row>
-          {missingDocuments.length > 0 && (
-            <Row
-              icon={<LuAward />}
-              tone='warn'
-              title={`Document${missingDocuments.length > 1 ? 's' : ''} à envoyer`}
+        <>
+          <ul className='mb-6 space-y-3'>
+            <Todo
+              icon={<LuShieldCheck />}
+              tone={account.isConfirmed ? 'success' : 'warn'}
+              title={
+                account.isConfirmed
+                  ? 'Profil professionnel vérifié'
+                  : 'Vérification du profil en cours'
+              }
             >
-              Il manque : {missingDocuments.join(' et ')}.{' '}
-              <Link href={hrefFor('documents')}>
-                <a className='font-medium text-primary hover:underline'>
-                  Les téléverser
-                </a>
-              </Link>
-            </Row>
-          )}
-          <Row
-            icon={<LuMessageSquare />}
-            title={`${messages.length} message${messages.length > 1 ? 's' : ''} reçu${messages.length > 1 ? 's' : ''}`}
-          >
-            <Link href={hrefFor('messages')}>
-              <a className='font-medium text-primary hover:underline'>
-                Ouvrir la boîte de réception
-              </a>
-            </Link>
-          </Row>
-          <Row
-            icon={<LuCalendarCheck />}
-            title={`${coming.length} rendez-vous à venir`}
-          >
-            Votre agenda est synchronisé avec les réservations reçues.
-          </Row>
-          <Row
-            icon={<LuClock3 />}
-            title={
-              trial && daysLeft !== null
-                ? `${daysLeft} jours d’essai restants`
-                : active?.expireAt
-                  ? `Plan valable jusqu’au ${frenchDate(active.expireAt)}`
-                  : 'Vérifiez votre abonnement'
-            }
-          >
-            L’accès au tableau de bord suit le statut réel de votre abonnement.
-          </Row>
-        </ul>
+              {account.isConfirmed
+                ? 'Votre fiche peut apparaître dans l’Annuaire Qanoune.'
+                : 'Complétez vos informations et vos documents pour accélérer la validation.'}
+            </Todo>
+            {missingDocuments.length > 0 && (
+              <Todo
+                icon={<LuAward />}
+                tone='warn'
+                title={`Document${missingDocuments.length > 1 ? 's' : ''} à envoyer`}
+              >
+                Il manque : {missingDocuments.join(' et ')}.{' '}
+                <Link href={hrefFor('documents')}>
+                  <a className='font-medium text-primary hover:underline'>
+                    Les téléverser
+                  </a>
+                </Link>
+              </Todo>
+            )}
+            {toClose.length > 0 && (
+              <Todo
+                icon={<LuClock3 />}
+                tone='warn'
+                title={`${toClose.length} consultation${toClose.length > 1 ? 's' : ''} à clôturer`}
+              >
+                <Link href={hrefFor('agenda')}>
+                  <a className='font-medium text-primary hover:underline'>
+                    Ajouter vos notes et le compte rendu
+                  </a>
+                </Link>
+              </Todo>
+            )}
+            {trial && daysLeft !== null && (
+              <Todo
+                icon={<LuClock3 />}
+                title={`${daysLeft} jours d’essai restants`}
+              >
+                L’accès au tableau de bord suit le statut réel de votre
+                abonnement.
+              </Todo>
+            )}
+          </ul>
+          <NotificationsPanel />
+        </>
       )}
 
-      {section === 'messages' &&
-        (messages.length ? (
-          <Card
-            title='Boîte de réception'
-            action={<Badge tone='info'>{messages.length}</Badge>}
-          >
-            <ul className='divide-y divide-border'>
-              {messages.map((message) => {
-                const sender = [message.senderFirstName, message.senderLastName]
-                  .filter(Boolean)
-                  .join(' ')
-                return (
-                  <li key={message.id} className='flex gap-3 py-4 first:pt-0'>
-                    <Avatar name={sender || '?'} />
-                    <div className='min-w-0'>
-                      <div className='flex flex-wrap items-baseline justify-between gap-2'>
-                        <p className='text-sm font-semibold text-primary-deep'>
-                          {sender}
-                        </p>
-                        <time
-                          dateTime={message.createdAt}
-                          className='text-xs text-muted-foreground'
-                        >
-                          {frenchDate(message.createdAt)}
-                        </time>
-                      </div>
-                      <h3 className='text-sm font-medium'>{message.subject}</h3>
-                      <p className='mt-1 whitespace-pre-line text-sm text-muted-foreground'>
-                        {message.body}
-                      </p>
-                      <p className='mt-1 text-xs text-muted-foreground'>
-                        {[message.senderCity, message.senderCountry]
-                          .filter(Boolean)
-                          .join(', ')}
-                        {message.senderPhone ? ` · ${message.senderPhone}` : ''}
-                      </p>
-                      <a
-                        className='mt-2 inline-block text-sm font-medium text-primary hover:underline'
-                        href={`mailto:${message.senderEmail}?subject=${encodeURIComponent(
-                          `Re: ${message.subject}`,
-                        )}`}
-                      >
-                        Répondre · {message.reference}
-                      </a>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          </Card>
-        ) : (
-          <EmptyState icon={<LuMessageSquare />} title='Aucun nouveau message'>
-            Les demandes envoyées depuis votre fiche apparaîtront ici dès leur
-            réception.
-          </EmptyState>
-        ))}
-
-      {section === 'agenda' && (
+      {section === 'messages' && (
         <>
-          <div
-            className='mb-4 flex flex-wrap items-center gap-2'
-            role='tablist'
-            aria-label='Filtrer les rendez-vous'
-          >
-            {AGENDA_FILTERS.map(([value, label]) => (
-              <button
-                type='button'
-                role='tab'
-                aria-selected={agendaFilter === value}
-                key={value}
-                onClick={() => setAgendaFilter(value)}
-                className={cx(
-                  'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
-                  agendaFilter === value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-primary-deep ring-1 ring-border hover:bg-primary-soft',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-            <span className='ml-auto text-sm text-muted-foreground'>
-              {coming.length} à venir · {appointments.length} au total
-            </span>
-          </div>
-          {appointmentsLoading ? (
-            <Skeletons count={4} />
-          ) : visibleAppointments.length ? (
-            <div className='space-y-3'>
-              {visibleAppointments.map((appointment) => (
-                <AppointmentRow
-                  key={appointment.id}
-                  appointment={appointment}
-                />
-              ))}
+          {messages.length > 0 && (
+            <div className='mb-4 max-w-xl'>
+              <SearchField
+                value={messageSearch}
+                onChange={setMessageSearch}
+                placeholder='Expéditeur, sujet ou référence'
+              />
             </div>
+          )}
+          {shownMessages.length ? (
+            <Card
+              title='Boîte de réception'
+              action={<Badge tone='info'>{shownMessages.length}</Badge>}
+            >
+              <ul className='divide-y divide-border'>
+                {shownMessages.map((message) => {
+                  const sender = [
+                    message.senderFirstName,
+                    message.senderLastName,
+                  ]
+                    .filter(Boolean)
+                    .join(' ')
+                  return (
+                    <li key={message.id} className='flex gap-3 py-4 first:pt-0'>
+                      <Avatar name={sender || '?'} />
+                      <div className='min-w-0'>
+                        <div className='flex flex-wrap items-baseline justify-between gap-2'>
+                          <p className='text-sm font-semibold text-primary-deep'>
+                            {sender}
+                          </p>
+                          <time
+                            dateTime={message.createdAt}
+                            className='text-xs text-muted-foreground'
+                          >
+                            {frenchDate(message.createdAt)}
+                          </time>
+                        </div>
+                        <h3 className='text-sm font-medium'>
+                          {message.subject}
+                        </h3>
+                        <p className='mt-1 whitespace-pre-line text-sm text-muted-foreground'>
+                          {message.body}
+                        </p>
+                        <p className='mt-1 text-xs text-muted-foreground'>
+                          {[message.senderCity, message.senderCountry]
+                            .filter(Boolean)
+                            .join(', ')}
+                          {message.senderPhone
+                            ? ` · ${message.senderPhone}`
+                            : ''}
+                        </p>
+                        <a
+                          className='mt-2 inline-block text-sm font-medium text-primary hover:underline'
+                          href={`mailto:${message.senderEmail}?subject=${encodeURIComponent(
+                            `Re: ${message.subject}`,
+                          )}`}
+                        >
+                          Répondre · {message.reference}
+                        </a>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </Card>
           ) : (
-            <EmptyState icon={<LuCalendarCheck />} title='Aucun rendez-vous'>
-              {agendaFilter === 'coming'
-                ? 'Les prochaines réservations apparaîtront automatiquement ici.'
-                : 'Aucun rendez-vous dans cette liste.'}
+            <EmptyState
+              icon={<LuMessageSquare />}
+              title={
+                messages.length ? 'Aucun résultat' : 'Aucun nouveau message'
+              }
+            >
+              {messages.length
+                ? 'Aucun message ne correspond à cette recherche.'
+                : 'Les demandes envoyées depuis votre fiche apparaîtront ici dès leur réception.'}
             </EmptyState>
           )}
         </>
+      )}
+
+      {section === 'agenda' && (
+        <AgendaSection
+          appointments={appointments}
+          loading={appointmentsLoading}
+          onOpen={onOpenConsultation}
+        />
+      )}
+
+      {section === 'clients' && (
+        <ClientsSection
+          appointments={appointments}
+          onOpenConsultation={onOpenConsultation}
+        />
       )}
 
       {section === 'availability' && (
@@ -629,109 +597,14 @@ const DashboardSection = ({
       )}
 
       {section === 'billing' && (
-        <>
-          <div className='grid gap-4 sm:grid-cols-3'>
-            <StatCard
-              icon={<LuCreditCard />}
-              value={space?.subscription?.planDisplayName || '—'}
-              label='Formule actuelle'
-            />
-            <StatCard
-              icon={<LuClock3 />}
-              value={frenchDate(space?.subscription?.expireAt)}
-              label='Prochaine échéance'
-            />
-            <StatCard
-              icon={<LuCheckCircle />}
-              value={moneyTotals(space?.summary.totalPaid)}
-              label='Total réglé'
-            />
-          </div>
-
-          <div className='mt-6 space-y-6'>
-            <Card
-              title='Paiements'
-              action={<Badge tone='info'>{space?.payments.length ?? 0}</Badge>}
-            >
-              {space?.payments.length ? (
-                <ul className='divide-y divide-border'>
-                  {space.payments.map((payment) => (
-                    <LedgerRow
-                      key={payment.id}
-                      title={payment.label}
-                      detail={`${frenchDateTime(payment.paidAt || payment.createdAt)} · ${
-                        GATEWAY_LABELS[payment.gateway] ?? payment.gateway
-                      } · ${payment.orderReference}`}
-                      status={payment.status}
-                      amount={money(payment.amount, payment.currency)}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState icon={<LuCreditCard />} title='Aucun paiement'>
-                  {trial
-                    ? 'Votre période d’essai est gratuite : aucun règlement n’est enregistré.'
-                    : 'Vos règlements apparaîtront ici.'}
-                </EmptyState>
-              )}
-            </Card>
-
-            {space && space.subscriptions.length > 0 && (
-              <Card title='Historique des formules'>
-                <ul className='divide-y divide-border'>
-                  {space.subscriptions.map((item) => (
-                    <LedgerRow
-                      key={item.id}
-                      title={item.planDisplayName || item.planName || '—'}
-                      detail={`${frenchDate(item.startAt)} → ${frenchDate(item.expireAt)}${
-                        item.isRecurring ? ' · renouvelable' : ''
-                      }`}
-                      status={item.status}
-                      amount={money(item.amount, item.currency)}
-                    />
-                  ))}
-                </ul>
-              </Card>
-            )}
-
-            <p className='text-sm text-muted-foreground'>
-              Pour changer de formule,{' '}
-              <a
-                className='font-medium text-primary hover:underline'
-                href='mailto:contact@qanoune.com?subject=Changer%20de%20formule'
-              >
-                écrivez à l’équipe Qanoune
-              </a>
-              .
-            </p>
-          </div>
-        </>
+        <BillingSection
+          space={space}
+          trial={trial}
+          onOpenConsultation={onOpenConsultation}
+        />
       )}
 
-      {section === 'articles' && (
-        <Card>
-          <div className='flex flex-wrap items-center justify-between gap-4'>
-            <div className='flex gap-4'>
-              <span className='grid size-11 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold-foreground [&_svg]:size-5'>
-                <LuBookOpen />
-              </span>
-              <div>
-                <h2 className='text-base font-semibold text-primary-deep'>
-                  Valorisez votre expertise
-                </h2>
-                <p className='mt-1 max-w-xl text-sm text-muted-foreground'>
-                  Créez et gérez vos publications depuis l’outil éditorial
-                  Qanoune. Les articles validés sont ensuite visibles dans les
-                  Guides.
-                </p>
-              </div>
-            </div>
-            <ButtonLink href='/admin/app/dashboard/resources/guides/articles'>
-              Gérer mes articles <LuArrowRight />
-            </ButtonLink>
-          </div>
-        </Card>
-      )}
+      {section === 'articles' && <ArticlesSection />}
 
       {section === 'statistics' && (
         <>

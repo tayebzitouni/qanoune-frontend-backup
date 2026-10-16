@@ -4,6 +4,7 @@ import { GetServerSideProps } from 'next/types'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   LuArrowRight,
+  LuBell,
   LuCalendar,
   LuCalendarCheck,
   LuCreditCard,
@@ -12,7 +13,6 @@ import {
   LuSparkles,
   LuUser,
   LuVideo,
-  LuWallet,
 } from 'react-icons/lu'
 
 import api from '@/api'
@@ -20,7 +20,11 @@ import AccountAPI from '@/api/account.api'
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import { Product } from '@/api/models/product'
 import SpaceAPI, { AccountSpace, SpaceAppointment } from '@/api/space.api'
-import { statusTone } from '@/components/Admin/labels'
+import AppointmentsSection, {
+  AppointmentCard,
+  isCancellable,
+} from '@/components/Client/AppointmentsSection'
+import PaymentsSection from '@/components/Client/PaymentsSection'
 import SpaceFrame from '@/components/Lv/SpaceFrame'
 import { NavGroup } from '@/components/Lv/SpaceShell'
 import {
@@ -35,22 +39,30 @@ import {
   Notice,
   Progress,
   Skeletons,
-  StatCard,
   cx,
 } from '@/components/Lv/ui'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
+import ConsultationPanel from '@/components/Space/ConsultationPanel'
 import {
-  GATEWAY_LABELS,
   frenchDate,
   frenchDateTime,
-  money,
   moneyTotals,
-  statusLabel,
 } from '@/components/Space/format'
+import {
+  NotificationBell,
+  NotificationsPanel,
+} from '@/components/Space/Notifications'
+import { DateTile, timeOf } from '@/components/Space/parts'
 
 type Props = { plans: Product[]; orientation: Product | null }
 
-type Section = 'overview' | 'appointments' | 'payments' | 'plans' | 'profile'
+type Section =
+  | 'overview'
+  | 'appointments'
+  | 'payments'
+  | 'plans'
+  | 'notifications'
+  | 'profile'
 
 const SECTIONS: {
   key: Section
@@ -61,56 +73,12 @@ const SECTIONS: {
   { key: 'appointments', label: 'Rendez-vous', icon: LuCalendarCheck },
   { key: 'payments', label: 'Paiements', icon: LuCreditCard },
   { key: 'plans', label: 'Mon offre', icon: LuSparkles },
+  { key: 'notifications', label: 'Notifications', icon: LuBell },
   { key: 'profile', label: 'Mon profil', icon: LuUser },
 ]
 
 const hrefFor = (section: Section): string =>
   section === 'overview' ? '/mon-espace' : `/mon-espace?section=${section}`
-
-const ACTIVE_BOOKING = ['confirmed', 'pending_payment']
-
-const timeOf = (iso: string): string =>
-  new Date(iso).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-
-const DateTile = ({ iso }: { iso: string }) => (
-  <time
-    dateTime={iso}
-    className='grid size-14 shrink-0 place-items-center rounded-xl bg-primary-soft text-center leading-tight text-primary-deep'
-  >
-    <span className='text-lg font-semibold'>
-      {new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })}
-    </span>
-    <span className='text-[0.7rem] uppercase'>
-      {new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}
-    </span>
-  </time>
-)
-
-const LedgerRow = ({
-  title,
-  detail,
-  status,
-  amount,
-}: {
-  title: string
-  detail: string
-  status: string
-  amount: string
-}) => (
-  <li className='flex flex-wrap items-center gap-x-4 gap-y-2 py-3'>
-    <div className='min-w-0 flex-1'>
-      <p className='truncate text-sm font-medium text-primary-deep'>{title}</p>
-      <p className='truncate text-xs text-muted-foreground'>{detail}</p>
-    </div>
-    <Badge tone={statusTone(status)}>{statusLabel(status)}</Badge>
-    <span className='w-28 text-right text-sm font-semibold text-primary-deep'>
-      {amount}
-    </span>
-  </li>
-)
 
 /**
  * Mon espace — the client's own account.
@@ -129,6 +97,7 @@ const Page = ({ plans, orientation }: Props) => {
   const [notice, setNotice] = useState('')
   const [changing, setChanging] = useState('')
   const [cancelling, setCancelling] = useState('')
+  const [openConsultation, setOpenConsultation] = useState<string | null>(null)
 
   const requested =
     typeof router.query.section === 'string' ? router.query.section : ''
@@ -161,12 +130,7 @@ const Page = ({ plans, orientation }: Props) => {
   const upcomingList = useMemo(
     () =>
       (space?.appointments ?? [])
-        .filter(
-          (item) =>
-            item.side === 'client' &&
-            ACTIVE_BOOKING.includes(item.status) &&
-            new Date(item.endAt).getTime() > Date.now(),
-        )
+        .filter((item) => isCancellable(item))
         .sort(
           (left, right) =>
             new Date(left.startAt).getTime() -
@@ -279,69 +243,6 @@ const Page = ({ plans, orientation }: Props) => {
     </ButtonLink>
   )
 
-  const appointmentCard = (
-    appointment: SpaceAppointment,
-    withCancel?: boolean,
-  ) => {
-    const cancellable =
-      withCancel &&
-      appointment.side === 'client' &&
-      ACTIVE_BOOKING.includes(appointment.status) &&
-      new Date(appointment.endAt).getTime() > Date.now()
-    return (
-      <article
-        key={appointment.id}
-        className='flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'
-      >
-        <DateTile iso={appointment.startAt} />
-        <div className='min-w-0 flex-1'>
-          <h3 className='text-sm font-semibold text-primary-deep'>
-            {appointment.consultationType || 'Consultation Qanoune'}
-          </h3>
-          <p className='text-sm text-muted-foreground'>
-            {timeOf(appointment.startAt)} ·{' '}
-            {appointment.side === 'client'
-              ? `avec ${appointment.counterpart}`
-              : `client : ${appointment.counterpart}`}
-            {appointment.subject ? ` · ${appointment.subject}` : ''}
-          </p>
-          <p className='text-xs font-medium text-primary'>
-            {appointment.priceAmount
-              ? money(appointment.priceAmount, appointment.currency)
-              : 'Incluse dans votre abonnement'}
-          </p>
-        </div>
-        <div className='flex flex-col items-end gap-2'>
-          <Badge tone={statusTone(appointment.status)}>
-            {statusLabel(appointment.status)}
-          </Badge>
-          <div className='flex flex-wrap gap-2'>
-            {appointment.meetLink && appointment.status === 'confirmed' && (
-              <ButtonLink
-                size='sm'
-                variant='outline'
-                href={appointment.meetLink}
-                external
-              >
-                <LuVideo /> Rejoindre
-              </ButtonLink>
-            )}
-            {cancellable && (
-              <Button
-                size='sm'
-                variant='danger'
-                disabled={cancelling === appointment.id}
-                onClick={() => cancelBooking(appointment)}
-              >
-                {cancelling === appointment.id ? 'Annulation…' : 'Annuler'}
-              </Button>
-            )}
-          </div>
-        </div>
-      </article>
-    )
-  }
-
   const hero = {
     overview: {
       title: `Bonjour ${account?.firstName || session?.firstName || ''}`,
@@ -351,11 +252,18 @@ const Page = ({ plans, orientation }: Props) => {
     },
     appointments: {
       title: 'Mes rendez-vous',
-      subtitle: 'Vos consultations passées et à venir.',
+      subtitle:
+        'Vos consultations passées et à venir, avec le compte rendu de votre cabinet.',
     },
     payments: {
       title: 'Paiements',
-      subtitle: 'Chaque règlement et chaque période d’abonnement.',
+      subtitle:
+        'Chaque règlement, ses factures, ses remboursements et vos périodes d’abonnement.',
+    },
+    notifications: {
+      title: 'Notifications',
+      subtitle:
+        'Vos rendez-vous, comptes rendus, paiements et remboursements : tout ce qui s’est passé.',
     },
     plans: {
       title: 'Mon offre',
@@ -374,6 +282,7 @@ const Page = ({ plans, orientation }: Props) => {
       groups={groups}
       user={{ name: name || 'Mon compte', role: 'Client' }}
       waiting={loading || !session || accountType !== 'CLIENT'}
+      headerExtra={<NotificationBell allHref={hrefFor('notifications')} />}
       onLogout={async () => {
         await signOut()
         router.replace('/')
@@ -487,9 +396,15 @@ const Page = ({ plans, orientation }: Props) => {
               </p>
               {upcomingList.length ? (
                 <div className='space-y-3'>
-                  {upcomingList
-                    .slice(0, 3)
-                    .map((appointment) => appointmentCard(appointment, true))}
+                  {upcomingList.slice(0, 3).map((appointment) => (
+                    <AppointmentCard
+                      key={appointment.id}
+                      appointment={appointment}
+                      cancelling={cancelling}
+                      onOpen={setOpenConsultation}
+                      onCancel={cancelBooking}
+                    />
+                  ))}
                 </div>
               ) : (
                 <EmptyState
@@ -537,88 +452,23 @@ const Page = ({ plans, orientation }: Props) => {
         </>
       )}
 
-      {space &&
-        account &&
-        section === 'appointments' &&
-        (space.appointments.length ? (
-          <div className='space-y-3'>
-            {space.appointments.map((appointment) =>
-              appointmentCard(appointment, true),
-            )}
-          </div>
-        ) : (
-          <EmptyState icon={<LuCalendar />} title='Aucun rendez-vous'>
-            Vos réservations apparaîtront ici.
-          </EmptyState>
-        ))}
+      {space && account && section === 'appointments' && (
+        <AppointmentsSection
+          appointments={space.appointments}
+          cancelling={cancelling}
+          onOpen={setOpenConsultation}
+          onCancel={cancelBooking}
+        />
+      )}
 
       {space && account && section === 'payments' && (
-        <>
-          <div className='grid gap-4 sm:grid-cols-3'>
-            <StatCard
-              icon={<LuWallet />}
-              value={moneyTotals(space.summary.totalPaid)}
-              label='Total réglé'
-            />
-            <StatCard
-              icon={<LuCreditCard />}
-              value={space.payments.length}
-              label='Paiements'
-            />
-            <StatCard
-              icon={<LuSparkles />}
-              value={space.subscriptions.length}
-              label='Périodes d’abonnement'
-            />
-          </div>
-
-          <div className='mt-6 space-y-6'>
-            <Card title='Paiements'>
-              {space.payments.length ? (
-                <ul className='divide-y divide-border'>
-                  {space.payments.map((payment) => (
-                    <LedgerRow
-                      key={payment.id}
-                      title={payment.label}
-                      detail={`${frenchDateTime(payment.paidAt || payment.createdAt)} · ${
-                        GATEWAY_LABELS[payment.gateway] ?? payment.gateway
-                      } · réf. ${payment.orderReference}`}
-                      status={payment.status}
-                      amount={money(payment.amount, payment.currency)}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState icon={<LuCreditCard />} title='Aucun paiement'>
-                  Aucun paiement pour le moment.
-                </EmptyState>
-              )}
-            </Card>
-
-            <Card title='Abonnements'>
-              {space.subscriptions.length ? (
-                <ul className='divide-y divide-border'>
-                  {space.subscriptions.map((item) => (
-                    <LedgerRow
-                      key={item.id}
-                      title={item.planDisplayName || item.planName || '—'}
-                      detail={`${frenchDate(item.startAt)} → ${frenchDate(item.expireAt)}${
-                        item.isRecurring ? ' · renouvelable' : ''
-                      }`}
-                      status={item.status}
-                      amount={money(item.amount, item.currency)}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState icon={<LuSparkles />} title='Pas d’abonnement'>
-                  Vous n’avez pas encore d’abonnement.
-                </EmptyState>
-              )}
-            </Card>
-          </div>
-        </>
+        <PaymentsSection
+          space={space}
+          onOpenConsultation={setOpenConsultation}
+        />
       )}
+
+      {section === 'notifications' && <NotificationsPanel />}
 
       {space && account && section === 'plans' && (
         <>
@@ -715,6 +565,14 @@ const Page = ({ plans, orientation }: Props) => {
             </Link>
           </p>
         </Card>
+      )}
+
+      {openConsultation && (
+        <ConsultationPanel
+          appointmentId={openConsultation}
+          onClose={() => setOpenConsultation(null)}
+          onChanged={load}
+        />
       )}
     </SpaceFrame>
   )

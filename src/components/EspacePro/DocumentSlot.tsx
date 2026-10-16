@@ -3,9 +3,10 @@ import { LuUpload } from 'react-icons/lu'
 
 import SpaceAPI, { DocumentKind } from '@/api/space.api'
 import { Badge, Button, cx } from '@/components/Lv/ui'
+import { prepareUpload } from '@/components/Space/imageFile'
 
-const MAX_BYTES = 10 * 1024 * 1024
-const ACCEPT = 'application/pdf,image/jpeg,image/png'
+/** What the file picker offers: a PDF or any picture (converted when needed). */
+const ACCEPT = 'application/pdf,image/*,.heic,.heif'
 
 type Props = {
   kind: DocumentKind
@@ -33,20 +34,15 @@ const DocumentSlot = ({ kind, label, present, onUploaded }: Props) => {
     event.target.value = ''
     if (!file) return
 
-    if (file.size > MAX_BYTES) {
-      setError('Le fichier dépasse 10 Mo.')
-      return
-    }
-    if (!ACCEPT.split(',').includes(file.type)) {
-      setError('Formats acceptés : PDF, JPEG ou PNG.')
-      return
-    }
-
     setBusy(true)
     setError('')
     setSent(false)
     try {
-      await SpaceAPI.uploadDocument(kind, file)
+      // A WebP, a HEIC from a phone, a photo over 10 Mo: the browser turns them
+      // into a JPEG the back end accepts. Only what is not an image or a PDF is
+      // refused, with the reason.
+      const ready = await prepareUpload(file, { pdfAllowed: true })
+      await SpaceAPI.uploadDocument(kind, ready)
       setSent(true)
       await onUploaded()
     } catch (cause) {
@@ -70,7 +66,7 @@ const DocumentSlot = ({ kind, label, present, onUploaded }: Props) => {
         <div>
           <p className='text-sm font-semibold text-primary-deep'>{label}</p>
           <p className='mt-0.5 text-xs text-muted-foreground'>
-            PDF, JPEG ou PNG · 10 Mo maximum
+            PDF ou photo (JPEG, PNG, WebP, HEIC…) · 10 Mo maximum
           </p>
         </div>
         <Badge tone={present ? 'success' : 'warn'}>

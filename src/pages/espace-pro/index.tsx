@@ -9,10 +9,12 @@ import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
 import SpaceAPI, { AccountSpace } from '@/api/space.api'
+import AvatarUploader from '@/components/EspacePro/AvatarUploader'
 import {
   ProSection,
   PRO_SECTIONS,
   cabinetNav,
+  hrefFor,
 } from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
 import DocumentSlot from '@/components/EspacePro/DocumentSlot'
@@ -25,7 +27,6 @@ import {
 } from '@/components/EspacePro/profileMapping'
 import SpaceFrame from '@/components/Lv/SpaceFrame'
 import {
-  Avatar,
   Badge,
   Button,
   Card,
@@ -36,7 +37,9 @@ import {
   cx,
 } from '@/components/Lv/ui'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
+import ConsultationPanel from '@/components/Space/ConsultationPanel'
 import { frenchDate } from '@/components/Space/format'
+import { NotificationBell } from '@/components/Space/Notifications'
 
 /*
  * Espace professionnel — the pro's own space.
@@ -77,6 +80,7 @@ const Page = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [appointmentsLoading, setAppointmentsLoading] = useState(false)
   const [messages, setMessages] = useState<ProfessionalInboxMessage[]>([])
+  const [openConsultation, setOpenConsultation] = useState<string | null>(null)
 
   const requestedSection =
     typeof router.query.section === 'string'
@@ -163,10 +167,12 @@ const Page = () => {
       .catch(() => setSpace(null))
   }, [signedIn])
 
-  useEffect(() => {
-    if (!signedIn) return
+  const loadBookings = useCallback(() => {
     setAppointmentsLoading(true)
-    Promise.all([BookingAPI.professional(), BookingAPI.professionalMessages()])
+    return Promise.all([
+      BookingAPI.professional(),
+      BookingAPI.professionalMessages(),
+    ])
       .then(([nextAppointments, nextMessages]) => {
         setAppointments(nextAppointments)
         setMessages(nextMessages)
@@ -176,7 +182,19 @@ const Page = () => {
         setMessages([])
       })
       .finally(() => setAppointmentsLoading(false))
-  }, [signedIn])
+  }, [])
+
+  useEffect(() => {
+    if (signedIn) loadBookings()
+  }, [signedIn, loadBookings])
+
+  /** Something changed in a consultation: the agenda and the payments follow. */
+  const refreshAfterChange = useCallback(() => {
+    loadBookings()
+    SpaceAPI.mine()
+      .then(setSpace)
+      .catch(() => undefined)
+  }, [loadBookings])
 
   const set = <K extends keyof ProfileForm>(key: K, value: ProfileForm[K]) =>
     setForm((f) => (f ? { ...f, [key]: value } : f))
@@ -230,6 +248,7 @@ const Page = () => {
       groups={cabinetNav(section, { messages: messages.length || undefined })}
       user={{ name: fullName || 'Mon cabinet', role: 'Cabinet partenaire' }}
       waiting={waiting}
+      headerExtra={<NotificationBell allHref={hrefFor('notifications')} />}
       onLogout={async () => {
         await signOut()
         router.replace('/')
@@ -258,7 +277,14 @@ const Page = () => {
             <aside className='space-y-6'>
               <Card>
                 <div className='flex flex-col items-center text-center'>
-                  <Avatar size='lg' name={fullName || '?'} />
+                  <AvatarUploader
+                    name={fullName || '?'}
+                    src={
+                      (account as unknown as { avatar?: string | null } | null)
+                        ?.avatar
+                    }
+                    onUploaded={load}
+                  />
                   <h2 className='mt-3 text-lg font-semibold text-primary-deep'>
                     {fullName || '—'}
                   </h2>
@@ -647,6 +673,15 @@ const Page = () => {
           messages={messages}
           space={space}
           onDocumentUploaded={load}
+          onOpenConsultation={setOpenConsultation}
+        />
+      )}
+
+      {openConsultation && (
+        <ConsultationPanel
+          appointmentId={openConsultation}
+          onClose={() => setOpenConsultation(null)}
+          onChanged={refreshAfterChange}
         />
       )}
     </SpaceFrame>

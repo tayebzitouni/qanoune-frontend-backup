@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import React, { useEffect } from 'react'
 import {
   LuBadgeCheck,
+  LuBell,
   LuBookOpen,
   LuCalendarClock,
   LuCalendarDays,
@@ -19,6 +20,7 @@ import LvRoot from '@/components/Lv/LvRoot'
 import SpaceShell, { NavGroup } from '@/components/Lv/SpaceShell'
 import { Button, ButtonLink, Card, Skeletons } from '@/components/Lv/ui'
 import { useSession } from '@/components/session/SessionProvider'
+import { NotificationBell } from '@/components/Space/Notifications'
 
 const NAV: {
   title: string
@@ -29,6 +31,7 @@ const NAV: {
     items: [
       { href: '/admin', label: 'Vue d’ensemble', icon: LuLayoutDashboard },
       { href: '/admin/paiements', label: 'Paiements', icon: LuCreditCard },
+      { href: '/admin/notifications', label: 'Notifications', icon: LuBell },
     ],
   },
   {
@@ -149,6 +152,7 @@ const AdminFrame = ({
             'Équipe Qanoune',
           role: 'Administrateur',
         }}
+        headerExtra={<NotificationBell allHref='/admin/notifications' />}
         onLogout={async () => {
           await signOut()
           router.push('/admin/connexion')

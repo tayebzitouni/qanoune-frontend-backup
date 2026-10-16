@@ -22,6 +22,8 @@ type Props = {
   groups: NavGroup[]
   user: { name: string; role: string }
   onLogout: () => void
+  /** Sits in the header beside the user: the notification bell. */
+  headerExtra?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -99,6 +101,7 @@ const SpaceShell = ({
   groups,
   user,
   onLogout,
+  headerExtra,
   children,
 }: Props) => {
   const [open, setOpen] = useState(false)
@@ -113,7 +116,15 @@ const SpaceShell = ({
   }, [open])
 
   return (
-    <div className='min-h-screen bg-muted/40'>
+    <div
+      className='min-h-screen bg-muted/40'
+      style={{
+        backgroundImage: "url('/img/bg_10.svg')",
+        backgroundPosition: 'center top',
+        backgroundSize: '1838px auto',
+        backgroundRepeat: 'repeat-y',
+      }}
+    >
       <aside className='bg-hero-gradient fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 overflow-y-auto py-6 lg:flex'>
         <Brand spaceLabel={spaceLabel} />
         <div className='px-3'>
@@ -163,6 +174,7 @@ const SpaceShell = ({
             </p>
           </div>
           <div className='flex items-center gap-3'>
+            {headerExtra}
             <div className='hidden text-right sm:block'>
               <p className='text-sm font-medium leading-tight text-primary-deep'>
                 {user.name}

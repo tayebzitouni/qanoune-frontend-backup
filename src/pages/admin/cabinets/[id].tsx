@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
 import React, { useState } from 'react'
-import { LuCheck, LuFileText, LuX } from 'react-icons/lu'
+import { LuCheck, LuFileText, LuPencil, LuX } from 'react-icons/lu'
 
 import {
   AdminAccount,
@@ -8,6 +8,7 @@ import {
   accountContact,
   accountName,
 } from '@/api/admin.api'
+import { ProAccount } from '@/api/models/proAccount'
 import { AccountSpace } from '@/api/space.api'
 import {
   cabinetStatus,
@@ -15,6 +16,7 @@ import {
   planLabel,
 } from '@/components/Admin/accountView'
 import AdminFrame from '@/components/Admin/AdminFrame'
+import CabinetEditor from '@/components/Admin/CabinetEditor'
 import { statusLabel, statusTone } from '@/components/Admin/labels'
 import useAsync from '@/components/Admin/useAsync'
 import {
@@ -65,6 +67,7 @@ const Page = () => {
   )
 
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [notice, setNotice] = useState<{
     tone: 'success' | 'error'
     text: string
@@ -159,6 +162,9 @@ const Page = () => {
               .join(' · ')}
             actions={
               <>
+                <Button variant='hero' onClick={() => setEditing(true)}>
+                  <LuPencil /> Modifier le profil
+                </Button>
                 {!account.isConfirmed && account.isActivated && (
                   <Button variant='gold' disabled={busy} onClick={approve}>
                     <LuCheck /> Approuver et publier
@@ -326,6 +332,21 @@ const Page = () => {
             </Card>
           </div>
         </>
+      )}
+
+      {editing && account && (
+        <CabinetEditor
+          accountId={id}
+          account={account as unknown as ProAccount}
+          onClose={() => setEditing(false)}
+          onSaved={async () => {
+            setNotice({
+              tone: 'success',
+              text: 'Profil du cabinet mis à jour.',
+            })
+            await detail.reload()
+          }}
+        />
       )}
     </AdminFrame>
   )

@@ -52,6 +52,7 @@ const Page = () => (
     ]}
     describe={describe}
     statusBody={(publish) => ({ status: publish ? 'PUBLISHED' : 'ARCHIVED' })}
+    hint='Un événement publié apparaît aussitôt sur le site.'
   />
 )
 

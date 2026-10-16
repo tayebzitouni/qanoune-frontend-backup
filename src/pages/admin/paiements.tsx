@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { LuCreditCard, LuDownload, LuSearch } from 'react-icons/lu'
+import { LuCreditCard, LuDownload, LuReceipt, LuSearch } from 'react-icons/lu'
 
 import {
   AdminAPI,
@@ -7,6 +7,7 @@ import {
   AdminPayment,
   PaymentsLedger,
 } from '@/api/admin.api'
+import SpaceAPI from '@/api/space.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
 import {
   gatewayName,
@@ -18,6 +19,7 @@ import useAsync from '@/components/Admin/useAsync'
 import {
   Badge,
   Button,
+  ButtonLink,
   EmptyState,
   FilterBar,
   Hero,
@@ -242,6 +244,7 @@ const Page = () => {
                 'Passerelle',
                 'Montant',
                 'Statut',
+                'Facture',
               ]}
             />
             <TBody>
@@ -263,6 +266,20 @@ const Page = () => {
                     <Badge tone={statusTone(payment.status)}>
                       {statusLabel(payment.status)}
                     </Badge>
+                  </Td>
+                  <Td>
+                    {['paid', 'refunded'].includes(payment.status) ? (
+                      <ButtonLink
+                        size='sm'
+                        variant='outline'
+                        external
+                        href={SpaceAPI.invoiceUrl(payment.id)}
+                      >
+                        <LuReceipt /> Voir
+                      </ButtonLink>
+                    ) : (
+                      '—'
+                    )}
                   </Td>
                 </tr>
               ))}
