@@ -25,6 +25,7 @@ import AppointmentsSection, {
   isCancellable,
 } from '@/components/Client/AppointmentsSection'
 import PaymentsSection from '@/components/Client/PaymentsSection'
+import ClientProfileEditor from '@/components/Client/ProfileEditor'
 import SpaceFrame from '@/components/Lv/SpaceFrame'
 import { NavGroup } from '@/components/Lv/SpaceShell'
 import {
@@ -35,6 +36,7 @@ import {
   Card,
   CardLink,
   EmptyState,
+  Fact,
   Hero,
   Notice,
   Progress,
@@ -531,33 +533,13 @@ const Page = ({ plans, orientation }: Props) => {
             </div>
           </div>
           <dl className='mt-6 grid gap-4 sm:grid-cols-2'>
-            {[
-              ['E-mail', account.email || 'Non renseigné'],
-              ['Téléphone', account.phone || 'Non renseigné'],
-              [
-                'Localisation',
-                [account.city, account.country].filter(Boolean).join(', ') ||
-                  'Non renseignée',
-              ],
-              ['Membre depuis', frenchDate(account.memberSince)],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
-                  {label}
-                </dt>
-                <dd className='mt-1 text-sm'>{value}</dd>
-              </div>
-            ))}
+            <Fact label='E-mail (identifiant)'>
+              {account.email || 'Non renseigné'}
+            </Fact>
+            <Fact label='Membre depuis'>{frenchDate(account.memberSince)}</Fact>
           </dl>
+          <ClientProfileEditor onSaved={load} />
           <p className='mt-6 text-sm text-muted-foreground'>
-            Pour modifier ces informations, écrivez-nous à{' '}
-            <a
-              className='font-medium text-primary hover:underline'
-              href='mailto:contact@qanoune.com'
-            >
-              contact@qanoune.com
-            </a>
-            .{' '}
             <Link href='/'>
               <a className='font-medium text-primary hover:underline'>
                 Retour au site

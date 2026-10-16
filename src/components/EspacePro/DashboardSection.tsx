@@ -195,7 +195,7 @@ const AppointmentRow = ({
 }) => (
   <article className='flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'>
     <DateTile iso={appointment.startAt} />
-    <div className='min-w-0 flex-1'>
+    <div className='min-w-[11rem] flex-1 basis-44'>
       <h3 className='truncate text-sm font-semibold text-primary-deep'>
         {appointment.consultationType?.name || 'Consultation Qanoune'}
       </h3>
