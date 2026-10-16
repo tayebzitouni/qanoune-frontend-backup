@@ -185,8 +185,16 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
 
   return (
     <SidePanel title={title} subtitle={subtitle} onClose={onClose}>
-      {error && <Notice tone='error'>{error}</Notice>}
-      {notice && !error && <Notice tone='success'>{notice}</Notice>}
+      {/* Pinned to the top of the panel so a save made far down is confirmed in view. */}
+      {(error || notice) && (
+        <div className='sticky -top-5 z-10 -mx-1 px-1'>
+          {error ? (
+            <Notice tone='error'>{error}</Notice>
+          ) : (
+            <Notice tone='success'>{notice}</Notice>
+          )}
+        </div>
+      )}
       {!view && !error && <Skeletons count={5} />}
 
       {view && (

@@ -321,7 +321,7 @@ const Page = () => {
       ) : !plans.length ? (
         <EmptyState title='Aucune offre'>Le catalogue est vide.</EmptyState>
       ) : (
-        <div className='grid gap-6 lg:grid-cols-[1.5fr_1fr]'>
+        <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.5fr_1fr]'>
           <div className='grid gap-4 sm:grid-cols-2'>
             {plans.map((plan) => (
               <button

@@ -31,7 +31,9 @@ import {
 } from '@/components/Lv/ui'
 import { frenchDate, frenchDateTime, money } from '@/components/Space/format'
 
-type Detail = AdminAccount & { skills?: { name: string }[] }
+type Detail = AdminAccount & {
+  skills?: { name: string; displayName?: string }[]
+}
 
 const DOCUMENTS = [
   { kind: 'identity', field: 'cardId', label: 'Pièce d’identité' },
@@ -198,7 +200,7 @@ const Page = () => {
             </Notice>
           )}
 
-          <div className='grid gap-6 lg:grid-cols-[1fr_1.4fr]'>
+          <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1fr_1.4fr]'>
             <Card title='Profil'>
               <div className='flex items-center gap-3'>
                 <Avatar name={name} size='lg' />
@@ -222,7 +224,9 @@ const Page = () => {
                 <Row label='Membre depuis'>{frenchDate(account.createdAt)}</Row>
                 <Row label='Compétences'>
                   {account.skills?.length
-                    ? account.skills.map((skill) => skill.name).join(', ')
+                    ? account.skills
+                        .map((skill) => skill.displayName || skill.name)
+                        .join(', ')
                     : '—'}
                 </Row>
               </dl>
@@ -273,7 +277,7 @@ const Page = () => {
             </Card>
           </div>
 
-          <div className='mt-6 grid gap-6 lg:grid-cols-2'>
+          <div className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2'>
             <Card title='Historique des rendez-vous'>
               {space ? (
                 space.appointments.length ? (

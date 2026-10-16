@@ -47,7 +47,7 @@ const GROUPS: { title: string; entries: Entry[] }[] = [
       { key: 'agenda', label: 'Rendez-vous', icon: LuCalendarCheck },
       { key: 'clients', label: 'Mes clients', icon: LuUsers },
       { key: 'availability', label: 'Disponibilités', icon: LuCalendarClock },
-      { key: 'billing', label: 'Abonnement et paiements', icon: LuCreditCard },
+      { key: 'billing', label: 'Paiements', icon: LuCreditCard },
     ],
   },
   {

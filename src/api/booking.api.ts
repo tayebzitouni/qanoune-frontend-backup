@@ -131,11 +131,22 @@ export const proxied = async (
   })
 
   const body = await res.text()
-  const parsed = body ? JSON.parse(body) : null
+  // An error does not always come as JSON (a permission refusal is plain text),
+  // so a body that is not JSON is read as the message itself.
+  let parsed: unknown = null
+  try {
+    parsed = body ? JSON.parse(body) : null
+  } catch {
+    if (res.ok)
+      throw new BookingError('Réponse inattendue du serveur', res.status)
+    parsed = body
+  }
 
   if (!res.ok) {
     throw new BookingError(
-      messageFrom(parsed, 'Une erreur est survenue'),
+      res.status === 403
+        ? 'Vous n’avez pas accès à cette action.'
+        : messageFrom(parsed, 'Une erreur est survenue'),
       res.status,
     )
   }

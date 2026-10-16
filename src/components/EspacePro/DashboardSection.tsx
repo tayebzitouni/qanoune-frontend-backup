@@ -140,6 +140,21 @@ const clientName = (appointment: Appointment): string =>
     .filter(Boolean)
     .join(' ') || 'Client Qanoune'
 
+/** The cabinet's photo when it has one, its initials otherwise. */
+const PublicPhoto = ({ name, src }: { name: string; src?: string | null }) => {
+  const [broken, setBroken] = useState(false)
+  return src && !broken ? (
+    <img
+      src={src}
+      alt={`Photo de ${name}`}
+      className='size-14 rounded-full object-cover ring-2 ring-gold/40'
+      onError={() => setBroken(true)}
+    />
+  ) : (
+    <Avatar size='lg' name={name} />
+  )
+}
+
 const Todo = ({
   icon,
   title,
@@ -277,7 +292,7 @@ const DashboardSection = ({
   }, [messages, messageSearch])
 
   const planBadge = (
-    <span className='rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium text-primary-foreground'>
+    <span className='whitespace-nowrap rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium text-primary-foreground'>
       {trial ? 'Essai 3 mois' : 'Plan'} ·{' '}
       {active?.plan?.displayName || 'Aucun plan actif'}
       {daysLeft !== null ? ` · ${daysLeft} j restants` : ''}
@@ -347,7 +362,7 @@ const DashboardSection = ({
             />
           </div>
 
-          <div className='mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+          <div className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
             <Card
               title='Prochains rendez-vous'
               action={<CardLink href={hrefFor('agenda')}>Tout voir</CardLink>}
@@ -705,9 +720,9 @@ const DashboardSection = ({
         <Card>
           <div className='flex flex-wrap items-center justify-between gap-4'>
             <div className='flex items-center gap-4'>
-              <Avatar
-                size='lg'
+              <PublicPhoto
                 name={`${form.firstName} ${form.lastName}`.trim() || '?'}
+                src={(account as unknown as { avatar?: string | null }).avatar}
               />
               <div>
                 <h2 className='text-lg font-semibold text-primary-deep'>
@@ -727,13 +742,21 @@ const DashboardSection = ({
               Ouvrir ma fiche <LuExternalLink />
             </ButtonLink>
           </div>
-          {!account.isConfirmed && (
+          {!account.isConfirmed ? (
             <div className='mt-4'>
               <Notice tone='warn'>
                 Votre fiche n’est pas encore visible dans l’Annuaire : elle le
                 sera dès sa validation par l’équipe Qanoune.
               </Notice>
             </div>
+          ) : (
+            // The real public page, so what is previewed is what visitors get.
+            <iframe
+              title='Aperçu de ma fiche dans l’Annuaire'
+              src={`/annuaire/${account.id}`}
+              loading='lazy'
+              className='mt-5 h-[640px] w-full rounded-xl border border-border bg-white'
+            />
           )}
         </Card>
       )}

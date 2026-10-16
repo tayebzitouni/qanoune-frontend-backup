@@ -108,6 +108,16 @@ type Options = {
   categoryOptions?: { displayName: string }[]
 }
 
+/** The country codes the back end stores, as people read them. */
+const COUNTRY_NAMES: Record<string, string> = {
+  DZA: 'Algérie',
+  TUN: 'Tunisie',
+  MAR: 'Maroc',
+  FRA: 'France',
+  BEL: 'Belgique',
+  ALL: 'International',
+}
+
 const ALL: Permissions = { edit: true, status: true, remove: true }
 
 /** `2026-10-22T09:30:00Z` → what a datetime-local input shows, in local time. */
@@ -196,6 +206,7 @@ export const ContentManager = ({
   const [working, setWorking] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
+  const [preview, setPreview] = useState(false)
 
   const optionsFor = (field: FieldSpec): string[] => {
     if (field.options) return field.options
@@ -226,6 +237,10 @@ export const ContentManager = ({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (!content.trim()) {
+      setNotice({ tone: 'error', text: 'Le contenu ne peut pas être vide.' })
+      return
+    }
     setSaving(true)
     setNotice(null)
     try {
@@ -357,10 +372,10 @@ export const ContentManager = ({
         </Notice>
       )}
 
-      <div className='grid gap-6 lg:grid-cols-[360px_1fr]'>
+      <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[360px_minmax(0,1fr)]'>
         <Card
           title={editing ? `Modifier « ${editing.title} »` : createLabel}
-          className='qanoune-form h-fit'
+          className='qanoune-form h-fit lg:sticky lg:top-20'
           action={
             editing && (
               <Button size='sm' variant='ghost' onClick={reset}>
@@ -389,7 +404,11 @@ export const ContentManager = ({
                     >
                       <option value=''>Choisir…</option>
                       {choices.map((choice) => (
-                        <option key={choice}>{choice}</option>
+                        <option key={choice} value={choice}>
+                          {field.name === 'country'
+                            ? COUNTRY_NAMES[choice] ?? choice
+                            : choice}
+                        </option>
                       ))}
                     </select>
                   ) : (
@@ -413,16 +432,39 @@ export const ContentManager = ({
                 </label>
               )
             })}
-            <label className='text-sm'>
-              Contenu (HTML)
-              <textarea
-                required
-                rows={8}
-                className='mt-1 w-full rounded-md p-3 text-sm'
-                value={content}
-                onChange={(event) => setContent(event.target.value)}
-              />
-            </label>
+            <div className='text-sm'>
+              <div className='flex items-center justify-between'>
+                <label htmlFor='content-html'>Contenu (HTML)</label>
+                <Pills
+                  label='Contenu'
+                  value={preview ? 'preview' : 'write'}
+                  onChange={(next) => setPreview(next === 'preview')}
+                  options={[
+                    { value: 'write', label: 'Écrire' },
+                    { value: 'preview', label: 'Aperçu' },
+                  ]}
+                />
+              </div>
+              {preview ? (
+                // Sandboxed with no permissions: the article is shown as a
+                // visitor would see it, and nothing in it can run.
+                <iframe
+                  title='Aperçu du contenu'
+                  sandbox=''
+                  srcDoc={`<base target="_blank"><style>body{font:15px/1.6 Poppins,system-ui,sans-serif;color:#1d1b4c;margin:12px}img{max-width:100%}</style>${content}`}
+                  className='mt-1 h-64 w-full rounded-md border border-border bg-white'
+                />
+              ) : (
+                <textarea
+                  id='content-html'
+                  required
+                  rows={8}
+                  className='mt-1 w-full rounded-md p-3 text-sm'
+                  value={content}
+                  onChange={(event) => setContent(event.target.value)}
+                />
+              )}
+            </div>
             <label className='text-sm'>
               Image de couverture
               {editing?.imageUrl && (

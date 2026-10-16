@@ -152,7 +152,7 @@ const BillingSection = ({ space, trial, onOpenConsultation }: Props) => {
             <StatCard
               icon={<LuWallet />}
               value={moneyTotals(space?.summary.totalReceived)}
-              label='Encaissé (hors remboursements)'
+              label='Encaissé (net)'
             />
             <StatCard
               icon={<LuCreditCard />}

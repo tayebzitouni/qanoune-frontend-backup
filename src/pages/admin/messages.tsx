@@ -142,7 +142,7 @@ const Page = () => {
             : 'Les messages écrits aux cabinets depuis l’annuaire arrivent ici.'}
         </EmptyState>
       ) : (
-        <div className='grid gap-6 lg:grid-cols-[1fr_1.4fr]'>
+        <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1fr_1.4fr]'>
           <ul className='space-y-2'>
             {items.map((item) => {
               const isRequest = tab === 'requests'

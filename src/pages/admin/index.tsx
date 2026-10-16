@@ -137,7 +137,7 @@ const Page = () => {
         />
       </div>
 
-      <div className='mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]'>
+      <div className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[2fr_1fr]'>
         <Card
           title={`Revenus sur 6 mois (${currency})`}
           action={
@@ -231,7 +231,7 @@ const Page = () => {
         </Card>
       </div>
 
-      <div className='mt-6 grid gap-6 lg:grid-cols-2'>
+      <div className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2'>
         <Card
           title='Derniers paiements'
           action={<CardLink href='/admin/paiements'>Tout voir</CardLink>}

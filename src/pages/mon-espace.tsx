@@ -379,7 +379,7 @@ const Page = ({ plans, orientation }: Props) => {
             </Card>
           </div>
 
-          <div className='mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
+          <div className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'>
             <Card
               title='Mon activité'
               action={

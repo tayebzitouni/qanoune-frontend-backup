@@ -272,7 +272,7 @@ const Page = () => {
             title='Mon profil'
             subtitle='Ce que les clients voient de votre cabinet, et ce que l’équipe Qanoune vérifie.'
           />
-          <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'>
+          <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'>
             {/* ---- left column: identity card ---- */}
             <aside className='space-y-6'>
               <Card>
