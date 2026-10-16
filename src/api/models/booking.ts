@@ -132,6 +132,30 @@ export type BookingConfirmation = {
   } | null
 }
 
+/**
+ * What a payer is told after buying a plan, a subscription or the
+ * E-Orientation — built server-side, like the consultation summary.
+ */
+export type PurchaseSummary = {
+  kind: 'professional-plan' | 'client-subscription' | 'orientation'
+  headline: string
+  planName: string
+  paidLabel: string
+  periodLabel: string | null
+  isRecurring: boolean
+  /** Consultations a client subscription includes, when it includes any. */
+  includedConsultations: number | null
+  /** The professional's profile waits for administrator approval. */
+  awaitsApproval: boolean
+  nextPath: string
+  nextLabel: string
+}
+
+export type PurchaseView = {
+  status: 'paid' | 'pending' | 'failed'
+  summary: PurchaseSummary | null
+}
+
 /** A document the client attached to their booking. */
 export type AppointmentAttachment = {
   id: UUID

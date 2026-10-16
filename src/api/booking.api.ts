@@ -7,6 +7,7 @@ import {
   ConsultationType,
   GatewayChoice,
   HeldSlot,
+  PurchaseView,
   Slot,
 } from './models/booking'
 import { UUID } from './models/common'
@@ -221,6 +222,22 @@ const BookingAPI = {
       return data
     } catch (error) {
       throw asBookingError(error, 'Impossible de vérifier le paiement')
+    }
+  },
+
+  /**
+   * What happened to a plan, subscription or E-Orientation payment, once the
+   * payer is back. Public and read-only: keyed by the order reference the
+   * gateway returns, and the server settles only what the gateway confirmed.
+   */
+  getPurchase: async (orderReference: string): Promise<PurchaseView> => {
+    try {
+      const { data } = await client.get('/payments/purchase', {
+        params: { orderReference },
+      })
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'Impossible de retrouver ce paiement')
     }
   },
 
