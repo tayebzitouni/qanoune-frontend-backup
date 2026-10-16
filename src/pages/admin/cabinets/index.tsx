@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
-import { LuScale, LuSearch } from 'react-icons/lu'
+import { LuDownload, LuScale, LuSearch } from 'react-icons/lu'
 
 import { AdminAccount, AdminAPI, accountName, Listing } from '@/api/admin.api'
 import {
@@ -10,6 +10,8 @@ import {
   planLabel,
 } from '@/components/Admin/accountView'
 import AdminFrame from '@/components/Admin/AdminFrame'
+import { fetchAllPages } from '@/components/Admin/exportAll'
+import { downloadCsv, toCsv } from '@/components/Space/csv'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Avatar,
@@ -63,6 +65,57 @@ const Page = () => {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
 
+  const [exporting, setExporting] = useState(false)
+
+  // The whole filtered list, not just the page on screen.
+  const exportCsv = async () => {
+    setExporting(true)
+    try {
+      const all = await fetchAllPages((nextPage, limit) =>
+        AdminAPI.get<Listing<AdminAccount>>('accounts', {
+          type: 'PRO',
+          limit,
+          page: nextPage,
+          search: search.trim(),
+          profession: profession || undefined,
+          country: country || undefined,
+          plan: plan || undefined,
+          isConfirmed:
+            status === 'pending'
+              ? false
+              : status === 'active'
+                ? true
+                : undefined,
+        }),
+      )
+      downloadCsv(
+        `cabinets-${new Date().toISOString().slice(0, 10)}.csv`,
+        toCsv(
+          [
+            'Nom',
+            'Profession',
+            'Lieu',
+            'Offre',
+            'Statut',
+            'Documents',
+            'Inscrit le',
+          ],
+          all.map((account) => [
+            accountName(account),
+            account.profession ?? '',
+            placeOf(account),
+            planLabel(account),
+            cabinetStatus(account).label,
+            documentsStatus(account).label,
+            account.createdAt,
+          ]),
+        ),
+      )
+    } finally {
+      setExporting(false)
+    }
+  }
+
   const { data, loading, error } = useAsync(
     () =>
       AdminAPI.get<Listing<AdminAccount>>('accounts', {
@@ -100,6 +153,11 @@ const Page = () => {
       <Hero
         title='Cabinets'
         subtitle='Validez les dossiers, suivez les offres et l’état des documents.'
+        actions={
+          <Button variant='gold' disabled={exporting} onClick={exportCsv}>
+            <LuDownload /> {exporting ? 'Export…' : 'Exporter en CSV'}
+          </Button>
+        }
       />
 
       <FilterBar className='sm:grid-cols-2 lg:grid-cols-5'>

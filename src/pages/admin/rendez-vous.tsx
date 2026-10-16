@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { LuCalendarDays, LuSearch, LuVideo } from 'react-icons/lu'
+import { LuCalendarDays, LuDownload, LuSearch, LuVideo } from 'react-icons/lu'
 
 import {
   AdminAppointment,
@@ -8,6 +8,8 @@ import {
   Listing,
 } from '@/api/admin.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
+import { fetchAllPages } from '@/components/Admin/exportAll'
+import { downloadCsv, frenchNumber, toCsv } from '@/components/Space/csv'
 import { statusLabel, statusTone } from '@/components/Admin/labels'
 import useAsync from '@/components/Admin/useAsync'
 import {
@@ -47,6 +49,47 @@ const Page = () => {
   const [actionError, setActionError] = useState('')
   const [opened, setOpened] = useState<string | null>(null)
 
+  const [exporting, setExporting] = useState(false)
+
+  const exportCsv = async () => {
+    setExporting(true)
+    try {
+      const all = await fetchAllPages((nextPage, limit) =>
+        AdminAPI.get<Listing<AdminAppointment>>('appointments/admin', {
+          limit,
+          page: nextPage,
+          status: status || undefined,
+          search: search.trim(),
+        }),
+      )
+      downloadCsv(
+        `rendez-vous-${new Date().toISOString().slice(0, 10)}.csv`,
+        toCsv(
+          [
+            'Date',
+            'Cabinet',
+            'Client',
+            'Statut',
+            'Montant',
+            'Devise',
+            'Lien visio',
+          ],
+          all.map((appointment) => [
+            appointment.startAt,
+            accountName(appointment.professionalAccount, 'Équipe Qanoune'),
+            accountName(appointment.clientAccount, ''),
+            statusLabel(appointment.status),
+            frenchNumber(appointment.priceAmount / 100),
+            appointment.currency,
+            appointment.meetLink ?? '',
+          ]),
+        ),
+      )
+    } finally {
+      setExporting(false)
+    }
+  }
+
   const { data, loading, error, reload } = useAsync(
     () =>
       AdminAPI.get<Listing<AdminAppointment>>('appointments/admin', {
@@ -81,6 +124,11 @@ const Page = () => {
       <Hero
         title='Rendez-vous'
         subtitle='Statut, montant et lien de visioconférence. Les changements de statut sont visibles par les clients et les cabinets.'
+        actions={
+          <Button variant='gold' disabled={exporting} onClick={exportCsv}>
+            <LuDownload /> {exporting ? 'Export…' : 'Exporter en CSV'}
+          </Button>
+        }
       />
 
       <FilterBar className='sm:grid-cols-2 sm:max-w-2xl'>

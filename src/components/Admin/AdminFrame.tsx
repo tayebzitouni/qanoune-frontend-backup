@@ -4,6 +4,8 @@ import React, { useEffect } from 'react'
 import {
   LuBadgeCheck,
   LuBell,
+  LuHistory,
+  LuMailX,
   LuBookOpen,
   LuCalendarClock,
   LuCalendarDays,
@@ -13,6 +15,7 @@ import {
   LuMegaphone,
   LuPackage,
   LuScale,
+  LuSend,
   LuUsers,
 } from 'react-icons/lu'
 
@@ -32,6 +35,7 @@ const NAV: {
       { href: '/admin', label: 'Vue d’ensemble', icon: LuLayoutDashboard },
       { href: '/admin/paiements', label: 'Paiements', icon: LuCreditCard },
       { href: '/admin/notifications', label: 'Notifications', icon: LuBell },
+      { href: '/admin/journal', label: 'Journal d’activité', icon: LuHistory },
     ],
   },
   {
@@ -59,6 +63,13 @@ const NAV: {
     items: [
       { href: '/admin/guides', label: 'Guides', icon: LuBookOpen },
       { href: '/admin/evenements', label: 'Événements', icon: LuMegaphone },
+    ],
+  },
+  {
+    title: 'Communication',
+    items: [
+      { href: '/admin/campagnes', label: 'Campagnes e-mail', icon: LuSend },
+      { href: '/admin/desabonnements', label: 'Désabonnements', icon: LuMailX },
     ],
   },
   {

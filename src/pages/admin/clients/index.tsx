@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
-import { LuSearch, LuUsers } from 'react-icons/lu'
+import { LuDownload, LuSearch, LuUsers } from 'react-icons/lu'
 
 import { AdminAccount, AdminAPI, accountName, Listing } from '@/api/admin.api'
 import { currentSubscription } from '@/components/Admin/accountView'
 import AdminFrame from '@/components/Admin/AdminFrame'
+import { fetchAllPages } from '@/components/Admin/exportAll'
+import { downloadCsv, toCsv } from '@/components/Space/csv'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Avatar,
@@ -39,6 +41,43 @@ const Page = () => {
   const [subscribed, setSubscribed] = useState('')
   const [page, setPage] = useState(0)
 
+  const [exporting, setExporting] = useState(false)
+
+  const exportCsv = async () => {
+    setExporting(true)
+    try {
+      const all = await fetchAllPages((nextPage, limit) =>
+        AdminAPI.get<Listing<AdminAccount>>('accounts', {
+          type: 'CLIENT',
+          limit,
+          page: nextPage,
+          search: search.trim(),
+          country: country || undefined,
+        }),
+      )
+      downloadCsv(
+        `clients-${new Date().toISOString().slice(0, 10)}.csv`,
+        toCsv(
+          ['Nom', 'Pays', 'Abonnement', 'Échéance', 'Statut', 'Inscrit le'],
+          all.map((account) => {
+            const subscription = currentSubscription(account)
+            const active = subscription?.status === 'succeed'
+            return [
+              accountName(account),
+              account.addresses?.[0]?.country ?? '',
+              active ? subscription?.plan?.displayName ?? '' : 'Aucun',
+              active ? subscription?.expireAt ?? '' : '',
+              account.isActivated ? 'Actif' : 'Suspendu',
+              account.createdAt,
+            ]
+          }),
+        ),
+      )
+    } finally {
+      setExporting(false)
+    }
+  }
+
   const { data, loading, error } = useAsync(
     () =>
       AdminAPI.get<Listing<AdminAccount>>('accounts', {
@@ -64,6 +103,11 @@ const Page = () => {
       <Hero
         title='Clients'
         subtitle='Abonnements, consultations restantes et historique.'
+        actions={
+          <Button variant='gold' disabled={exporting} onClick={exportCsv}>
+            <LuDownload /> {exporting ? 'Export…' : 'Exporter en CSV'}
+          </Button>
+        }
       />
 
       <FilterBar className='sm:grid-cols-3'>
