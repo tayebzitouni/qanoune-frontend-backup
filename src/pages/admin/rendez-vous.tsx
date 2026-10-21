@@ -34,6 +34,7 @@ const PAGE_SIZE = 25
 const STATUSES: [string, string][] = [
   ['confirmed', 'Confirmé'],
   ['pending_payment', 'En attente de paiement'],
+  ['awaiting_slot', 'Créneau à choisir'],
   ['completed', 'Terminé'],
   ['cancelled', 'Annulé'],
   ['expired', 'Expiré'],
@@ -247,9 +248,11 @@ const Page = () => {
                           Terminer
                         </Button>
                       )}
-                      {['pending_payment', 'confirmed'].includes(
-                        appointment.status,
-                      ) && (
+                      {[
+                        'pending_payment',
+                        'awaiting_slot',
+                        'confirmed',
+                      ].includes(appointment.status) && (
                         <Button
                           size='sm'
                           variant='outline'
@@ -259,7 +262,7 @@ const Page = () => {
                           Annuler
                         </Button>
                       )}
-                      {['confirmed', 'completed'].includes(
+                      {['awaiting_slot', 'confirmed', 'completed'].includes(
                         appointment.status,
                       ) && (
                         <Button
