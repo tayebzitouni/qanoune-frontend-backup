@@ -17,8 +17,12 @@ import {
   ProductRequest,
   PaymentResponse,
 } from '@/api/models/payment'
+import { Product } from '@/api/models/product'
+import { purchaseLabels } from '@/api/planPricing'
 
 type Props = {
+  /** The catalogue, to give the dinar price of the plan being bought. */
+  plans?: Product[]
   back: () => void
   next: () => void
   request: ProductRequest
@@ -191,10 +195,23 @@ const CheckoutForm = (props: Props) => {
   )
 }
 
-const HostedCheckout = ({ request, submitRequest, back }: Props) => {
+const HostedCheckout = ({ request, submitRequest, back, plans }: Props) => {
   const [processing, setProcessing] = useState(false)
   const [message, setMessage] = useState('')
   const isOrientation = request.job.meta?.purchaseKind === 'e-orientation'
+  const plan = plans?.find((item) => item.id === request.job.productId)
+  // Follows the country the buyer chose: dinars through SATIM for Algeria, euros
+  // through Mollie elsewhere. The other currency stays visible as the equivalent.
+  const labels = purchaseLabels({
+    euro: request.payment.amount,
+    dzd:
+      plan?.priceDzd && plan.price === request.payment.amount
+        ? plan.priceDzd
+        : isOrientation
+          ? 2000
+          : null,
+    country: request.client.country,
+  })
 
   const start = async () => {
     setProcessing(true)
@@ -233,12 +250,15 @@ const HostedCheckout = ({ request, submitRequest, back }: Props) => {
         onClick={start}
         disabled={processing}
       >
-        {processing
-          ? 'Préparation du paiement…'
-          : `Payer ${request.payment.amount} €${
-              isOrientation ? ' / 2 000 DA' : ''
-            }`}
+        {processing ? 'Préparation du paiement…' : `Payer ${labels.charged}`}
       </button>
+      {labels.other && (
+        <p className='mt-2'>
+          <small>
+            {labels.otherName} : {labels.other}
+          </small>
+        </p>
+      )}
       <button type='button' onClick={back} className='btn btn_default'>
         Retour
       </button>

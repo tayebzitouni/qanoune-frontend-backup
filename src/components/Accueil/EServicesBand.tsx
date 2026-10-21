@@ -18,7 +18,7 @@ import NoteBubble from '@/components/Qanoune/NoteBubble'
 const PERSO = FORFAITS[0]
 
 const OFFERS: {
-  service: Pick<Service, 'slug' | 'nom' | 'prix' | 'baseline'>
+  service: Pick<Service, 'slug' | 'nom' | 'prix' | 'prixLocal' | 'baseline'>
   href: string
 }[] = [
   { service: CONSULTATION, href: '/reservation' },
@@ -28,6 +28,7 @@ const OFFERS: {
       slug: PERSO.slug,
       nom: 'Plan perso',
       prix: PERSO.prix,
+      prixLocal: PERSO.prixLocal,
       baseline:
         'Une assistance juridique continue, avec 10 crédits de consultations sur les sujets de votre choix.',
     },
@@ -56,7 +57,12 @@ const EServicesBand = () => (
         <Link href={href} key={service.slug}>
           <a className='ac_card ac_svc'>
             <p className='ac_svc_name'>{service.nom}</p>
-            <p className='ac_svc_price'>{service.prix}</p>
+            <p className='ac_svc_price'>
+              {service.prix}
+              {service.prixLocal && (
+                <span className='ac_svc_price_local'>{service.prixLocal}</span>
+              )}
+            </p>
             <p className='ac_svc_text'>{service.baseline}</p>
             <span className='ac_svc_more'>
               En savoir plus <LuArrowRight aria-hidden='true' />

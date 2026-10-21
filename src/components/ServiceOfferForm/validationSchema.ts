@@ -33,8 +33,9 @@ export const validateClientInfo = (isSubscription = false) =>
       productId: Yup.string().required('Ce champ est requis'),
     }),
     acceptTerms: Yup.bool().oneOf([true], 'Accepter les CGU/CP est requis'),
+    // No charter here: it is the professionals' charter (see the professional signup),
+    // not something a client buying an e-service has to accept.
     acceptSales: Yup.bool().oneOf([true], 'Accepter les CGV est requis'),
-    acceptCharter: Yup.bool().oneOf([true], 'Accepter la charte est requis'),
   })
 
 export const validateSingleFeature = Yup.object().shape({

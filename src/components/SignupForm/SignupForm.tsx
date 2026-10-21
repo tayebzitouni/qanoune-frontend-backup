@@ -13,7 +13,12 @@ import Specialities from '@/api/enums/specialities.enum'
 import { Registration } from '@/api/models/auth'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
-import { isDinarCountry, planPriceLabel } from '@/api/planPricing'
+import {
+  groupThousands,
+  planPriceLabel,
+  planPriceParts,
+  termInWords,
+} from '@/api/planPricing'
 import SelectField from '@/components/SelectField'
 import { useSession } from '@/components/session/SessionProvider'
 
@@ -47,7 +52,11 @@ type Props = {
   plans: Product[]
 }
 
-const STEPS = ['Compte', 'Plan', 'Validation'] as const
+/*
+ * Plan first, then the account: the visitor decides what they are signing up for before
+ * being asked for their details.
+ */
+const STEPS = ['Plan', 'Compte', 'Validation'] as const
 
 /** Fields that must be valid before leaving the "Compte" step. */
 const COMPTE_FIELDS = [
@@ -198,7 +207,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
           const errs = await validateForm()
           const bad = COMPTE_FIELDS.filter((f) => (errs as never)[f])
           if (bad.length === 0) {
-            setEtape(1)
+            setEtape(2)
           } else {
             setTouched({
               ...touched,
@@ -231,7 +240,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
             </ol>
 
             <div className='ob_body'>
-              {etape === 0 && (
+              {etape === 1 && (
                 <div className='ob_grid'>
                   <div className='ob_field'>
                     <span className='ob_label'>Prénom</span>
@@ -473,7 +482,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                 </div>
               )}
 
-              {etape === 1 && (
+              {etape === 0 && (
                 <div>
                   <p className='ob_step_intro'>
                     Choisissez votre formule. Le tarif et les prestations sont
@@ -491,9 +500,16 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                       >
                         <span className='ob_plan_name'>{p.displayName}</span>
                         <span className='ob_plan_price'>
-                          {planPriceLabel(p, values.country)}
+                          {planPriceParts(p).map((part) => (
+                            <span key={part}>{part}</span>
+                          ))}
                         </span>
-                        {p.subtitle ? (
+                        {p.subtitle &&
+                        !(p.price || p.priceDzd) &&
+                        !planPriceParts(p).some(
+                          (part) =>
+                            part.toLowerCase() === p.subtitle?.toLowerCase(),
+                        ) ? (
                           <span className='ob_plan_note'>{p.subtitle}</span>
                         ) : null}
                         {p.features?.length ? (
@@ -519,24 +535,38 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                         <div className='ob_detail_head'>
                           <span className='n'>Plan {chosen.displayName}</span>
                           <span className='p'>
-                            {planPriceLabel(chosen, values.country)}
+                            {planPriceParts(chosen).join(' · ')}
                           </span>
                         </div>
-                        {chosen.slug === 'plan-oustad' &&
-                          (isDinarCountry(values.country) ? (
-                            <p className='ob_intro_line'>
-                              Paiement en dinars : 60 000 DA pour un an, réglé
-                              en une fois. Il n&apos;y a pas de prélèvement
-                              automatique — nous vous préviendrons par e-mail
-                              avant l&apos;échéance pour que vous puissiez
-                              renouveler.
-                            </p>
-                          ) : (
-                            <p className='ob_intro_line'>
-                              Abonnement mensuel de 35 € prélevé automatiquement
-                              chaque mois. Résiliable à tout moment.
-                            </p>
-                          ))}
+                        {chosen.slug === 'plan-oustad' && (
+                          <>
+                            {chosen.priceDzd ? (
+                              <p className='ob_intro_line'>
+                                <strong>Algérie</strong> — paiement en dinars :{' '}
+                                {groupThousands(chosen.priceDzd)} DA pour{' '}
+                                {termInWords(
+                                  chosen.termDaysDzd || chosen.termDays || 365,
+                                )}
+                                , réglé en une fois. Il n&apos;y a pas de
+                                prélèvement automatique — nous vous préviendrons
+                                par e-mail avant l&apos;échéance pour que vous
+                                puissiez renouveler.
+                              </p>
+                            ) : null}
+                            {chosen.price ? (
+                              <p className='ob_intro_line'>
+                                <strong>Autres pays</strong> — abonnement de{' '}
+                                {chosen.price} €{' '}
+                                {chosen.termDays === 30
+                                  ? 'par mois'
+                                  : 'pour ' +
+                                    termInWords(chosen.termDays || 365)}
+                                , prélevé automatiquement à chaque échéance.
+                                Résiliable à tout moment.
+                              </p>
+                            ) : null}
+                          </>
+                        )}
                         {chosen.slug === 'plan-marhaba' && (
                           <p className='ob_intro_line'>
                             Gratuit pendant 3 mois, puis passage à un plan
@@ -676,7 +706,8 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                 <button
                   type='button'
                   className='ob_btn is_primary'
-                  onClick={goNext}
+                  disabled={!values.productId}
+                  onClick={() => setEtape(1)}
                 >
                   Continuer <LuArrowRight />
                 </button>
@@ -684,8 +715,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                 <button
                   type='button'
                   className='ob_btn is_primary'
-                  disabled={!values.productId}
-                  onClick={() => setEtape(2)}
+                  onClick={goNext}
                 >
                   Continuer <LuArrowRight />
                 </button>

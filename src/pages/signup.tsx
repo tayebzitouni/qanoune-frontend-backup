@@ -48,8 +48,8 @@ const Page = (props: Props) => {
               Créer votre <span className='ob_hl'>espace en ligne</span>
             </h1>
             <p>
-              Rejoignez notre réseau international de cabinets. Renseignez votre
-              compte, choisissez votre plan, puis validez votre demande.
+              Rejoignez notre réseau international de cabinets. Choisissez votre
+              plan, renseignez votre compte, puis validez votre demande.
             </p>
           </div>
         </section>

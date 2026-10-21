@@ -513,8 +513,8 @@
 .es_plan_badge {
   display: grid;
   place-items: center;
-  width: 96px;
-  height: 96px;
+  width: 124px;
+  height: 124px;
   text-align: center;
   color: var(--es-deep);
   background: var(--es-gold);
@@ -524,9 +524,9 @@
 
 .es_plan_local {
   display: block;
-  font-size: 9.6px; /* export text-[0.6rem] */
-  font-weight: 500;
-  opacity: 0.8;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 600;
 }
 
 .es_plan_from {
@@ -1237,11 +1237,23 @@
 }
 
 .es_card_price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
   margin: 20px 0 0;
   font-size: 24px;
   line-height: 32px;
   font-weight: 600;
   color: var(--es-primary);
+}
+
+/* The dinar price is the same size and weight as the euro one, joined by a slash. */
+.es_card_price_local::before {
+  content: '/';
+  margin-right: 12px;
+  font-weight: 400;
+  opacity: 0.4;
 }
 
 .es_card_local {

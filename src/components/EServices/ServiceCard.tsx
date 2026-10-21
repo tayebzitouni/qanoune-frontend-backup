@@ -29,7 +29,12 @@ const ServiceCard = ({ service, icon: Icon, cta, ctaHref }: Props) => (
     <h3 className='es_card_name'>{service.nom}</h3>
     <p className='es_card_text'>{service.baseline}</p>
 
-    <p className='es_card_price'>{service.prix}</p>
+    <p className='es_card_price'>
+      <span>{service.prix}</span>
+      {service.prixLocal && (
+        <span className='es_card_price_local'>{service.prixLocal}</span>
+      )}
+    </p>
     <p className='es_card_note'>{service.prixNote}</p>
 
     <ul className='es_card_list'>

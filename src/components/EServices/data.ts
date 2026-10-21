@@ -14,6 +14,9 @@ export type Service = {
   slug: string
   nom: string
   prix: string
+  /** The same price in dinars, shown beside the euro one in the same style. */
+  prixLocal?: string
+  /** What the price covers ("forfait unique par téléconsultation"); no amount in it. */
   prixNote: string
   baseline: string
   delai: string
@@ -31,7 +34,8 @@ export const CONSULTATION: Service = {
   nom: 'E-Consultation',
   eyebrow: "Qualification avec l'équipe Qanoune",
   prix: '29 €',
-  prixNote: '3 500 DZD · forfait unique par téléconsultation',
+  prixLocal: '3 500 DZD',
+  prixNote: 'forfait unique par téléconsultation',
   baseline:
     "Une téléconsultation avec un conseiller de l'équipe Qanoune pour qualifier votre problématique, faciliter votre orientation vers le professionnel le mieux adapté et éviter de perdre du temps avec le mauvais interlocuteur.",
   delai: 'Créneau sous 24 à 72 h',
@@ -49,7 +53,8 @@ export const ORIENTATION: Service = {
   nom: 'E-Orientation',
   eyebrow: 'Mise en relation « Suits »',
   prix: '15 €',
-  prixNote: '2 000 DZD · paiement unique',
+  prixLocal: '2 000 DZD',
+  prixNote: 'paiement unique',
   baseline:
     'Trouvez le bon cabinet en quelques questions. Notre assistant croise votre matière, votre pays, votre langue, votre budget et votre disponibilité avec notre annuaire vérifié. Le service complet coûte 15 € et donne accès aux coordonnées des trois profils retenus.',
   delai: 'Matching immédiat · mise en relation qualifiée à 15 €',
@@ -67,7 +72,8 @@ export const CONTRACTEK: Service = {
   nom: 'Contratèque',
   eyebrow: 'Modèles de contrats',
   prix: 'à partir de 19 €',
-  prixNote: 'à partir de 2 850 DZD · par modèle',
+  prixLocal: 'à partir de 2 850 DZD',
+  prixNote: 'par modèle',
   baseline:
     'La bibliothèque de modèles contractuels Qanoune : documents personnalisables, audit et relecture par un conseiller.',
   delai: 'Document généré immédiatement',

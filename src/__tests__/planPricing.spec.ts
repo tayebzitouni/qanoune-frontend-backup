@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { Product } from '@/api/models/product'
-import { isDinarCountry, planPriceLabel } from '@/api/planPricing'
+import {
+  isDinarCountry,
+  planPriceLabel,
+  planPriceParts,
+  purchaseLabels,
+  termInWords,
+} from '@/api/planPricing'
 
 /** Access Plus as the API returns it from #151 onwards. */
 const accessPlus = {
@@ -78,5 +84,89 @@ describe('planPriceLabel', () => {
         'France',
       ),
     ).toBe('250 € / an')
+  })
+})
+
+describe('planPriceParts', () => {
+  it('states both rails, in the same format, before a country is known', () => {
+    expect(planPriceParts(accessPlus)).toEqual([
+      '35 € / mois',
+      '60 000 DA / an',
+    ])
+  })
+
+  it('uses the dinar term the API gives, not the euro one', () => {
+    expect(
+      planPriceParts({
+        slug: 'plan-oustad',
+        price: 35,
+        priceDzd: 30000,
+        termDays: 30,
+        termDaysDzd: 183,
+      } as Product),
+    ).toEqual(['35 € / mois', '30 000 DA / 183 jours'])
+  })
+
+  it('shows a single price when the plan has only one rail', () => {
+    expect(
+      planPriceParts({ slug: 'plan-x', price: 250, termDays: 365 } as Product),
+    ).toEqual(['250 € / an'])
+    expect(
+      planPriceParts({
+        slug: 'plan-y',
+        price: 0,
+        priceDzd: 1000,
+        termDays: 365,
+      } as Product),
+    ).toEqual(['1 000 DA / an'])
+  })
+
+  it('keeps the special plans as words, not figures', () => {
+    expect(planPriceParts({ slug: 'plan-marhaba' } as Product)).toEqual([
+      '3 mois offerts',
+    ])
+    expect(planPriceParts({ slug: 'plan-suits' } as Product)).toEqual([
+      'Sur devis',
+    ])
+    expect(planPriceParts({ slug: 'plan-z' } as Product)).toEqual(['Sur devis'])
+  })
+})
+
+describe('termInWords', () => {
+  it('reads a term in running text', () => {
+    expect(termInWords(365)).toBe('un an')
+    expect(termInWords(30)).toBe('un mois')
+    expect(termInWords(183)).toBe('183 jours')
+  })
+})
+
+describe('purchaseLabels', () => {
+  it('charges euros outside Algeria and shows the dinar price as the equivalent', () => {
+    const labels = purchaseLabels({ euro: 250, dzd: 37500, country: 'France' })
+    expect(labels.charged).toBe('250 €')
+    expect(labels.other).toBe('37 500 DZD')
+  })
+
+  it('charges dinars the moment the buyer picks Algeria', () => {
+    // The gateway follows the country (SATIM in dinars), so the amount does too.
+    const labels = purchaseLabels({ euro: 250, dzd: 37500, country: 'Algérie' })
+    expect(labels.charged).toBe('37 500 DZD')
+    expect(labels.other).toBe('250 €')
+  })
+
+  it('does not invent a dinar price an option does not have', () => {
+    expect(purchaseLabels({ euro: 40, dzd: null, country: 'Algérie' })).toEqual(
+      {
+        charged: '40 €',
+        other: null,
+        otherName: 'Tarif en dinars',
+      },
+    )
+  })
+
+  it('treats an unknown country as the euro rail, like the API', () => {
+    expect(purchaseLabels({ euro: 15, dzd: 2000, country: '' }).charged).toBe(
+      '15 €',
+    )
   })
 })

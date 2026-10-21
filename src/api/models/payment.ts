@@ -36,7 +36,6 @@ export interface ProductRequest {
   payment: PaymentInfo
   acceptTerms: boolean
   acceptSales?: boolean
-  acceptCharter?: boolean
 }
 
 export interface CheckoutResponse {

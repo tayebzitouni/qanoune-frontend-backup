@@ -206,12 +206,13 @@ const mapProduct = (x: Plan): Product => ({
   description: x.description || '',
   price: CLIENT_OFFER_PRICES[x.name]?.euro ?? x.price,
   priceDzd: CLIENT_OFFER_PRICES[x.name]?.dzd ?? x.priceDzd ?? null,
-  termDays: CLIENT_OFFER_PRICES[x.name]?.termDays ?? x.termDays,
+  // null, not undefined: a plan feature without a term must still serialize through getServerSideProps.
+  termDays: CLIENT_OFFER_PRICES[x.name]?.termDays ?? x.termDays ?? null,
   termDaysDzd: CLIENT_OFFER_PRICES[x.name]?.termDays ?? x.termDaysDzd ?? null,
   isRecurring:
     x.name === 'e-orientation' || x.name === 'e-consultation'
       ? false
-      : x.isRecurring,
+      : x.isRecurring ?? false,
   expectMessage: [
     'laide-juridictionnelle',
     'e-consultation',

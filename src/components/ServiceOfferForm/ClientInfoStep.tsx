@@ -64,7 +64,6 @@ const ClientInfoStep = (props: Props) => {
       payment: { amount: currentPlan.price || 0 },
       acceptTerms,
       acceptSales: values.acceptSales,
-      acceptCharter: values.acceptCharter,
     })
     // Matching answers already came from the orientation assistant. Skip the
     // obsolete feature-price choice and continue to the normal recap/payment.
@@ -304,27 +303,6 @@ const ClientInfoStep = (props: Props) => {
                   </span>
                   {errors.acceptSales && (
                     <div className='error_msg_input'>{errors.acceptSales}</div>
-                  )}
-                </label>
-              </div>
-            </div>
-            <div className='col-md-12 col-sm-12 form-group text_box'>
-              <div className='remember'>
-                <label className='checkbox'>
-                  <Field
-                    type='checkbox'
-                    name='acceptCharter'
-                    className='checkmark'
-                  />
-                  <span className='checkmark'></span>
-                  <span className='label_text'>
-                    J&apos;accepte la{' '}
-                    <Link href='/termes'>charte professionnelle</Link>.
-                  </span>
-                  {errors.acceptCharter && (
-                    <div className='error_msg_input'>
-                      {errors.acceptCharter}
-                    </div>
                   )}
                 </label>
               </div>

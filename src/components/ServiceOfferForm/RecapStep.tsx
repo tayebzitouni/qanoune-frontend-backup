@@ -2,6 +2,7 @@ import React from 'react'
 
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
+import { purchaseLabels } from '@/api/planPricing'
 
 type Props = {
   plans: Product[]
@@ -17,6 +18,16 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
     return x.id === job.meta?.feature || (x.id in job.meta && job.meta[x.id])
   })
   const continueLabel = payment.amount > 0 ? 'Continuer' : 'Valider'
+  // The dinar price belongs to the plan itself: an option priced on top of it in
+  // euros has no dinar twin, so it shows only the euro figure.
+  const labels = purchaseLabels({
+    euro: payment.amount,
+    dzd:
+      currentPlan?.priceDzd && currentPlan.price === payment.amount
+        ? currentPlan.priceDzd
+        : null,
+    country: client.country,
+  })
 
   return (
     <>
@@ -92,12 +103,14 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
 
         <div className='col-md-12'>
           <div>Montant:</div>
-          <h6>
-            {payment.amount} €
-            {currentPlan?.priceDzd
-              ? ` / ${currentPlan.priceDzd.toLocaleString('fr-FR')} DA`
-              : ''}
-          </h6>
+          <h6>{labels.charged}</h6>
+          {labels.other && (
+            <p className='mb-0'>
+              <small>
+                {labels.otherName} : {labels.other}
+              </small>
+            </p>
+          )}
         </div>
       </div>
 

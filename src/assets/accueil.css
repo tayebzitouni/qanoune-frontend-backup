@@ -210,11 +210,13 @@
   color: var(--qa-gold);
 }
 
+/* Full width of the hero container: capped at 896px it ended well short of the circles
+   and the trust row below, leaving a dead band on its right. */
 .ac_search_shell {
-  max-width: 896px;
+  max-width: none;
   margin-top: 40px;
-  padding: 8px;
-  border-radius: 24px;
+  padding: 10px;
+  border-radius: 28px;
   background: rgba(255, 255, 255, 0.12);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
@@ -224,8 +226,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 0;
-  padding: 8px;
-  border-radius: 16px;
+  padding: 10px;
+  border-radius: 20px;
   background: #fff;
 }
 
@@ -242,18 +244,18 @@
 .ac_search_select {
   display: block;
   width: 100%;
-  height: 48px;
-  padding: 0 32px 0 12px;
+  height: 56px;
+  padding: 0 36px 0 16px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background-color: transparent;
   background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236b6790%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E');
   background-repeat: no-repeat;
-  background-position: right 10px center;
+  background-position: right 14px center;
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--qa-fg);
   text-overflow: ellipsis;
@@ -275,11 +277,11 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  height: 48px;
+  height: 56px;
   margin: 0;
   padding: 0 32px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--qa-primary);
   box-shadow: none;
   font-size: 14px;
@@ -326,7 +328,7 @@
   }
 
   .ac_search .btn_search {
-    width: 48px;
+    width: 56px;
     padding: 0;
     border-radius: 999px;
   }
@@ -538,19 +540,29 @@
   }
 }
 
+/* The row used to be one dark panel butted straight against the purple section above and
+   the next band below (no gap), so it read as a stuck-on block. It now has its own space and
+   each item is a separate block with a gap between them. */
+.ac_trust_section {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
 .ac_trust {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: 32px;
-  border-radius: 24px;
-  background: var(--qa-deep);
   color: #fff;
 }
 
 .ac_trust_item {
   display: flex;
-  gap: 12px;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 22px 22px 24px;
+  border-radius: 20px;
+  background: var(--qa-deep);
+  box-shadow: 0 10px 28px rgba(22, 15, 110, 0.18);
 }
 
 .ac_trust_item > svg {
@@ -567,12 +579,14 @@
 .ac_trust_title {
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.35;
   color: #fff;
 }
 
 .ac_trust_text {
-  margin-top: 4px !important;
+  margin-top: 6px !important;
   font-size: 12px;
+  line-height: 1.55;
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -639,10 +653,22 @@
 }
 
 .ac_svc_price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
   margin: 8px 0 0;
   font-size: 24px;
   font-weight: 600;
   color: var(--qa-deep);
+}
+
+/* Same size and weight as the euro price, joined by a slash. */
+.ac_svc_price_local::before {
+  content: '/';
+  margin-right: 12px;
+  font-weight: 400;
+  opacity: 0.4;
 }
 
 .ac_svc_note {

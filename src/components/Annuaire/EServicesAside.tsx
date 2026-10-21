@@ -19,7 +19,9 @@ const EServicesAside = () => (
     <p className='ann_filters_title'>Nos e-services</p>
 
     <div className='ann_es_card'>
-      <p className='ann_es_eyebrow'>E-consultation · {CONSULTATION.prix}</p>
+      <p className='ann_es_eyebrow'>
+        E-consultation · {CONSULTATION.prix} / {CONSULTATION.prixLocal}
+      </p>
       <p className='ann_es_text'>
         Une réponse juridique en visio, par téléphone ou à l&apos;écrit, avec
         synthèse par e-mail.
@@ -30,10 +32,12 @@ const EServicesAside = () => (
     </div>
 
     <div className='ann_es_card'>
-      <p className='ann_es_eyebrow'>E-orientation · {ORIENTATION.prix}</p>
+      <p className='ann_es_eyebrow'>
+        E-orientation · {ORIENTATION.prix} / {ORIENTATION.prixLocal}
+      </p>
       <p className='ann_es_text'>
         Notre assistant qualifie votre besoin et sélectionne trois cabinets
-        compatibles. {ORIENTATION.prixNote}.
+        compatibles. Paiement unique.
       </p>
       <Link href='/orientation'>
         <a className='qa_btn is_outline ann_es_btn'>

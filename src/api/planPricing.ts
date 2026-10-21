@@ -31,8 +31,31 @@ export const isDinarCountry = (country?: string | null): boolean => {
 }
 
 /** 60000 → "60 000", with a no-break space so it never wraps mid-number. */
-const groupThousands = (amount: number): string =>
+export const groupThousands = (amount: number): string =>
   String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
+
+/**
+ * What a purchase costs, in the currency the buyer will actually be charged and in
+ * the other one.
+ *
+ * The gateway follows the buyer's country — SATIM in dinars for Algeria, Mollie in
+ * euros elsewhere — so the amount shown follows it too, the moment they pick the
+ * country. Nothing is converted: the dinar figure is the plan's own decided price,
+ * and a purchase with no dinar price (a one-off option priced in euros only) simply
+ * shows no equivalent rather than an invented one.
+ */
+export const purchaseLabels = (opts: {
+  euro: number
+  dzd?: number | null
+  country?: string | null
+}): { charged: string; other: string | null; otherName: string } => {
+  const eur = `${groupThousands(opts.euro)} €`
+  const dzd = opts.dzd ? `${groupThousands(opts.dzd)} DZD` : null
+
+  return isDinarCountry(opts.country) && dzd
+    ? { charged: dzd, other: eur, otherName: 'Tarif international' }
+    : { charged: eur, other: dzd, otherName: 'Tarif en dinars' }
+}
 
 /** 30 → "/ mois", 365 → "/ an". */
 const perTerm = (termDays: number): string => {
@@ -65,6 +88,40 @@ export const planPriceLabel = (
 
   if (!plan.price) return 'Sur devis'
   return `${groupThousands(plan.price)} € ${perTerm(plan.termDays || 365)}`
+}
+
+/**
+ * Every rail a plan is sold on, for a reader who has not said where they live.
+ *
+ * The professional now picks a plan BEFORE entering their country, so the card cannot narrow
+ * to one rail yet. Rather than guess (and quote an Algerian the euro figure, or the reverse),
+ * it states each price the plan really has, in the same style: "35 € / mois" and
+ * "30 000 DA / 183 jours". Once the country is known, planPriceLabel gives the single answer.
+ *
+ * Returns one entry per price; a plan with nothing sellable reads "Sur devis".
+ */
+export const planPriceParts = (plan: Product): string[] => {
+  if (plan.slug === 'plan-marhaba') return ['3 mois offerts']
+  if (plan.slug === 'plan-suits') return ['Sur devis']
+
+  const parts: string[] = []
+  if (plan.price) {
+    parts.push(
+      `${groupThousands(plan.price)} € ${perTerm(plan.termDays || 365)}`,
+    )
+  }
+  if (plan.priceDzd) {
+    const term = plan.termDaysDzd || plan.termDays || 365
+    parts.push(`${groupThousands(plan.priceDzd)} DA ${perTerm(term)}`)
+  }
+  return parts.length ? parts : ['Sur devis']
+}
+
+/** 365 -> "un an", 30 -> "un mois", 183 -> "183 jours": a term in running text. */
+export const termInWords = (termDays: number): string => {
+  if (termDays === 30 || termDays === 31) return 'un mois'
+  if (termDays === 365 || termDays === 366) return 'un an'
+  return `${termDays} jours`
 }
 
 export default planPriceLabel

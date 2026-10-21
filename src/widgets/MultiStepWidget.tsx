@@ -57,7 +57,6 @@ const MultiStep = ({
     },
     acceptTerms: false,
     acceptSales: false,
-    acceptCharter: false,
   })
 
   const updateFormData = (values: Partial<ProductRequest>) => {
@@ -151,6 +150,7 @@ const MultiStep = ({
     case 3:
       return (
         <CheckoutForm
+          plans={plans}
           request={requestValues}
           back={back}
           next={next}
