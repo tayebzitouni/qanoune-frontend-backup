@@ -71,9 +71,9 @@ export const CONTRACTEK: Service = {
   slug: 'contractek',
   nom: 'Contratèque',
   eyebrow: 'Modèles de contrats',
-  prix: 'à partir de 19 €',
-  prixLocal: 'à partir de 2 850 DZD',
-  prixNote: 'par modèle',
+  prix: '19 €',
+  prixLocal: '2 850 DZD',
+  prixNote: 'à partir de, par modèle',
   baseline:
     'La bibliothèque de modèles contractuels Qanoune : documents personnalisables, audit et relecture par un conseiller.',
   delai: 'Document généré immédiatement',

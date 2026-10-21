@@ -1044,6 +1044,20 @@
   color: var(--resa-primary);
 }
 
+/*
+ * In the narrow summary card the two prices stack, right-aligned, rather than
+ * wrapping with a dangling slash at the start of the second line.
+ */
+.resa_aside .resa_price {
+  flex-direction: column;
+  align-items: flex-end;
+  row-gap: 2px;
+}
+
+.resa_aside .resa_price_local::before {
+  content: none;
+}
+
 /* What the same tariff is in the other currency, under the total. */
 .resa_total_alt {
   margin: 4px 0 0;
