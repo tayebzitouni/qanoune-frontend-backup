@@ -8,6 +8,7 @@ import {
   GatewayChoice,
   HeldSlot,
   PurchaseView,
+  ScheduleInfo,
   Slot,
 } from './models/booking'
 import { UUID } from './models/common'
@@ -94,7 +95,7 @@ const LOCAL_ECONSULTATION: ConsultationType = {
   durationMinutes: 30,
   priceAmount: 2900,
   currency: 'EUR',
-  priceAmountDzd: 800000,
+  priceAmountDzd: 350000,
 }
 
 const localPreviewSlots = (from: Date, to: Date): Slot[] => {
@@ -307,6 +308,77 @@ const BookingAPI = {
       return data
     } catch (error) {
       throw asBookingError(error, 'La réservation n’a pas abouti')
+    }
+  },
+
+  /**
+   * Book in the order "describe, pay, then choose the time". No account needed.
+   *
+   * The same details as `book`, minus the slot: the appointment exists without
+   * one, the payer is sent to pay, and the time is chosen afterwards from the
+   * personal link (see `getScheduleInfo` / `schedule`). Public, so it goes
+   * straight to the back end.
+   */
+  request: async (params: {
+    /** Omit for the E-Consultation with the Qanoune team. */
+    professionalId?: UUID
+    consultationTypeId: UUID
+    timezone: string
+    firstName: string
+    lastName: string
+    email: string
+    phone?: string
+    /** Decides SATIM in dinars against Mollie in euros. */
+    country?: string
+    /** "Objet de la consultation" — the form's one-line summary. */
+    subject?: string
+    clientNote?: string
+    returnUrl: string
+    failUrl: string
+  }): Promise<HeldSlot> => {
+    if (localPreview) {
+      throw new BookingError(
+        'Prévisualisation locale : aucune réservation ni aucun paiement réel n’a été envoyé.',
+        503,
+      )
+    }
+
+    try {
+      const { data } = await client.post('/appointments/request', params)
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'La réservation n’a pas abouti')
+    }
+  },
+
+  /** What the slot picker needs, from the personal link. No account needed. */
+  getScheduleInfo: async (token: string): Promise<ScheduleInfo> => {
+    try {
+      const { data } = await client.get('/appointments/schedule-info', {
+        params: { token },
+      })
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'Ce lien n’est plus valide')
+    }
+  },
+
+  /**
+   * Choose the time of a booking that is already paid.
+   *
+   * On success the booking is confirmed: the Google Meet link and the
+   * confirmation e-mail are produced by this call, server-side.
+   */
+  schedule: async (params: {
+    token: string
+    startAt: string
+    timezone: string
+  }): Promise<BookingConfirmation> => {
+    try {
+      const { data } = await client.post('/appointments/schedule', params)
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'Le créneau n’a pas pu être réservé')
     }
   },
 

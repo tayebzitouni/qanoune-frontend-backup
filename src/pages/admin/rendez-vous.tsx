@@ -75,7 +75,7 @@ const Page = () => {
             'Lien visio',
           ],
           all.map((appointment) => [
-            appointment.startAt,
+            appointment.startAt ?? 'Créneau à choisir',
             accountName(appointment.professionalAccount, 'Équipe Qanoune'),
             accountName(appointment.clientAccount, ''),
             statusLabel(appointment.status),
@@ -190,7 +190,9 @@ const Page = () => {
               {rows.map((appointment) => (
                 <tr key={appointment.id} className='hover:bg-muted/40'>
                   <Td className='whitespace-nowrap'>
-                    {frenchDateTime(appointment.startAt)}
+                    {appointment.startAt
+                      ? frenchDateTime(appointment.startAt)
+                      : 'Créneau à choisir'}
                   </Td>
                   <Td>
                     {accountName(

@@ -29,6 +29,29 @@ export const formatPrice = (minorUnits: number, currency: string): string => {
   }
 }
 
+/**
+ * `formatPrice` without the trailing ",00": 2900 EUR -> "29 €", 350000 DZD ->
+ * "3 500 DZD". For the places that show a price beside its other-currency twin,
+ * where "29,00 € / 3 500,00 DZD" reads as clutter.
+ */
+export const formatPriceCompact = (
+  minorUnits: number,
+  currency: string,
+): string => {
+  if (minorUnits === 0) return 'Gratuit'
+
+  try {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: minorUnits % 100 === 0 ? 0 : 2,
+      maximumFractionDigits: 2,
+    }).format(minorUnits / 100)
+  } catch {
+    return `${(minorUnits / 100).toFixed(2)} ${currency}`
+  }
+}
+
 /** A duration, said the way a person would. */
 export const formatDuration = (minutes: number): string => {
   if (minutes < 60) return `${minutes} min`

@@ -14,8 +14,9 @@ export type SpaceAppointment = {
   /** 'client' when the person booked it, 'professional' when it was booked with them. */
   side: 'client' | 'professional'
   status: string
-  startAt: string
-  endAt: string
+  /** Null while a paid booking is waiting for its slot ('awaiting_slot'). */
+  startAt: string | null
+  endAt: string | null
   timezone: string
   subject: string | null
   consultationType: string | null
@@ -23,6 +24,13 @@ export type SpaceAppointment = {
   priceAmount: number
   currency: string
   meetLink: string | null
+  /**
+   * The key to the slot picker, for a client's own 'awaiting_slot' booking:
+   * /rendez-vous/creneau?annulation=<slotToken>. Null in every other case.
+   */
+  slotToken?: string | null
+  /** A consultation with the Qanoune team (no cabinet assigned): the kind a subscription's credits pay for. */
+  team?: boolean
   createdAt: string
 }
 
@@ -90,8 +98,8 @@ export type ConsultationView = {
   id: string
   viewer: 'client' | 'professional' | 'admin'
   status: string
-  startAt: string
-  endAt: string
+  startAt: string | null
+  endAt: string | null
   timezone: string
   subject: string | null
   clientNote: string | null

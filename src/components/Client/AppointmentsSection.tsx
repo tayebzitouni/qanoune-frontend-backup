@@ -13,7 +13,7 @@ import {
 import { money, statusLabel } from '@/components/Space/format'
 import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
 
-const ACTIVE_BOOKING = ['confirmed', 'pending_payment']
+const ACTIVE_BOOKING = ['confirmed', 'pending_payment', 'awaiting_slot']
 const INACTIVE = ['cancelled', 'expired', 'payment_failed']
 
 const WHEN = [
@@ -25,6 +25,7 @@ const WHEN = [
 type When = (typeof WHEN)[number][0]
 
 const STATUSES = [
+  'awaiting_slot',
   'confirmed',
   'completed',
   'pending_payment',
@@ -43,11 +44,39 @@ type Props = {
   compact?: boolean
 }
 
+/*
+ * A paid booking that has no slot yet has no start or end. It is ahead of every
+ * date (it still has to happen) and never in the past, which is what these two
+ * say; comparing a missing date as 1970 would file it among the oldest.
+ */
+const startTime = (item: SpaceAppointment): number =>
+  item.startAt ? new Date(item.startAt).getTime() : Infinity
+const endTime = (item: SpaceAppointment): number =>
+  item.endAt ? new Date(item.endAt).getTime() : Infinity
+
+const byStartDesc = (left: SpaceAppointment, right: SpaceAppointment) => {
+  const a = startTime(left)
+  const b = startTime(right)
+  if (a === b) return 0
+  return b > a ? 1 : -1
+}
+
+const needsSlot = (item: SpaceAppointment): boolean =>
+  item.status === 'awaiting_slot'
+
+/** Where a paid client chooses the time of a booking that has none yet. */
+export const slotHref = (appointment: SpaceAppointment): string | null =>
+  needsSlot(appointment) && appointment.slotToken
+    ? `/rendez-vous/creneau?annulation=${encodeURIComponent(
+        appointment.slotToken,
+      )}&paye=${appointment.priceAmount ? 1 : 0}`
+    : null
+
 /** Whether the client may still cancel this booking themselves. */
 export const isCancellable = (appointment: SpaceAppointment): boolean =>
   appointment.side === 'client' &&
   ACTIVE_BOOKING.includes(appointment.status) &&
-  new Date(appointment.endAt).getTime() > Date.now()
+  endTime(appointment) > Date.now()
 
 export const AppointmentCard = ({
   appointment,
@@ -67,7 +96,10 @@ export const AppointmentCard = ({
         {appointment.consultationType || 'Consultation Qanoune'}
       </h3>
       <p className='text-sm text-muted-foreground'>
-        {timeOf(appointment.startAt)} ·{' '}
+        {needsSlot(appointment)
+          ? 'Réglée — choisissez le jour et l’heure'
+          : timeOf(appointment.startAt)}{' '}
+        ·{' '}
         {appointment.side === 'client'
           ? `avec ${appointment.counterpart}`
           : `client : ${appointment.counterpart}`}
@@ -82,6 +114,11 @@ export const AppointmentCard = ({
     <div className='flex flex-col items-end gap-2'>
       <StatusBadge status={appointment.status} />
       <div className='flex flex-wrap justify-end gap-2'>
+        {slotHref(appointment) && (
+          <ButtonLink size='sm' href={slotHref(appointment) as string}>
+            Choisir mon créneau
+          </ButtonLink>
+        )}
         {appointment.meetLink && appointment.status === 'confirmed' && (
           <ButtonLink
             size='sm'
@@ -130,12 +167,9 @@ const AppointmentsSection = ({
     const now = Date.now()
     return {
       coming: appointments.filter(
-        (item) =>
-          new Date(item.endAt).getTime() >= now &&
-          !INACTIVE.includes(item.status),
+        (item) => endTime(item) >= now && !INACTIVE.includes(item.status),
       ).length,
-      past: appointments.filter((item) => new Date(item.endAt).getTime() < now)
-        .length,
+      past: appointments.filter((item) => endTime(item) < now).length,
       all: appointments.length,
     }
   }, [appointments])
@@ -143,20 +177,14 @@ const AppointmentsSection = ({
   const visible = useMemo(() => {
     const now = Date.now()
     const needle = search.trim().toLowerCase()
-    const sorted = [...appointments].sort(
-      (left, right) =>
-        new Date(right.startAt).getTime() - new Date(left.startAt).getTime(),
-    )
+    const sorted = [...appointments].sort(byStartDesc)
     const filtered = sorted.filter((item) => {
       if (when === 'coming') {
-        if (
-          new Date(item.endAt).getTime() < now ||
-          INACTIVE.includes(item.status)
-        ) {
+        if (endTime(item) < now || INACTIVE.includes(item.status)) {
           return false
         }
       }
-      if (when === 'past' && new Date(item.endAt).getTime() >= now) return false
+      if (when === 'past' && endTime(item) >= now) return false
       if (status && item.status !== status) return false
       return (
         !needle ||
@@ -165,7 +193,12 @@ const AppointmentsSection = ({
           .includes(needle)
       )
     })
-    return when === 'coming' ? filtered.reverse() : filtered
+    const ordered = when === 'coming' ? filtered.reverse() : filtered
+    // What needs the client first: a paid booking with no time chosen.
+    return [
+      ...ordered.filter(needsSlot),
+      ...ordered.filter((item) => !needsSlot(item)),
+    ]
   }, [appointments, when, status, search])
 
   return (

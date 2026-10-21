@@ -19,11 +19,14 @@ import api from '@/api'
 import AccountAPI from '@/api/account.api'
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import { Product } from '@/api/models/product'
+import { groupThousands } from '@/api/planPricing'
 import SpaceAPI, { AccountSpace, SpaceAppointment } from '@/api/space.api'
 import AppointmentsSection, {
   AppointmentCard,
   isCancellable,
+  slotHref,
 } from '@/components/Client/AppointmentsSection'
+import ConsumptionTimeline from '@/components/Client/ConsumptionTimeline'
 import PaymentsSection from '@/components/Client/PaymentsSection'
 import ClientProfileEditor from '@/components/Client/ProfileEditor'
 import SpaceFrame from '@/components/Lv/SpaceFrame'
@@ -128,19 +131,29 @@ const Page = ({ plans, orientation }: Props) => {
     if (session && accountType === 'CLIENT') load()
   }, [session, accountType, load])
 
-  // Soonest first: the next one is the first.
+  // Soonest first: the next one is the first. Only bookings that have a time:
+  // a paid one still waiting for its slot is listed apart, below.
   const upcomingList = useMemo(
     () =>
       (space?.appointments ?? [])
-        .filter((item) => isCancellable(item))
+        .filter((item) => isCancellable(item) && item.startAt)
         .sort(
           (left, right) =>
-            new Date(left.startAt).getTime() -
-            new Date(right.startAt).getTime(),
+            new Date(left.startAt as string).getTime() -
+            new Date(right.startAt as string).getTime(),
         ),
     [space],
   )
   const next = upcomingList[0]
+
+  // Paid, and the client has still to choose the day and the hour.
+  const toSchedule = useMemo(
+    () =>
+      (space?.appointments ?? []).filter(
+        (item) => item.side === 'client' && item.status === 'awaiting_slot',
+      ),
+    [space],
+  )
 
   const notifications = useMemo(() => {
     if (!space) return []
@@ -159,6 +172,11 @@ const Page = ({ plans, orientation }: Props) => {
         `${space.allowance.remaining} consultation${space.allowance.remaining > 1 ? 's' : ''} incluse${space.allowance.remaining > 1 ? 's' : ''} restante${space.allowance.remaining > 1 ? 's' : ''} sur ${space.allowance.total}.`,
       )
     }
+    if (toSchedule.length) {
+      items.push(
+        `${toSchedule.length} consultation${toSchedule.length > 1 ? 's' : ''} réglée${toSchedule.length > 1 ? 's' : ''} : choisissez le jour et l’heure.`,
+      )
+    }
     if (upcomingList.length) {
       items.push(
         `${upcomingList.length} rendez-vous à venir. Prochain : ${frenchDateTime(upcomingList[0].startAt)}.`,
@@ -170,7 +188,7 @@ const Page = ({ plans, orientation }: Props) => {
         : 'E-Orientation est verrouillée tant que la mise en relation n’est pas réglée.',
     )
     return items
-  }, [space, upcomingList])
+  }, [space, upcomingList, toSchedule])
 
   const changePlan = async (planId: string) => {
     setChanging(planId)
@@ -186,7 +204,9 @@ const Page = ({ plans, orientation }: Props) => {
   const cancelBooking = async (appointment: SpaceAppointment) => {
     if (
       !window.confirm(
-        `Annuler le rendez-vous du ${frenchDateTime(appointment.startAt)} ?`,
+        appointment.startAt
+          ? `Annuler le rendez-vous du ${frenchDateTime(appointment.startAt)} ?`
+          : 'Annuler cette réservation ? Vous n’avez pas encore choisi de créneau : elle vous sera remboursée.',
       )
     ) {
       return
@@ -232,8 +252,8 @@ const Page = ({ plans, orientation }: Props) => {
         icon: item.icon,
         active: item.key === section,
         count:
-          item.key === 'appointments' && upcomingList.length
-            ? upcomingList.length
+          item.key === 'appointments' && upcomingList.length + toSchedule.length
+            ? upcomingList.length + toSchedule.length
             : undefined,
       })),
     },
@@ -298,6 +318,31 @@ const Page = ({ plans, orientation }: Props) => {
 
       {space && account && section === 'overview' && (
         <>
+          {toSchedule.map((appointment) => (
+            <div
+              key={appointment.id}
+              className='mb-4 flex flex-wrap items-center gap-4 rounded-2xl border border-gold bg-gold/10 p-4'
+            >
+              <DateTile iso={null} />
+              <div className='min-w-[12rem] flex-1'>
+                <p className='text-sm font-semibold text-primary-deep'>
+                  {appointment.consultationType || 'Consultation'} — à planifier
+                </p>
+                <p className='text-sm text-muted-foreground'>
+                  {appointment.priceAmount
+                    ? 'Votre paiement est reçu.'
+                    : 'Cette consultation est incluse dans votre abonnement.'}{' '}
+                  Choisissez le jour et l’heure : le lien Google Meet vous est
+                  alors envoyé par e-mail et ajouté ici.
+                </p>
+              </div>
+              {slotHref(appointment) && (
+                <ButtonLink href={slotHref(appointment) as string}>
+                  Choisir mon créneau <LuArrowRight />
+                </ButtonLink>
+              )}
+            </div>
+          ))}
           <div className='grid gap-4 md:grid-cols-3'>
             <Card title='Crédit consultations'>
               <p className='text-3xl font-semibold text-primary-deep'>
@@ -474,6 +519,9 @@ const Page = ({ plans, orientation }: Props) => {
 
       {space && account && section === 'plans' && (
         <>
+          <div className='mb-6'>
+            <ConsumptionTimeline space={space} />
+          </div>
           <p className='mb-4 text-sm text-muted-foreground'>
             Le paiement se fait sur la page sécurisée de notre prestataire.
           </p>
@@ -499,8 +547,13 @@ const Page = ({ plans, orientation }: Props) => {
                   <p className='mt-2 flex-1 text-sm text-muted-foreground'>
                     {plan.description || plan.subtitle}
                   </p>
-                  <p className='mt-4 text-2xl font-semibold text-primary-deep'>
-                    {plan.price} €
+                  <p className='mt-4 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold text-primary-deep'>
+                    <span>{plan.price} €</span>
+                    {plan.priceDzd ? (
+                      <span className="before:mr-3 before:font-normal before:opacity-40 before:content-['/']">
+                        {groupThousands(plan.priceDzd)} DZD
+                      </span>
+                    ) : null}
                   </p>
                   <Button
                     className='mt-4 w-full'

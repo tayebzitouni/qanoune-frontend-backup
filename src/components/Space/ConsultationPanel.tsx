@@ -181,7 +181,11 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
 
   const own = view?.viewer === 'professional' || view?.viewer === 'admin'
   const title = view ? view.consultation.name : 'Consultation'
-  const subtitle = view ? inZone(view.startAt, view.timezone) : undefined
+  const subtitle = view
+    ? view.startAt
+      ? inZone(view.startAt, view.timezone)
+      : 'Créneau à choisir'
+    : undefined
 
   return (
     <SidePanel title={title} subtitle={subtitle} onClose={onClose}>

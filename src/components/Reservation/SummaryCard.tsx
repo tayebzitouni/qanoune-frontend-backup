@@ -1,7 +1,7 @@
 import React from 'react'
 import { LuCalendarCheck, LuLock, LuShieldCheck } from 'react-icons/lu'
 
-import { PRIX_INDICATIF } from './data'
+import { PriceLabels, priceLabelsOf } from './pricing'
 
 /**
  * Sticky panel beside the wizard.
@@ -9,14 +9,13 @@ import { PRIX_INDICATIF } from './data'
  */
 type Props = {
   /**
-   * The price the wizard is actually offering — dinars for a client in Algeria,
-   * euros otherwise. Falls back to the indicative euro figure before the
-   * offering has loaded.
+   * Both prices of the offering, euros then dinars. Falls back to the indicative
+   * euro figure before the offering has loaded.
    */
-  priceLabel?: string
+  prices?: PriceLabels
 }
 
-const SummaryCard = ({ priceLabel }: Props) => {
+const SummaryCard = ({ prices = priceLabelsOf(null) }: Props) => {
   return (
     <aside className='resa_aside'>
       <div className='resa_card'>
@@ -32,7 +31,10 @@ const SummaryCard = ({ priceLabel }: Props) => {
         <div className='resa_total'>
           <span className='resa_total_label'>Tarif unique</span>
           <span className='resa_price'>
-            {priceLabel ?? `${PRIX_INDICATIF} €`}
+            {prices.eur}
+            {prices.dzd && (
+              <span className='resa_price_local'>{prices.dzd}</span>
+            )}
           </span>
         </div>
 
@@ -41,7 +43,8 @@ const SummaryCard = ({ priceLabel }: Props) => {
             <LuLock /> Échange chiffré et confidentiel
           </li>
           <li>
-            <LuCalendarCheck /> Créneaux synchronisés avec l&apos;agenda Qanoune
+            <LuCalendarCheck /> Vous choisissez votre créneau juste après le
+            paiement
           </li>
           <li>
             <LuShieldCheck /> Orientation personnalisée vers un cabinet

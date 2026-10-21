@@ -30,6 +30,8 @@ type State =
   | { kind: 'checking' }
   | { kind: 'confirmed'; confirmed: Confirmed | null }
   | { kind: 'pending' }
+  /** Paid, and the time is still to choose: sent on to the slot picker. */
+  | { kind: 'schedule'; token: string }
   | { kind: 'failed'; message: string }
   | { kind: 'expired' }
 
@@ -150,6 +152,18 @@ const Page = () => {
       if (result.status === 'confirmed' || result.status === 'completed') {
         return { kind: 'confirmed', confirmed: result.confirmation }
       }
+      // Paid first, time next: the booking is not complete until a slot is
+      // chosen, and the server hands back the key to the picker.
+      if (result.status === 'awaiting_slot') {
+        const key = result.slotToken ?? token
+        return key
+          ? { kind: 'schedule', token: key }
+          : {
+              kind: 'failed',
+              message:
+                'Paiement reçu, mais le lien de choix du créneau est introuvable. Utilisez le lien reçu par e-mail.',
+            }
+      }
       // The hold ran out while the payer was on the gateway. Distinguished
       // from a refusal because the answer is different: pick another slot,
       // rather than try another card.
@@ -195,6 +209,15 @@ const Page = () => {
     }
   }, [router.isReady, router.query])
 
+  // Leave this page for the slot picker as soon as the booking is paid.
+  useEffect(() => {
+    if (state.kind === 'schedule') {
+      router.replace(
+        `/rendez-vous/creneau?annulation=${encodeURIComponent(state.token)}`,
+      )
+    }
+  }, [state, router])
+
   const confirmed = state.kind === 'confirmed' ? state.confirmed : null
   const summary = confirmed?.summary ?? null
   const cancelToken = summary?.cancellationToken ?? queryToken
@@ -212,9 +235,12 @@ const Page = () => {
 
       <div className='bc_page'>
         <div className='bc_card'>
-          {state.kind === 'checking' && (
+          {(state.kind === 'checking' || state.kind === 'schedule') && (
             <p className='bc_state'>
-              <FaSpinner /> &nbsp; Vérification du paiement…
+              <FaSpinner /> &nbsp;{' '}
+              {state.kind === 'schedule'
+                ? 'Paiement reçu — ouverture du choix du créneau…'
+                : 'Vérification du paiement…'}
             </p>
           )}
 
@@ -371,16 +397,16 @@ const Page = () => {
               <span className='bc_badge is_warn' aria-hidden='true'>
                 <LuAlertTriangle />
               </span>
-              <h1>Créneau expiré</h1>
+              <h1>Délai de paiement dépassé</h1>
               <p className='bc_lead'>
-                Un créneau n’est retenu que quinze minutes. Le vôtre a été
-                libéré pendant le paiement et remis à la disposition d’autres
-                clients. Si un montant a été débité, il vous sera remboursé.
-                Écrivez-nous à contact@qanoune.com en cas de doute.
+                Le paiement n’a pas été confirmé dans le délai prévu. Si un
+                montant a été débité, votre réservation sera rétablie
+                automatiquement ou vous serez remboursé. Écrivez-nous à
+                contact@qanoune.com en cas de doute.
               </p>
               <div className='bc_actions'>
                 <Link href='/reservation'>
-                  <a className='bc_btn is_primary'>Choisir un autre créneau</a>
+                  <a className='bc_btn is_primary'>Reprendre la réservation</a>
                 </Link>
               </div>
             </>

@@ -157,7 +157,8 @@ export type AdminAccount = {
 export type AdminAppointment = {
   id: string
   status: string
-  startAt: string
+  /** Null while a paid booking is waiting for its slot. */
+  startAt: string | null
   /** Minor units (centimes). */
   priceAmount: number
   currency: string

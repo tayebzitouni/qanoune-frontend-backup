@@ -2,6 +2,7 @@
 
 export const STATUS_LABELS: Record<string, string> = {
   pending_payment: 'Paiement en attente',
+  awaiting_slot: 'Créneau à choisir',
   confirmed: 'Confirmé',
   completed: 'Terminé',
   cancelled: 'Annulé',

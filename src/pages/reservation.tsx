@@ -1,29 +1,51 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import React, { useCallback, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
+import BookingAPI from '@/api/booking.api'
+import { FORFAITS, Forfait } from '@/components/EServices/data'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
+import { ECONSULTATION_TYPE_ID } from '@/components/Reservation/data'
 import FeaturedPros from '@/components/Reservation/FeaturedPros'
 import OfferChoice, {
   ReservationOffer,
 } from '@/components/Reservation/OfferChoice'
+import {
+  PriceLabels,
+  bothPrices,
+  priceLabelsOf,
+} from '@/components/Reservation/pricing'
 import SummaryCard from '@/components/Reservation/SummaryCard'
 import Wizard from '@/components/Reservation/Wizard'
+
+const PERSO = FORFAITS.find((f) => f.slug === 'perso') as Forfait
 
 const Page = () => {
   const router = useRouter()
   const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
 
   /*
-   * The tarif shown in the hero and the summary card is the one the wizard is
-   * actually offering: dinars for a client in Algeria, euros otherwise. Kept
-   * here so all three read the same figure — they used to disagree, and a
-   * visitor saw "8 000,00 DZD" beside "29 €" on the same screen.
+   * The hero, the offer cards and the summary all show the SAME two prices — euros
+   * and dinars, in that order — read once from the consultation type. They used to
+   * disagree, and a visitor saw "8 000,00 DZD" beside "29 €" on the same screen.
+   * Before the offering has loaded only the indicative euro figure is shown.
    */
-  const [priceLabel, setPriceLabel] = useState<string>()
+  const [prices, setPrices] = useState<PriceLabels>(priceLabelsOf(null))
   const [offer, setOffer] = useState<ReservationOffer | null>(null)
-  const handlePriceChange = useCallback((label: string) => {
-    setPriceLabel(label)
+  useEffect(() => {
+    let cancelled = false
+    BookingAPI.getConsultationTypes()
+      .then((list) => {
+        if (cancelled) return
+        const found = list.find((t) => t.id === ECONSULTATION_TYPE_ID)
+        if (found) setPrices(priceLabelsOf(found))
+      })
+      .catch(() => {
+        // The wizard reports the failure itself; the hero keeps the indicative price.
+      })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   return (
@@ -58,23 +80,23 @@ const Page = () => {
             </h1>
             <p className='resa_hero_lead'>
               Choisissez une consultation de 30 minutes à{' '}
-              <strong className='resa_hero_price'>
-                {priceLabel ?? '29 €'}
-              </strong>{' '}
+              <strong className='resa_hero_price'>{bothPrices(prices)}</strong>{' '}
               ou l’abonnement Qanoune Perso à{' '}
-              <strong className='resa_hero_price'>250 € / an</strong>, qui
-              inclut 10 e-consultations.
+              <strong className='resa_hero_price'>
+                {PERSO.prix} / {PERSO.prixLocal} par an
+              </strong>
+              , qui inclut 10 e-consultations.
             </p>
           </div>
         </section>
 
         <div className='resa_funnel'>
-          <OfferChoice value={offer} onChange={setOffer} />
+          <OfferChoice value={offer} onChange={setOffer} prices={prices} />
 
           {offer === 'single' && (
             <div className='resa_funnel_grid resa_funnel_selected'>
-              <Wizard onPriceChange={handlePriceChange} />
-              <SummaryCard priceLabel={priceLabel} />
+              <Wizard />
+              <SummaryCard prices={prices} />
             </div>
           )}
         </div>

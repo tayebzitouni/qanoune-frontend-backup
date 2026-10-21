@@ -20,6 +20,7 @@ import Layout from '@/Layouts/Layout'
 const LABELS: Record<string, { text: string; className: string }> = {
   confirmed: { text: 'Confirmé', className: 'badge-success' },
   pending_payment: { text: 'Paiement en attente', className: 'badge-warning' },
+  awaiting_slot: { text: 'Créneau à choisir', className: 'badge-warning' },
   cancelled: { text: 'Annulé', className: 'badge-secondary' },
   expired: { text: 'Expiré', className: 'badge-secondary' },
   payment_failed: { text: 'Paiement échoué', className: 'badge-danger' },
@@ -27,7 +28,7 @@ const LABELS: Record<string, { text: string; className: string }> = {
 }
 
 const isUpcoming = (a: Appointment): boolean =>
-  new Date(a.endAt).getTime() > Date.now() &&
+  (!a.endAt || new Date(a.endAt).getTime() > Date.now()) &&
   a.status !== 'cancelled' &&
   a.status !== 'expired' &&
   a.status !== 'payment_failed'
@@ -52,7 +53,9 @@ const Card = ({
       <div className='d-flex justify-content-between align-items-start flex-wrap'>
         <div>
           <h6 className='f_p f_600 f_size_16 t_color3 text-capitalize mb-1'>
-            {formatDateTime(appointment.startAt)}
+            {appointment.startAt
+              ? formatDateTime(appointment.startAt)
+              : 'Créneau à choisir'}
           </h6>
           <p className='f_p f_400 mb-1'>
             {appointment.consultationType?.name ?? 'Consultation'}

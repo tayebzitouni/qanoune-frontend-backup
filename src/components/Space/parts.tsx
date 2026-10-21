@@ -10,26 +10,37 @@ import { statusLabel } from './format'
  * and a status look the same wherever they appear.
  */
 
-/** The day and month of an appointment, as a small tile. */
-export const DateTile = ({ iso }: { iso: string }) => (
-  <time
-    dateTime={iso}
-    className='grid size-14 shrink-0 place-items-center rounded-xl bg-primary-soft text-center leading-tight text-primary-deep'
-  >
-    <span className='text-lg font-semibold'>
-      {new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })}
+/**
+ * The day and month of an appointment, as a small tile. A paid booking that has
+ * no slot yet has no date: it reads "À planifier" instead of a made-up day.
+ */
+export const DateTile = ({ iso }: { iso?: string | null }) =>
+  !iso ? (
+    <span className='grid size-14 shrink-0 place-items-center rounded-xl bg-gold/20 text-center text-[0.65rem] font-semibold uppercase leading-tight text-gold-foreground'>
+      À<br />
+      planifier
     </span>
-    <span className='text-[0.7rem] uppercase'>
-      {new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}
-    </span>
-  </time>
-)
+  ) : (
+    <time
+      dateTime={iso}
+      className='grid size-14 shrink-0 place-items-center rounded-xl bg-primary-soft text-center leading-tight text-primary-deep'
+    >
+      <span className='text-lg font-semibold'>
+        {new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })}
+      </span>
+      <span className='text-[0.7rem] uppercase'>
+        {new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}
+      </span>
+    </time>
+  )
 
-export const timeOf = (iso: string): string =>
-  new Date(iso).toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+export const timeOf = (iso?: string | null): string =>
+  iso
+    ? new Date(iso).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : 'Créneau à choisir'
 
 export const StatusBadge = ({ status }: { status: string }) => (
   <Badge tone={statusTone(status)}>{statusLabel(status)}</Badge>

@@ -8,8 +8,6 @@ import React, {
 import {
   LuArrowLeft,
   LuArrowRight,
-  LuChevronLeft,
-  LuChevronRight,
   LuCreditCard,
   LuFileUp,
   LuPhone,
@@ -28,16 +26,10 @@ import { FlatCountry } from '@/api/models/common'
 import { flatCities, flatCountries } from '@/api/utils'
 import {
   BOOKING_HORIZON_DAYS,
-  dayOfMonth,
-  dayStrip,
   formatDay,
-  formatPrice,
   formatTime,
   groupByDay,
-  mondayOfWeek,
   PRACTICE_ZONE,
-  WEEK_STRIP_DAYS,
-  weekdayShort,
 } from '@/components/Booking/format'
 import {
   COUNTRIES,
@@ -61,23 +53,26 @@ import {
 } from './ContactFields'
 import {
   ECONSULTATION_TYPE_ID,
-  ETAPES,
-  PRIX_INDICATIF,
   TYPES,
+  WIZARD_STEPS,
   indicatifDe,
   isPaymentAvailableFor,
 } from './data'
+import { priceLabelsOf } from './pricing'
+import Stepper from './Stepper'
 
 /*
- * 4-step E-Consultation funnel.
+ * E-Consultation funnel: type → need → contact details and payment, and then —
+ * on /rendez-vous/creneau, once the payment is confirmed — the time.
  *
- * Design ported from the Qanoune Connect export; the data is real. Availability
- * comes from /appointments/availability against the platform diary (no
- * professional — the cabinet is chosen later by the orientation workflow), and
- * the price from the consultation type rather than from a constant here.
+ * Design ported from the Qanoune Connect export; the data is real. The price
+ * comes from the consultation type rather than from a constant here. The
+ * availability is only read to refuse a payment when the diary is empty: the
+ * slot itself is chosen after paying.
  *
- * The order on submit is hold → attach → pay, which is what lets documents hang
- * off a booking that already exists instead of a staging area nobody sweeps.
+ * The order on submit is request → attach → pay, which is what lets documents
+ * hang off a booking that already exists instead of a staging area nobody
+ * sweeps.
  */
 
 const ICONS: Record<string, React.ComponentType> = {
@@ -102,16 +97,13 @@ const Row = (props: { label: string; value: string }) => (
   </div>
 )
 
-type WizardProps = {
-  /**
-   * Reports the price actually being offered, so the page's hero and summary
-   * card show the same figure. Which of the two prices applies depends on the
-   * client's country, which only this component tracks.
-   */
-  onPriceChange?: (label: string) => void
-}
-
-const Wizard = ({ onPriceChange }: WizardProps) => {
+/*
+ * The page's hero and summary card show both prices side by side, in a fixed
+ * order, from the same consultation type. Which of the two is CHARGED depends on
+ * the client's country, which only this component tracks, and is shown on the
+ * total.
+ */
+const Wizard = () => {
   const router = useRouter()
   const [etape, setEtape] = useState(0)
 
@@ -119,12 +111,9 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
+  /** Only read to refuse a payment when nothing can be booked afterwards. */
   const [slots, setSlots] = useState<Slot[]>([])
   const [slotsLoading, setSlotsLoading] = useState(true)
-  const [dayKey, setDayKey] = useState<string | null>(null)
-  /** Monday of the week the strip is showing. */
-  const [weekStart, setWeekStart] = useState<string | null>(null)
-  const [startAt, setStartAt] = useState<string | null>(null)
 
   const [format, setFormat] = useState('visio')
   const [objet, setObjet] = useState('')
@@ -201,50 +190,14 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const formatLabel = TYPES.find((t) => t.id === format)?.titre ?? ''
-  const days = groupByDay(slots)
-  const currentDay = days.find((d) => d.day === dayKey) ?? null
   const payable = isPaymentAvailableFor(guest.country)
 
   /*
-   * The week strip: Monday to Saturday, paged by the arrows.
-   *
-   * Every slot for the whole bookable window is already in hand from one
-   * request, so paging is local — no fetch per week, and no spinner between
-   * them.
-   *
-   * Which weeks the arrows offer is derived from the days that actually have
-   * slots rather than from a horizon constant. The server caps how far ahead it
-   * will sell (BOOKING_LAST_DAY), and duplicating that number here is how the
-   * two would drift apart.
+   * Paying first means a client could pay for a consultation nobody can give.
+   * The diary is read only to refuse that: no slot offered, no payment taken.
    */
-  const openDays = days.map((d) => d.day)
-  const shownWeek =
-    weekStart ?? (openDays[0] ? mondayOfWeek(openDays[0]) : null)
-
-  const weekDays = shownWeek
-    ? dayStrip(shownWeek, WEEK_STRIP_DAYS).map((key) => ({
-        key,
-        slots: days.find((d) => d.day === key)?.slots ?? [],
-      }))
-    : []
-
-  const weekEnd = weekDays.length ? weekDays[weekDays.length - 1].key : null
-
-  // openDays is ascending, so the last one before this week is the nearest.
-  const earlierOpen = shownWeek
-    ? [...openDays].reverse().find((d) => d < shownWeek)
-    : undefined
-  const previousWeek = earlierOpen ? mondayOfWeek(earlierOpen) : null
-
-  const laterOpen = weekEnd ? openDays.find((d) => d > weekEnd) : undefined
-  const nextWeek = laterOpen ? mondayOfWeek(laterOpen) : null
-
-  const weekLabel =
-    weekDays.length && weekEnd
-      ? `${formatDay(`${weekDays[0].key}T12:00:00Z`)} — ${formatDay(
-          `${weekEnd}T12:00:00Z`,
-        )}`
-      : ''
+  const nextOpening = groupByDay(slots)[0]?.slots[0] ?? null
+  const noSlots = !slotsLoading && !loadError && slots.length === 0
 
   /*
    * The price shown follows the billing country, because the gateway does.
@@ -257,22 +210,16 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
    */
   const showDzd =
     guest.country.trim() === 'Algérie' && offering?.priceAmountDzd != null
+  const prices = priceLabelsOf(offering)
   /*
    * Name the gateway the payer will actually land on, which follows the same
    * country rule as the price: SATIM in Algeria, Mollie everywhere else. It
    * said "Stripe" long after Stripe stopped taking these payments.
    */
   const gatewayName = showDzd ? 'SATIM' : 'Mollie'
-  const priceLabel = offering
-    ? showDzd
-      ? formatPrice(offering.priceAmountDzd as number, 'DZD')
-      : formatPrice(offering.priceAmount, offering.currency)
-    : `${PRIX_INDICATIF} €`
-
-  // Keep the page (hero + summary card) on the same figure as the wizard.
-  useEffect(() => {
-    onPriceChange?.(priceLabel)
-  }, [priceLabel, onPriceChange])
+  // What leaves the card, and the same tariff in the other currency.
+  const priceLabel = showDzd && prices.dzd ? prices.dzd : prices.eur
+  const altLabel = showDzd ? prices.eur : prices.dzd
 
   /** The offering, then its availability over the bookable window. */
   const loadSlots = useCallback((consultationTypeId: string) => {
@@ -286,12 +233,6 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
     })
       .then((found) => {
         setSlots(found)
-        // Land on the first day that has something rather than on today, which
-        // may already be over and reads as "nothing available".
-        const first = groupByDay(found)[0]
-        setDayKey(first ? first.day : null)
-        // Jump the strip to the week that actually has the first opening.
-        setWeekStart(first ? mondayOfWeek(first.day) : null)
       })
       .catch((e) => setLoadError((e as BookingError).message))
       .finally(() => setSlotsLoading(false))
@@ -331,16 +272,13 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
 
   /** What must be true before leaving each step. */
   const problemsFor = (index: number): Record<string, string> => {
-    if (index === 1 && !startAt) {
-      return { creneau: 'Choisissez un créneau' }
-    }
-    if (index === 2) {
+    if (index === 1) {
       const found: Record<string, string> = {}
       if (!objet.trim()) found.objet = 'Objet requis'
       if (!besoin.trim()) found.besoin = 'Décrivez votre besoin'
       return found
     }
-    if (index === 3) return validateGuest(guest)
+    if (index === 2) return validateGuest(guest)
     return {}
   }
 
@@ -348,7 +286,7 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
     const found = problemsFor(etape)
     setErrors(found)
     if (Object.keys(found).length) return
-    setEtape(Math.min(etape + 1, ETAPES.length - 1))
+    setEtape(Math.min(etape + 1, WIZARD_STEPS - 1))
   }
 
   const retour = () => {
@@ -372,28 +310,28 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
   }
 
   /**
-   * Hold the slot, attach the documents, then send the payer to the gateway.
+   * Record the request, attach the documents, then send the payer to the
+   * gateway. The time is chosen afterwards, from the page the payment returns to.
    *
-   * A failed upload does not undo the booking: the slot is held and the client
-   * can still pay, so it is reported rather than treated as fatal.
+   * A failed upload does not undo the booking: it exists and the client can still
+   * pay, so it is reported rather than treated as fatal.
    */
   const confirmer = async () => {
     const found = validateGuest(guest)
     setErrors(found)
     if (Object.keys(found).length) {
-      setEtape(3)
+      setEtape(2)
       return
     }
-    if (!offering || !startAt) return
+    if (!offering) return
 
     setSubmitting(true)
     setSubmitError(null)
 
     const origin = window.location.origin
     try {
-      const held = await BookingAPI.book({
+      const held = await BookingAPI.request({
         consultationTypeId: offering.id,
-        startAt,
         timezone: PRACTICE_ZONE,
         firstName: guest.firstName.trim(),
         lastName: guest.lastName.trim(),
@@ -439,22 +377,16 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
         return
       }
 
-      const token = held.cancellationToken
-        ? `&annulation=${encodeURIComponent(held.cancellationToken)}`
-        : ''
+      // Nothing was owed (an included consultation): already paid, so straight
+      // to choosing the time.
+      const token = held.slotToken ?? held.cancellationToken
       router.push(
-        `/rendez-vous/confirmation?rdv=${held.appointment.id}${token}`,
+        token
+          ? `/rendez-vous/creneau?annulation=${encodeURIComponent(token)}&paye=0`
+          : '/rendez-vous/confirmation',
       )
     } catch (e) {
-      const err = e as BookingError
-      // Someone took the slot while they were deciding. Send them back to the
-      // calendar rather than leaving a summary that is no longer true.
-      if (err.status === 409) {
-        setStartAt(null)
-        setEtape(1)
-        if (offering) loadSlots(offering.id)
-      }
-      setSubmitError(err.message)
+      setSubmitError((e as BookingError).message)
       setSubmitting(false)
     }
   }
@@ -479,25 +411,7 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
         </div>
       )}
 
-      <div className='resa_steps'>
-        {ETAPES.map((e, i) => (
-          <span key={e} className={i <= etape ? 'is_active' : undefined}>
-            {i + 1}. {e}
-          </span>
-        ))}
-      </div>
-      <div
-        className='resa_progress'
-        role='progressbar'
-        aria-valuemin={1}
-        aria-valuemax={ETAPES.length}
-        aria-valuenow={etape + 1}
-      >
-        <div
-          className='resa_progress_bar'
-          style={{ width: `${((etape + 1) / ETAPES.length) * 100}%` }}
-        />
-      </div>
+      <Stepper active={etape} />
 
       {etape === 0 && (
         <Step titre='Quel type de consultation souhaitez-vous ?'>
@@ -522,7 +436,14 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
                     <span className='resa_type_title'>{t.titre}</span>
                     <span className='resa_type_desc'>{t.desc}</span>
                   </span>
-                  <span className='resa_type_price'>{priceLabel}</span>
+                  <span className='resa_type_price'>
+                    {prices.eur}
+                    {prices.dzd && (
+                      <span className='resa_type_price_local'>
+                        {prices.dzd}
+                      </span>
+                    )}
+                  </span>
                 </label>
               )
             })}
@@ -540,93 +461,6 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
       )}
 
       {etape === 1 && (
-        <Step titre='Choisissez votre créneau'>
-          {slotsLoading && (
-            <p className='resa_hint'>Chargement des créneaux…</p>
-          )}
-
-          {!slotsLoading && !days.length && (
-            <p className='resa_alert'>
-              <LuAlertTriangle /> Aucun créneau disponible pour le moment.
-              Réessayez dans quelques jours.
-            </p>
-          )}
-
-          {!slotsLoading && days.length > 0 && (
-            <>
-              <div className='resa_week'>
-                <button
-                  type='button'
-                  className='resa_week_nav'
-                  aria-label='Semaine précédente'
-                  disabled={!previousWeek}
-                  onClick={() => previousWeek && setWeekStart(previousWeek)}
-                >
-                  <LuChevronLeft />
-                </button>
-
-                <div className='resa_days'>
-                  {weekDays.map((d) => (
-                    <button
-                      key={d.key}
-                      type='button'
-                      className={`resa_day${d.key === dayKey ? ' is_selected' : ''}`}
-                      // A day the team does not work, or one already past, is
-                      // shown greyed rather than hidden: a gap in a Monday-to-
-                      // Saturday row reads as a bug, an empty column reads as
-                      // "nothing that day".
-                      disabled={!d.slots.length}
-                      onClick={() => {
-                        setDayKey(d.key)
-                        setStartAt(null)
-                      }}
-                    >
-                      <b>{weekdayShort(d.key)}</b>
-                      <span>{dayOfMonth(d.key)}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type='button'
-                  className='resa_week_nav'
-                  aria-label='Semaine suivante'
-                  disabled={!nextWeek}
-                  onClick={() => nextWeek && setWeekStart(nextWeek)}
-                >
-                  <LuChevronRight />
-                </button>
-              </div>
-
-              <p className='resa_week_label'>{weekLabel}</p>
-
-              <div className='resa_hours'>
-                {currentDay?.slots.map((s) => (
-                  <button
-                    key={s.start}
-                    type='button'
-                    className={`resa_hour${
-                      startAt === s.start ? ' is_selected' : ''
-                    }`}
-                    onClick={() => setStartAt(s.start)}
-                  >
-                    {formatTime(s.start)}
-                  </button>
-                ))}
-              </div>
-
-              {errors.creneau && <p className='resa_error'>{errors.creneau}</p>}
-
-              <p className='resa_hint'>
-                Créneaux affichés à l’heure d’Alger, synchronisés avec l’agenda
-                de l’équipe Qanoune.
-              </p>
-            </>
-          )}
-        </Step>
-      )}
-
-      {etape === 2 && (
         <Step titre='Décrivez votre situation'>
           <div className='resa_field'>
             <label className='resa_label' htmlFor='objet'>
@@ -674,8 +508,8 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
         </Step>
       )}
 
-      {etape === 3 && (
-        <Step titre='Vos coordonnées'>
+      {etape === 2 && (
+        <Step titre='Vos coordonnées et le paiement'>
           <div className='resa_grid_2'>
             <div className='resa_field'>
               <label className='resa_label' htmlFor='prenom'>
@@ -780,14 +614,7 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
                 value={offering?.name ?? 'E-Consultation'}
               />
               <Row label='Format' value={formatLabel} />
-              <Row
-                label='Créneau'
-                value={
-                  startAt
-                    ? `${formatDay(startAt)} à ${formatTime(startAt)}`
-                    : 'À choisir'
-                }
-              />
+              <Row label='Créneau' value='À choisir après le paiement' />
               <Row
                 label='Localisation'
                 value={[ville, guest.country].filter(Boolean).join(', ')}
@@ -801,6 +628,12 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
               <span className='resa_total_label'>Total</span>
               <span className='resa_price'>{priceLabel}</span>
             </div>
+            {altLabel && (
+              <p className='resa_total_alt'>
+                {showDzd ? 'Tarif international' : 'Tarif en dinars'} :{' '}
+                {altLabel}
+              </p>
+            )}
           </div>
 
           <div className='resa_paybox'>
@@ -811,10 +644,29 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
               {showDzd
                 ? 'Vous serez redirigé vers la page de paiement SATIM, où vous payez par carte CIB ou Edahabia.'
                 : 'Vous serez redirigé vers la page de paiement Mollie.'}{' '}
-              Le lien de visioconférence et l’invitation sont envoyés par e-mail
-              dès la confirmation du paiement.
+              Une fois le paiement confirmé, vous choisissez le jour et l’heure
+              de votre consultation : le lien Google Meet vous est alors envoyé
+              par e-mail et ajouté à votre espace client, avec des rappels avant
+              le rendez-vous.
             </p>
+            {nextOpening && (
+              <p className='resa_paybox_note'>
+                Prochain créneau disponible :{' '}
+                <strong>
+                  {formatDay(nextOpening.start)} à{' '}
+                  {formatTime(nextOpening.start)}
+                </strong>
+                .
+              </p>
+            )}
           </div>
+
+          {noSlots && (
+            <p className='resa_alert'>
+              <LuAlertTriangle /> Aucun créneau disponible pour le moment : le
+              paiement est suspendu. Réessayez dans quelques jours.
+            </p>
+          )}
 
           {submitError && <p className='resa_error'>{submitError}</p>}
         </Step>
@@ -831,7 +683,7 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
         >
           <LuArrowLeft /> {etape === 0 ? 'Annuler' : 'Retour'}
         </button>
-        {etape < ETAPES.length - 1 ? (
+        {etape < WIZARD_STEPS - 1 ? (
           <button
             type='button'
             className='qa_btn is_primary'
@@ -845,9 +697,11 @@ const Wizard = ({ onPriceChange }: WizardProps) => {
             type='button'
             className='qa_btn is_primary'
             onClick={confirmer}
-            disabled={submitting || !payable || !startAt}
+            disabled={submitting || !payable || noSlots || slotsLoading}
           >
-            {submitting ? 'Réservation…' : `Payer ${priceLabel} et confirmer`}
+            {submitting
+              ? 'Réservation…'
+              : `Payer ${priceLabel} et choisir mon créneau`}
           </button>
         )}
       </div>

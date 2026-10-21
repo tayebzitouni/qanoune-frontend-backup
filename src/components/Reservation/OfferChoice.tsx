@@ -2,14 +2,26 @@ import Link from 'next/link'
 import React from 'react'
 import { LuCalendarCheck, LuCheck, LuLayers } from 'react-icons/lu'
 
+import { FORFAITS } from '@/components/EServices/data'
+
+import { PriceLabels, priceLabelsOf } from './pricing'
+
 export type ReservationOffer = 'single' | 'subscription'
 
 type Props = {
   value: ReservationOffer | null
   onChange: (value: ReservationOffer) => void
+  /** The single consultation's two prices; the indicative euro figure until loaded. */
+  prices?: PriceLabels
 }
 
-const OfferChoice = ({ value, onChange }: Props) => (
+const PERSO = FORFAITS.find((f) => f.slug === 'perso')
+
+const OfferChoice = ({
+  value,
+  onChange,
+  prices = priceLabelsOf(null),
+}: Props) => (
   <section className='resa_offer_choice' aria-labelledby='resa-offer-title'>
     <div className='resa_offer_choice_head'>
       <p className='resa_offer_eyebrow'>Avant de commencer</p>
@@ -35,7 +47,12 @@ const OfferChoice = ({ value, onChange }: Props) => (
           <span className='resa_offer_desc'>
             Une e-consultation de 30 minutes
           </span>
-          <span className='resa_offer_price'>29 €</span>
+          <span className='resa_offer_price'>
+            {prices.eur}
+            {prices.dzd && (
+              <span className='resa_offer_price_local'>{prices.dzd}</span>
+            )}
+          </span>
         </span>
         <span className='resa_offer_check' aria-hidden='true'>
           <LuCheck />
@@ -56,8 +73,16 @@ const OfferChoice = ({ value, onChange }: Props) => (
           <span className='resa_offer_desc'>
             10 e-consultations pendant un an
           </span>
-          <span className='resa_offer_price'>250 € / an</span>
-          <span className='resa_offer_saving'>Soit 25 € par consultation</span>
+          <span className='resa_offer_price'>
+            {PERSO?.prix ?? '250 €'}
+            {PERSO?.prixLocal && (
+              <span className='resa_offer_price_local'>{PERSO.prixLocal}</span>
+            )}
+            <span className='resa_offer_term'> / an</span>
+          </span>
+          <span className='resa_offer_saving'>
+            Soit 25 € / 3 750 DZD par consultation
+          </span>
         </span>
         <span className='resa_offer_check' aria-hidden='true'>
           <LuCheck />

@@ -11,6 +11,7 @@ export const statusTone = (status: string): Tone => {
       return 'success'
     case 'pending':
     case 'pending_payment':
+    case 'awaiting_slot':
       return 'warn'
     case 'cancelled':
     case 'canceled':

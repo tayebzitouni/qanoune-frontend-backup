@@ -29,6 +29,8 @@ export type Slot = {
 
 export type AppointmentStatus =
   | 'pending_payment'
+  /** Paid, and the client has still to choose the day and the hour. */
+  | 'awaiting_slot'
   | 'confirmed'
   | 'cancelled'
   | 'expired'
@@ -37,8 +39,9 @@ export type AppointmentStatus =
 
 export type Appointment = {
   id: UUID
-  startAt: string
-  endAt: string
+  /** Null while a paid booking is waiting for its slot. */
+  startAt: string | null
+  endAt: string | null
   timezone: string
   status: AppointmentStatus
   priceAmount: number
@@ -65,6 +68,11 @@ export type HeldSlot = {
    * account to look it up from — this is what the cancellation link carries.
    */
   cancellationToken: string | null
+  /**
+   * Set when nothing was owed (an included consultation): the booking is already
+   * paid and the next step is to choose the time with this token.
+   */
+  slotToken?: string | null
 }
 
 /** Which gateway serves this account, decided from its country. */
@@ -124,6 +132,11 @@ export type ConfirmationEmail = {
 export type BookingConfirmation = {
   status: string
   appointmentId: UUID | null
+  /**
+   * The personal key to the slot picker. Only present while the booking is paid
+   * and still waiting for its time.
+   */
+  slotToken?: string | null
   meetLink: string | null
   /** Null until the booking is actually confirmed. */
   confirmation: {
@@ -154,6 +167,21 @@ export type PurchaseSummary = {
 export type PurchaseView = {
   status: 'paid' | 'pending' | 'failed'
   summary: PurchaseSummary | null
+}
+
+/** What the slot picker needs to know about a paid, unscheduled booking. */
+export type ScheduleInfo = {
+  appointmentId: UUID
+  status: AppointmentStatus
+  consultationTypeId: UUID
+  serviceName: string
+  durationMinutes: number
+  /** Null for the Qanoune team's own diary. */
+  professionalAccountId: UUID | null
+  timezone: string
+  firstName: string | null
+  startAt: string | null
+  meetLink: string | null
 }
 
 /** A document the client attached to their booking. */

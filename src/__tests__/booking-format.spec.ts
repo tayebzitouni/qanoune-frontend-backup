@@ -8,6 +8,7 @@ import {
   formatDay,
   formatDuration,
   formatPrice,
+  formatPriceCompact,
   formatTime,
   groupByDay,
   isBookableDay,
@@ -193,5 +194,20 @@ describe('practiceDayKey', () => {
     // 23:30 UTC is 00:30 the next morning in Algiers. Using the UTC date here
     // would put the slot on the wrong calendar square.
     expect(practiceDayKey('2026-08-05T23:30:00.000Z')).toBe('2026-08-06')
+  })
+})
+
+describe('formatPriceCompact', () => {
+  it('drops the ",00" of a whole price, for a price beside its twin', () => {
+    expect(formatPriceCompact(2900, 'EUR').replace(/\s/g, '')).toBe('29€')
+    expect(formatPriceCompact(350000, 'DZD').replace(/\s/g, '')).toBe('3500DZD')
+  })
+
+  it('keeps the cents when there are some', () => {
+    expect(formatPriceCompact(2950, 'EUR').replace(/\s/g, '')).toBe('29,50€')
+  })
+
+  it('still says a free consultation is free', () => {
+    expect(formatPriceCompact(0, 'EUR')).toBe('Gratuit')
   })
 })
