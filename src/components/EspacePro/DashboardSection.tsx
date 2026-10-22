@@ -135,7 +135,6 @@ const usableSubscription = (
         new Date(left.startAt || 0).getTime(),
     )[0] ?? null
 
-
 const clientName = (appointment: Appointment): string =>
   [appointment.clientAccount?.firstName, appointment.clientAccount?.lastName]
     .filter(Boolean)
