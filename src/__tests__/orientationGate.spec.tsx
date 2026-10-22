@@ -32,8 +32,6 @@ describe('E-Orientation payment gate', () => {
 
     expect(preview.disabled).toBe(false)
     expect(firstChoice.matches(':disabled')).toBe(true)
-    expect(
-      screen.queryByRole('link', { name: /Payer 15 €/i }),
-    ).toBeNull()
+    expect(screen.queryByRole('link', { name: /Payer 15 €/i })).toBeNull()
   })
 })

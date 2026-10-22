@@ -499,8 +499,8 @@ const OrientationQuestionnaire = ({
           <h3>Débloquez vos résultats E‑Orientation</h3>
           <p>
             Votre conversation et le matching sont terminés. Les profils
-            calculés restent verrouillés jusqu’à la confirmation du paiement
-            par Qanoune.
+            calculés restent verrouillés jusqu’à la confirmation du paiement par
+            Qanoune.
           </p>
           <p className='orientation_payment_security'>
             <LuShieldCheck /> Paiement sécurisé · accès lié à votre espace
