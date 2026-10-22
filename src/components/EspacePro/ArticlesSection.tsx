@@ -15,9 +15,8 @@ import { ContentManager } from '@/components/Admin/ContentAdmin'
  * The same manager the team uses for the guides, pointed at the cabinet's own
  * list (`articles/list`). A new article goes to the team for review; once they
  * publish it, it appears in the Guides of the site at once, and the cabinet is
- * notified. While it is in review, or after a refusal, the back end refuses any
- * change by the author, so the cards say so rather than offer buttons that
- * would fail.
+ * notified. A cabinet may submit a new article but cannot modify or delete one
+ * after submission; those editorial actions belong to the Qanoune team.
  */
 const ArticlesSection = () => (
   <ContentManager

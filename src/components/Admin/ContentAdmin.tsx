@@ -17,6 +17,7 @@ import {
 } from '@/components/Lv/ui'
 
 import AdminFrame from './AdminFrame'
+import RichTextEditor from './RichTextEditor'
 import useAsync from './useAsync'
 
 /*
@@ -28,8 +29,8 @@ import useAsync from './useAsync'
  * `ContentManager` is the body, so the cabinet space can offer the same tool
  * for its own articles; `ContentAdmin` wraps it in the admin frame.
  *
- * Content is HTML (the public site renders it as such). The rich-text editor of
- * the previous back-office is not part of this page.
+ * Article content is written through a visual editor. The API sanitizes the
+ * generated markup before the public site renders it.
  */
 
 export type ContentItem = {
@@ -159,8 +160,7 @@ export const valuesOf = (
     }),
   )
 
-/** The public site stores content as an HTML-attribute-safe string. */
-const toStored = (html: string): string => html.replace(/"/g, '&quot;')
+/** Decode content written by the legacy back-office. */
 const fromStored = (html?: string | null): string =>
   (html ?? '').replace(/&quot;/g, '"')
 
@@ -197,6 +197,7 @@ export const ContentManager = ({
   const [form, setForm] = useState<Record<string, string>>(blank)
   const [content, setContent] = useState('')
   const [cover, setCover] = useState<File | null>(null)
+  const [coverUrl, setCoverUrl] = useState('')
   const [editing, setEditing] = useState<ContentItem | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{
@@ -223,6 +224,7 @@ export const ContentManager = ({
     setForm(blank())
     setContent('')
     setCover(null)
+    setCoverUrl('')
     setEditing(null)
   }
 
@@ -231,13 +233,15 @@ export const ContentManager = ({
     setForm(valuesOf(item, fields))
     setContent(fromStored(item.content))
     setCover(null)
+    setCoverUrl(item.imageUrl ?? '')
     setNotice(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!content.trim()) {
+    const readableContent = content.replace(/<[^>]*>/g, '').trim()
+    if (!readableContent) {
       setNotice({ tone: 'error', text: 'Le contenu ne peut pas être vide.' })
       return
     }
@@ -257,13 +261,16 @@ export const ContentManager = ({
           data.append(field.name, raw)
         }
       })
-      data.append('content', toStored(content))
+      data.append('content', content)
       if (editing) {
         Object.entries(updateExtras?.(editing) ?? {}).forEach(([key, value]) =>
           data.append(key, value),
         )
       }
       if (cover) data.append('coverImage', cover)
+      else if (endpoint === 'articles' && coverUrl.trim()) {
+        data.append('imageUrl', coverUrl.trim())
+      }
 
       // FormData carries its own content-type, so it goes through unwrapped.
       const res = await fetch(
@@ -434,7 +441,11 @@ export const ContentManager = ({
             })}
             <div className='text-sm'>
               <div className='flex items-center justify-between'>
-                <label htmlFor='content-html'>Contenu (HTML)</label>
+                <label htmlFor='article-content'>
+                  {endpoint === 'articles'
+                    ? 'Contenu de l’article'
+                    : 'Description'}
+                </label>
                 <Pills
                   label='Contenu'
                   value={preview ? 'preview' : 'write'}
@@ -454,9 +465,13 @@ export const ContentManager = ({
                   srcDoc={`<base target="_blank"><style>body{font:15px/1.6 Poppins,system-ui,sans-serif;color:#1d1b4c;margin:12px}img{max-width:100%}</style>${content}`}
                   className='mt-1 h-64 w-full rounded-md border border-border bg-white'
                 />
+              ) : endpoint === 'articles' ? (
+                <div id='article-content'>
+                  <RichTextEditor value={content} onChange={setContent} />
+                </div>
               ) : (
                 <textarea
-                  id='content-html'
+                  id='article-content'
                   required
                   rows={8}
                   className='mt-1 w-full rounded-md p-3 text-sm'
@@ -466,7 +481,7 @@ export const ContentManager = ({
               )}
             </div>
             <label className='text-sm'>
-              Image de couverture
+              Téléverser une image de couverture
               {editing?.imageUrl && (
                 <span className='block text-xs text-muted-foreground'>
                   Laissez vide pour garder l’image actuelle.
@@ -478,7 +493,28 @@ export const ContentManager = ({
                 className='mt-1 block w-full text-sm'
                 onChange={(event) => setCover(event.target.files?.[0] ?? null)}
               />
+              <span className='mt-1 block text-xs text-muted-foreground'>
+                JPG, PNG ou WebP, 5 Mo maximum.
+              </span>
             </label>
+            {endpoint === 'articles' && (
+              <label className='text-sm'>
+                Ou importer l’image depuis une URL
+                <input
+                  type='url'
+                  className={`${INPUT} mt-1`}
+                  placeholder='https://exemple.com/image.jpg'
+                  value={coverUrl}
+                  disabled={!!cover}
+                  onChange={(event) => setCoverUrl(event.target.value)}
+                />
+                {cover && (
+                  <span className='mt-1 block text-xs text-muted-foreground'>
+                    Le fichier téléversé sera utilisé en priorité.
+                  </span>
+                )}
+              </label>
+            )}
             <Button type='submit' disabled={saving} className='mt-1'>
               {editing ? <LuPencil /> : <LuPlus />}{' '}
               {saving
