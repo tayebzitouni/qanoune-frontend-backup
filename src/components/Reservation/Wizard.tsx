@@ -40,12 +40,6 @@ import {
 import NoteBubble from '@/components/Qanoune/NoteBubble'
 
 import {
-  MAX_ATTACHMENTS,
-  MAX_ATTACHMENT_MB,
-  describeFiles,
-  rejectFiles,
-} from './attachments'
-import {
   PaysField,
   TelephoneField,
   VilleField,
@@ -62,17 +56,20 @@ import { priceLabelsOf } from './pricing'
 import Stepper from './Stepper'
 
 /*
- * E-Consultation funnel: type → need → contact details and payment, and then —
- * on /rendez-vous/creneau, once the payment is confirmed — the time.
+ * E-Consultation funnel: type → payment, and then — once the gateway has
+ * confirmed — the need on /rendez-vous/besoin and the time on
+ * /rendez-vous/creneau.
+ *
+ * Payment must be confirmed by the back end before either of those unlocks: a
+ * client cannot reach them by guessing a URL, because the booking stays
+ * `pending_payment` (and both public endpoints refuse it) until the gateway's
+ * callback settles it. The need and the slot therefore cannot live inside this
+ * component — they begin only once this funnel is already behind the payer.
  *
  * Design ported from the Qanoune Connect export; the data is real. The price
  * comes from the consultation type rather than from a constant here. The
  * availability is only read to refuse a payment when the diary is empty: the
- * slot itself is chosen after paying.
- *
- * The order on submit is request → attach → pay, which is what lets documents
- * hang off a booking that already exists instead of a staging area nobody
- * sweeps.
+ * slot itself is chosen two steps later, after the need.
  */
 
 const ICONS: Record<string, React.ComponentType> = {
@@ -116,10 +113,6 @@ const Wizard = () => {
   const [slotsLoading, setSlotsLoading] = useState(true)
 
   const [format, setFormat] = useState('visio')
-  const [objet, setObjet] = useState('')
-  const [besoin, setBesoin] = useState('')
-  const [files, setFiles] = useState<File[]>([])
-  const [fileError, setFileError] = useState<string | null>(null)
 
   const [guest, setGuest] = useState<GuestDetails>(emptyGuest)
   const [ville, setVille] = useState('')
@@ -272,13 +265,7 @@ const Wizard = () => {
 
   /** What must be true before leaving each step. */
   const problemsFor = (index: number): Record<string, string> => {
-    if (index === 1) {
-      const found: Record<string, string> = {}
-      if (!objet.trim()) found.objet = 'Objet requis'
-      if (!besoin.trim()) found.besoin = 'Décrivez votre besoin'
-      return found
-    }
-    if (index === 2) return validateGuest(guest)
+    if (index === 1) return validateGuest(guest)
     return {}
   }
 
@@ -297,30 +284,17 @@ const Wizard = () => {
     setEtape(etape - 1)
   }
 
-  const onFiles = (chosen: FileList | null) => {
-    if (!chosen) return
-    const picked = Array.from(chosen)
-    const refusal = rejectFiles([...files, ...picked])
-    if (refusal) {
-      setFileError(refusal)
-      return
-    }
-    setFileError(null)
-    setFiles((current) => [...current, ...picked])
-  }
-
   /**
-   * Record the request, attach the documents, then send the payer to the
-   * gateway. The time is chosen afterwards, from the page the payment returns to.
-   *
-   * A failed upload does not undo the booking: it exists and the client can still
-   * pay, so it is reported rather than treated as fatal.
+   * Record the request and send the payer to the gateway. The need and the
+   * time are chosen afterwards, from the pages the payment returns to — the
+   * format and the city are carried along in the link so the eventual note to
+   * the juriste still opens with them.
    */
   const confirmer = async () => {
     const found = validateGuest(guest)
     setErrors(found)
     if (Object.keys(found).length) {
-      setEtape(2)
+      setEtape(1)
       return
     }
     if (!offering) return
@@ -329,6 +303,7 @@ const Wizard = () => {
     setSubmitError(null)
 
     const origin = window.location.origin
+    const after = new URLSearchParams({ format, ville: ville.trim() })
     try {
       const held = await BookingAPI.request({
         consultationTypeId: offering.id,
@@ -340,36 +315,9 @@ const Wizard = () => {
           ? `${indicatif} ${guest.phone.trim()}`
           : undefined,
         country: guest.country.trim(),
-        subject: objet.trim(),
-        // The format is a preference the schema has no column for, so it is
-        // stated at the top of the note the juriste reads.
-        clientNote: [
-          `Format souhaité : ${formatLabel}`,
-          ville.trim() ? `Ville : ${ville.trim()}` : null,
-          '',
-          besoin.trim(),
-        ]
-          .filter((line) => line !== null)
-          .join('\n'),
-        returnUrl: `${origin}/rendez-vous/confirmation`,
+        returnUrl: `${origin}/rendez-vous/confirmation?${after.toString()}`,
         failUrl: `${origin}/rendez-vous/echec`,
       })
-
-      if (files.length) {
-        try {
-          await BookingAPI.uploadAttachments({
-            appointmentId: held.appointment.id,
-            token: held.cancellationToken ?? '',
-            files,
-          })
-        } catch (e) {
-          setSubmitError(
-            `Le rendez-vous est réservé, mais vos pièces jointes n’ont pas été envoyées : ${
-              (e as BookingError).message
-            }`,
-          )
-        }
-      }
 
       // Paid: the gateway's hosted page. Free: already confirmed, nothing to pay.
       if (held.redirectUrl) {
@@ -378,11 +326,11 @@ const Wizard = () => {
       }
 
       // Nothing was owed (an included consultation): already paid, so straight
-      // to choosing the time.
+      // to describing the need.
       const token = held.slotToken ?? held.cancellationToken
       router.push(
         token
-          ? `/rendez-vous/creneau?annulation=${encodeURIComponent(token)}&paye=0`
+          ? `/rendez-vous/besoin?annulation=${encodeURIComponent(token)}&paye=0&${after.toString()}`
           : '/rendez-vous/confirmation',
       )
     } catch (e) {
@@ -461,54 +409,6 @@ const Wizard = () => {
       )}
 
       {etape === 1 && (
-        <Step titre='Décrivez votre situation'>
-          <div className='resa_field'>
-            <label className='resa_label' htmlFor='objet'>
-              Objet de la consultation
-            </label>
-            <input
-              id='objet'
-              className='resa_input'
-              value={objet}
-              onChange={(e) => setObjet(e.target.value)}
-              placeholder='Ex. : rupture de contrat de travail'
-            />
-            {errors.objet && <p className='resa_error'>{errors.objet}</p>}
-          </div>
-          <div className='resa_field'>
-            <label className='resa_label' htmlFor='detail'>
-              Votre besoin
-            </label>
-            <textarea
-              id='detail'
-              className='resa_textarea'
-              rows={6}
-              value={besoin}
-              onChange={(e) => setBesoin(e.target.value)}
-              placeholder='Expliquez votre situation en quelques lignes. Ces informations sont couvertes par le secret professionnel.'
-            />
-            {errors.besoin && <p className='resa_error'>{errors.besoin}</p>}
-          </div>
-
-          <label className='resa_dropzone'>
-            <LuFileUp /> Joindre vos documents (PDF, JPG, PNG —{' '}
-            {MAX_ATTACHMENT_MB} Mo max, {MAX_ATTACHMENTS} fichiers)
-            <input
-              type='file'
-              multiple
-              accept='application/pdf,image/jpeg,image/png'
-              onChange={(e) => onFiles(e.target.files)}
-            />
-          </label>
-
-          {files.length > 0 && (
-            <p className='resa_hint'>{describeFiles(files)}</p>
-          )}
-          {fileError && <p className='resa_error'>{fileError}</p>}
-        </Step>
-      )}
-
-      {etape === 2 && (
         <Step titre='Vos coordonnées et le paiement'>
           <div className='resa_grid_2'>
             <div className='resa_field'>
@@ -614,14 +514,12 @@ const Wizard = () => {
                 value={offering?.name ?? 'E-Consultation'}
               />
               <Row label='Format' value={formatLabel} />
-              <Row label='Créneau' value='À choisir après le paiement' />
+              <Row label='Votre besoin' value='À décrire après le paiement' />
+              <Row label='Créneau' value='À choisir après votre besoin' />
               <Row
                 label='Localisation'
                 value={[ville, guest.country].filter(Boolean).join(', ')}
               />
-              {files.length > 0 && (
-                <Row label='Pièces jointes' value={`${files.length}`} />
-              )}
             </dl>
             <hr className='resa_sep is_sm' />
             <div className='resa_total'>
@@ -644,10 +542,10 @@ const Wizard = () => {
               {showDzd
                 ? 'Vous serez redirigé vers la page de paiement SATIM, où vous payez par carte CIB ou Edahabia.'
                 : 'Vous serez redirigé vers la page de paiement Mollie.'}{' '}
-              Une fois le paiement confirmé, vous choisissez le jour et l’heure
-              de votre consultation : le lien Google Meet vous est alors envoyé
-              par e-mail et ajouté à votre espace client, avec des rappels avant
-              le rendez-vous.
+              Une fois le paiement confirmé, vous décrirez votre besoin puis
+              choisirez le jour et l’heure de votre consultation : le lien
+              Google Meet vous est alors envoyé par e-mail et ajouté à votre
+              espace client, avec des rappels avant le rendez-vous.
             </p>
             {nextOpening && (
               <p className='resa_paybox_note'>
@@ -699,9 +597,7 @@ const Wizard = () => {
             onClick={confirmer}
             disabled={submitting || !payable || noSlots || slotsLoading}
           >
-            {submitting
-              ? 'Réservation…'
-              : `Payer ${priceLabel} et choisir mon créneau`}
+            {submitting ? 'Réservation…' : `Payer ${priceLabel}`}
           </button>
         )}
       </div>

@@ -30,9 +30,9 @@ export const formatPrice = (minorUnits: number, currency: string): string => {
 }
 
 /**
- * `formatPrice` without the trailing ",00": 2900 EUR -> "29 €", 350000 DZD ->
- * "3 500 DZD". For the places that show a price beside its other-currency twin,
- * where "29,00 € / 3 500,00 DZD" reads as clutter.
+ * `formatPrice` without the trailing ",00": 2900 EUR -> "29 €", 800000 DZD ->
+ * "8 000 DZD". For the places that show a price beside its other-currency twin,
+ * where "29,00 € / 8 000,00 DZD" reads as clutter.
  */
 export const formatPriceCompact = (
   minorUnits: number,

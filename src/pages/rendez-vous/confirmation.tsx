@@ -209,12 +209,19 @@ const Page = () => {
     }
   }, [router.isReady, router.query])
 
-  // Leave this page for the slot picker as soon as the booking is paid.
+  // Leave this page for the "describe your need" step as soon as the booking
+  // is paid — the first thing still missing in the pay-first order. The
+  // format and the city travel along: they were baked into the gateway's own
+  // returnUrl, so they survive the round trip and do not have to be re-asked.
   useEffect(() => {
     if (state.kind === 'schedule') {
-      router.replace(
-        `/rendez-vous/creneau?annulation=${encodeURIComponent(state.token)}`,
-      )
+      const forward = new URLSearchParams()
+      forward.set('annulation', state.token)
+      const format = router.query.format
+      const ville = router.query.ville
+      if (typeof format === 'string') forward.set('format', format)
+      if (typeof ville === 'string') forward.set('ville', ville)
+      router.replace(`/rendez-vous/besoin?${forward.toString()}`)
     }
   }, [state, router])
 
@@ -239,7 +246,7 @@ const Page = () => {
             <p className='bc_state'>
               <FaSpinner /> &nbsp;{' '}
               {state.kind === 'schedule'
-                ? 'Paiement reçu — ouverture du choix du créneau…'
+                ? 'Paiement reçu — ouverture de la suite de votre réservation…'
                 : 'Vérification du paiement…'}
             </p>
           )}

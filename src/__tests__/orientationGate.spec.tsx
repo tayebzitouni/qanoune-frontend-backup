@@ -16,7 +16,7 @@ describe('E-Orientation payment gate', () => {
     vi.unstubAllGlobals()
   })
 
-  it('shows the chatbot preview but disables it until payment', () => {
+  it('lets the visitor have the conversation before payment', () => {
     const { container } = render(
       <SessionProvider>
         <OrientationQuestionnaire questions={DEFAULT_ORIENTATION_QUESTIONS} />
@@ -30,11 +30,10 @@ describe('E-Orientation payment gate', () => {
       name: 'Famille et statut personnel',
     })
 
-    expect(preview.disabled).toBe(true)
+    expect(preview.disabled).toBe(false)
     expect(firstChoice.matches(':disabled')).toBe(true)
-    const paymentLink = screen.getByRole('link', {
-      name: /Payer 15 € \(2 000 DZD\) et commencer/i,
-    }) as HTMLAnchorElement
-    expect(paymentLink.getAttribute('href')).toContain('plan=e-orientation')
+    expect(
+      screen.queryByRole('link', { name: /Payer 15 €/i }),
+    ).toBeNull()
   })
 })

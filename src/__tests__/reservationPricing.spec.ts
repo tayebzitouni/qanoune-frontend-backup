@@ -10,7 +10,7 @@ const offering = {
   durationMinutes: 30,
   priceAmount: 2900,
   currency: 'EUR',
-  priceAmountDzd: 350000,
+  priceAmountDzd: 800000,
 } as ConsultationType
 
 const flat = (value: string) => value.replace(/\s/g, '')
@@ -19,8 +19,8 @@ describe('the reservation prices', () => {
   it('states the euro price and the dinar price of the same offering', () => {
     const labels = priceLabelsOf(offering)
     expect(flat(labels.eur)).toBe('29€')
-    expect(flat(labels.dzd as string)).toBe('3500DZD')
-    expect(flat(bothPrices(labels))).toBe('29€/3500DZD')
+    expect(flat(labels.dzd as string)).toBe('8000DZD')
+    expect(flat(bothPrices(labels))).toBe('29€/8000DZD')
   })
 
   it('shows only the euro price when the offering is not sold in dinars', () => {

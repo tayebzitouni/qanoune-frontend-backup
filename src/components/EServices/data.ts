@@ -34,7 +34,7 @@ export const CONSULTATION: Service = {
   nom: 'E-Consultation',
   eyebrow: "Qualification avec l'équipe Qanoune",
   prix: '29 €',
-  prixLocal: '3 500 DZD',
+  prixLocal: '8 000 DZD',
   prixNote: 'forfait unique par téléconsultation',
   baseline:
     "Une téléconsultation avec un conseiller de l'équipe Qanoune pour qualifier votre problématique, faciliter votre orientation vers le professionnel le mieux adapté et éviter de perdre du temps avec le mauvais interlocuteur.",

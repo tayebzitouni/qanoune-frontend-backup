@@ -131,9 +131,9 @@ type ClientOfferPrice = {
 const CLIENT_OFFER_PRICES: Record<string, ClientOfferPrice> = {
   'e-consultation': {
     euro: 29,
-    dzd: 3500,
+    dzd: 8000,
     termDays: 1,
-    label: '29 € / 3 500 DZD par consultation',
+    label: '29 € / 8 000 DZD par consultation',
   },
   'e-orientation': {
     euro: 15,

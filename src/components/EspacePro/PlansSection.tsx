@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { LuCheck } from 'react-icons/lu'
 
 import api from '@/api'
+import AccountAPI from '@/api/account.api'
 import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
 import { planPriceParts } from '@/api/planPricing'
@@ -25,12 +26,17 @@ const RIBBON: Record<string, string> = {
   'plan-suits': 'Exclusif',
 }
 
-const upgradeHref = (plan: Product): string =>
-  `mailto:contact@qanoune.com?subject=${encodeURIComponent(
-    `Passer au plan ${plan.displayName}`,
-  )}`
-
-const PlanCard = ({ plan, current }: { plan: Product; current: boolean }) => {
+const PlanCard = ({
+  plan,
+  current,
+  working,
+  onChange,
+}: {
+  plan: Product
+  current: boolean
+  working: boolean
+  onChange: (plan: Product) => void
+}) => {
   const prices = planPriceParts(plan)
   const included = (plan.features ?? []).map((feature) => feature.displayName)
 
@@ -72,12 +78,18 @@ const PlanCard = ({ plan, current }: { plan: Product; current: boolean }) => {
             Vous êtes ici
           </span>
         ) : (
-          <a
-            href={upgradeHref(plan)}
+          <button
+            type='button'
+            disabled={working || plan.price <= 0}
+            onClick={() => onChange(plan)}
             className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
           >
-            Upgrade
-          </a>
+            {working
+              ? 'Préparation…'
+              : plan.price <= 0
+                ? 'Formule gratuite'
+                : 'Changer de plan'}
+          </button>
         )}
       </div>
 
@@ -94,6 +106,8 @@ const PlanCard = ({ plan, current }: { plan: Product; current: boolean }) => {
 const PlansSection = ({ current }: { current: string | null }) => {
   const [plans, setPlans] = useState<Product[] | null>(null)
   const [failed, setFailed] = useState(false)
+  const [working, setWorking] = useState('')
+  const [paymentError, setPaymentError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -115,6 +129,22 @@ const PlansSection = ({ current }: { current: string | null }) => {
     }
   }, [])
 
+  const changePlan = async (plan: Product) => {
+    setWorking(plan.id)
+    setPaymentError('')
+    try {
+      const checkoutUrl = await AccountAPI.changePlan(plan.id)
+      window.location.assign(checkoutUrl)
+    } catch (error) {
+      setPaymentError(
+        error instanceof Error
+          ? error.message
+          : 'Impossible de préparer le paiement sécurisé.',
+      )
+      setWorking('')
+    }
+  }
+
   return (
     <div>
       <div className='mx-auto mb-8 max-w-xl text-center'>
@@ -134,6 +164,11 @@ const PlansSection = ({ current }: { current: string | null }) => {
           Les plans n’ont pas pu être chargés. Réessayez dans un instant.
         </p>
       )}
+      {paymentError && (
+        <p className='mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800'>
+          {paymentError}
+        </p>
+      )}
       {plans && (
         <div className={cx('space-y-6')}>
           {plans.map((plan) => (
@@ -141,13 +176,15 @@ const PlansSection = ({ current }: { current: string | null }) => {
               key={plan.id}
               plan={plan}
               current={plan.slug === current}
+              working={working === plan.id}
+              onChange={changePlan}
             />
           ))}
         </div>
       )}
       <p className='mt-6 text-center text-xs text-muted-foreground'>
-        Pour changer de plan, écrivez-nous : l’équipe Qanoune s’en charge avec
-        vous.
+        Le prix et le moyen de paiement sont déterminés par Qanoune selon votre
+        pays. Votre plan actuel reste actif jusqu’à la confirmation du paiement.
       </p>
     </div>
   )

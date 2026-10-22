@@ -49,6 +49,7 @@ const EMPTY_CONTACT: ContactState = {
   country: '',
   city: '',
 }
+const DRAFT_KEY = 'qanoune.orientation.draft'
 
 const fold = (value = '') =>
   value
@@ -73,6 +74,37 @@ const OrientationQuestionnaire = ({
   const [contact, setContact] = useState<ContactState>(EMPTY_CONTACT)
   const [contactSubmitted, setContactSubmitted] = useState(false)
   const [paid, setPaid] = useState(false)
+
+  // The hosted checkout leaves this page. Keep only the answers needed to
+  // rebuild the matching when the payer comes back; payment authority is never
+  // stored here and is still read from the server below.
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(DRAFT_KEY)
+      if (!raw) return
+      const draft = JSON.parse(raw) as {
+        answers?: Record<string, string>
+        contact?: ContactState
+        contactSubmitted?: boolean
+      }
+      if (draft.answers) {
+        setAnswers(draft.answers)
+        setIndex(questions.length)
+      }
+      if (draft.contact) setContact(draft.contact)
+      if (draft.contactSubmitted) setContactSubmitted(true)
+    } catch {
+      window.sessionStorage.removeItem(DRAFT_KEY)
+    }
+  }, [questions.length])
+
+  useEffect(() => {
+    if (!contactSubmitted) return
+    window.sessionStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ answers, contact, contactSubmitted: true }),
+    )
+  }, [answers, contact, contactSubmitted])
 
   useEffect(() => {
     if (!session) return
@@ -199,7 +231,7 @@ const OrientationQuestionnaire = ({
         className={`orientation_card${paid ? '' : ' is_locked'}`}
         aria-live='polite'
       >
-        <fieldset className='orientation_locked_preview' disabled={!paid}>
+        <fieldset className='orientation_locked_preview'>
           <div className='orientation_consent'>
             <p className='orientation_reassurance'>
               <LuShieldCheck aria-hidden='true' />
@@ -459,15 +491,16 @@ const OrientationQuestionnaire = ({
         </fieldset>
       </section>
 
-      {!paid && (
+      {complete && !paid && (
         <div className='orientation_payment orientation_gate'>
           <span className='orientation_payment_badge'>
             <LuLock aria-hidden='true' /> Accès verrouillé
           </span>
-          <h3>Débloquez l’assistant E‑Orientation</h3>
+          <h3>Débloquez vos résultats E‑Orientation</h3>
           <p>
-            Vous pouvez consulter l’aperçu du parcours, mais les réponses et le
-            formulaire restent désactivés jusqu’à la confirmation du paiement.
+            Votre conversation et le matching sont terminés. Les profils
+            calculés restent verrouillés jusqu’à la confirmation du paiement
+            par Qanoune.
           </p>
           <p className='orientation_payment_security'>
             <LuShieldCheck /> Paiement sécurisé · accès lié à votre espace
@@ -475,7 +508,7 @@ const OrientationQuestionnaire = ({
           </p>
           <Link href={orderHref}>
             <a className='qa_btn is_gold is_lg'>
-              <LuCreditCard /> Payer 15 € (2 000 DZD) et commencer
+              <LuCreditCard /> Payer 15 € (2 000 DZD) et voir mes résultats
             </a>
           </Link>
         </div>
@@ -521,13 +554,23 @@ const OrientationQuestionnaire = ({
             </p>
           )}
 
-          <div className='orientation_unlocked'>
-            <LuCheck />
-            <span>
-              <strong>Profils débloqués.</strong> Vous pouvez maintenant ouvrir
-              les fiches et contacter les professionnels.
-            </span>
-          </div>
+          {paid ? (
+            <div className='orientation_unlocked'>
+              <LuCheck />
+              <span>
+                <strong>Profils débloqués.</strong> Vous pouvez maintenant
+                ouvrir les fiches et contacter les professionnels.
+              </span>
+            </div>
+          ) : (
+            <div className='orientation_results_notice'>
+              <LuLock aria-hidden='true' />
+              <p>
+                Matching calculé. Le paiement confirmé par le serveur débloque
+                l’accès aux fiches et aux coordonnées.
+              </p>
+            </div>
+          )}
         </section>
       )}
     </div>

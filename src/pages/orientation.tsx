@@ -50,7 +50,7 @@ const OrientationPage = ({
           </p>
           <div className='orientation_price'>
             <strong>15 €</strong>
-            <span>≈ 2 265 DA · tarif indicatif</span>
+            <span>2 000 DZD · tarif Qanoune</span>
           </div>
         </div>
       </header>

@@ -95,7 +95,7 @@ const LOCAL_ECONSULTATION: ConsultationType = {
   durationMinutes: 30,
   priceAmount: 2900,
   currency: 'EUR',
-  priceAmountDzd: 350000,
+  priceAmountDzd: 800000,
 }
 
 const localPreviewSlots = (from: Date, to: Date): Slot[] => {
@@ -360,6 +360,23 @@ const BookingAPI = {
       return data
     } catch (error) {
       throw asBookingError(error, 'Ce lien n’est plus valide')
+    }
+  },
+
+  /**
+   * Describe the need of a booking that is already paid — the step between
+   * payment and the slot picker. No account needed: the token is the key.
+   */
+  submitNeed: async (params: {
+    token: string
+    subject: string
+    clientNote?: string
+  }): Promise<ScheduleInfo> => {
+    try {
+      const { data } = await client.post('/appointments/need', params)
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'Votre demande n’a pas pu être enregistrée')
     }
   },
 

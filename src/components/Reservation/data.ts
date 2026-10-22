@@ -17,14 +17,16 @@
 export const PRIX_INDICATIF = 29
 
 /**
- * The order is the client's: say what you need, pay, THEN choose the time. The
- * last step lives on its own page (/rendez-vous/creneau) because it begins only
- * once the payment is confirmed.
+ * The order is the client's: choose a type, pay, THEN describe the need, THEN
+ * choose the time. Payment must be confirmed by the gateway before either of
+ * the last two steps unlocks, so they live on their own pages —
+ * /rendez-vous/besoin and /rendez-vous/creneau — reached only once the gateway
+ * has confirmed.
  */
-export const ETAPES = ['Type', 'Votre besoin', 'Paiement', 'Créneau']
+export const ETAPES = ['Type', 'Paiement', 'Votre besoin', 'Créneau']
 
-/** The steps the wizard itself walks through; the slot comes after payment. */
-export const WIZARD_STEPS = ETAPES.length - 1
+/** The steps the wizard itself walks through, before leaving for payment. */
+export const WIZARD_STEPS = 2
 
 export type ConsultationType = {
   id: string

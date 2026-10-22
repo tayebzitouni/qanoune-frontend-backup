@@ -31,7 +31,7 @@ const languageCode = (language: string) => {
 }
 
 const dzdPrice = (price: number) =>
-  price === 29 ? 3500 : Math.round((price * 150) / 10) * 10
+  price === 29 ? 8000 : Math.round((price * 150) / 10) * 10
 
 type Props = { models: ContractModel[] }
 

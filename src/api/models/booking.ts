@@ -109,7 +109,7 @@ export type ConfirmationSummary = {
   zoneLabel: string
   /** "29 €" */
   paidLabel: string
-  /** The other currency of the tariff, e.g. "3 500 DZD". */
+  /** The other currency of the tariff, e.g. "8 000 DZD". */
   otherLabel: string | null
   meetLink: string | null
   calendarUrl: string
@@ -182,6 +182,12 @@ export type ScheduleInfo = {
   firstName: string | null
   startAt: string | null
   meetLink: string | null
+  /**
+   * "Objet de la consultation". Null until the client has described their need —
+   * which happens after payment and before the slot is chosen. Its presence is
+   * what tells /rendez-vous/besoin and /rendez-vous/creneau apart.
+   */
+  subject: string | null
 }
 
 /** A document the client attached to their booking. */

@@ -95,6 +95,15 @@ const Page = () => {
           setState({ kind: 'other', info })
           return
         }
+        if (!info.subject) {
+          // The need comes before the slot in the pay-first order. Reached
+          // here directly — a stale link, a bookmark — there is still a step
+          // to do first, so this never offers a calendar before it is done.
+          router.replace(
+            `/rendez-vous/besoin?annulation=${encodeURIComponent(token)}&paye=0`,
+          )
+          return
+        }
         setState({ kind: 'ready', info })
         loadSlots(info)
       })

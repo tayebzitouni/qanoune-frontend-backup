@@ -7,7 +7,7 @@ import { PRIX_INDICATIF } from './data'
 export type PriceLabels = {
   /** The international price ("29 €"). */
   eur: string
-  /** The dinar price ("3 500 DZD"), or null when the offering is not sold in dinars. */
+  /** The dinar price ("8 000 DZD"), or null when the offering is not sold in dinars. */
   dzd: string | null
 }
 
@@ -33,6 +33,6 @@ export const priceLabelsOf = (
   }
 }
 
-/** "29 € / 3 500 DZD", or just "29 €" when there is no dinar price. */
+/** "29 € / 8 000 DZD", or just "29 €" when there is no dinar price. */
 export const bothPrices = (labels: PriceLabels): string =>
   labels.dzd ? `${labels.eur} / ${labels.dzd}` : labels.eur

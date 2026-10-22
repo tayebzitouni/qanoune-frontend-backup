@@ -59,21 +59,23 @@ export const articleStatusBody = (publish: boolean) => ({
  * screen says so instead of offering buttons that would fail.
  */
 export const cabinetArticlePermissions = (item: ContentItem): Permissions => {
-  if (item.status === 'IN REVIEW') {
+  const actions = { edit: true, status: false, remove: true }
+  if (item.status === 'PENDING' || item.status === 'IN REVIEW')
     return {
-      edit: false,
-      status: false,
-      remove: false,
-      note: 'En relecture par l’équipe Qanoune : vous serez notifié de sa décision.',
+      ...actions,
+      note: 'En relecture par l’équipe Qanoune : toute modification reste soumise à validation.',
     }
-  }
   if (item.status === 'REJECTED') {
     return {
-      edit: false,
-      status: false,
-      remove: false,
-      note: 'Cet article n’a pas été retenu par l’équipe Qanoune.',
+      ...actions,
+      note: 'Cet article n’a pas été retenu. Modifiez-le pour le soumettre à nouveau.',
     }
   }
-  return { edit: true, status: true, remove: true }
+  if (item.status === 'PUBLISHED') {
+    return {
+      ...actions,
+      note: 'Une modification renverra cet article en relecture avant sa prochaine publication.',
+    }
+  }
+  return actions
 }
