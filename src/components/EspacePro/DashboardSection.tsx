@@ -4,12 +4,10 @@ import {
   LuArrowRight,
   LuAward,
   LuCalendarCheck,
-  LuCheckCircle,
   LuClock3,
   LuExternalLink,
   LuHelpCircle,
   LuMessageSquare,
-  LuMousePointerClick,
   LuShieldCheck,
   LuTrendingUp,
   LuVideo,
@@ -39,8 +37,6 @@ import WeekEditor from '@/components/Lv/WeekEditor'
 import {
   frenchDate,
   frenchDateTime,
-  lastMonths,
-  monthKey,
   moneyTotals,
 } from '@/components/Space/format'
 import { NotificationsPanel } from '@/components/Space/Notifications'
@@ -52,7 +48,9 @@ import BillingSection from './BillingSection'
 import { ProSection, hrefFor } from './cabinetNav'
 import ClientsSection from './ClientsSection'
 import DocumentSlot from './DocumentSlot'
+import PlansSection from './PlansSection'
 import { ProfileForm } from './profileMapping'
+import StatsSection from './StatsSection'
 
 type Props = {
   section: Exclude<ProSection, 'home'>
@@ -106,6 +104,10 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
     'Statistiques',
     'Mesurez la visibilité de votre profil avec des données réelles.',
   ],
+  plans: [
+    'Plans d’adhésion',
+    'Comparez les plans Qanoune et voyez celui dont vous bénéficiez.',
+  ],
   certifications: [
     'Certifications',
     'État de vérification de votre identité et de votre activité.',
@@ -133,7 +135,6 @@ const usableSubscription = (
         new Date(left.startAt || 0).getTime(),
     )[0] ?? null
 
-const INACTIVE = ['cancelled', 'expired', 'payment_failed']
 
 const clientName = (appointment: Appointment): string =>
   [appointment.clientAccount?.firstName, appointment.clientAccount?.lastName]
@@ -236,7 +237,6 @@ const DashboardSection = ({
   const [messageSearch, setMessageSearch] = useState('')
   const active = usableSubscription(account.planSubscriptions)
   const confirmed = appointments.filter((item) => item.status === 'confirmed')
-  const completed = appointments.filter((item) => item.status === 'completed')
   const coming = confirmed
     .filter((item) => new Date(item.endAt).getTime() >= Date.now())
     .sort(
@@ -261,24 +261,6 @@ const DashboardSection = ({
     !account.cardId && 'carte d’identité',
     !account.cardPro && 'carte professionnelle',
   ].filter(Boolean) as string[]
-
-  // Real months, real counts: bookings received per month over the last six.
-  const monthly = useMemo(() => {
-    const months = lastMonths(6)
-    const counts = new Map(months.map((month) => [month.key, 0]))
-    appointments
-      .filter((item) => !INACTIVE.includes(item.status))
-      .forEach((item) => {
-        const key = monthKey(item.startAt)
-        if (counts.has(key)) counts.set(key, (counts.get(key) ?? 0) + 1)
-      })
-    const peak = Math.max(1, ...Array.from(counts.values()))
-    return months.map((month) => ({
-      ...month,
-      count: counts.get(month.key) ?? 0,
-      height: Math.round(((counts.get(month.key) ?? 0) / peak) * 100),
-    }))
-  }, [appointments])
 
   const shownMessages = useMemo(() => {
     const needle = messageSearch.trim().toLowerCase()
@@ -622,64 +604,16 @@ const DashboardSection = ({
       {section === 'articles' && <ArticlesSection />}
 
       {section === 'statistics' && (
-        <>
-          <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-5'>
-            <StatCard
-              icon={<LuTrendingUp />}
-              value={form.visitCount}
-              label='Visites du profil'
-            />
-            <StatCard
-              icon={<LuMousePointerClick />}
-              value={form.phoneClickCount}
-              label='Clics téléphone'
-            />
-            <StatCard
-              icon={<LuCalendarCheck />}
-              value={appointments.length}
-              label='Réservations reçues'
-            />
-            <StatCard
-              icon={<LuMessageSquare />}
-              value={messages.length}
-              label='Messages reçus'
-            />
-            <StatCard
-              icon={<LuCheckCircle />}
-              value={completed.length}
-              label='Consultations terminées'
-            />
-          </div>
-          <Card className='mt-6' title='Réservations par mois'>
-            <p className='mb-4 text-sm text-muted-foreground'>
-              Les six derniers mois, d’après votre agenda réel.
-            </p>
-            <div
-              className='flex h-48 items-end gap-3'
-              role='img'
-              aria-label='Réservations par mois'
-            >
-              {monthly.map((month) => (
-                <div
-                  key={month.key}
-                  className='flex h-full flex-1 flex-col items-center justify-end gap-1'
-                >
-                  <b className='text-xs text-primary-deep'>{month.count}</b>
-                  <span
-                    className='bg-hero-gradient w-full max-w-12 rounded-t-lg'
-                    style={{
-                      height: `${Math.max(month.height, month.count ? 8 : 2)}%`,
-                    }}
-                    title={`${month.count} réservation(s)`}
-                  />
-                  <small className='text-xs capitalize text-muted-foreground'>
-                    {month.label}
-                  </small>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </>
+        <StatsSection
+          visits={form.visitCount}
+          phoneClicks={form.phoneClickCount}
+          appointments={appointments}
+          messages={messages}
+        />
+      )}
+
+      {section === 'plans' && (
+        <PlansSection current={active?.plan?.name ?? null} />
       )}
 
       {section === 'certifications' && (
@@ -714,6 +648,27 @@ const DashboardSection = ({
             </div>
           </div>
         </Card>
+      )}
+
+      {section === 'site' && (
+        <div className='mb-6 grid items-center gap-6 overflow-hidden rounded-[10px] bg-[#2a0ac3] p-6 text-white md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
+          <img
+            src='/img/espace-pro/site-illustration.png'
+            alt=''
+            width={657}
+            height={547}
+            className='mx-auto h-auto max-h-72 w-auto'
+          />
+          <div>
+            <p className='text-3xl leading-snug md:text-4xl'>
+              Créez un <strong className='font-bold'>site internet</strong>{' '}
+              professionnel
+            </p>
+            <ButtonLink href={hrefFor('plans')} variant='gold' className='mt-5'>
+              Découvrez nos offres <LuArrowRight />
+            </ButtonLink>
+          </div>
+        </div>
       )}
 
       {section === 'site' && (

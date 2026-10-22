@@ -200,3 +200,65 @@
 .qanoune-form label {
   line-height: 1.5;
 }
+
+/*
+ * The cabinet space, in the look of the Figma "Qanoune_dashboard" design: flat
+ * page titles, 24px white cards with a thin rule under their title, pill-shaped
+ * fields. Scoped to `.pro-skin`, which only the cabinet shell sets, so the client
+ * and admin spaces are untouched.
+ */
+.pro-skin section.bg-hero-gradient {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0 0 0.25rem;
+  margin-bottom: 1.25rem;
+  color: #2c1799;
+}
+
+.pro-skin section.bg-hero-gradient h1 {
+  color: #2c1799;
+  font-weight: 700;
+}
+
+.pro-skin section.bg-hero-gradient p {
+  color: var(--muted-foreground);
+}
+
+.pro-skin section.bg-hero-gradient span.rounded-full {
+  background: #2c1799;
+  color: #fff;
+}
+
+.pro-skin section.rounded-2xl.bg-card {
+  border-radius: 24px;
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(44, 23, 153, 0.04);
+}
+
+.pro-skin section.rounded-2xl.bg-card > div.mb-4:first-child {
+  border-bottom: 1px solid #e3e6f0;
+  padding-bottom: 0.75rem;
+}
+
+.pro-skin section.rounded-2xl.bg-card > div.mb-4:first-child h2 {
+  font-weight: 700;
+  color: #0f0a3c;
+}
+
+.pro-skin .bg-form-field {
+  background: #fff;
+  border: 1px solid rgba(42, 10, 195, 0.35);
+  border-radius: 9999px;
+  padding-inline: 1rem;
+}
+
+.pro-skin textarea.bg-form-field {
+  border-radius: 24px;
+  padding-block: 0.75rem;
+}
+
+.pro-skin .bg-form-field:focus-visible {
+  border-color: #2a0ac3;
+  outline: 2px solid rgba(42, 10, 195, 0.25);
+}

@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react'
+import { LuCheck } from 'react-icons/lu'
+
+import api from '@/api'
+import AccountType from '@/api/enums/account.type.enum'
+import { Product } from '@/api/models/product'
+import { planPriceParts } from '@/api/planPricing'
+import { Skeletons, cx } from '@/components/Lv/ui'
+
+/*
+ * The three membership plans, as drawn in the Figma design: an indigo panel with
+ * the plan's name and price on the left, what it includes on the right, and an
+ * orange ribbon in the corner.
+ *
+ * Names, prices and what each plan includes come from the catalogue (the same
+ * products the signup page sells), not from the design's sample copy — a price
+ * written into the page would drift the day the tariff changes.
+ */
+
+const ORDER = ['plan-marhaba', 'plan-oustad', 'plan-suits']
+
+const RIBBON: Record<string, string> = {
+  'plan-marhaba': 'Offert',
+  'plan-oustad': 'Populaire',
+  'plan-suits': 'Exclusif',
+}
+
+const upgradeHref = (plan: Product): string =>
+  `mailto:contact@qanoune.com?subject=${encodeURIComponent(
+    `Passer au plan ${plan.displayName}`,
+  )}`
+
+const PlanCard = ({ plan, current }: { plan: Product; current: boolean }) => {
+  const prices = planPriceParts(plan)
+  const included = (plan.features ?? []).map((feature) => feature.displayName)
+
+  return (
+    <article className='relative flex min-h-[220px] overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)]'>
+      <div className='relative flex w-[38%] shrink-0 flex-col items-center justify-center gap-3 rounded-r-[110px] bg-[#2a0ac3] px-4 py-6 text-center text-white'>
+        <h3 className='text-xl font-bold uppercase leading-tight'>
+          {plan.displayName}
+        </h3>
+        <div className='grid min-h-20 min-w-20 place-items-center rounded-full bg-[#e82499] px-3 py-2 text-center text-sm font-semibold leading-snug'>
+          <span>
+            {prices.map((part) => (
+              <span key={part} className='block'>
+                {part}
+              </span>
+            ))}
+          </span>
+        </div>
+      </div>
+
+      <div className='flex min-w-0 flex-1 flex-col justify-center gap-4 p-6 pr-14'>
+        {plan.subtitle && (
+          <p className='text-sm text-[#0f0a3c]'>{plan.subtitle}</p>
+        )}
+        {included.length > 0 && (
+          <ul className='space-y-1.5'>
+            {included.map((item) => (
+              <li key={item} className='flex items-start gap-2 text-sm'>
+                <span className='mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#2c1799] text-white'>
+                  <LuCheck className='size-2.5' />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
+        {current ? (
+          <span className='w-fit rounded-full bg-[#2c1799] px-8 py-2.5 text-sm font-semibold text-white'>
+            Vous êtes ici
+          </span>
+        ) : (
+          <a
+            href={upgradeHref(plan)}
+            className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
+          >
+            Upgrade
+          </a>
+        )}
+      </div>
+
+      <span
+        aria-hidden='true'
+        className='absolute -right-12 bottom-6 w-44 rotate-[-45deg] bg-[#f29100] py-1 text-center text-sm font-bold text-white'
+      >
+        {RIBBON[plan.slug] ?? ''}
+      </span>
+    </article>
+  )
+}
+
+const PlansSection = ({ current }: { current: string | null }) => {
+  const [plans, setPlans] = useState<Product[] | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    api
+      .getProducts({ market: AccountType.PRO })
+      .then((result) => {
+        if (cancelled) return
+        setPlans(
+          result.items
+            .filter((item) => ORDER.includes(item.slug))
+            .sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug)),
+        )
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return (
+    <div>
+      <div className='mx-auto mb-8 max-w-xl text-center'>
+        <h2 className='text-3xl leading-tight text-[#0f0a3c]'>
+          Trois plans d’adhésion pour nos{' '}
+          <strong className='font-bold'>cabinets partenaires</strong>
+        </h2>
+        <span
+          aria-hidden='true'
+          className='mx-auto mt-3 block h-1 w-24 rounded-full bg-[#f29100]'
+        />
+      </div>
+
+      {!plans && !failed && <Skeletons count={3} />}
+      {failed && (
+        <p className='text-center text-sm text-muted-foreground'>
+          Les plans n’ont pas pu être chargés. Réessayez dans un instant.
+        </p>
+      )}
+      {plans && (
+        <div className={cx('space-y-6')}>
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.id}
+              plan={plan}
+              current={plan.slug === current}
+            />
+          ))}
+        </div>
+      )}
+      <p className='mt-6 text-center text-xs text-muted-foreground'>
+        Pour changer de plan, écrivez-nous : l’équipe Qanoune s’en charge avec
+        vous.
+      </p>
+    </div>
+  )
+}
+
+export default PlansSection

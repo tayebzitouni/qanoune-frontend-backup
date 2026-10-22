@@ -8,14 +8,8 @@ import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
-import SpaceAPI, { AccountSpace } from '@/api/space.api'
-import AvatarUploader from '@/components/EspacePro/AvatarUploader'
-import {
-  ProSection,
-  PRO_SECTIONS,
-  cabinetNav,
-  hrefFor,
-} from '@/components/EspacePro/cabinetNav'
+import SpaceAPI, { AccountSpace, WeeklyHour } from '@/api/space.api'
+import { ProSection, PRO_SECTIONS } from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
 import DocumentSlot from '@/components/EspacePro/DocumentSlot'
 import {
@@ -25,12 +19,11 @@ import {
   toProfileForm,
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
-import SpaceFrame from '@/components/Lv/SpaceFrame'
+import ProFrame from '@/components/EspacePro/ProShell'
 import {
   Badge,
   Button,
   Card,
-  Hero,
   INPUT,
   Notice,
   Skeletons,
@@ -39,7 +32,6 @@ import {
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import ConsultationPanel from '@/components/Space/ConsultationPanel'
 import { frenchDate } from '@/components/Space/format'
-import { NotificationBell } from '@/components/Space/Notifications'
 
 /*
  * Espace professionnel — the pro's own space.
@@ -59,12 +51,6 @@ import { NotificationBell } from '@/components/Space/Notifications'
  *    back end — see the onboarding/profile specs).
  */
 
-const PLANS = [
-  { name: 'plan-marhaba', label: 'Access' },
-  { name: 'plan-oustad', label: 'Access Plus' },
-  { name: 'plan-suits', label: 'Access Suits' },
-]
-
 type Section = 'apropos' | 'information' | null
 
 const Page = () => {
@@ -82,19 +68,21 @@ const Page = () => {
   const [messages, setMessages] = useState<ProfessionalInboxMessage[]>([])
   const [openConsultation, setOpenConsultation] = useState<string | null>(null)
 
+  // The profile is the home of the cabinet space, as in the design; the
+  // dashboard is one of the pages after the rail's divider.
   const requestedSection =
-    typeof router.query.section === 'string'
-      ? router.query.section
-      : 'dashboard'
+    typeof router.query.section === 'string' ? router.query.section : 'home'
   const section: ProSection = PRO_SECTIONS.includes(
     requestedSection as ProSection,
   )
     ? (requestedSection as ProSection)
-    : 'dashboard'
+    : 'home'
 
   const accountType = session?.accountType?.toUpperCase() ?? ''
   const signedIn = !sessionLoading && Boolean(session) && accountType === 'PRO'
   const [space, setSpace] = useState<AccountSpace | null>(null)
+  /** The weekly opening hours, for the side column. Null while loading. */
+  const [hours, setHours] = useState<WeeklyHour[] | null>(null)
 
   // Another kind of account has its own place: a client's space is on the
   // site, the team's is the admin back-office. Send them there instead of
@@ -165,6 +153,13 @@ const Page = () => {
     SpaceAPI.mine()
       .then(setSpace)
       .catch(() => setSpace(null))
+  }, [signedIn])
+
+  useEffect(() => {
+    if (!signedIn) return
+    SpaceAPI.hours()
+      .then((result) => setHours(result.hours))
+      .catch(() => setHours([]))
   }, [signedIn])
 
   const loadBookings = useCallback(() => {
@@ -241,14 +236,29 @@ const Page = () => {
   const plan = account ? activePlanName(account) : null
   const waiting = sessionLoading || !session || accountType !== 'PRO'
 
+  const avatar =
+    (account as unknown as { avatar?: string | null } | null)?.avatar ?? null
+
   return (
-    <SpaceFrame
+    <ProFrame
       title='Espace cabinet'
-      spaceLabel='Espace cabinet'
-      groups={cabinetNav(section, { messages: messages.length || undefined })}
-      user={{ name: fullName || 'Mon cabinet', role: 'Cabinet partenaire' }}
+      active={section}
+      user={{ name: fullName || 'Mon cabinet', avatar }}
+      messagesCount={messages.length || undefined}
+      side={{
+        name: fullName,
+        profession: form?.profession ?? '',
+        avatar,
+        visits: form?.visitCount ?? 0,
+        phoneClicks: form?.phoneClickCount ?? 0,
+        hours,
+        plan,
+        planExpires: space?.subscription?.expireAt
+          ? frenchDate(space.subscription.expireAt)
+          : null,
+        onAvatarUploaded: load,
+      }}
       waiting={waiting}
-      headerExtra={<NotificationBell allHref={hrefFor('notifications')} />}
       onLogout={async () => {
         await signOut()
         router.replace('/')
@@ -268,86 +278,7 @@ const Page = () => {
 
       {form && section === 'home' && (
         <>
-          <Hero
-            title='Mon profil'
-            subtitle='Ce que les clients voient de votre cabinet, et ce que l’équipe Qanoune vérifie.'
-          />
-          <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'>
-            {/* ---- left column: identity card ---- */}
-            <aside className='space-y-6'>
-              <Card>
-                <div className='flex flex-col items-center text-center'>
-                  <AvatarUploader
-                    name={fullName || '?'}
-                    src={
-                      (account as unknown as { avatar?: string | null } | null)
-                        ?.avatar
-                    }
-                    onUploaded={load}
-                  />
-                  <h2 className='mt-3 text-lg font-semibold text-primary-deep'>
-                    {fullName || '—'}
-                  </h2>
-                  <p className='text-sm text-muted-foreground'>
-                    {form.profession || 'Professionnel'}
-                  </p>
-                </div>
-                <div className='mt-4 grid grid-cols-2 gap-3 text-center'>
-                  <div className='rounded-xl bg-primary-soft p-3'>
-                    <strong className='block text-lg text-primary-deep'>
-                      {form.visitCount}
-                    </strong>
-                    <span className='text-xs text-muted-foreground'>
-                      visites
-                    </span>
-                  </div>
-                  <div className='rounded-xl bg-primary-soft p-3'>
-                    <strong className='block text-lg text-primary-deep'>
-                      {form.phoneClickCount}
-                    </strong>
-                    <span className='text-xs text-muted-foreground'>
-                      clics téléphone
-                    </span>
-                  </div>
-                </div>
-              </Card>
-
-              <Card title='Plan d’abonnement'>
-                <ul className='space-y-2'>
-                  {PLANS.map((p) => {
-                    const active = plan === p.name
-                    return (
-                      <li
-                        key={p.name}
-                        className={cx(
-                          'flex items-center justify-between rounded-xl border px-3 py-2 text-sm',
-                          active
-                            ? 'border-gold bg-gold/10 font-medium text-primary-deep'
-                            : 'border-border text-muted-foreground',
-                        )}
-                      >
-                        <span>{p.label}</span>
-                        {active && <Badge tone='warn'>Actuel</Badge>}
-                      </li>
-                    )
-                  })}
-                </ul>
-                {space?.subscription?.expireAt && (
-                  <p className='mt-3 text-xs text-muted-foreground'>
-                    {space.subscription.planDisplayName} · valable jusqu’au{' '}
-                    {frenchDate(space.subscription.expireAt)}.
-                  </p>
-                )}
-                <a
-                  className='mt-3 inline-block text-sm font-medium text-primary hover:underline'
-                  href='mailto:contact@qanoune.com?subject=Changer%20de%20formule'
-                >
-                  Changer de formule →
-                </a>
-              </Card>
-            </aside>
-
-            {/* ---- right column: the editable cards ---- */}
+          <div>
             <div className='space-y-6'>
               {saveError && <Notice tone='error'>{saveError}</Notice>}
 
@@ -684,7 +615,7 @@ const Page = () => {
           onChanged={refreshAfterChange}
         />
       )}
-    </SpaceFrame>
+    </ProFrame>
   )
 }
 
@@ -706,6 +637,7 @@ const EditControls = ({
       <Button
         variant='outline'
         size='sm'
+        className='!rounded-full'
         onClick={onCancel}
         disabled={saving}
         aria-label='Annuler'
@@ -714,6 +646,7 @@ const EditControls = ({
       </Button>
       <Button
         size='sm'
+        className='!rounded-full px-5'
         onClick={onSave}
         disabled={saving}
         aria-label='Enregistrer'
@@ -722,9 +655,15 @@ const EditControls = ({
       </Button>
     </div>
   ) : (
-    <Button variant='outline' size='sm' onClick={onEdit} aria-label='Modifier'>
-      <LuPencil /> Modifier
-    </Button>
+    <button
+      type='button'
+      onClick={onEdit}
+      aria-label='Modifier'
+      title='Modifier'
+      className='grid size-9 place-items-center rounded-full bg-[#d9d9d9] text-[#2c1799] hover:bg-[#cfcfcf]'
+    >
+      <LuPencil className='size-4' />
+    </button>
   )
 
 const Label = ({ children }: { children: React.ReactNode }) => (

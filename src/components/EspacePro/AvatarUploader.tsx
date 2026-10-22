@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { LuCamera } from 'react-icons/lu'
+import { LuCamera, LuPencil } from 'react-icons/lu'
 
 import SpaceAPI from '@/api/space.api'
 import { Button, initialsOf } from '@/components/Lv/ui'
@@ -11,6 +11,11 @@ type Props = {
   src?: string | null
   /** Called once the new photo is stored, so the page reloads the account. */
   onUploaded: () => void | Promise<void>
+  /**
+   * `card` is the profile card of the cabinet space: a square photo with a small
+   * pencil in its corner, as in the design, instead of a round one with a button.
+   */
+  variant?: 'default' | 'card'
 }
 
 /**
@@ -20,7 +25,12 @@ type Props = {
  * browser, and an oversized photo is shrunk, so the usual "format not accepted"
  * never reaches the person.
  */
-const AvatarUploader = ({ name, src, onUploaded }: Props) => {
+const AvatarUploader = ({
+  name,
+  src,
+  onUploaded,
+  variant = 'default',
+}: Props) => {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -46,6 +56,48 @@ const AvatarUploader = ({ name, src, onUploaded }: Props) => {
       )
     }
     setBusy(false)
+  }
+
+  if (variant === 'card') {
+    return (
+      <div className='relative'>
+        {src && !broken ? (
+          <img
+            src={src}
+            alt={`Photo de ${name}`}
+            className='aspect-square w-full rounded-lg object-cover'
+            onError={() => setBroken(true)}
+          />
+        ) : (
+          <span className='grid aspect-square w-full place-items-center rounded-lg bg-primary-soft text-4xl font-semibold text-primary-deep'>
+            {initialsOf(name)}
+          </span>
+        )}
+        <button
+          type='button'
+          aria-label='Changer la photo'
+          title='Changer la photo'
+          disabled={busy}
+          onClick={() => input.current?.click()}
+          className='absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white/90 text-[#2c1799] shadow hover:bg-white disabled:opacity-60'
+        >
+          <LuPencil className='size-4' />
+        </button>
+        <input
+          ref={input}
+          type='file'
+          accept='image/*,.heic,.heif'
+          hidden
+          onChange={choose}
+          aria-label='Choisir une photo de profil'
+        />
+        {error && (
+          <p role='alert' className='mt-2 text-center text-xs text-destructive'>
+            {error}
+          </p>
+        )}
+      </div>
+    )
   }
 
   return (
