@@ -17,6 +17,7 @@ type Props = {
 
 type Tool = {
   label: string
+  shortLabel: string
   icon: React.ReactNode
   command: string
   argument?: string
@@ -25,21 +26,39 @@ type Tool = {
 const TOOLS: Tool[] = [
   {
     label: 'Titre de section',
+    shortLabel: 'Titre',
     icon: <LuHeading2 />,
     command: 'formatBlock',
     argument: 'h2',
   },
-  { label: 'Gras', icon: <LuBold />, command: 'bold' },
-  { label: 'Italique', icon: <LuItalic />, command: 'italic' },
-  { label: 'Souligné', icon: <LuUnderline />, command: 'underline' },
-  { label: 'Liste à puces', icon: <LuList />, command: 'insertUnorderedList' },
+  { label: 'Gras', shortLabel: 'Gras', icon: <LuBold />, command: 'bold' },
+  {
+    label: 'Italique',
+    shortLabel: 'Italique',
+    icon: <LuItalic />,
+    command: 'italic',
+  },
+  {
+    label: 'Souligné',
+    shortLabel: 'Souligné',
+    icon: <LuUnderline />,
+    command: 'underline',
+  },
+  {
+    label: 'Liste à puces',
+    shortLabel: 'Puces',
+    icon: <LuList />,
+    command: 'insertUnorderedList',
+  },
   {
     label: 'Liste numérotée',
+    shortLabel: 'Numéros',
     icon: <LuListOrdered />,
     command: 'insertOrderedList',
   },
   {
     label: 'Citation',
+    shortLabel: 'Citation',
     icon: <LuQuote />,
     command: 'formatBlock',
     argument: 'blockquote',
@@ -92,22 +111,26 @@ const RichTextEditor = ({ value, onChange }: Props) => {
             type='button'
             title={tool.label}
             aria-label={tool.label}
-            className='grid size-8 place-items-center rounded text-primary-deep hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary'
+            className='flex h-9 items-center gap-1.5 rounded px-2.5 text-primary-deep hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary'
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => execute(tool.command, tool.argument)}
           >
             {tool.icon}
+            <span className='hidden text-xs font-medium sm:inline'>
+              {tool.shortLabel}
+            </span>
           </button>
         ))}
         <button
           type='button'
           title='Ajouter un lien'
           aria-label='Ajouter un lien'
-          className='grid size-8 place-items-center rounded text-primary-deep hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary'
+          className='flex h-9 items-center gap-1.5 rounded px-2.5 text-primary-deep hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary'
           onMouseDown={(event) => event.preventDefault()}
           onClick={addLink}
         >
           <LuLink />
+          <span className='hidden text-xs font-medium sm:inline'>Lien</span>
         </button>
       </div>
       <div
@@ -118,7 +141,7 @@ const RichTextEditor = ({ value, onChange }: Props) => {
         aria-multiline='true'
         aria-label='Contenu de l’article'
         data-placeholder='Rédigez votre article ici…'
-        className='min-h-[280px] px-4 py-3 text-sm leading-7 text-foreground outline-none empty:before:pointer-events-none empty:before:text-[#8b879f] empty:before:content-[attr(data-placeholder)] [&_blockquote]:border-l-4 [&_blockquote]:border-primary/30 [&_blockquote]:pl-4 [&_h2]:mb-2 [&_h2]:mt-5 [&_h2]:text-xl [&_h2]:font-semibold [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6'
+        className='min-h-[480px] px-6 py-5 text-base leading-8 text-foreground outline-none empty:before:pointer-events-none empty:before:text-[#8b879f] empty:before:content-[attr(data-placeholder)] [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/30 [&_blockquote]:bg-muted/20 [&_blockquote]:py-2 [&_blockquote]:pl-4 [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-7 [&_p]:mb-4 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-7'
         onInput={(event) => onChange(event.currentTarget.innerHTML)}
         onPaste={(event) => {
           // Pasted documents often carry scripts, styles and tracking markup.

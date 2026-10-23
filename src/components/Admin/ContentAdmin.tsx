@@ -1,5 +1,13 @@
 import React, { useMemo, useState } from 'react'
-import { LuEye, LuPencil, LuPlus, LuTrash2, LuX } from 'react-icons/lu'
+import {
+  LuEye,
+  LuImagePlus,
+  LuPencil,
+  LuPlus,
+  LuTrash2,
+  LuUploadCloud,
+  LuX,
+} from 'react-icons/lu'
 
 import { AdminAPI, Listing } from '@/api/admin.api'
 import {
@@ -208,6 +216,8 @@ export const ContentManager = ({
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [preview, setPreview] = useState(false)
+  const isArticle = endpoint === 'articles'
+  const [formOpen, setFormOpen] = useState(!isArticle)
 
   const optionsFor = (field: FieldSpec): string[] => {
     if (field.options) return field.options
@@ -226,6 +236,27 @@ export const ContentManager = ({
     setCover(null)
     setCoverUrl('')
     setEditing(null)
+    setPreview(false)
+    if (isArticle) setFormOpen(false)
+  }
+
+  const openCreate = () => {
+    setForm(blank())
+    setContent('')
+    setCover(null)
+    setCoverUrl('')
+    setEditing(null)
+    setPreview(false)
+    setNotice(null)
+    setFormOpen(true)
+    window.setTimeout(
+      () =>
+        document.getElementById('content-form')?.scrollIntoView?.({
+          behavior: 'smooth',
+          block: 'start',
+        }),
+      0,
+    )
   }
 
   const startEdit = (item: ContentItem) => {
@@ -235,6 +266,7 @@ export const ContentManager = ({
     setCover(null)
     setCoverUrl(item.imageUrl ?? '')
     setNotice(null)
+    setFormOpen(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -379,152 +411,203 @@ export const ContentManager = ({
         </Notice>
       )}
 
-      <div className='grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[360px_minmax(0,1fr)]'>
-        <Card
-          title={editing ? `Modifier « ${editing.title} »` : createLabel}
-          className='qanoune-form h-fit lg:sticky lg:top-20'
-          action={
-            editing && (
-              <Button size='sm' variant='ghost' onClick={reset}>
-                <LuX /> Annuler
-              </Button>
-            )
-          }
-        >
-          {hint && !editing && (
-            <p className='mb-3 text-xs text-muted-foreground'>{hint}</p>
-          )}
-          <form onSubmit={submit} className='grid gap-3'>
-            {fields.map((field) => {
-              const choices = optionsFor(field)
-              return (
-                <label key={field.name} className='text-sm'>
-                  {field.label}
-                  {choices.length && !field.multiple ? (
-                    <select
-                      required={field.required}
-                      className={`${INPUT} mt-1`}
-                      value={form[field.name]}
-                      onChange={(event) =>
-                        setForm({ ...form, [field.name]: event.target.value })
-                      }
-                    >
-                      <option value=''>Choisir…</option>
-                      {choices.map((choice) => (
-                        <option key={choice} value={choice}>
-                          {field.name === 'country'
-                            ? COUNTRY_NAMES[choice] ?? choice
-                            : choice}
-                        </option>
-                      ))}
-                    </select>
+      {isArticle && !formOpen && (
+        <div className='mb-6 flex justify-end'>
+          <Button onClick={openCreate}>
+            <LuPlus /> Ajouter un article
+          </Button>
+        </div>
+      )}
+
+      <div
+        className={
+          isArticle
+            ? 'grid grid-cols-1 gap-8'
+            : 'grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[360px_minmax(0,1fr)]'
+        }
+      >
+        {(!isArticle || formOpen) && (
+          <div
+            id='content-form'
+            className={isArticle ? 'scroll-mt-24' : 'h-fit lg:sticky lg:top-20'}
+          >
+            <Card
+              title={editing ? `Modifier « ${editing.title} »` : createLabel}
+              className='qanoune-form h-fit'
+              action={
+                (isArticle || editing) && (
+                  <Button size='sm' variant='ghost' onClick={reset}>
+                    <LuX /> {isArticle ? 'Fermer' : 'Annuler'}
+                  </Button>
+                )
+              }
+            >
+              {hint && !editing && (
+                <p className='mb-3 text-xs text-muted-foreground'>{hint}</p>
+              )}
+              <form
+                onSubmit={submit}
+                className={
+                  isArticle ? 'grid gap-5 md:grid-cols-2' : 'grid gap-3'
+                }
+              >
+                {fields.map((field) => {
+                  const choices = optionsFor(field)
+                  return (
+                    <label key={field.name} className='text-sm'>
+                      {field.label}
+                      {choices.length && !field.multiple ? (
+                        <select
+                          required={field.required}
+                          className={`${INPUT} mt-1`}
+                          value={form[field.name]}
+                          onChange={(event) =>
+                            setForm({
+                              ...form,
+                              [field.name]: event.target.value,
+                            })
+                          }
+                        >
+                          <option value=''>Choisir…</option>
+                          {choices.map((choice) => (
+                            <option key={choice} value={choice}>
+                              {field.name === 'country'
+                                ? COUNTRY_NAMES[choice] ?? choice
+                                : choice}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          required={field.required}
+                          type={field.type ?? 'text'}
+                          className={`${INPUT} mt-1`}
+                          placeholder={
+                            field.multiple
+                              ? choices.length
+                                ? choices.join(', ')
+                                : 'Séparés par des virgules'
+                              : undefined
+                          }
+                          value={form[field.name]}
+                          onChange={(event) =>
+                            setForm({
+                              ...form,
+                              [field.name]: event.target.value,
+                            })
+                          }
+                        />
+                      )}
+                    </label>
+                  )
+                })}
+                <div
+                  className={isArticle ? 'text-sm md:col-span-2' : 'text-sm'}
+                >
+                  <div className='flex items-center justify-between'>
+                    <label htmlFor='article-content'>
+                      {endpoint === 'articles'
+                        ? 'Contenu de l’article'
+                        : 'Description'}
+                    </label>
+                    <Pills
+                      label='Contenu'
+                      value={preview ? 'preview' : 'write'}
+                      onChange={(next) => setPreview(next === 'preview')}
+                      options={[
+                        { value: 'write', label: 'Écrire' },
+                        { value: 'preview', label: 'Aperçu' },
+                      ]}
+                    />
+                  </div>
+                  {preview ? (
+                    // Sandboxed with no permissions: the article is shown as a
+                    // visitor would see it, and nothing in it can run.
+                    <iframe
+                      title='Aperçu du contenu'
+                      sandbox=''
+                      srcDoc={`<base target="_blank"><style>body{font:15px/1.6 Poppins,system-ui,sans-serif;color:#1d1b4c;margin:12px}img{max-width:100%}</style>${content}`}
+                      className='mt-1 h-[500px] w-full rounded-md border border-border bg-white'
+                    />
+                  ) : endpoint === 'articles' ? (
+                    <div id='article-content'>
+                      <RichTextEditor value={content} onChange={setContent} />
+                    </div>
                   ) : (
-                    <input
-                      required={field.required}
-                      type={field.type ?? 'text'}
-                      className={`${INPUT} mt-1`}
-                      placeholder={
-                        field.multiple
-                          ? choices.length
-                            ? choices.join(', ')
-                            : 'Séparés par des virgules'
-                          : undefined
-                      }
-                      value={form[field.name]}
-                      onChange={(event) =>
-                        setForm({ ...form, [field.name]: event.target.value })
-                      }
+                    <textarea
+                      id='article-content'
+                      required
+                      rows={8}
+                      className='mt-1 w-full rounded-md p-3 text-sm'
+                      value={content}
+                      onChange={(event) => setContent(event.target.value)}
                     />
                   )}
-                </label>
-              )
-            })}
-            <div className='text-sm'>
-              <div className='flex items-center justify-between'>
-                <label htmlFor='article-content'>
-                  {endpoint === 'articles'
-                    ? 'Contenu de l’article'
-                    : 'Description'}
-                </label>
-                <Pills
-                  label='Contenu'
-                  value={preview ? 'preview' : 'write'}
-                  onChange={(next) => setPreview(next === 'preview')}
-                  options={[
-                    { value: 'write', label: 'Écrire' },
-                    { value: 'preview', label: 'Aperçu' },
-                  ]}
-                />
-              </div>
-              {preview ? (
-                // Sandboxed with no permissions: the article is shown as a
-                // visitor would see it, and nothing in it can run.
-                <iframe
-                  title='Aperçu du contenu'
-                  sandbox=''
-                  srcDoc={`<base target="_blank"><style>body{font:15px/1.6 Poppins,system-ui,sans-serif;color:#1d1b4c;margin:12px}img{max-width:100%}</style>${content}`}
-                  className='mt-1 h-64 w-full rounded-md border border-border bg-white'
-                />
-              ) : endpoint === 'articles' ? (
-                <div id='article-content'>
-                  <RichTextEditor value={content} onChange={setContent} />
                 </div>
-              ) : (
-                <textarea
-                  id='article-content'
-                  required
-                  rows={8}
-                  className='mt-1 w-full rounded-md p-3 text-sm'
-                  value={content}
-                  onChange={(event) => setContent(event.target.value)}
-                />
-              )}
-            </div>
-            <label className='text-sm'>
-              Téléverser une image de couverture
-              {editing?.imageUrl && (
-                <span className='block text-xs text-muted-foreground'>
-                  Laissez vide pour garder l’image actuelle.
-                </span>
-              )}
-              <input
-                type='file'
-                accept='image/*'
-                className='mt-1 block w-full text-sm'
-                onChange={(event) => setCover(event.target.files?.[0] ?? null)}
-              />
-              <span className='mt-1 block text-xs text-muted-foreground'>
-                JPG, PNG ou WebP, 5 Mo maximum.
-              </span>
-            </label>
-            {endpoint === 'articles' && (
-              <label className='text-sm'>
-                Ou importer l’image depuis une URL
-                <input
-                  type='url'
-                  className={`${INPUT} mt-1`}
-                  placeholder='https://exemple.com/image.jpg'
-                  value={coverUrl}
-                  disabled={!!cover}
-                  onChange={(event) => setCoverUrl(event.target.value)}
-                />
-                {cover && (
-                  <span className='mt-1 block text-xs text-muted-foreground'>
-                    Le fichier téléversé sera utilisé en priorité.
+                <label className='flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary/35 bg-primary/[0.03] p-6 text-center transition hover:border-primary hover:bg-primary/[0.06]'>
+                  <LuUploadCloud className='mb-3 size-9 text-primary' />
+                  <span className='font-semibold text-primary-deep'>
+                    Téléverser l’image depuis votre appareil
                   </span>
+                  {editing?.imageUrl && (
+                    <span className='mt-1 block text-xs text-muted-foreground'>
+                      Laissez vide pour garder l’image actuelle.
+                    </span>
+                  )}
+                  <input
+                    type='file'
+                    accept='image/*'
+                    className='sr-only'
+                    onChange={(event) =>
+                      setCover(event.target.files?.[0] ?? null)
+                    }
+                  />
+                  <span className='mt-2 block text-sm text-muted-foreground'>
+                    {cover
+                      ? `Fichier choisi : ${cover.name}`
+                      : 'Cliquez ici pour choisir un fichier JPG, PNG ou WebP'}
+                  </span>
+                  <span className='mt-1 block text-xs text-muted-foreground'>
+                    Taille maximale : 5 Mo
+                  </span>
+                </label>
+                {endpoint === 'articles' && (
+                  <label className='flex min-h-[170px] flex-col justify-center rounded-xl border border-border bg-muted/20 p-6 text-sm'>
+                    <span className='flex items-center gap-2 font-semibold text-primary-deep'>
+                      <LuImagePlus className='size-5 text-primary' />
+                      Ou importer l’image depuis une URL
+                    </span>
+                    <input
+                      type='url'
+                      className={`${INPUT} mt-1`}
+                      placeholder='https://exemple.com/image.jpg'
+                      value={coverUrl}
+                      disabled={!!cover}
+                      onChange={(event) => setCoverUrl(event.target.value)}
+                    />
+                    {cover && (
+                      <span className='mt-1 block text-xs text-muted-foreground'>
+                        Le fichier téléversé sera utilisé en priorité.
+                      </span>
+                    )}
+                  </label>
                 )}
-              </label>
-            )}
-            <Button type='submit' disabled={saving} className='mt-1'>
-              {editing ? <LuPencil /> : <LuPlus />}{' '}
-              {saving
-                ? 'Enregistrement…'
-                : editing
-                  ? 'Enregistrer les modifications'
-                  : 'Créer'}
-            </Button>
-          </form>
-        </Card>
+                <Button
+                  type='submit'
+                  disabled={saving}
+                  className={isArticle ? 'mt-1 md:col-span-2' : 'mt-1'}
+                >
+                  {editing ? <LuPencil /> : <LuPlus />}{' '}
+                  {saving
+                    ? 'Enregistrement…'
+                    : editing
+                      ? 'Enregistrer les modifications'
+                      : 'Créer'}
+                </Button>
+              </form>
+            </Card>
+          </div>
+        )}
 
         <div>
           {items.length > 0 && (
@@ -638,7 +721,9 @@ export const ContentManager = ({
             </EmptyState>
           ) : (
             <EmptyState title={`Aucun ${noun.toLowerCase()} pour le moment`}>
-              Créez le premier avec le formulaire.
+              {isArticle
+                ? 'Ajoutez le premier avec le bouton ci-dessus.'
+                : 'Créez le premier avec le formulaire.'}
             </EmptyState>
           )}
         </div>
