@@ -647,3 +647,19 @@
   line-height: 1.55;
   color: var(--qa-muted-fg, #6b6790);
 }
+
+/* The same cards inside the registration: the chosen one stands out. */
+.pl_grid.is_registration {
+  margin-top: 8px;
+}
+
+.pl_card.is_selected {
+  border-color: var(--qa-primary, #2a19e0);
+  box-shadow: 0 0 0 3px rgba(42, 25, 224, 0.18);
+}
+
+.pl_cta.is_outline {
+  background: #fff;
+  color: var(--qa-primary, #2a19e0);
+  border-color: var(--qa-primary, #2a19e0);
+}

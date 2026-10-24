@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 
-import api from '@/api'
 import BookingAPI from '@/api/booking.api'
 import {
   Catalogue,
@@ -8,7 +7,7 @@ import {
   applyFigures,
   figuresFrom,
 } from '@/api/catalogue'
-import AccountType from '@/api/enums/account.type.enum'
+import client from '@/axios'
 import { ECONSULTATION_TYPE_ID } from '@/components/Reservation/data'
 
 const CatalogueContext = createContext<Catalogue>(DEFAULT_CATALOGUE)
@@ -19,13 +18,17 @@ let pending: Promise<Catalogue> | null = null
 const load = (): Promise<Catalogue> => {
   if (!pending) {
     pending = Promise.all([
-      api.getProducts({ market: AccountType.CLIENT }).catch(() => null),
+      // type 'all': E-Orientation has its own type, so a client-only query misses it.
+      client
+        .post('/plans/client', { type: 'all' })
+        .then((res) => res.data as unknown[])
+        .catch(() => null),
       BookingAPI.getConsultationTypes().catch(() => null),
     ])
       .then(([plans, types]) =>
         applyFigures(
           figuresFrom(
-            plans?.items ?? [],
+            (plans as never[]) ?? [],
             types?.find((type) => type.id === ECONSULTATION_TYPE_ID) ?? null,
           ),
         ),

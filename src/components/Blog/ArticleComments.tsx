@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 
 import { BookingError } from '@/api/booking.api'
 import CommentsAPI from '@/api/comments.api'
 import { Comment } from '@/api/models/comment'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
+
+import { buildThreads, CommentNode, withoutBranch } from './commentThreads'
 
 const MAX_LENGTH = 2000
 
@@ -28,13 +30,14 @@ const initialOf = (comment: Comment): string =>
   (comment.firstName || '?').trim().charAt(0).toUpperCase()
 
 /**
- * What readers say under an article.
+ * What readers say under an article, and what they answer to each other.
  *
- * Anyone reads the visible comments; writing needs an account. The author of
- * a comment is the signed-in account (the back end never trusts a name from
- * the page) and only that author edits or deletes it — the team can also
- * delete, for moderation. The buttons below are a convenience: the back end
- * enforces the same rule on every request.
+ * Anyone reads the visible comments; writing — a comment or a reply — needs an
+ * account. The author of a comment is the signed-in account (the back end never
+ * trusts a name from the page) and only that author edits or deletes it; the
+ * team can also delete, for moderation, and deleting a comment removes the
+ * replies under it. The buttons below are a convenience: the back end enforces
+ * the same rules on every request.
  */
 const ArticleComments = ({ articleId, initial }: Props) => {
   const router = useRouter()
@@ -45,6 +48,8 @@ const ArticleComments = ({ articleId, initial }: Props) => {
   const [posting, setPosting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const [replyingTo, setReplyingTo] = useState<string | null>(null)
+  const [replyDraft, setReplyDraft] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editDraft, setEditDraft] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -52,9 +57,16 @@ const ArticleComments = ({ articleId, initial }: Props) => {
     null,
   )
 
+  const threads = useMemo(() => buildThreads(comments), [comments])
+
   const isAdmin = session?.accountType === 'ADMIN'
   const isMine = (comment: Comment) =>
     !!session && !!comment.accountId && comment.accountId === session.accountId
+
+  const failure = (e: unknown): string =>
+    (e as BookingError).status === 401
+      ? 'Votre session a expiré. Reconnectez-vous pour commenter.'
+      : (e as Error).message
 
   const post = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -68,19 +80,38 @@ const ArticleComments = ({ articleId, initial }: Props) => {
       setComments((current) => [created, ...current])
       setDraft('')
     } catch (e) {
-      setError(
-        (e as BookingError).status === 401
-          ? 'Votre session a expiré. Reconnectez-vous pour commenter.'
-          : (e as Error).message,
-      )
+      setError(failure(e))
     } finally {
       setPosting(false)
+    }
+  }
+
+  const sendReply = async (parent: Comment) => {
+    const message = replyDraft.trim()
+    if (!message || busyId) return
+
+    setBusyId(parent.id)
+    setRowError(null)
+    try {
+      const created = await CommentsAPI.add({
+        articleId,
+        message,
+        parentId: parent.id,
+      })
+      setComments((current) => [created, ...current])
+      setReplyingTo(null)
+      setReplyDraft('')
+    } catch (e) {
+      setRowError({ id: parent.id, text: failure(e) })
+    } finally {
+      setBusyId(null)
     }
   }
 
   const startEdit = (comment: Comment) => {
     setEditingId(comment.id)
     setEditDraft(comment.message)
+    setReplyingTo(null)
     setRowError(null)
   }
 
@@ -106,18 +137,173 @@ const ArticleComments = ({ articleId, initial }: Props) => {
   const remove = async (comment: Comment) => {
     if (busyId) return
     // eslint-disable-next-line no-alert
-    if (!window.confirm('Supprimer ce commentaire ?')) return
+    if (
+      !window.confirm(
+        'Supprimer ce commentaire ? Les réponses qu’il a reçues seront supprimées avec lui.',
+      )
+    )
+      return
 
     setBusyId(comment.id)
     setRowError(null)
     try {
       await CommentsAPI.remove(comment.id)
-      setComments((current) => current.filter((item) => item.id !== comment.id))
+      setComments((current) => withoutBranch(current, comment.id))
     } catch (e) {
       setRowError({ id: comment.id, text: (e as Error).message })
     } finally {
       setBusyId(null)
     }
+  }
+
+  const renderNode = ({ comment, replies }: CommentNode, depth: number) => {
+    const editing = editingId === comment.id
+    const replying = replyingTo === comment.id
+    const mine = isMine(comment)
+    return (
+      <li key={comment.id} className='art_comment'>
+        <span className='art_comment_avatar' aria-hidden='true'>
+          {initialOf(comment)}
+        </span>
+        <div className='art_comment_body'>
+          <div className='art_comment_head'>
+            <strong>
+              {comment.firstName} {comment.lastName}
+            </strong>
+            <span className='art_comment_date'>
+              {formatDate(comment.createdAt)}
+              {comment.edited ? ' · modifié' : ''}
+            </span>
+          </div>
+
+          {editing ? (
+            <>
+              <textarea
+                className='art_comments_input'
+                rows={4}
+                maxLength={MAX_LENGTH}
+                value={editDraft}
+                onChange={(e) => setEditDraft(e.target.value)}
+                aria-label='Modifier votre commentaire'
+              />
+              <div className='art_comment_actions'>
+                <button
+                  type='button'
+                  className='qa_btn is_primary'
+                  disabled={!editDraft.trim() || busyId === comment.id}
+                  onClick={() => saveEdit(comment)}
+                >
+                  Enregistrer
+                </button>
+                <button
+                  type='button'
+                  className='qa_btn is_ghost'
+                  onClick={() => setEditingId(null)}
+                >
+                  Annuler
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className='art_comment_text'>{comment.message}</p>
+          )}
+
+          {rowError?.id === comment.id && (
+            <p className='art_comments_error' role='alert'>
+              {rowError.text}
+            </p>
+          )}
+
+          {!editing && (
+            <div className='art_comment_actions'>
+              {session ? (
+                <button
+                  type='button'
+                  className='art_comment_link'
+                  onClick={() => {
+                    setReplyingTo(replying ? null : comment.id)
+                    setReplyDraft('')
+                    setRowError(null)
+                  }}
+                >
+                  Répondre
+                </button>
+              ) : (
+                !loading && (
+                  <Link href={signInHref(router.asPath)}>
+                    <a className='art_comment_link'>
+                      Se connecter pour répondre
+                    </a>
+                  </Link>
+                )
+              )}
+              {mine && (
+                <button
+                  type='button'
+                  className='art_comment_link'
+                  onClick={() => startEdit(comment)}
+                >
+                  Modifier
+                </button>
+              )}
+              {(mine || isAdmin) && (
+                <button
+                  type='button'
+                  className='art_comment_link is_danger'
+                  disabled={busyId === comment.id}
+                  onClick={() => remove(comment)}
+                >
+                  Supprimer
+                </button>
+              )}
+            </div>
+          )}
+
+          {replying && session && (
+            <div className='art_reply_form'>
+              <textarea
+                className='art_comments_input'
+                rows={3}
+                maxLength={MAX_LENGTH}
+                value={replyDraft}
+                onChange={(e) => setReplyDraft(e.target.value)}
+                placeholder={`Répondre à ${comment.firstName}…`}
+                aria-label={`Répondre à ${comment.firstName}`}
+                // eslint-disable-next-line jsx-a11y/no-autofocus
+                autoFocus
+              />
+              <div className='art_comment_actions'>
+                <button
+                  type='button'
+                  className='qa_btn is_primary'
+                  disabled={!replyDraft.trim() || busyId === comment.id}
+                  onClick={() => sendReply(comment)}
+                >
+                  {busyId === comment.id ? 'Publication…' : 'Répondre'}
+                </button>
+                <button
+                  type='button'
+                  className='qa_btn is_ghost'
+                  onClick={() => setReplyingTo(null)}
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
+
+          {replies.length > 0 && (
+            <ul
+              className={`art_comments_list art_comment_replies${
+                depth >= 2 ? ' is_flat' : ''
+              }`}
+            >
+              {replies.map((reply) => renderNode(reply, depth + 1))}
+            </ul>
+          )}
+        </div>
+      </li>
+    )
   }
 
   return (
@@ -134,90 +320,9 @@ const ArticleComments = ({ articleId, initial }: Props) => {
         </p>
       )}
 
-      {comments.length > 0 && (
+      {threads.length > 0 && (
         <ul className='art_comments_list'>
-          {comments.map((comment) => {
-            const editing = editingId === comment.id
-            const mine = isMine(comment)
-            return (
-              <li key={comment.id} className='art_comment'>
-                <span className='art_comment_avatar' aria-hidden='true'>
-                  {initialOf(comment)}
-                </span>
-                <div className='art_comment_body'>
-                  <div className='art_comment_head'>
-                    <strong>
-                      {comment.firstName} {comment.lastName}
-                    </strong>
-                    <span className='art_comment_date'>
-                      {formatDate(comment.createdAt)}
-                      {comment.edited ? ' · modifié' : ''}
-                    </span>
-                  </div>
-
-                  {editing ? (
-                    <>
-                      <textarea
-                        className='art_comments_input'
-                        rows={4}
-                        maxLength={MAX_LENGTH}
-                        value={editDraft}
-                        onChange={(e) => setEditDraft(e.target.value)}
-                        aria-label='Modifier votre commentaire'
-                      />
-                      <div className='art_comment_actions'>
-                        <button
-                          type='button'
-                          className='qa_btn is_primary'
-                          disabled={!editDraft.trim() || busyId === comment.id}
-                          onClick={() => saveEdit(comment)}
-                        >
-                          Enregistrer
-                        </button>
-                        <button
-                          type='button'
-                          className='qa_btn is_ghost'
-                          onClick={() => setEditingId(null)}
-                        >
-                          Annuler
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <p className='art_comment_text'>{comment.message}</p>
-                  )}
-
-                  {rowError?.id === comment.id && (
-                    <p className='art_comments_error' role='alert'>
-                      {rowError.text}
-                    </p>
-                  )}
-
-                  {!editing && (mine || isAdmin) && (
-                    <div className='art_comment_actions'>
-                      {mine && (
-                        <button
-                          type='button'
-                          className='art_comment_link'
-                          onClick={() => startEdit(comment)}
-                        >
-                          Modifier
-                        </button>
-                      )}
-                      <button
-                        type='button'
-                        className='art_comment_link is_danger'
-                        disabled={busyId === comment.id}
-                        onClick={() => remove(comment)}
-                      >
-                        Supprimer
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </li>
-            )
-          })}
+          {threads.map((node) => renderNode(node, 0))}
         </ul>
       )}
 

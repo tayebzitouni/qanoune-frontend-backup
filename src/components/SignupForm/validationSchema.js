@@ -7,7 +7,8 @@ export default Yup.object().shape({
   country: Yup.string().required('Ce champ est requis'),
   city: Yup.string().required('Ce champ est requis'),
   phoneNumber: Yup.string().required('Ce champ est requis').min(3),
-  street: Yup.string().required('Ce champ est requis').min(3),
+  // The address is completed with the rest of the profile, after the payment.
+  street: Yup.string(),
   acceptCgu: Yup.bool().oneOf([true], 'Vous devez accepter les CGU'),
   acceptCgv: Yup.bool().oneOf([true], 'Vous devez accepter les CGV'),
   acceptCharter: Yup.bool().oneOf(

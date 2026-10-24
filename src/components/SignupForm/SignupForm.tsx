@@ -13,8 +13,13 @@ import Specialities from '@/api/enums/specialities.enum'
 import { Registration } from '@/api/models/auth'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
-import { groupThousands, planPriceLabel, termInWords } from '@/api/planPricing'
-import PlanPrice from '@/components/Adhesion/PlanPrice'
+import {
+  groupThousands,
+  isDinarCountry,
+  planPriceLabel,
+  termInWords,
+} from '@/api/planPricing'
+import PlanCard from '@/components/Adhesion/PlanCard'
 import { PLAN_CONTENT, planName, sortPlans } from '@/components/Adhesion/plans'
 import SelectField from '@/components/SelectField'
 import { useSession } from '@/components/session/SessionProvider'
@@ -55,7 +60,11 @@ type Props = {
  * Plan first, then the account: the visitor decides what they are signing up for before
  * being asked for their details.
  */
-const STEPS = ['Plan', 'Compte', 'Validation'] as const
+/** The Access trial is free whatever its row says; a plan with no price is free. */
+const isPaidProduct = (plan: Product): boolean =>
+  plan.slug !== 'plan-marhaba' && Boolean(plan.price || plan.priceDzd)
+
+const STEPS = ['Offre', 'Compte', 'Paiement'] as const
 
 /** Fields that must be valid before leaving the "Compte" step. */
 const COMPTE_FIELDS = [
@@ -67,7 +76,6 @@ const COMPTE_FIELDS = [
   'speciality',
   'country',
   'city',
-  'street',
   'phoneNumber',
   'acceptCgu',
   'acceptCgv',
@@ -96,6 +104,7 @@ const SignupForm = ({
   initialPlanSlug,
 }: Props) => {
   const plans = sortPlans(catalogue)
+  const [openPlans, setOpenPlans] = useState<string[]>([])
   // Arriving with a plan already chosen (from the plans page or its payment
   // summary) starts at the account details; "Précédent" still reaches the plan.
   const [etape, setEtape] = useState(
@@ -403,7 +412,9 @@ const SignupForm = ({
                   </div>
 
                   <div className='ob_field ob_full'>
-                    <span className='ob_label'>Adresse du cabinet</span>
+                    <span className='ob_label'>
+                      Adresse du cabinet <small>(facultatif)</small>
+                    </span>
                     <input
                       className='ob_input'
                       name='street'
@@ -501,46 +512,45 @@ const SignupForm = ({
               {etape === 0 && (
                 <div>
                   <p className='ob_step_intro'>
-                    Choisissez votre formule. Le tarif et les prestations sont
-                    chargés depuis le catalogue Qanoune.
+                    Choisissez votre offre : ce sont les mêmes que sur la page
+                    des plans d’adhésion. Vous réglez ensuite, puis vous
+                    complétez le profil de votre cabinet.
                   </p>
-                  <div className='ob_plans'>
+                  <div className='pl_grid is_registration'>
                     {plans.map((p) => (
-                      <button
+                      <PlanCard
                         key={p.id}
-                        type='button'
-                        className={`ob_plan ${
-                          values.productId === p.id ? 'is_sel' : ''
-                        }`}
-                        onClick={() => setFieldValue('productId', p.id)}
-                      >
-                        <span className='ob_plan_name'>
-                          {planName(p.slug, p.displayName)}
-                        </span>
-                        <span className='ob_plan_price'>
-                          <PlanPrice plan={p} />
-                        </span>
-                        {PLAN_CONTENT[p.slug] && (
-                          <span className='ob_plan_note'>
-                            {PLAN_CONTENT[p.slug].accroche}
-                          </span>
-                        )}
-                        {!PLAN_CONTENT[p.slug] &&
-                        p.subtitle &&
-                        !(p.price || p.priceDzd) ? (
-                          <span className='ob_plan_note'>{p.subtitle}</span>
-                        ) : null}
-                        {p.features?.length ? (
-                          <span className='ob_plan_features'>
-                            {p.features.slice(0, 3).map((feature) => (
-                              <span key={feature.id}>
-                                <LuCheck aria-hidden='true' />
-                                {feature.displayName}
-                              </span>
-                            ))}
-                          </span>
-                        ) : null}
-                      </button>
+                        plan={p}
+                        selected={values.productId === p.id}
+                        expanded={openPlans.includes(p.slug)}
+                        onToggle={() =>
+                          setOpenPlans((current) =>
+                            current.includes(p.slug)
+                              ? current.filter((entry) => entry !== p.slug)
+                              : [...current, p.slug],
+                          )
+                        }
+                        action={
+                          <button
+                            type='button'
+                            className={`qa_btn is_full pl_cta ${
+                              values.productId === p.id
+                                ? 'is_outline'
+                                : 'is_primary'
+                            }`}
+                            aria-pressed={values.productId === p.id}
+                            onClick={() => setFieldValue('productId', p.id)}
+                          >
+                            {values.productId === p.id ? (
+                              <>
+                                <LuCheck /> Offre choisie
+                              </>
+                            ) : (
+                              PLAN_CONTENT[p.slug]?.cta ?? 'Choisir cette offre'
+                            )}
+                          </button>
+                        }
+                      />
                     ))}
                   </div>
                   {err('productId')}
@@ -550,14 +560,6 @@ const SignupForm = ({
                     if (!chosen) return null
                     return (
                       <div className='ob_detail'>
-                        <div className='ob_detail_head'>
-                          <span className='n'>
-                            Plan {planName(chosen.slug, chosen.displayName)}
-                          </span>
-                          <span className='p'>
-                            <PlanPrice plan={chosen} />
-                          </span>
-                        </div>
                         {chosen.slug === 'plan-oustad' && (
                           <>
                             {chosen.priceDzd ? (
@@ -673,10 +675,12 @@ const SignupForm = ({
                 (() => {
                   const chosen = plans.find((p) => p.id === values.productId)
                   if (!chosen) return null
-                  const paid = Boolean(chosen.price || chosen.priceDzd)
+                  const paid = isPaidProduct(chosen)
                   return (
                     <div className='ob_review'>
-                      <h2>Vérifiez votre choix</h2>
+                      <h2>
+                        {paid ? 'Paiement de votre offre' : 'Votre offre'}
+                      </h2>
                       <p>
                         {values.firstName} {values.lastName} · {values.email}
                       </p>
@@ -688,12 +692,37 @@ const SignupForm = ({
                       </div>
                       <ol className='ob_review_journey'>
                         <li>
-                          Votre compte professionnel est créé avec ce plan.
+                          Offre choisie :{' '}
+                          <strong>
+                            {planName(chosen.slug, chosen.displayName)}
+                          </strong>
+                          .
                         </li>
-                        {paid && (
+                        {paid ? (
+                          <>
+                            <li>
+                              Vous réglez{' '}
+                              {planPriceLabel(chosen, values.country)} sur la
+                              page de paiement sécurisée
+                              {isDinarCountry(values.country)
+                                ? ' (SATIM, en dinars, paiement unique)'
+                                : ' (Mollie, en euros)'}
+                              .
+                            </li>
+                            <li>
+                              Nous vous indiquons aussitôt si le paiement a
+                              abouti ou s’il a été refusé, et vous pouvez le
+                              retenter.
+                            </li>
+                            <li>
+                              Une fois le paiement réussi, vous complétez le
+                              profil de votre cabinet.
+                            </li>
+                          </>
+                        ) : (
                           <li>
-                            Vous passez au paiement sécurisé proposé par
-                            Qanoune.
+                            Aucun paiement n’est demandé : vous complétez
+                            ensuite le profil de votre cabinet.
                           </li>
                         )}
                         {chosen.slug === 'plan-suits' && (
@@ -751,13 +780,9 @@ const SignupForm = ({
                         const picked = plans.find(
                           (p) => p.id === values.productId,
                         )
-                        const paid = Boolean(picked?.price || picked?.priceDzd)
-                        return paid
-                          ? `Payer ${
-                              picked
-                                ? planPriceLabel(picked, values.country)
-                                : ''
-                            } et créer mon espace`
+                        const paid = picked ? isPaidProduct(picked) : false
+                        return picked && paid
+                          ? `Payer ${planPriceLabel(picked, values.country)}`
                           : 'Créer mon espace'
                       })()}
                 </button>

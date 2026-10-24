@@ -2,17 +2,12 @@ import { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import React, { useState } from 'react'
-import {
-  LuArrowDown,
-  LuArrowRight,
-  LuCheck,
-  LuChevronDown,
-} from 'react-icons/lu'
+import { LuArrowDown, LuArrowRight } from 'react-icons/lu'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
-import { planPriceDisplay } from '@/api/planPricing'
+import PlanCard from '@/components/Adhesion/PlanCard'
 import {
   PLAN_CONTENT,
   PLAN_ORDER,
@@ -31,13 +26,8 @@ const PROFESSIONS = [
   'Commissaire aux comptes',
 ]
 
-const VISIBLE_BENEFITS = 4
-
-/** Access and Access Plus go to the payment summary; Suits to its application. */
-const ctaHref = (slug: string): string =>
-  slug === 'plan-suits'
-    ? `/signup?plan=${slug}`
-    : `/adhesion/paiement?plan=${slug}`
+/** Every plan leads to the one registration, with that plan already chosen. */
+const ctaHref = (slug: string): string => `/signup?plan=${slug}`
 
 /**
  * Les plans d'adhésion des cabinets, from the Qanoune Connect design.
@@ -105,113 +95,20 @@ const Page = ({ plans, failed }: Props) => {
             {plans.map((plan) => {
               const content = PLAN_CONTENT[plan.slug]
               if (!content) return null
-              const price = planPriceDisplay(plan)
-              const expanded = open.includes(plan.slug)
-              const extra = content.avantages.slice(VISIBLE_BENEFITS)
               return (
-                <article
+                <PlanCard
                   key={plan.slug}
-                  id={`plan-${plan.slug}`}
-                  className={`pl_card${content.vedette ? ' is_featured' : ''}`}
-                >
-                  <div className='pl_card_head'>
-                    <h2>{content.nom}</h2>
-                  </div>
-                  <div className='pl_bubble_wrap'>
-                    <div className='pl_bubble'>
-                      <span className='pl_bubble_main'>{price.main}</span>
-                      {price.sub && (
-                        <span className='pl_bubble_sub'>{price.sub}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className='pl_card_body'>
-                    <div className='pl_text'>
-                      <p className='pl_hook'>{content.accroche}</p>
-                      {price.detail && (
-                        <p className='pl_price_detail'>{price.detail}</p>
-                      )}
-                      {content.intro && (
-                        <p className='pl_intro'>{content.intro}</p>
-                      )}
-                    </div>
-
-                    <ul className='pl_list'>
-                      {content.avantages
-                        .slice(0, VISIBLE_BENEFITS)
-                        .map((line) => (
-                          <li key={line}>
-                            <LuCheck aria-hidden='true' />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                    </ul>
-
-                    <div
-                      id={`details-${plan.slug}`}
-                      className='pl_details'
-                      hidden={!expanded}
-                    >
-                      {extra.length > 0 && (
-                        <ul className='pl_list'>
-                          {extra.map((line) => (
-                            <li key={line}>
-                              <LuCheck aria-hidden='true' />
-                              <span>{line}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      <p className='pl_sub_title'>Pour qui ?</p>
-                      <ul className='pl_bullets'>
-                        {content.cible.map((line) => (
-                          <li key={line}>{line}</li>
-                        ))}
-                      </ul>
-                      {content.conditions && (
-                        <>
-                          <p className='pl_sub_title'>Conditions d’accès</p>
-                          <ul className='pl_bullets'>
-                            {content.conditions.map((line) => (
-                              <li key={line}>{line}</li>
-                            ))}
-                          </ul>
-                        </>
-                      )}
-                      {content.note && (
-                        <p className='pl_note'>{content.note}</p>
-                      )}
-                    </div>
-
-                    <div className='pl_foot'>
-                      <button
-                        type='button'
-                        className='pl_toggle'
-                        aria-expanded={expanded}
-                        aria-controls={`details-${plan.slug}`}
-                        onClick={() => toggle(plan.slug)}
-                      >
-                        {expanded
-                          ? 'Réduire les détails'
-                          : 'Voir tous les détails'}
-                        <LuChevronDown
-                          className={expanded ? 'is_open' : ''}
-                          aria-hidden='true'
-                        />
-                      </button>
-                      <Link href={ctaHref(plan.slug)}>
-                        <a className='qa_btn is_primary is_full pl_cta'>
-                          {content.cta} <LuArrowRight />
-                        </a>
-                      </Link>
-                    </div>
-                  </div>
-
-                  <span className='pl_ribbon' aria-hidden='true'>
-                    {content.ruban}
-                  </span>
-                </article>
+                  plan={plan}
+                  expanded={open.includes(plan.slug)}
+                  onToggle={() => toggle(plan.slug)}
+                  action={
+                    <Link href={ctaHref(plan.slug)}>
+                      <a className='qa_btn is_primary is_full pl_cta'>
+                        {content.cta} <LuArrowRight />
+                      </a>
+                    </Link>
+                  }
+                />
               )
             })}
           </div>

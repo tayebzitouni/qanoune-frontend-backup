@@ -11,7 +11,12 @@ import { UUID } from './models/common'
  * here names who is commenting.
  */
 const CommentsAPI = {
-  add: async (params: { articleId: UUID; message: string }): Promise<Comment> =>
+  add: async (params: {
+    articleId: UUID
+    message: string
+    /** The comment being answered, for a reply. */
+    parentId?: UUID
+  }): Promise<Comment> =>
     (await proxied('comments/add/to/article', {
       method: 'POST',
       body: JSON.stringify(params),

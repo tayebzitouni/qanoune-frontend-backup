@@ -62,6 +62,12 @@ const MyApp = ({ Component, ...props }) => {
   // The back-office is not the public site: no cookie banner over its tables.
   const router = useRouter()
   const inAdmin = router.pathname.startsWith('/admin')
+  // The spaces show their own notice inside their content: a bar above them
+  // would slide under the fixed sidebar.
+  const inSpace =
+    inAdmin ||
+    router.pathname.startsWith('/mon-espace') ||
+    router.pathname.startsWith('/espace-pro')
 
   // Audience measurement runs only with the visitor's consent: not before they
   // have chosen, not after they refuse, and it stops if they withdraw.
@@ -102,7 +108,7 @@ const MyApp = ({ Component, ...props }) => {
     <CookiesProvider>
       <SessionProvider>
         <CatalogueProvider>
-          {!inAdmin && <LegalNoticeBar />}
+          {!inSpace && <LegalNoticeBar />}
           {getLayout(<Component {...props.pageProps} />)}
         </CatalogueProvider>
       </SessionProvider>

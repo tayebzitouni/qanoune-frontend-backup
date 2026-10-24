@@ -5,15 +5,16 @@ import React, { useEffect, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
 import { LuAlertTriangle, LuArrowRight, LuCheck, LuClock } from 'react-icons/lu'
 
+import AccountAPI from '@/api/account.api'
 import BookingAPI from '@/api/booking.api'
-import { PurchaseSummary } from '@/api/models/booking'
+import { PurchaseSummary, PurchaseView } from '@/api/models/booking'
 import Layout from '@/Layouts/Layout'
 
 type State =
   | { kind: 'checking' }
   | { kind: 'paid'; summary: PurchaseSummary }
   | { kind: 'pending' }
-  | { kind: 'failed'; message: string }
+  | { kind: 'failed'; message: string; retry: PurchaseView['retry'] }
 
 /** The bank can confirm after the payer is already back. */
 const PENDING_RETRIES = 6
@@ -47,13 +48,33 @@ const Detail = ({
 const Page = () => {
   const router = useRouter()
   const [state, setState] = useState<State>({ kind: 'checking' })
+  const [retrying, setRetrying] = useState(false)
+  const [retryError, setRetryError] = useState('')
+
+  const retryPayment = async (planId: string) => {
+    setRetrying(true)
+    setRetryError('')
+    try {
+      window.location.assign(await AccountAPI.changePlan(planId))
+    } catch (e) {
+      setRetryError(
+        (e as Error).message ||
+          'Impossible de préparer un nouveau paiement. Reconnectez-vous puis réessayez.',
+      )
+      setRetrying(false)
+    }
+  }
 
   useEffect(() => {
     if (!router.isReady) return undefined
 
     const orderReference = router.query.orderReference as string | undefined
     if (!orderReference) {
-      setState({ kind: 'failed', message: 'Référence de paiement manquante.' })
+      setState({
+        kind: 'failed',
+        message: 'Référence de paiement manquante.',
+        retry: null,
+      })
       return undefined
     }
 
@@ -74,7 +95,8 @@ const Page = () => {
             setState({
               kind: 'failed',
               message:
-                'Le paiement n’a pas abouti. Aucun montant n’a été débité pour cette commande.',
+                'Le paiement a été refusé ou n’a pas abouti. Votre offre n’est pas activée et aucun montant n’a été débité pour cette commande.',
+              retry: view.retry ?? null,
             })
             return
           }
@@ -86,7 +108,11 @@ const Page = () => {
         setState({ kind: 'pending' })
       } catch (e) {
         if (!stopped) {
-          setState({ kind: 'failed', message: (e as Error).message })
+          setState({
+            kind: 'failed',
+            message: (e as Error).message,
+            retry: null,
+          })
         }
       }
     }
@@ -118,8 +144,10 @@ const Page = () => {
               </span>
               <h1>{state.summary.headline}</h1>
               <p className='bc_lead'>
-                <strong>{state.summary.paidLabel}</strong> réglés. Voici le
-                récapitulatif de votre achat.
+                <strong>{state.summary.paidLabel}</strong> réglés.{' '}
+                {state.summary.kind === 'professional-plan'
+                  ? 'Dernière étape : complétez le profil de votre cabinet.'
+                  : 'Voici le récapitulatif de votre achat.'}
               </p>
 
               <dl className='bc_details'>
@@ -192,11 +220,28 @@ const Page = () => {
               <span className='bc_badge is_warn' aria-hidden='true'>
                 <LuAlertTriangle />
               </span>
-              <h1>Paiement non abouti</h1>
+              <h1>Paiement refusé</h1>
               <p className='bc_lead'>{state.message}</p>
+              {retryError && <p className='bc_lead'>{retryError}</p>}
               <div className='bc_actions'>
-                <Link href='/service'>
-                  <a className='bc_btn is_primary'>Revoir les offres</a>
+                {state.retry && (
+                  <button
+                    type='button'
+                    className='bc_btn is_primary'
+                    disabled={retrying}
+                    onClick={() => retryPayment(state.retry!.planId)}
+                  >
+                    {retrying ? 'Préparation…' : 'Réessayer le paiement'}
+                  </button>
+                )}
+                <Link
+                  href={
+                    state.retry?.kind === 'professional-plan'
+                      ? '/adhesion'
+                      : '/service'
+                  }
+                >
+                  <a className='bc_btn is_secondary'>Choisir une autre offre</a>
                 </Link>
               </div>
             </>

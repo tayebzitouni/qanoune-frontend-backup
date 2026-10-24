@@ -15,6 +15,8 @@ import ContentTable from './ContentTable'
 type Props = {
   blog: Article
   url: string
+  /** Drawn from an unpublished draft: no comments, no sharing. */
+  preview?: boolean
 }
 
 // https://stackoverflow.com/questions/7394748/whats-the-right-way-to-decode-a-string-that-has-special-html-entities-in-it?lq=1
@@ -24,7 +26,7 @@ const decodeHtml = (html: string) => {
   return txt.value
 }
 
-const BlogPage = ({ blog, url }: Props) => {
+const BlogPage = ({ blog, url, preview = false }: Props) => {
   const { id, author, title, content, slug } = blog
   const commentsCount = blog.commentsCount ?? blog.comments?.length ?? 0
   const image = articleCoverUrl(blog)
@@ -101,12 +103,18 @@ const BlogPage = ({ blog, url }: Props) => {
                     id='content'
                     dangerouslySetInnerHTML={{ __html: repairedContent }}
                   />
-                  <BlogShare articleUrl={url} slug={slug} />
+                  {!preview && <BlogShare articleUrl={url} slug={slug} />}
 
                   <Author account={author} />
                 </div>
               </div>
-              <ArticleComments articleId={id} initial={blog.comments || []} />
+              {preview ? (
+                <p className='art_comments_empty'>
+                  Les commentaires apparaîtront ici une fois le guide publié.
+                </p>
+              ) : (
+                <ArticleComments articleId={id} initial={blog.comments || []} />
+              )}
             </div>
             <ContentTable headers={headers} />
           </div>

@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react'
 import { IconType } from 'react-icons'
 import { LuLogOut, LuMenu, LuX } from 'react-icons/lu'
 
+import LegalNoticeBar from '@/components/Legal/LegalNoticeBar'
+
 import { Avatar, cx } from './ui'
 
 export type NavItem = {
@@ -194,6 +196,7 @@ const SpaceShell = ({
           </div>
         </header>
         <main className='mx-auto max-w-7xl px-4 py-6 md:px-6 md:py-8'>
+          <LegalNoticeBar variant='space' />
           {children}
         </main>
       </div>

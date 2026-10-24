@@ -11,6 +11,11 @@ import {
 
 import { AdminAPI, Listing } from '@/api/admin.api'
 import {
+  coverDataUrl,
+  listOf,
+  saveGuidePreview,
+} from '@/components/Blog/guidePreview'
+import {
   Badge,
   Button,
   Card,
@@ -268,6 +273,37 @@ export const ContentManager = ({
     setNotice(null)
     setFormOpen(true)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  /**
+   * Show the guide as it will look on the site, in a new tab, without saving or
+   * publishing anything. The tab is opened first, while the click is still the
+   * click, because browsers refuse a tab opened after an await.
+   */
+  const previewGuide = async () => {
+    const tab = window.open('about:blank', '_blank')
+    const coverSrc = cover
+      ? await coverDataUrl(cover)
+      : coverUrl.trim() || editing?.imageUrl || ''
+    const saved = saveGuidePreview({
+      title: form.title ?? '',
+      subtitle: form.subtitle ?? '',
+      country: form.country ?? '',
+      categories: listOf(form.categories ?? ''),
+      tags: listOf(form.tags ?? ''),
+      content,
+      coverUrl: coverSrc ?? '',
+    })
+    if (!saved) {
+      tab?.close()
+      setNotice({
+        tone: 'error',
+        text: 'L’aperçu n’a pas pu être préparé par ce navigateur.',
+      })
+      return
+    }
+    if (tab) tab.location.href = '/guides/apercu'
+    else window.location.assign('/guides/apercu')
   }
 
   const submit = async (event: React.FormEvent) => {
@@ -591,6 +627,16 @@ export const ContentManager = ({
                       </span>
                     )}
                   </label>
+                )}
+                {isArticle && (
+                  <Button
+                    type='button'
+                    variant='outline'
+                    className='mt-1 md:col-span-2'
+                    onClick={previewGuide}
+                  >
+                    <LuEye /> Prévisualiser sur le site
+                  </Button>
                 )}
                 <Button
                   type='submit'

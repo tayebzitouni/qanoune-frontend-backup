@@ -12,6 +12,8 @@ import SpaceAPI, { AccountSpace, WeeklyHour } from '@/api/space.api'
 import { ProSection, PRO_SECTIONS } from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
 import DocumentSlot from '@/components/EspacePro/DocumentSlot'
+import { pendingPayment } from '@/components/EspacePro/paymentGate'
+import PaymentRequired from '@/components/EspacePro/PaymentRequired'
 import {
   ProfileForm,
   activePlanName,
@@ -234,6 +236,8 @@ const Page = () => {
     ? `${form.firstName} ${form.lastName}`.trim() || session?.firstName || ''
     : ''
   const plan = account ? activePlanName(account) : null
+  // An offer chosen but not paid: the space holds on the payment, not the profile.
+  const unpaid = account ? pendingPayment(account) : null
   const waiting = sessionLoading || !session || accountType !== 'PRO'
 
   const avatar =
@@ -276,7 +280,9 @@ const Page = () => {
 
       {!form && !loadError && <Skeletons count={4} />}
 
-      {form && section === 'home' && (
+      {unpaid && <PaymentRequired pending={unpaid} />}
+
+      {!unpaid && form && section === 'home' && (
         <>
           <div>
             <div className='space-y-6'>
@@ -594,7 +600,7 @@ const Page = () => {
         </>
       )}
 
-      {form && account && section !== 'home' && (
+      {!unpaid && form && account && section !== 'home' && (
         <DashboardSection
           section={section}
           account={account}

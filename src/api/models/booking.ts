@@ -167,6 +167,12 @@ export type PurchaseSummary = {
 export type PurchaseView = {
   status: 'paid' | 'pending' | 'failed'
   summary: PurchaseSummary | null
+  /** For a refused payment: what to pay again. */
+  retry?: {
+    planId: string
+    planName: string
+    kind: 'professional-plan' | 'client-subscription' | 'orientation'
+  } | null
 }
 
 /** What the slot picker needs to know about a paid, unscheduled booking. */

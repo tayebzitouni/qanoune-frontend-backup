@@ -168,3 +168,45 @@
     height: 34px;
   }
 }
+
+/* Replies sit under the comment they answer, one step in, up to three levels. */
+.art_comment_replies {
+  margin: 14px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--qa-border);
+  gap: 16px;
+}
+
+.art_comment_replies.is_flat {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.art_reply_form {
+  margin-top: 10px;
+}
+
+@media (max-width: 575px) {
+  .art_comment_replies {
+    padding-left: 10px;
+  }
+}
+
+/* The bar above a guide preview: it says the page is not published. */
+.gp_banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  background: #fff8ea;
+  border-bottom: 1px solid var(--qa-gold, #f5a622);
+  color: var(--qa-fg, #0f0a3c);
+  font-size: 14px;
+  text-align: center;
+}
+
+.gp_banner .qa_btn {
+  height: 32px;
+}

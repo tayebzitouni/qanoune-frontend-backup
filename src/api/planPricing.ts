@@ -156,10 +156,14 @@ export const planPriceDisplay = (
   // A plan that renews itself in euros but cannot in dinars (SATIM leaves no
   // mandate) says so under the price: the dinar term is paid at once.
   const detail =
-    eur && dzd && plan.isRecurring
-      ? `ou ${dzd} en Algérie, avec renouvellement manuel et rappels`
+    eur && dzd
+      ? plan.isRecurring
+        ? `ou ${dzd} en Algérie, avec renouvellement manuel et rappels`
+        : `ou ${dzd} en Algérie`
       : null
-  if (eur) return { main: eur, sub: dzd, detail }
+  // The dinar price is written in the sentence under the description, not as a
+  // second line under the price.
+  if (eur) return { main: eur, sub: null, detail }
   // Dinar-only: the dinar price is the main one, with nothing beneath it.
   return { main: dzd ?? 'Sur devis', sub: null, detail: null }
 }

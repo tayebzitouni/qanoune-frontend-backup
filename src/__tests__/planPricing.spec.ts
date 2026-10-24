@@ -187,23 +187,42 @@ describe('termWord', () => {
 })
 
 describe('planPriceDisplay', () => {
-  it('draws Access Plus as it is sold: euros per month, dinars for six months', () => {
+  it('puts the euro price in the circle and the dinar price in the sentence', () => {
     expect(planPriceDisplay(accessPlus)).toEqual({
       main: '35 € / mois',
-      sub: '30 000 DZD / 6 mois',
+      sub: null,
       detail:
         'ou 30 000 DZD / 6 mois en Algérie, avec renouvellement manuel et rappels',
     })
   })
 
   it('follows the plan: an admin edit changes what is shown', () => {
-    expect(
-      planPriceDisplay({ ...accessPlus, price: 40, priceDzd: 36000 } as Product)
-        .main,
-    ).toBe('40 € / mois')
+    const edited = planPriceDisplay({
+      ...accessPlus,
+      price: 40,
+      priceDzd: 36000,
+    } as Product)
+    expect(edited.main).toBe('40 € / mois')
+    expect(edited.detail).toContain('36 000 DZD')
   })
 
-  it('has no second line for a plan sold on one rail only', () => {
+  it('does not say a one-off plan renews by hand', () => {
+    expect(
+      planPriceDisplay({
+        slug: 'plan-x',
+        price: 250,
+        priceDzd: 37500,
+        termDays: 365,
+        isRecurring: false,
+      } as Product),
+    ).toEqual({
+      main: '250 € / an',
+      sub: null,
+      detail: 'ou 37 500 DZD / an en Algérie',
+    })
+  })
+
+  it('has no sentence for a plan sold on one rail only', () => {
     expect(
       planPriceDisplay({
         slug: 'plan-x',
