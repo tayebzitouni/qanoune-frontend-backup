@@ -51,6 +51,8 @@ export interface UpdateAccountPayload {
   cardId?: string
   cardPro?: string
   avatar?: string
+  /** Asked for when the cabinet's profile is first completed. */
+  acceptsLegalAid?: boolean
 }
 
 const EMPTY_ADDRESS: ProfileAddress = {

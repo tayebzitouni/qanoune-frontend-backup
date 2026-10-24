@@ -44,6 +44,20 @@ export type Principal = {
   permissions?: ACL[]
 }
 
+/**
+ * What the payment page asks to open an account: who the person is, where they
+ * practise (it decides the payment rail) and the offer. The cabinet's profile
+ * comes after the payment.
+ */
+export interface StartRegistration {
+  firstName: string
+  lastName: string
+  email: string
+  password: string
+  country: string
+  productId: UUID
+}
+
 export interface Registration extends Account {
   speciality: Specialities
   productId: UUID

@@ -1,0 +1,393 @@
+/*===== Joining: offer, payment, profile, e-mail =====*/
+/*
+ * The pages a cabinet goes through to join: /signup (choose the offer), /paiement
+ * (confirm and pay), /inscription/profil (the profile, then the e-mail
+ * confirmation) and /email-confirmed. Prefixed `co_`; the fields, buttons and
+ * the hero come from onboarding.css (`ob_*`), which these pages share.
+ */
+
+.co_wrap {
+  max-width: 1040px;
+  margin: -64px auto 0;
+  padding: 0 20px;
+}
+
+.co_steps_card + .co_layout,
+.co_steps_card + .co_panel {
+  margin-top: 20px;
+}
+
+.co_kicker {
+  margin: 22px 0 0 !important;
+  font-size: 15px !important;
+  font-weight: 600;
+  color: var(--ob-gold) !important;
+}
+
+.co_kicker + h1 {
+  margin-top: 6px;
+}
+
+/* ---------- stepper: four steps ---------- */
+.co_steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.co_steps .ob_step {
+  min-width: 0;
+}
+
+.co_steps .ob_step_label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  .co_steps {
+    gap: 6px;
+  }
+  .co_steps .ob_step {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+  .co_steps .ob_step_label {
+    font-size: 12px;
+  }
+}
+
+.co_h {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+
+.co_steps + .co_h {
+  margin-top: 26px;
+}
+
+.co_hint {
+  margin: 8px 0 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ob-muted);
+}
+
+/* ---------- the offers to choose from ---------- */
+.co_offers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 820px) {
+  .co_offers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.co_offer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--ob-border);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ob-ink);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.08s;
+}
+
+.co_offer:hover,
+.co_offer:focus-visible {
+  border-color: var(--ob-primary);
+  box-shadow: 0 16px 34px -22px rgba(27, 17, 120, 0.45);
+  color: var(--ob-ink);
+  text-decoration: none;
+}
+
+.co_offer:active {
+  transform: translateY(1px);
+}
+
+.co_offer.is_featured {
+  border-color: var(--ob-primary);
+  background: var(--ob-primary-soft);
+}
+
+.co_offer_tag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ob-magenta);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.co_offer_name {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+
+.co_offer_price {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ob-magenta);
+}
+
+.co_offer_sub {
+  min-height: 19px;
+  font-size: 12.5px;
+  color: var(--ob-muted);
+}
+
+.co_offer_hook {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ob-muted);
+}
+
+.co_offer_cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ob-primary);
+}
+
+.co_details {
+  padding-top: 56px;
+}
+
+.co_details_title {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+
+/* ---------- the payment page ---------- */
+.co_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .co_layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 24px;
+  }
+}
+
+.co_h_terms {
+  margin-top: 30px;
+}
+
+.co_terms {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ob-muted);
+}
+
+.co_terms li + li {
+  margin-top: 8px;
+}
+
+.co_secure {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-left: -20px;
+  list-style: none;
+  color: var(--ob-primary-deep);
+}
+
+.co_secure svg {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--ob-primary);
+}
+
+.co_consent {
+  margin-top: 22px;
+}
+
+.co_summary {
+  padding: 24px;
+  border: 1px solid var(--ob-border);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 60px -34px rgba(27, 17, 120, 0.3);
+}
+
+@media (min-width: 900px) {
+  .co_summary {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+.co_dl {
+  margin: 18px 0 0;
+}
+
+.co_dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ob-border);
+  font-size: 14px;
+}
+
+.co_dl dt {
+  color: var(--ob-muted);
+  font-weight: 400;
+}
+
+.co_dl dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+
+.co_total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+  font-size: 13.5px;
+  color: var(--ob-muted);
+}
+
+.co_total strong {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ob-primary-deep);
+  overflow-wrap: anywhere;
+}
+
+.co_note {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ob-muted);
+}
+
+/* ---------- the profile and the e-mail screens ---------- */
+.co_panel {
+  padding: clamp(20px, 4vw, 34px);
+}
+
+.co_panel .ob_grid {
+  margin-top: 20px;
+}
+
+.co_wait {
+  text-align: center;
+}
+
+.co_wait_icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 8px auto 18px;
+  border-radius: 50%;
+  background: var(--ob-primary-soft);
+  color: var(--ob-primary);
+}
+
+.co_wait_icon.is_ok {
+  background: rgba(22, 159, 101, 0.12);
+  color: var(--ob-success);
+}
+
+.co_wait_icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.co_wait p {
+  margin: 10px auto 0;
+  max-width: 520px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ob-muted);
+}
+
+.co_wait strong {
+  color: var(--ob-primary-deep);
+  overflow-wrap: anywhere;
+}
+
+.co_wait_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.co_linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ob-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.co_linkbtn:disabled {
+  color: var(--ob-muted);
+  cursor: default;
+  text-decoration: none;
+}
+
+.co_ok_note {
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: var(--ob-success);
+}
+
+@media (max-width: 479px) {
+  .co_wrap {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .co_summary {
+    padding: 20px;
+    border-radius: 22px;
+  }
+}

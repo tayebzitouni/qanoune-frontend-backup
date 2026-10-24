@@ -1,16 +1,16 @@
 import type { GetServerSideProps } from 'next'
 
+import { checkoutHref, planSlugFromQuery } from '@/components/Checkout/planSlug'
+
 /**
- * There is one registration for every plan, so the old payment summary is gone:
- * its address leads to the registration with the plan chosen.
+ * The payment page lives at /paiement now: an old address leads there with the
+ * plan chosen, or to the choice of an offer when there is none.
  */
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {
-  const plan = typeof query.plan === 'string' ? query.plan : ''
+  const plan = planSlugFromQuery(query.plan)
   return {
     redirect: {
-      destination: plan
-        ? `/signup?plan=${encodeURIComponent(plan)}`
-        : '/signup',
+      destination: plan ? checkoutHref(plan) : '/signup',
       permanent: false,
     },
   }

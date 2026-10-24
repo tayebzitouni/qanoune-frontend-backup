@@ -14,6 +14,7 @@ import {
   planName,
   sortPlans,
 } from '@/components/Adhesion/plans'
+import { checkoutHref } from '@/components/Checkout/planSlug'
 import Layout from '@/Layouts/Layout'
 
 type Props = { plans: Product[]; failed: boolean }
@@ -26,16 +27,15 @@ const PROFESSIONS = [
   'Commissaire aux comptes',
 ]
 
-/** Every plan leads to the one registration, with that plan already chosen. */
-const ctaHref = (slug: string): string => `/signup?plan=${slug}`
+/** Every plan leads straight to its payment page, the offer already chosen. */
+const ctaHref = checkoutHref
 
 /**
  * Les plans d'adhésion des cabinets, from the Qanoune Connect design.
  *
  * Wording and benefits are the design's (components/Adhesion/plans); what can be
- * bought comes from the catalogue. Access and Access Plus lead to the payment
- * summary, where the rhythm is chosen and the terms accepted before the account
- * details; Suits is a validated plan and goes straight to its application.
+ * bought comes from the catalogue. Every plan leads to its payment page, where
+ * the offer is confirmed and paid before the cabinet's profile is filled in.
  */
 const Page = ({ plans, failed }: Props) => {
   const [open, setOpen] = useState<string[]>([])

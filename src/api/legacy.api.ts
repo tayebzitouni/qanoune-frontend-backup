@@ -7,7 +7,13 @@ import PaymentProvider from './enums/payment.provider.enum'
 import ProductType from './enums/product.type.enum'
 import { IAPI } from './interfaces'
 import { Article, ArticleSearch } from './models/article'
-import { Creds, NewPassword, Registration, Reset } from './models/auth'
+import {
+  Creds,
+  NewPassword,
+  Registration,
+  Reset,
+  StartRegistration,
+} from './models/auth'
 import { Category, CategorySearch } from './models/category'
 import { ListResponse, Pager } from './models/filters'
 import {
@@ -337,6 +343,38 @@ const LegacyAPI: IAPI = {
         return res.data?.checkoutUrl ?? null
       }
       const res = await client.post('/accounts', data)
+      return res.data?.checkoutUrl ?? null
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(
+          error,
+          "Une erreur s'est produite. Veuillez contacter Qanoune",
+        ),
+      )
+    }
+  },
+
+  /**
+   * Open the account for a sign-up that pays first.
+   *
+   * Only who the person is, where they practise and the offer go up; the back
+   * end creates the account with its plan still pending and hands back where to
+   * pay. The profession, gender and city are asked for after the payment.
+   */
+  startRegistration: async (
+    payload: StartRegistration,
+  ): Promise<string | null> => {
+    try {
+      const res = await client.post('/accounts', {
+        firstName: payload.firstName,
+        lastName: payload.lastName,
+        email: payload.email,
+        password: payload.password,
+        country: payload.country,
+        planId: payload.productId,
+        type: AccountType.PRO,
+        deferProfile: true,
+      })
       return res.data?.checkoutUrl ?? null
     } catch (error) {
       throw new Error(

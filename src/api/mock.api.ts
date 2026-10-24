@@ -11,7 +11,13 @@ import tagFactory from './factories/tagFactory'
 import webinarFactory from './factories/webinarFactory'
 import { IAPI } from './interfaces'
 import { Article, ArticleSearch } from './models/article'
-import { Creds, NewPassword, Registration, Reset } from './models/auth'
+import {
+  Creds,
+  NewPassword,
+  Registration,
+  Reset,
+  StartRegistration,
+} from './models/auth'
 import { CategorySearch } from './models/category'
 import { ListResponse, Pager } from './models/filters'
 import { Listing, ListingSearch } from './models/listing'
@@ -177,6 +183,13 @@ const MockAPI: IAPI = {
       throw new Error('Destined to fail')
     }
     // No gateway in mock mode, so never a checkout to send anyone to.
+    return null
+  },
+
+  startRegistration: async (payload: StartRegistration) => {
+    if (payload.firstName === 'error') {
+      throw new Error('Destined to fail')
+    }
     return null
   },
 

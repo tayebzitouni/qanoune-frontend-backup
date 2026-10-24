@@ -69,6 +69,43 @@ const AccountAPI = {
     return (await res.json()) as ProAccount
   },
 
+  /** Send (or send again) the message that confirms the e-mail address. */
+  sendEmailConfirmation: async (): Promise<void> => {
+    const res = await fetch('/api/account/verify-email', { method: 'POST' })
+    if (!res.ok) {
+      const message = await messageFrom(
+        res,
+        'Le message n’a pas pu être envoyé',
+      )
+      // Confirmed in the meantime: nothing to send, and not a failure.
+      if (/already confirmed/i.test(message)) return
+      throw new AccountError(message, res.status)
+    }
+  },
+
+  /** Whether the signed-in person has confirmed their e-mail address. */
+  isEmailConfirmed: async (): Promise<boolean> => {
+    const res = await fetch('/api/account/verify-email')
+    if (!res.ok) return false
+    const data = (await res.json()) as { confirmed?: boolean }
+    return data.confirmed === true
+  },
+
+  /** Confirm an address from the link in the message; no session needed. */
+  confirmEmail: async (token: string): Promise<void> => {
+    const res = await fetch('/api/account/confirm-email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token }),
+    })
+    if (!res.ok) {
+      throw new AccountError(
+        await messageFrom(res, 'Ce lien n’est plus valable'),
+        res.status,
+      )
+    }
+  },
+
   /** Open the real hosted checkout for an upgrade or downgrade. */
   changePlan: async (planId: string): Promise<string> => {
     const res = await fetch('/api/account/subscription', {

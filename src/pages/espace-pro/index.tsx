@@ -240,6 +240,15 @@ const Page = () => {
   const unpaid = account ? pendingPayment(account) : null
   const waiting = sessionLoading || !session || accountType !== 'PRO'
 
+  // A cabinet that has paid but not yet filled its profile is taken to the
+  // profile step of the registration: it comes before the space.
+  const profileToComplete = Boolean(
+    account && !unpaid && !account.profession?.trim(),
+  )
+  useEffect(() => {
+    if (profileToComplete) router.replace('/inscription/profil')
+  }, [profileToComplete, router])
+
   const avatar =
     (account as unknown as { avatar?: string | null } | null)?.avatar ?? null
 

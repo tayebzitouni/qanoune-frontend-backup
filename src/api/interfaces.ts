@@ -1,5 +1,11 @@
 import { Article, ArticleSearch } from './models/article'
-import { Creds, NewPassword, Registration, Reset } from './models/auth'
+import {
+  Creds,
+  NewPassword,
+  Registration,
+  Reset,
+  StartRegistration,
+} from './models/auth'
 import { Category, CategorySearch } from './models/category'
 import { ListResponse, Pager } from './models/filters'
 import {
@@ -35,6 +41,11 @@ export interface IAPI {
   getListing: (id: string) => Promise<Listing>
   /** Resolves to a checkout URL when the chosen plan must be paid for, else null. */
   register: (payload: Registration) => Promise<string | null>
+  /**
+   * Opens the account for a sign-up that pays first: the profile is filled in
+   * afterwards. Same answer as `register`.
+   */
+  startRegistration: (payload: StartRegistration) => Promise<string | null>
   /**
    * @deprecated
    * Redirect to `my.qanoune.com` instead

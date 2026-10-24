@@ -1,26 +1,41 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
-import React from 'react'
-import { LuArrowLeft } from 'react-icons/lu'
+import React, { useState } from 'react'
+import { LuArrowLeft, LuArrowRight } from 'react-icons/lu'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
-import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
-import SignupForm from '@/components/SignupForm/SignupForm'
+import PlanCard from '@/components/Adhesion/PlanCard'
+import {
+  PLAN_CONTENT,
+  PLAN_ORDER,
+  planName,
+  sortPlans,
+} from '@/components/Adhesion/plans'
+import OfferChooser from '@/components/Checkout/OfferChooser'
+import { checkoutHref, planSlugFromQuery } from '@/components/Checkout/planSlug'
+import RegistrationSteps from '@/components/Checkout/RegistrationSteps'
 import Layout from '@/Layouts/Layout'
 
-type Props = {
-  countries: FlatCountry[]
-  cities: FlatCity[]
-  professions: FlatProfession[]
-  plans: Product[]
-  initialPlanSlug: string | null
-}
+type Props = { plans: Product[]; failed: boolean }
 
-const Page = (props: Props) => {
-  const { cities, professions, plans, countries, initialPlanSlug } = props
+/**
+ * Where a cabinet starts joining: choose the offer, then pay.
+ *
+ * On top, plain cards to choose from; below, each plan in full. Either way the
+ * choice goes straight to the payment page — the account details, the profile and
+ * the e-mail confirmation follow the payment, not the other way round.
+ */
+const Page = ({ plans, failed }: Props) => {
+  const [open, setOpen] = useState<string[]>([])
+  const toggle = (slug: string) =>
+    setOpen((current) =>
+      current.includes(slug)
+        ? current.filter((entry) => entry !== slug)
+        : [...current, slug],
+    )
 
   return (
     <>
@@ -50,38 +65,80 @@ const Page = (props: Props) => {
             </h1>
             <p>
               Rejoignez notre réseau international de cabinets. Choisissez votre
-              plan, renseignez votre compte, puis validez votre demande.
+              offre, réglez-la, puis complétez le profil de votre cabinet.
             </p>
           </div>
         </section>
 
-        <div className='ob_wrap'>
-          <div className='ob_card'>
-            <SignupForm
-              plans={plans}
-              initialPlanSlug={initialPlanSlug ?? undefined}
-              professions={professions}
-              countries={countries}
-              cities={cities}
-            />
+        <div className='co_wrap'>
+          <div className='co_steps_card ob_card'>
+            <RegistrationSteps current={0} />
+            <h2 className='co_h'>Choisissez votre offre</h2>
+            {failed && (
+              <p className='ob_alert' role='alert'>
+                Les offres n’ont pas pu être chargées. Réessayez dans un
+                instant.
+              </p>
+            )}
+            <OfferChooser plans={plans} />
           </div>
         </div>
+
+        <section id='plans' className='pl_section co_details'>
+          <h2 className='co_details_title'>Le détail des offres</h2>
+          <div className='pl_grid'>
+            {plans.map((plan) => {
+              const content = PLAN_CONTENT[plan.slug]
+              if (!content) return null
+              return (
+                <PlanCard
+                  key={plan.slug}
+                  plan={plan}
+                  expanded={open.includes(plan.slug)}
+                  onToggle={() => toggle(plan.slug)}
+                  action={
+                    <Link href={checkoutHref(plan.slug)}>
+                      <a className='qa_btn is_primary is_full pl_cta'>
+                        {content.cta} <LuArrowRight />
+                      </a>
+                    </Link>
+                  }
+                />
+              )
+            })}
+          </div>
+        </section>
       </div>
     </>
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async ({ query }) => {
-  const countries = await api.getCountries()
-  const professions = await api.getProfessions()
-  const productResults = await api.getProducts({ market: AccountType.PRO })
-  return {
-    props: {
-      ...countries,
-      ...professions,
-      plans: productResults.items,
-      initialPlanSlug: typeof query.plan === 'string' ? query.plan : null,
-    },
+export const getServerSideProps: GetServerSideProps<Props> = async ({
+  query,
+}) => {
+  // An older link names the offer already: it goes straight to the payment.
+  const chosen = planSlugFromQuery(query.plan)
+  if (chosen) {
+    return {
+      redirect: { destination: checkoutHref(chosen), permanent: false },
+    }
+  }
+
+  try {
+    const result = await api.getProducts({ market: AccountType.PRO })
+    const plans = sortPlans(
+      result.items.filter((item) =>
+        (PLAN_ORDER as readonly string[]).includes(item.slug),
+      ),
+    ).map((plan) => ({
+      ...plan,
+      displayName: planName(plan.slug, plan.displayName),
+    }))
+    return {
+      props: { plans: JSON.parse(JSON.stringify(plans)), failed: false },
+    }
+  } catch {
+    return { props: { plans: [], failed: true } }
   }
 }
 
