@@ -12,6 +12,7 @@ import {
   RAIL_MORE,
   hrefFor,
 } from '@/components/EspacePro/cabinetNav'
+import LegalNoticeBar from '@/components/Legal/LegalNoticeBar'
 import LvRoot from '@/components/Lv/LvRoot'
 import { Skeletons, cx, initialsOf } from '@/components/Lv/ui'
 import { useNotifications } from '@/components/Space/Notifications'
@@ -333,6 +334,9 @@ const ProShell = ({
         </nav>
 
         <main className='min-w-0 flex-1 px-4 py-6 md:px-8 lg:py-8'>
+          <div className='mx-auto max-w-[1180px]'>
+            <LegalNoticeBar variant='space' />
+          </div>
           <div className='mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8'>
             <aside className='order-2 lg:order-1'>
               <ProSide {...side} />

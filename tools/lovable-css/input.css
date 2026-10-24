@@ -18,6 +18,7 @@
 @source '../../src/components/Client';
 @source '../../src/components/EspacePro';
 @source '../../src/components/Space';
+@source '../../src/components/Legal';
 @source '../../src/pages/admin';
 @source '../../src/pages/espace-pro';
 @source '../../src/pages/mon-espace.tsx';
@@ -174,11 +175,7 @@
 }
 
 .qanoune-form
-  :is(
-    input:not([type='checkbox']):not([type='radio']),
-    textarea,
-    select
-  ) {
+  :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
   background-color: var(--form-field);
   min-width: 0;
   box-shadow: none;
@@ -187,8 +184,7 @@
   font-size: 0.875rem;
 }
 
-.qanoune-form
-  :is(input:not([type='checkbox']):not([type='radio']), select) {
+.qanoune-form :is(input:not([type='checkbox']):not([type='radio']), select) {
   min-height: 2.75rem;
 }
 

@@ -555,6 +555,9 @@
   .mb-4 {
     margin-bottom: calc(var(--spacing) * 4);
   }
+  .mb-5 {
+    margin-bottom: calc(var(--spacing) * 5);
+  }
   .mb-6 {
     margin-bottom: calc(var(--spacing) * 6);
   }
@@ -1100,7 +1103,7 @@
     border-style: dashed;
   }
   .border-\[\#2a0ac3\]\/15 {
-    border-color: oklab(38.87% 0.0093677 -0.243628/.15);
+    border-color: oklab(38.87% 0.0093677 -0.243628/0.15);
   }
   .border-\[\#e3e6f0\] {
     border-color: #e3e6f0;
@@ -2006,7 +2009,7 @@
       }
     }
     .hover\:bg-\[\#2a0ac3\]\/10:hover {
-      background-color: oklab(38.87% 0.0093677 -0.243628/.1);
+      background-color: oklab(38.87% 0.0093677 -0.243628/0.1);
     }
     .hover\:bg-\[\#cfcfcf\]:hover {
       background-color: #cfcfcf;

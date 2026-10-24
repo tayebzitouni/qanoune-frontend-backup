@@ -48,7 +48,7 @@ const LegalNoticeBar = ({ variant = 'site' }: Props) => {
     <div
       className={
         space
-          ? 'mb-5 rounded-2xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm text-primary-deep'
+          ? 'mb-5 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-primary-deep'
           : 'lg_notice'
       }
       role='region'
