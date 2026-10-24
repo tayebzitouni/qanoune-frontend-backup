@@ -98,7 +98,7 @@ const MultiStep = ({
           Votre compte est reconnu. Le paiement active immédiatement les profils
           recommandés dans l’Annuaire.
         </p>
-        <strong>15 € / 2 000 DA</strong>
+        <strong>15 € / 2 000 DZD</strong>
         {purchaseError && (
           <div className='alert alert-warning'>{purchaseError}</div>
         )}

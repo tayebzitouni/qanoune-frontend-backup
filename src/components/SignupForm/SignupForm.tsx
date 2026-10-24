@@ -13,12 +13,9 @@ import Specialities from '@/api/enums/specialities.enum'
 import { Registration } from '@/api/models/auth'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
-import {
-  groupThousands,
-  planPriceLabel,
-  planPriceParts,
-  termInWords,
-} from '@/api/planPricing'
+import { groupThousands, planPriceLabel, termInWords } from '@/api/planPricing'
+import PlanPrice from '@/components/Adhesion/PlanPrice'
+import { PLAN_CONTENT, planName, sortPlans } from '@/components/Adhesion/plans'
 import SelectField from '@/components/SelectField'
 import { useSession } from '@/components/session/SessionProvider'
 
@@ -50,6 +47,8 @@ type Props = {
   cities: FlatCity[]
   professions: FlatProfession[]
   plans: Product[]
+  /** A plan chosen on the adhesion page (`?plan=plan-oustad`), already selected. */
+  initialPlanSlug?: string
 }
 
 /*
@@ -89,7 +88,14 @@ const isFranceCountry = (value: string, countries: FlatCountry[]): boolean => {
   )
 }
 
-const SignupForm = ({ plans, countries, cities, professions }: Props) => {
+const SignupForm = ({
+  plans: catalogue,
+  countries,
+  cities,
+  professions,
+  initialPlanSlug,
+}: Props) => {
+  const plans = sortPlans(catalogue)
   const [etape, setEtape] = useState(0)
   const [loading, setLoading] = useState(false)
   const [errorAlert, setErrorAlert] = useState('')
@@ -131,10 +137,10 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
   const submit = async (values: FormValues) => {
     const chosen = plans.find((p) => p.id === values.productId)
 
-    // Access Suits must arrive with both documents attached (verified plan).
+    // Suits must arrive with both documents attached (verified plan).
     if (chosen?.slug === 'plan-suits' && (!values.cardId || !values.cardPro)) {
       setErrorAlert(
-        "Pour Access Suits, la carte d'identité et la carte professionnelle sont requises.",
+        "Pour le plan Suits, la carte d'identité et la carte professionnelle sont requises.",
       )
       return
     }
@@ -175,7 +181,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
     country: '',
     city: '',
     street: '',
-    productId: '',
+    productId: plans.find((p) => p.slug === initialPlanSlug)?.id ?? '',
     password: '',
     confirmPassword: '',
     acceptsLegalAid: false,
@@ -504,18 +510,20 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                         }`}
                         onClick={() => setFieldValue('productId', p.id)}
                       >
-                        <span className='ob_plan_name'>{p.displayName}</span>
-                        <span className='ob_plan_price'>
-                          {planPriceParts(p).map((part) => (
-                            <span key={part}>{part}</span>
-                          ))}
+                        <span className='ob_plan_name'>
+                          {planName(p.slug, p.displayName)}
                         </span>
-                        {p.subtitle &&
-                        !(p.price || p.priceDzd) &&
-                        !planPriceParts(p).some(
-                          (part) =>
-                            part.toLowerCase() === p.subtitle?.toLowerCase(),
-                        ) ? (
+                        <span className='ob_plan_price'>
+                          <PlanPrice plan={p} />
+                        </span>
+                        {PLAN_CONTENT[p.slug] && (
+                          <span className='ob_plan_note'>
+                            {PLAN_CONTENT[p.slug].accroche}
+                          </span>
+                        )}
+                        {!PLAN_CONTENT[p.slug] &&
+                        p.subtitle &&
+                        !(p.price || p.priceDzd) ? (
                           <span className='ob_plan_note'>{p.subtitle}</span>
                         ) : null}
                         {p.features?.length ? (
@@ -539,9 +547,11 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                     return (
                       <div className='ob_detail'>
                         <div className='ob_detail_head'>
-                          <span className='n'>Plan {chosen.displayName}</span>
+                          <span className='n'>
+                            Plan {planName(chosen.slug, chosen.displayName)}
+                          </span>
                           <span className='p'>
-                            {planPriceParts(chosen).join(' · ')}
+                            <PlanPrice plan={chosen} />
                           </span>
                         </div>
                         {chosen.slug === 'plan-oustad' && (
@@ -549,7 +559,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                             {chosen.priceDzd ? (
                               <p className='ob_intro_line'>
                                 <strong>Algérie</strong> — paiement en dinars :{' '}
-                                {groupThousands(chosen.priceDzd)} DA pour{' '}
+                                {groupThousands(chosen.priceDzd)} DZD pour{' '}
                                 {termInWords(
                                   chosen.termDaysDzd || chosen.termDays || 365,
                                 )}
@@ -583,10 +593,9 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                         {chosen.slug === 'plan-suits' && (
                           <div className='ob_docs'>
                             <p>
-                              Access Suits est le plan « professionnel vérifié
-                              ». Joignez vos pièces — votre profil apparaîtra
-                              dans l&apos;annuaire une fois validé par notre
-                              équipe.
+                              Suits est le plan « professionnel vérifié ».
+                              Joignez vos pièces — votre profil apparaîtra dans
+                              l&apos;annuaire une fois validé par notre équipe.
                             </p>
                             <div className='ob_grid'>
                               <div className='ob_field'>
@@ -668,7 +677,7 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                         {values.firstName} {values.lastName} · {values.email}
                       </p>
                       <div className='ob_review_plan'>
-                        <span>{chosen.displayName}</span>
+                        <span>{planName(chosen.slug, chosen.displayName)}</span>
                         <strong>
                           {planPriceLabel(chosen, values.country)}
                         </strong>

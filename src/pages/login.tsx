@@ -1,22 +1,46 @@
 import Head from 'next/head'
+import Link from 'next/link'
 import { useRouter } from 'next/router'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
 
 import { Creds } from '@/api/models/auth'
 import LoginForm from '@/components/LoginForm/LoginForm'
+import {
+  audienceOfPath,
+  otherEntry,
+  spaceOf,
+  wrongSpaceMessage,
+} from '@/components/session/audience'
 import { useReturnTo, useSession } from '@/components/session/SessionProvider'
 import Layout from '@/Layouts/Layout'
 
 const Page = () => {
   const router = useRouter()
-  const { signIn, session, loading } = useSession()
+  const { signIn, signOut, session, loading } = useSession()
 
   // Where the visitor was before they were asked to sign in. A booking sends
-  // them here mid-flow and expects to get its slot back.
-  const returnTo = useReturnTo('/')
+  // them here mid-flow and expects to get its slot back. Empty when they came
+  // to the login page directly: they then land in the space of their account.
+  const returnTo = useReturnTo('')
+
+  // "Mon espace" and "Espace cabinet" each send people here with their own
+  // space as the destination, which is how the page knows which door this is.
+  const audience = audienceOfPath(returnTo)
 
   const signedIn = !loading && Boolean(session)
+  const wrongSpace = signedIn
+    ? wrongSpaceMessage(audience, session?.accountType)
+    : null
+
+  const destination = (accountType?: string) => {
+    if ((accountType ?? '').toUpperCase() === 'ADMIN') return '/admin'
+    // Where they were headed, deep link included. A space is only ever the
+    // destination of the account type it is meant for: callers have already
+    // refused a mismatch.
+    if (returnTo) return returnTo
+    return spaceOf(accountType)
+  }
 
   /*
    * Someone who is already signed in should not be asked to sign in again.
@@ -24,15 +48,41 @@ const Page = () => {
    * The session lives in an httpOnly cookie, so the page cannot know about it
    * until /api/session/me answers on the client — which is why this is an
    * effect and not a redirect in getServerSideProps. `replace` rather than
-   * `push` so that Back does not walk straight into the same bounce.
+   * `push` so that Back does not walk straight into the same bounce. Someone
+   * signed in with the wrong kind of account is told so instead of being sent
+   * to a space that is not theirs.
    */
   useEffect(() => {
-    if (signedIn) router.replace(returnTo)
-  }, [signedIn, returnTo, router])
+    if (signedIn && !wrongSpace) {
+      const target = destination(session?.accountType)
+      if (target === '/admin') window.location.assign('/admin')
+      else router.replace(target)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn, wrongSpace, returnTo, router])
+
+  const [switching, setSwitching] = useState(false)
 
   const login = async ({ email, password }: Creds) => {
-    await signIn(email, password)
-    router.replace(returnTo)
+    const fresh = await signIn(email, password)
+
+    const refusal = wrongSpaceMessage(audience, fresh.accountType)
+    if (refusal) {
+      // The password was right, the door was wrong: do not leave a session
+      // behind that the next page would have to bounce.
+      await signOut()
+      throw new Error(refusal)
+    }
+
+    const target = destination(fresh.accountType)
+    if (target === '/admin') window.location.assign('/admin')
+    else router.replace(target)
+  }
+
+  const signOutAndStay = async () => {
+    setSwitching(true)
+    await signOut()
+    setSwitching(false)
   }
 
   return (
@@ -45,7 +95,7 @@ const Page = () => {
         round trip is the point: rendering it first is what showed a signed-in
         visitor a login form.
       */}
-      {loading || signedIn ? (
+      {loading || (signedIn && !wrongSpace) ? (
         <section className='sign_in_area sec_pad'>
           <div className='container'>
             <p className='f_p f_400 text-center'>
@@ -53,8 +103,33 @@ const Page = () => {
             </p>
           </div>
         </section>
+      ) : wrongSpace && audience ? (
+        <section className='sign_in_area sec_pad'>
+          <div className='container'>
+            <div className='sign_info col-lg-7 m-auto'>
+              <div className='alert alert-warning' role='alert'>
+                {wrongSpace}
+              </div>
+              <div className='d-flex flex-wrap'>
+                <Link href={otherEntry(audience).href}>
+                  <a className='btn_three mr-3 mb-2'>
+                    {otherEntry(audience).label}
+                  </a>
+                </Link>
+                <button
+                  type='button'
+                  className='btn_three mb-2'
+                  onClick={signOutAndStay}
+                  disabled={switching}
+                >
+                  Me déconnecter
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       ) : (
-        <LoginForm login={login} />
+        <LoginForm login={login} audience={audience} />
       )}
     </>
   )

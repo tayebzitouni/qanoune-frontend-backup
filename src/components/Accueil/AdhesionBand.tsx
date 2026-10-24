@@ -18,7 +18,7 @@ const AdhesionBand = () => (
         Créez votre espace en ligne, rejoignez notre réseau et soyez visible
         pour vos futurs clients.
       </p>
-      <Link href='/signup'>
+      <Link href='/adhesion'>
         <a className='ac_adhesion_btn'>Rejoindre</a>
       </Link>
     </div>

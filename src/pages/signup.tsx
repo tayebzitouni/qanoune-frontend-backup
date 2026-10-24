@@ -16,10 +16,11 @@ type Props = {
   cities: FlatCity[]
   professions: FlatProfession[]
   plans: Product[]
+  initialPlanSlug: string | null
 }
 
 const Page = (props: Props) => {
-  const { cities, professions, plans, countries } = props
+  const { cities, professions, plans, countries, initialPlanSlug } = props
 
   return (
     <>
@@ -36,7 +37,7 @@ const Page = (props: Props) => {
       <div className='ob_page'>
         <section className='ob_hero'>
           <div className='ob_hero_inner'>
-            <Link href='/service'>
+            <Link href='/adhesion'>
               <a className='ob_back'>
                 <LuArrowLeft
                   style={{ display: 'inline', verticalAlign: '-2px' }}
@@ -58,6 +59,7 @@ const Page = (props: Props) => {
           <div className='ob_card'>
             <SignupForm
               plans={plans}
+              initialPlanSlug={initialPlanSlug ?? undefined}
               professions={professions}
               countries={countries}
               cities={cities}
@@ -69,12 +71,17 @@ const Page = (props: Props) => {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async () => {
+export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   const countries = await api.getCountries()
   const professions = await api.getProfessions()
   const productResults = await api.getProducts({ market: AccountType.PRO })
   return {
-    props: { ...countries, ...professions, plans: productResults.items },
+    props: {
+      ...countries,
+      ...professions,
+      plans: productResults.items,
+      initialPlanSlug: typeof query.plan === 'string' ? query.plan : null,
+    },
   }
 }
 

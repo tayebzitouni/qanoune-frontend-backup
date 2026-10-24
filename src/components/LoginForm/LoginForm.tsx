@@ -5,15 +5,18 @@ import React from 'react'
 import { FaSpinner } from 'react-icons/fa'
 
 import { Creds } from '@/api/models/auth'
+import { Audience } from '@/components/session/audience'
 
 import validationSchema from './validationSchema'
 
 type Props = {
   login: (payload: Creds) => Promise<void>
+  /** Which space this sign-in is for; changes the heading and the sign-up hint. */
+  audience?: Audience | null
 }
 
 const LoginForm = (props: Props) => {
-  const { login } = props
+  const { login, audience = null } = props
   const [error, setError] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
 
@@ -48,7 +51,11 @@ const LoginForm = (props: Props) => {
             <div className='sign_info col-lg-7 m-auto'>
               <div className='login_info'>
                 <h2 className='f_p f_600 f_size_24 t_color3 mb_40'>
-                  Se connecter
+                  {audience === 'PRO'
+                    ? 'Se connecter à l’espace cabinet'
+                    : audience === 'CLIENT'
+                      ? 'Se connecter à mon espace'
+                      : 'Se connecter'}
                 </h2>
                 {error && (
                   <span className='alert alert-danger error_form'>{error}</span>
@@ -107,12 +114,30 @@ const LoginForm = (props: Props) => {
                         </div>
                       </div>
 
-                      <div className='text-center mt-5 d-flex justify-content-center'>
-                        <span>Vous n&apos;avez pas encore de compte? </span>
-                        <Link href='/signup'>
-                          <a className='ml-2'>&nbsp; Inscrivez-vous</a>
-                        </Link>
-                      </div>
+                      {audience === 'CLIENT' ? (
+                        <div className='text-center mt-5'>
+                          <span>
+                            Votre espace est créé lors de votre première
+                            réservation.{' '}
+                          </span>
+                          <Link href='/reservation'>
+                            <a>Réserver une consultation</a>
+                          </Link>
+                          <p className='mt-3 mb-0'>
+                            Vous êtes un cabinet ?{' '}
+                            <Link href='/espace-cabinet'>
+                              <a>Accédez à l’espace cabinet</a>
+                            </Link>
+                          </p>
+                        </div>
+                      ) : (
+                        <div className='text-center mt-5 d-flex justify-content-center'>
+                          <span>Vous êtes un cabinet sans compte ? </span>
+                          <Link href='/espace-cabinet'>
+                            <a className='ml-2'>&nbsp; Inscrivez-vous</a>
+                          </Link>
+                        </div>
+                      )}
                     </Form>
                   )}
                 </Formik>

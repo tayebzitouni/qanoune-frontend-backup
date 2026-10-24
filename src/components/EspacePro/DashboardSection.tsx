@@ -18,6 +18,7 @@ import { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { ProAccount, ProAccountPlanSubscription } from '@/api/models/proAccount'
 import SpaceAPI, { AccountSpace } from '@/api/space.api'
+import { planName } from '@/components/Adhesion/plans'
 import {
   Avatar,
   Badge,
@@ -275,7 +276,9 @@ const DashboardSection = ({
   const planBadge = (
     <span className='whitespace-nowrap rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium text-primary-foreground'>
       {trial ? 'Essai 3 mois' : 'Plan'} ·{' '}
-      {active?.plan?.displayName || 'Aucun plan actif'}
+      {active?.plan
+        ? planName(active.plan.name, active.plan.displayName)
+        : 'Aucun plan actif'}
       {daysLeft !== null ? ` · ${daysLeft} j restants` : ''}
     </span>
   )
@@ -376,7 +379,9 @@ const DashboardSection = ({
                 action={<CardLink href={hrefFor('billing')}>Détails</CardLink>}
               >
                 <p className='text-lg font-semibold text-primary-deep'>
-                  {active?.plan?.displayName || 'Aucun plan actif'}
+                  {active?.plan
+                    ? planName(active.plan.name, active.plan.displayName)
+                    : 'Aucun plan actif'}
                 </p>
                 <p className='mt-1 text-sm text-muted-foreground'>
                   {active?.expireAt

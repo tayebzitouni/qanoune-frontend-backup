@@ -1,0 +1,341 @@
+/*===== Plans d'adhésion =====*/
+/*
+ * The /adhesion page and the plan price used wherever a plan is shown (sign-up,
+ * cabinet space). Prefixed `pl_`; tokens come from qanoune-ui.css, the magenta
+ * from --main-color-pink (root.css).
+ */
+
+.pl_price {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pl_price_main {
+  font-weight: 600;
+}
+
+/* The dinar price: smaller, secondary — the design's PrixDzd. */
+.pl_price_sub {
+  font-size: 0.7em;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.pl_hero {
+  background-image: linear-gradient(
+    135deg,
+    var(--qa-deep, #1b1178) 0%,
+    var(--qa-primary, #2a19e0) 55%,
+    var(--qa-edge, #3a2bf0) 100%
+  );
+  color: #fff;
+  padding: 56px 0 64px;
+}
+
+.pl_hero_inner {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.pl_hero_kicker {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--qa-gold, #f5a622);
+}
+
+.pl_hero h1 {
+  margin: 14px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.pl_hero_lead {
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.pl_pros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.pl_hero_arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-top: 28px;
+  border-radius: 50%;
+  background: var(--qa-gold, #f5a622);
+  color: var(--qa-deep, #1b1178);
+}
+
+.pl_hero_arrow svg {
+  width: 28px;
+  height: 28px;
+}
+
+.pl_section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 16px 80px;
+  scroll-margin-top: 80px;
+}
+
+.pl_error {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff4f2;
+  color: #b42318;
+  text-align: center;
+}
+
+.pl_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+@media (min-width: 992px) {
+  .pl_grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.pl_card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--qa-border, #e8e6fb);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--qa-shadow-card, 0 12px 32px -16px rgba(27, 17, 120, 0.22));
+  scroll-margin-top: 90px;
+}
+
+.pl_card.is_featured {
+  border-color: var(--qa-primary, #2a19e0);
+}
+
+.pl_card_head {
+  height: 96px;
+  padding: 20px 12px 40px;
+  border-radius: 0 0 50% 50% / 0 0 24% 24%;
+  background: var(--qa-primary, #2a19e0);
+  color: #fff;
+  text-align: center;
+}
+
+.pl_card_head h2 {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #fff;
+}
+
+.pl_bubble_wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: -36px;
+}
+
+.pl_bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  min-height: 96px;
+  padding: 8px 12px;
+  border-radius: 50%;
+  background: var(--main-color-pink, #ed1e79);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+}
+
+.pl_card_body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 20px 44px;
+}
+
+.pl_hook {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--qa-fg, #0f0a3c);
+}
+
+.pl_intro {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--qa-fg, #0f0a3c);
+}
+
+.pl_list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl_list li {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--qa-fg, #0f0a3c);
+}
+
+.pl_list li svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--qa-primary, #2a19e0);
+  color: #fff;
+}
+
+.pl_details {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--qa-border, #e8e6fb);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.pl_details[hidden] {
+  display: none;
+}
+
+.pl_sub_title {
+  margin: 14px 0 6px;
+  font-weight: 600;
+  color: var(--qa-deep, #1b1178);
+}
+
+.pl_bullets {
+  margin: 0;
+  padding: 0 0 0 16px;
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+.pl_note {
+  margin: 14px 0 0;
+  color: var(--main-color-pink, #ed1e79);
+}
+
+.pl_foot {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.pl_toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--qa-primary, #2a19e0);
+  cursor: pointer;
+}
+
+.pl_toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s linear;
+}
+
+.pl_toggle svg.is_open {
+  transform: rotate(180deg);
+}
+
+.pl_cta {
+  height: auto;
+  min-height: 40px;
+  padding: 10px 14px;
+  white-space: normal;
+  text-align: center;
+}
+
+.pl_ribbon {
+  position: absolute;
+  right: -36px;
+  bottom: 20px;
+  width: 144px;
+  padding: 4px 0;
+  transform: rotate(-45deg);
+  background: var(--main-color-pink, #ed1e79);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pl_footnote {
+  max-width: 720px;
+  margin: 32px auto 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+/* The compact plan choice inside the sign-up form and the cabinet space. */
+.ob_plan .pl_price,
+.ob_plan_price .pl_price {
+  align-items: flex-start;
+  text-align: left;
+}
+
+@media (max-width: 575px) {
+  .pl_hero {
+    padding: 36px 0 44px;
+  }
+  .pl_hero h1 {
+    font-size: 25px;
+    line-height: 32px;
+  }
+  .pl_card_body {
+    padding: 16px 16px 44px;
+  }
+}

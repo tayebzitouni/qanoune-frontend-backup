@@ -170,7 +170,7 @@ const getProductType = (x: Plan): ProductType =>
  *
  * Unlike the sign-up form, nothing here knows where the reader is, so a plan
  * priced on both rails states both figures rather than picking one — Access
- * Plus is 35 € a month or 60 000 DA a year, and showing only the euro price to
+ * Plus is 35 € a month or 60 000 DZD a year, and showing only the euro price to
  * an Algerian reader would misquote them by a factor of a hundred. The form
  * narrows it to the right one once a country has been chosen; see
  * api/planPricing.
@@ -188,7 +188,7 @@ const getProductSubtitle = (x: Plan): string => {
   if (x.price) {
     v = `${x.price} € ${perTerm(x.termDays)}`
     if (x.priceDzd) {
-      v += ` ou ${groupThousands(x.priceDzd)} DA ${perTerm(
+      v += ` ou ${groupThousands(x.priceDzd)} DZD ${perTerm(
         x.termDaysDzd || x.termDays,
       )}`
     }

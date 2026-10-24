@@ -81,9 +81,9 @@ const dayLine = (hours: WeeklyHour[], day: number): string =>
     .join(' · ')
 
 const PLAN_ROWS = [
-  { name: 'plan-marhaba', label: 'Plan Marhaba' },
-  { name: 'plan-oustad', label: 'Plan Plus' },
-  { name: 'plan-suits', label: 'Plan SUITS' },
+  { name: 'plan-marhaba', label: 'Plan Access' },
+  { name: 'plan-oustad', label: 'Plan Access Plus' },
+  { name: 'plan-suits', label: 'Plan Suits' },
 ]
 
 export type ProSideProps = {

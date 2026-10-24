@@ -3,13 +3,13 @@ import { Product } from './models/product'
 /*
  * What a plan costs the professional reading the page.
  *
- * Access Plus is not one price. It is 60 000 DA for a year in Algeria and 35 €
+ * Access Plus is not one price. It is 60 000 DZD for a year in Algeria and 35 €
  * a month everywhere else, because the Algerian rail (SATIM) leaves no mandate
  * behind and so cannot renew a monthly charge — the API decides this in
  * features/payments/planTerm and this shows the same answer.
  *
  * Showing the wrong half is worse than showing nothing: a professional in Alger
- * quoted "35 €" and then charged 60 000 DA has been misled, and the euro figure
+ * quoted "35 €" and then charged 60 000 DZD has been misled, and the euro figure
  * rendered as dinars reads as a hundredfold discount.
  *
  * Kept pure, and away from the form, so the two rails can be pinned in a test.
@@ -83,7 +83,7 @@ export const planPriceLabel = (
     // The dinar term where there is one, otherwise the plan's single term —
     // the same fallback the API applies.
     const term = plan.termDaysDzd || plan.termDays || 365
-    return `${groupThousands(plan.priceDzd)} DA ${perTerm(term)}`
+    return `${groupThousands(plan.priceDzd)} DZD ${perTerm(term)}`
   }
 
   if (!plan.price) return 'Sur devis'
@@ -96,7 +96,7 @@ export const planPriceLabel = (
  * The professional now picks a plan BEFORE entering their country, so the card cannot narrow
  * to one rail yet. Rather than guess (and quote an Algerian the euro figure, or the reverse),
  * it states each price the plan really has, in the same style: "35 € / mois" and
- * "30 000 DA / 183 jours". Once the country is known, planPriceLabel gives the single answer.
+ * "30 000 DZD / 183 jours". Once the country is known, planPriceLabel gives the single answer.
  *
  * Returns one entry per price; a plan with nothing sellable reads "Sur devis".
  */
@@ -112,9 +112,35 @@ export const planPriceParts = (plan: Product): string[] => {
   }
   if (plan.priceDzd) {
     const term = plan.termDaysDzd || plan.termDays || 365
-    parts.push(`${groupThousands(plan.priceDzd)} DA ${perTerm(term)}`)
+    parts.push(`${groupThousands(plan.priceDzd)} DZD ${perTerm(term)}`)
   }
   return parts.length ? parts : ['Sur devis']
+}
+
+/**
+ * The price of a plan as the design draws it: the euro price large, the dinar
+ * price smaller beneath. Both are the catalogue's own figures — nothing is
+ * converted — so a plan sold on one rail only simply has no second line.
+ * The words ("3 mois offerts", "Sur devis") stay one line.
+ */
+export const planPriceDisplay = (
+  plan: Product,
+): { main: string; sub: string | null } => {
+  if (plan.slug === 'plan-marhaba') return { main: '3 mois offerts', sub: null }
+  if (plan.slug === 'plan-suits') return { main: 'Sur devis', sub: null }
+
+  const eur = plan.price
+    ? `${groupThousands(plan.price)} € ${perTerm(plan.termDays || 365)}`
+    : null
+  const dzd = plan.priceDzd
+    ? `${groupThousands(plan.priceDzd)} DZD ${perTerm(
+        plan.termDaysDzd || plan.termDays || 365,
+      )}`
+    : null
+
+  if (eur) return { main: eur, sub: dzd }
+  // Dinar-only: the dinar price is the main one, with nothing beneath it.
+  return { main: dzd ?? 'Sur devis', sub: null }
 }
 
 /** 365 -> "un an", 30 -> "un mois", 183 -> "183 jours": a term in running text. */

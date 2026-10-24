@@ -10,15 +10,22 @@ import {
   LuUserPlus,
 } from 'react-icons/lu'
 
+import { SPACE_NAME } from '@/components/session/audience'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 
 const Page = () => {
   const router = useRouter()
-  const { session, loading } = useSession()
+  const { session, loading, signOut } = useSession()
+  const accountType = session?.accountType?.toUpperCase() ?? ''
+  // A client who followed the wrong link is told so; only a professional (or
+  // the team) is sent on from here.
+  const isClient = Boolean(session) && accountType === 'CLIENT'
 
   useEffect(() => {
-    if (!loading && session) router.replace('/espace-pro')
-  }, [loading, router, session])
+    if (loading || !session) return
+    if (accountType === 'ADMIN') window.location.assign('/admin')
+    else if (accountType !== 'CLIENT') router.replace('/espace-pro')
+  }, [loading, router, session, accountType])
 
   return (
     <>
@@ -32,7 +39,31 @@ const Page = () => {
 
       <main className='cabinet_gate'>
         <div className='cabinet_gate_inner'>
-          {loading || session ? (
+          {isClient ? (
+            <div className='cabinet_gate_intro' role='alert'>
+              <p className='cabinet_gate_eyebrow'>Espace cabinet</p>
+              <h1>Cet espace est réservé aux professionnels</h1>
+              <p>
+                Vous êtes connecté avec un compte client. {SPACE_NAME.PRO} est
+                réservé aux cabinets : retrouvez vos rendez-vous et vos
+                paiements dans {SPACE_NAME.CLIENT}.
+              </p>
+              <p>
+                <Link href='/mon-espace'>
+                  <a className='qa_btn is_primary'>
+                    Aller à mon espace <LuArrowRight />
+                  </a>
+                </Link>{' '}
+                <button
+                  type='button'
+                  className='qa_btn is_outline'
+                  onClick={() => signOut()}
+                >
+                  Me déconnecter
+                </button>
+              </p>
+            </div>
+          ) : loading || session ? (
             <div className='cabinet_gate_loading' role='status'>
               <LuLoader2 aria-hidden='true' /> Chargement de votre espace…
             </div>

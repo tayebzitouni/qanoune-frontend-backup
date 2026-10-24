@@ -5,7 +5,8 @@ import api from '@/api'
 import AccountAPI from '@/api/account.api'
 import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
-import { planPriceParts } from '@/api/planPricing'
+import { planPriceDisplay } from '@/api/planPricing'
+import { PLAN_CONTENT, planName } from '@/components/Adhesion/plans'
 import { Skeletons, cx } from '@/components/Lv/ui'
 
 /*
@@ -37,29 +38,34 @@ const PlanCard = ({
   working: boolean
   onChange: (plan: Product) => void
 }) => {
-  const prices = planPriceParts(plan)
-  const included = (plan.features ?? []).map((feature) => feature.displayName)
+  const price = planPriceDisplay(plan)
+  const included =
+    PLAN_CONTENT[plan.slug]?.avantages.slice(0, 5) ??
+    (plan.features ?? []).map((feature) => feature.displayName)
 
   return (
     <article className='relative flex min-h-[220px] overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)]'>
       <div className='relative flex w-[38%] shrink-0 flex-col items-center justify-center gap-3 rounded-r-[110px] bg-[#2a0ac3] px-4 py-6 text-center text-white'>
         <h3 className='text-xl font-bold uppercase leading-tight'>
-          {plan.displayName}
+          {planName(plan.slug, plan.displayName)}
         </h3>
         <div className='grid min-h-20 min-w-20 place-items-center rounded-full bg-[#e82499] px-3 py-2 text-center text-sm font-semibold leading-snug'>
           <span>
-            {prices.map((part) => (
-              <span key={part} className='block'>
-                {part}
+            <span className='block'>{price.main}</span>
+            {price.sub && (
+              <span className='block text-[0.7rem] font-medium opacity-85'>
+                {price.sub}
               </span>
-            ))}
+            )}
           </span>
         </div>
       </div>
 
       <div className='flex min-w-0 flex-1 flex-col justify-center gap-4 p-6 pr-14'>
-        {plan.subtitle && (
-          <p className='text-sm text-[#0f0a3c]'>{plan.subtitle}</p>
+        {(PLAN_CONTENT[plan.slug]?.accroche || plan.subtitle) && (
+          <p className='text-sm text-[#0f0a3c]'>
+            {PLAN_CONTENT[plan.slug]?.accroche ?? plan.subtitle}
+          </p>
         )}
         {included.length > 0 && (
           <ul className='space-y-1.5'>
