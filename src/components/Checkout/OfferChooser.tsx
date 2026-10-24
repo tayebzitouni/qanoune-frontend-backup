@@ -3,7 +3,7 @@ import React from 'react'
 import { LuArrowRight } from 'react-icons/lu'
 
 import { Product } from '@/api/models/product'
-import { planPriceParts } from '@/api/planPricing'
+import { planPriceDisplay, planPriceParts } from '@/api/planPricing'
 import { PLAN_CONTENT } from '@/components/Adhesion/plans'
 
 import { checkoutHref } from './planSlug'
@@ -22,7 +22,8 @@ const OfferChooser = ({ plans }: Props) => (
       if (!content) return null
       // The euro price is the headline; where a dinar price exists it is said in
       // a sentence under it, as on the plans page.
-      const [main, dinars] = planPriceParts(plan)
+      const [, dinars] = planPriceParts(plan)
+      const main = planPriceDisplay(plan).main
       const isFree = plan.slug === 'plan-marhaba'
       return (
         <li key={plan.slug}>

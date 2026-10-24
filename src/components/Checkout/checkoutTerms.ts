@@ -98,7 +98,7 @@ export const checkoutView = (
           term,
         )} d’accès à partir de la souscription.`,
         'Pas de prélèvement automatique : le renouvellement se fait à la main, et nous vous prévenons par e-mail avant l’échéance.',
-        'Vous réglez en dinars sur la page de paiement sécurisée de la banque ; aucune donnée bancaire n’est saisie sur Qanoune.',
+        'Vous réglez en dinars sur la page de paiement sécurisée de la banque.',
         CGV_LINE,
       ],
       button: `Payer ${amount}`,
@@ -129,7 +129,7 @@ export const checkoutView = (
         renews
           ? 'Le prélèvement repose sur une autorisation donnée au prestataire de paiement (Mollie) lors de ce premier paiement. Vous pouvez résilier à tout moment.'
           : 'Pas de renouvellement automatique dans cette offre.',
-        'Vous réglez en euros sur la page de paiement sécurisée ; aucune donnée bancaire n’est saisie sur Qanoune.',
+        'Vous réglez en euros sur la page de paiement sécurisée.',
         CGV_LINE,
       ],
       button: `Payer ${amount}`,
