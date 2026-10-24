@@ -250,8 +250,11 @@ const OrientationQuestionnaire = ({
                 setConsent({ ...consent, politique: checked })
               }
             >
-              J’accepte de transmettre mes données à Qanoune.com selon la
-              politique de traitement des données.
+              J’accepte de transmettre mes données à Qanoune.com selon la{' '}
+              <Link href='/confidentialite'>
+                <a>politique de traitement des données</a>
+              </Link>
+              .
             </ConsentCheck>
             <ConsentCheck
               id='orientation-cgu'

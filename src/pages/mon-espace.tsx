@@ -547,10 +547,12 @@ const Page = ({ plans, orientation }: Props) => {
                   <p className='mt-2 flex-1 text-sm text-muted-foreground'>
                     {plan.description || plan.subtitle}
                   </p>
-                  <p className='mt-4 flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold text-primary-deep'>
-                    <span>{plan.price} €</span>
+                  <p className='mt-4 text-primary-deep'>
+                    <span className='block text-2xl font-semibold'>
+                      {plan.price} €
+                    </span>
                     {plan.priceDzd ? (
-                      <span className="before:mr-3 before:font-normal before:opacity-40 before:content-['/']">
+                      <span className='block text-sm font-medium text-muted-foreground'>
                         {groupThousands(plan.priceDzd)} DZD
                       </span>
                     ) : null}

@@ -355,9 +355,13 @@ const Page = ({ listing, countries, cities }: Props) => {
               />
               <span>
                 En envoyant ce message, j’accepte que mes données soient
-                transmises à ce professionnel conformément à la politique de
-                traitement des données et aux règles applicables en matière de
-                confidentialité.
+                transmises à ce professionnel conformément à la{' '}
+                <Link href='/confidentialite'>
+                  <a target='_blank' rel='noopener noreferrer'>
+                    politique de confidentialité
+                  </a>
+                </Link>
+                .
               </span>
             </label>
 
