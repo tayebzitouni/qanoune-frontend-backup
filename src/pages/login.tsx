@@ -28,10 +28,18 @@ const Page = () => {
   // space as the destination, which is how the page knows which door this is.
   const audience = audienceOfPath(returnTo)
 
+  // True from the moment the form is submitted until it has decided where the
+  // person goes. The session is set before the account type is checked, so
+  // without this the page would flash the "wrong space" card, or unmount the
+  // form and lose the message it was about to show.
+  const [handling, setHandling] = useState(false)
+  const [refusal, setRefusal] = useState('')
+
   const signedIn = !loading && Boolean(session)
-  const wrongSpace = signedIn
-    ? wrongSpaceMessage(audience, session?.accountType)
-    : null
+  const wrongSpace =
+    signedIn && !handling
+      ? wrongSpaceMessage(audience, session?.accountType)
+      : null
 
   const destination = (accountType?: string) => {
     if ((accountType ?? '').toUpperCase() === 'ADMIN') return '/admin'
@@ -53,30 +61,39 @@ const Page = () => {
    * to a space that is not theirs.
    */
   useEffect(() => {
-    if (signedIn && !wrongSpace) {
+    if (signedIn && !wrongSpace && !handling) {
       const target = destination(session?.accountType)
       if (target === '/admin') window.location.assign('/admin')
       else router.replace(target)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn, wrongSpace, returnTo, router])
+  }, [signedIn, wrongSpace, handling, returnTo, router])
 
   const [switching, setSwitching] = useState(false)
 
   const login = async ({ email, password }: Creds) => {
-    const fresh = await signIn(email, password)
+    setHandling(true)
+    setRefusal('')
+    try {
+      const fresh = await signIn(email, password)
 
-    const refusal = wrongSpaceMessage(audience, fresh.accountType)
-    if (refusal) {
-      // The password was right, the door was wrong: do not leave a session
-      // behind that the next page would have to bounce.
-      await signOut()
-      throw new Error(refusal)
+      const wrong = wrongSpaceMessage(audience, fresh.accountType)
+      if (wrong) {
+        // The password was right, the door was wrong: do not leave a session
+        // behind that the next page would have to bounce.
+        await signOut()
+        setRefusal(wrong)
+        setHandling(false)
+        return
+      }
+
+      const target = destination(fresh.accountType)
+      if (target === '/admin') window.location.assign('/admin')
+      else router.replace(target)
+    } catch (error) {
+      setHandling(false)
+      throw error
     }
-
-    const target = destination(fresh.accountType)
-    if (target === '/admin') window.location.assign('/admin')
-    else router.replace(target)
   }
 
   const signOutAndStay = async () => {
@@ -95,7 +112,7 @@ const Page = () => {
         round trip is the point: rendering it first is what showed a signed-in
         visitor a login form.
       */}
-      {loading || (signedIn && !wrongSpace) ? (
+      {loading || (signedIn && !wrongSpace && !handling) ? (
         <section className='sign_in_area sec_pad'>
           <div className='container'>
             <p className='f_p f_400 text-center'>
@@ -129,7 +146,7 @@ const Page = () => {
           </div>
         </section>
       ) : (
-        <LoginForm login={login} audience={audience} />
+        <LoginForm login={login} audience={audience} notice={refusal} />
       )}
     </>
   )

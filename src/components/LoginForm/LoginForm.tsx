@@ -13,10 +13,12 @@ type Props = {
   login: (payload: Creds) => Promise<void>
   /** Which space this sign-in is for; changes the heading and the sign-up hint. */
   audience?: Audience | null
+  /** A message from the page (a refused sign-in), shown like a form error. */
+  notice?: string
 }
 
 const LoginForm = (props: Props) => {
-  const { login, audience = null } = props
+  const { login, audience = null, notice = '' } = props
   const [error, setError] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
 
@@ -57,8 +59,10 @@ const LoginForm = (props: Props) => {
                       ? 'Se connecter à mon espace'
                       : 'Se connecter'}
                 </h2>
-                {error && (
-                  <span className='alert alert-danger error_form'>{error}</span>
+                {(error || notice) && (
+                  <span className='alert alert-danger error_form' role='alert'>
+                    {error || notice}
+                  </span>
                 )}
                 <Formik
                   initialValues={initial}

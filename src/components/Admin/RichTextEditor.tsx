@@ -147,7 +147,7 @@ const RichTextEditor = ({ value, onChange }: Props) => {
         role='textbox'
         aria-multiline='true'
         aria-label='Contenu de l’article'
-        data-placeholder='Rédigez votre article ici…'
+        data-placeholder='Rédigez votre texte ici…'
         className='min-h-[480px] px-6 py-5 text-base leading-8 text-foreground outline-none empty:before:pointer-events-none empty:before:text-[#8b879f] empty:before:content-[attr(data-placeholder)] [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/30 [&_blockquote]:bg-muted/20 [&_blockquote]:py-2 [&_blockquote]:pl-4 [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-7 [&_p]:mb-4 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-7'
         onInput={(event) => onChange(event.currentTarget.innerHTML)}
         onPaste={(event) => {

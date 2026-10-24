@@ -414,7 +414,7 @@ export const ContentManager = ({
       {isArticle && !formOpen && (
         <div className='mb-6 flex justify-end'>
           <Button onClick={openCreate}>
-            <LuPlus /> Ajouter un article
+            <LuPlus /> Ajouter un {noun.toLowerCase()}
           </Button>
         </div>
       )}
@@ -507,7 +507,7 @@ export const ContentManager = ({
                   <div className='flex items-center justify-between'>
                     <label htmlFor='article-content'>
                       {endpoint === 'articles'
-                        ? 'Contenu de l’article'
+                        ? `Contenu ${noun === 'Guide' ? 'du guide' : 'de l’article'}`
                         : 'Description'}
                     </label>
                     <Pills
