@@ -1102,12 +1102,6 @@
   .border-\[\#2a0ac3\]\/15 {
     border-color: oklab(38.87% 0.0093677 -0.243628/.15);
   }
-  .border-\[\#2c1799\] {
-    border-color: #2c1799;
-  }
-  .border-\[\#d8d4f5\] {
-    border-color: #d8d4f5;
-  }
   .border-\[\#e3e6f0\] {
     border-color: #e3e6f0;
   }
@@ -2189,6 +2183,9 @@
     .sm\:col-span-2 {
       grid-column: span 2 / span 2;
     }
+    .sm\:col-span-3 {
+      grid-column: span 3 / span 3;
+    }
     .sm\:block {
       display: block;
     }
@@ -2209,6 +2206,9 @@
     }
     .sm\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .sm\:grid-cols-\[1fr_1fr_auto\] {
+      grid-template-columns: 1fr 1fr auto;
     }
     .sm\:grid-cols-\[minmax\(0\,1fr\)_200px_auto\] {
       grid-template-columns: minmax(0, 1fr) 200px auto;

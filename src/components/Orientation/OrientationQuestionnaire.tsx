@@ -17,6 +17,7 @@ import AccountAPI from '@/api/account.api'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { Listing } from '@/api/models/listing'
 import ProCard from '@/components/Annuaire/ProCard'
+import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
 import { useSession } from '@/components/session/SessionProvider'
 
 import { OrientationQuestion, orientationSummary } from './questionnaire'
@@ -68,6 +69,7 @@ const OrientationQuestionnaire = ({
   cities = [],
 }: Props) => {
   const { session } = useSession()
+  const { orientation } = useCatalogue()
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [consent, setConsent] = useState<ConsentState>(EMPTY_CONSENT)
@@ -511,7 +513,8 @@ const OrientationQuestionnaire = ({
           </p>
           <Link href={orderHref}>
             <a className='qa_btn is_gold is_lg'>
-              <LuCreditCard /> Payer 15 € (2 000 DZD) et voir mes résultats
+              <LuCreditCard /> Payer {orientation.prix} ({orientation.prixLocal}
+              ) et voir mes résultats
             </a>
           </Link>
         </div>

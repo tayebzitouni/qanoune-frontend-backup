@@ -7,6 +7,7 @@ import AccountAPI from '@/api/account.api'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
+import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
 import ClientInfoStep from '@/components/ServiceOfferForm/ClientInfoStep'
 import CheckoutForm from '@/components/ServiceOfferForm/Payment'
 import PlanInfoStep from '@/components/ServiceOfferForm/PlanInfoStep'
@@ -31,6 +32,7 @@ const MultiStep = ({
   cities,
 }: Props) => {
   const { session } = useSession()
+  const { orientation } = useCatalogue()
   const [step, setStep] = useState(0)
   const [purchaseError, setPurchaseError] = useState('')
   const [purchasing, setPurchasing] = useState(false)
@@ -98,8 +100,8 @@ const MultiStep = ({
           Votre compte est reconnu. Le paiement active immédiatement les profils
           recommandés dans l’Annuaire.
         </p>
-        <strong>15 €</strong>
-        <small className='d-block'>2 000 DZD</small>
+        <strong>{orientation.prix}</strong>
+        <small className='d-block'>{orientation.prixLocal}</small>
         {purchaseError && (
           <div className='alert alert-warning'>{purchaseError}</div>
         )}

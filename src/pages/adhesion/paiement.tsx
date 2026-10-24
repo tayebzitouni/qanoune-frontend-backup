@@ -1,22 +1,17 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
 import React, { useState } from 'react'
-import { LuArrowLeft, LuArrowRight, LuCheck, LuLock } from 'react-icons/lu'
+import { LuArrowLeft, LuArrowRight, LuLock } from 'react-icons/lu'
 
-import {
-  BillingPeriod,
-  ACCESS_PLUS_PRICES,
-  ACCESS_PLUS_SLUG,
-  accessPlusQuote,
-  groupThousands,
-  parsePeriod,
-} from '@/api/planPricing'
+import api from '@/api'
+import AccountType from '@/api/enums/account.type.enum'
+import { Product } from '@/api/models/product'
+import { groupThousands, termWord } from '@/api/planPricing'
 import { PLAN_CONTENT } from '@/components/Adhesion/plans'
 import Layout from '@/Layouts/Layout'
 
-type Props = { slug: string; periodicite: BillingPeriod }
+type Props = { slug: string; plan: Product }
 
 const FREE_SLUG = 'plan-marhaba'
 
@@ -25,37 +20,25 @@ const money = (amount: number): string => groupThousands(amount)
 /**
  * The payment summary of a professional plan, before the account details.
  *
- * From the design's checkout page: the plan, the rhythm (Access Plus only), what
- * is charged and when, the terms to accept, and a recap that follows the choice.
- * Continuing leads to the sign-up with the plan and rhythm already chosen; the
- * account is created there and the payer is sent on to the gateway — Mollie in
- * euros, or the hosted SATIM checkout in dinars for a professional in Algeria.
- * Nothing is charged on this page.
+ * Everything on it is read from the plan: what it costs in euros and for how
+ * long, what it costs in dinars and for how long, and whether the euro rail
+ * renews itself. For Access Plus that is a monthly price renewed by Mollie, and
+ * in Algeria a longer term paid once — SATIM leaves no mandate, so nothing can
+ * be charged again and a reminder asks for the next term. Change the plan in the
+ * admin and this page changes with it. Nothing is charged here: continuing leads
+ * to the account details, then to the gateway.
  */
-const Page = ({ slug, periodicite }: Props) => {
-  const router = useRouter()
+const Page = ({ slug, plan }: Props) => {
   const [accepted, setAccepted] = useState(false)
 
   const free = slug === FREE_SLUG
   const content = PLAN_CONTENT[slug]
-  const monthly = periodicite === 'mensuel'
-  const quote = accessPlusQuote(periodicite)
+  const euroTerm = termWord(plan.termDays || 365)
+  const dzdTerm = termWord(plan.termDaysDzd || plan.termDays || 365)
+  const renews = Boolean(plan.isRecurring)
+  const next = `/signup?plan=${slug}`
 
-  const choose = (period: BillingPeriod) => {
-    setAccepted(false)
-    router.replace(
-      {
-        pathname: '/adhesion/paiement',
-        query: { plan: slug, periodicite: period },
-      },
-      undefined,
-      { shallow: true },
-    )
-  }
-
-  const next = free
-    ? `/signup?plan=${slug}`
-    : `/signup?plan=${slug}&periodicite=${periodicite}`
+  const label = free ? 'Continuer sans paiement' : 'Continuer vers le paiement'
 
   return (
     <>
@@ -72,7 +55,7 @@ const Page = ({ slug, periodicite }: Props) => {
             <p className='pl_hero_lead'>
               {free
                 ? 'Trois mois offerts, sans paiement aujourd’hui.'
-                : 'Choisissez votre rythme de paiement.'}
+                : 'Le tarif et le mode de paiement dépendent de votre pays.'}
             </p>
           </div>
         </section>
@@ -81,46 +64,37 @@ const Page = ({ slug, periodicite }: Props) => {
           <div className='pl_pay_main'>
             {!free && (
               <>
-                <h2>Fréquence de paiement</h2>
-                <div
-                  className='pl_pay_periods'
-                  role='group'
-                  aria-label='Fréquence de paiement'
-                >
-                  {(['annuel', 'mensuel'] as const).map((period) => {
-                    const option = accessPlusQuote(period)
-                    return (
-                      <button
-                        key={period}
-                        type='button'
-                        aria-pressed={periodicite === period}
-                        className={`pl_pay_period${
-                          periodicite === period ? ' is_on' : ''
-                        }`}
-                        onClick={() => choose(period)}
-                      >
-                        <span className='pl_pay_period_name'>
-                          {period === 'annuel' ? 'Annuel' : 'Mensuel'}
-                          {periodicite === period && <LuCheck />}
-                        </span>
-                        <span className='pl_pay_period_price'>
-                          {money(option.euros)} €<small> / {option.unit}</small>
-                        </span>
-                        <span className='pl_pay_period_dzd'>
-                          {option.dzdIsExact ? '' : '≈ '}
-                          {money(option.dzd)} DZD / {option.unit}
-                        </span>
-                      </button>
-                    )
-                  })}
+                <h2>Votre tarif</h2>
+                <div className='pl_pay_periods'>
+                  {plan.price > 0 && (
+                    <div className='pl_pay_period is_on'>
+                      <span className='pl_pay_period_name'>
+                        Europe et reste du monde
+                      </span>
+                      <span className='pl_pay_period_price'>
+                        {money(plan.price)} €<small> / {euroTerm}</small>
+                      </span>
+                      <span className='pl_pay_period_dzd'>
+                        {renews
+                          ? 'Prélevé automatiquement par Mollie'
+                          : 'Réglé en une fois, avec rappel avant l’échéance'}
+                      </span>
+                    </div>
+                  )}
+                  {plan.priceDzd ? (
+                    <div className='pl_pay_period is_on'>
+                      <span className='pl_pay_period_name'>Algérie</span>
+                      <span className='pl_pay_period_price'>
+                        {money(plan.priceDzd)} DZD
+                        <small> / {dzdTerm}</small>
+                      </span>
+                      <span className='pl_pay_period_dzd'>
+                        Réglé en une fois sur la page SATIM, renouvellement
+                        manuel avec rappels
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
-                <p className='pl_pay_hint'>
-                  À ces tarifs, le mensuel représente{' '}
-                  {money(ACCESS_PLUS_PRICES.mensuel.eur * 12)} € (
-                  {money(ACCESS_PLUS_PRICES.mensuel.dzd * 12)} DZD) sur 12 mois,
-                  contre {money(ACCESS_PLUS_PRICES.annuel.eur)} € (
-                  {money(ACCESS_PLUS_PRICES.annuel.dzd)} DZD) en annuel.
-                </p>
               </>
             )}
 
@@ -139,32 +113,30 @@ const Page = ({ slug, periodicite }: Props) => {
                 </>
               ) : (
                 <>
-                  <li>
-                    {monthly
-                      ? `${ACCESS_PLUS_PRICES.mensuel.eur} € prélevés automatiquement chaque mois, à la date anniversaire de la souscription.`
-                      : `${money(ACCESS_PLUS_PRICES.annuel.eur)} € (${money(
-                          ACCESS_PLUS_PRICES.annuel.dzd,
-                        )} DZD) réglés en une fois pour 12 mois d’accès.`}
-                  </li>
-                  <li>
-                    {monthly
-                      ? 'Le paiement mensuel repose sur une autorisation de prélèvement auprès du prestataire de paiement.'
-                      : 'Pas de renouvellement annuel automatique dans cette offre : nous vous prévenons avant l’échéance.'}
-                  </li>
-                  <li>
-                    Professionnels basés en Algérie : l’année se règle en une
-                    fois, en dinars ({money(ACCESS_PLUS_PRICES.annuel.dzd)}{' '}
-                    DZD), sur la page de paiement SATIM — il n’y a pas de
-                    prélèvement mensuel en dinars.
-                  </li>
+                  {plan.price > 0 && (
+                    <li>
+                      {renews
+                        ? `${money(plan.price)} € prélevés automatiquement chaque ${euroTerm}, à la date anniversaire de la souscription, sur autorisation de prélèvement auprès du prestataire de paiement. Résiliable à tout moment.`
+                        : `${money(plan.price)} € réglés en une fois pour ${euroTerm === 'an' ? '12 mois' : euroTerm} d’accès.`}
+                    </li>
+                  )}
+                  {plan.priceDzd ? (
+                    <li>
+                      Professionnels basés en Algérie : {money(plan.priceDzd)}{' '}
+                      DZD réglés en une fois pour {dzdTerm} d’accès, sur la page
+                      de paiement SATIM. Il n’y a pas de prélèvement automatique
+                      : nous vous prévenons par e-mail avant l’échéance pour
+                      renouveler.
+                    </li>
+                  ) : null}
                   <li>
                     Les modalités de résiliation et de rétractation figurent
                     dans les conditions générales de vente.
                   </li>
                   <li className='has_icon'>
                     <LuLock aria-hidden='true' />
-                    Paiement sécurisé en euros via Mollie ; aucune donnée
-                    bancaire n’est saisie sur Qanoune.
+                    Paiement sécurisé ; aucune donnée bancaire n’est saisie sur
+                    Qanoune.
                   </li>
                 </>
               )}
@@ -189,9 +161,7 @@ const Page = ({ slug, periodicite }: Props) => {
                     CGU
                   </a>
                 </Link>{' '}
-                et les conditions{' '}
-                {monthly && !free ? 'de prélèvement mensuel' : 'de cette offre'}
-                .
+                et les conditions de cette offre.
               </span>
             </label>
 
@@ -204,18 +174,12 @@ const Page = ({ slug, periodicite }: Props) => {
               {accepted ? (
                 <Link href={next}>
                   <a className='qa_btn is_primary'>
-                    {free
-                      ? 'Continuer sans paiement'
-                      : `Continuer vers le paiement · ${money(quote.euros)} €`}{' '}
-                    <LuArrowRight />
+                    {label} <LuArrowRight />
                   </a>
                 </Link>
               ) : (
                 <button type='button' className='qa_btn is_primary' disabled>
-                  {free
-                    ? 'Continuer sans paiement'
-                    : `Continuer vers le paiement · ${money(quote.euros)} €`}{' '}
-                  <LuArrowRight />
+                  {label} <LuArrowRight />
                 </button>
               )}
             </div>
@@ -231,38 +195,29 @@ const Page = ({ slug, periodicite }: Props) => {
               <div>
                 <dt>Formule</dt>
                 <dd>
-                  {free ? '3 mois offerts' : monthly ? 'Mensuelle' : 'Annuelle'}
+                  {free
+                    ? '3 mois offerts'
+                    : renews
+                      ? 'Abonnement mensuel'
+                      : `${euroTerm === 'an' ? 'Annuelle' : euroTerm}`}
                 </dd>
               </div>
-              {!free && (
-                <div>
-                  <dt>Paiement</dt>
-                  <dd>{monthly ? 'Prélèvement automatique' : 'En une fois'}</dd>
-                </div>
-              )}
             </dl>
             <hr />
-            <p className='pl_pay_recap_label'>
-              {monthly && !free ? 'Montant par mois' : 'Total aujourd’hui'}
-            </p>
+            <p className='pl_pay_recap_label'>Total aujourd’hui</p>
             <p className='pl_pay_recap_total'>
-              {free ? '0 €' : `${money(quote.euros)} €`}
+              {free ? '0 €' : `${money(plan.price)} €`}
             </p>
-            {!free && (
+            {!free && plan.priceDzd ? (
               <p className='pl_pay_recap_dzd'>
-                {quote.dzdIsExact ? '' : '≈ '}
-                {money(quote.dzd)} DZD{monthly ? ' / mois' : ''}
+                {money(plan.priceDzd)} DZD pour {dzdTerm} (Algérie)
               </p>
-            )}
-            {!free && (
+            ) : null}
+            {!free && renews ? (
               <p className='pl_pay_recap_note'>
-                {monthly
-                  ? `Puis le même montant chaque mois. Sur 12 mois : ${money(
-                      ACCESS_PLUS_PRICES.mensuel.eur * 12,
-                    )} € (${money(ACCESS_PLUS_PRICES.mensuel.dzd * 12)} DZD).`
-                  : '12 mois d’accès à partir de la souscription.'}
+                Puis le même montant chaque {euroTerm}, jusqu’à résiliation.
               </p>
-            )}
+            ) : null}
           </aside>
         </div>
       </div>
@@ -281,10 +236,17 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
 }) => {
   const slug = typeof query.plan === 'string' ? query.plan : ''
   // Only the two plans with a payment summary; anything else is the plans page.
-  if (slug !== FREE_SLUG && slug !== ACCESS_PLUS_SLUG) {
+  if (!PLAN_CONTENT[slug] || slug === 'plan-suits') {
     return { redirect: { destination: '/adhesion#plans', permanent: false } }
   }
-  return { props: { slug, periodicite: parsePeriod(query.periodicite) } }
+  try {
+    const result = await api.getProducts({ market: AccountType.PRO })
+    const plan = result.items.find((item) => item.slug === slug)
+    if (!plan) throw new Error('plan not found')
+    return { props: { slug, plan: JSON.parse(JSON.stringify(plan)) } }
+  } catch {
+    return { redirect: { destination: '/adhesion#plans', permanent: false } }
+  }
 }
 
 export default Page

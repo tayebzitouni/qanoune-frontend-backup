@@ -559,35 +559,3 @@
     text-align: center;
   }
 }
-
-/* Annual / monthly choice for Access Plus, inside the plan detail. */
-.ob_period {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.ob_period button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 10px 14px;
-  border: 1px solid var(--qa-border, #e8e6fb);
-  border-radius: 10px;
-  background: #fff;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ob_period button.is_on {
-  border-color: var(--qa-primary, #2a19e0);
-  background: var(--qa-soft, #f6f5ff);
-}
-
-.ob_period button span {
-  font-size: 13px;
-  color: var(--qa-muted-fg, #6b6790);
-}

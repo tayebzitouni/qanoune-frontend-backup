@@ -241,7 +241,10 @@ const Editor = ({
             onChange={(e) => set('termDays', e.target.value)}
           />
         </Field>
-        <Field label='Durée dinar (jours)'>
+        <Field
+          label='Durée dinar (jours)'
+          hint='Le dinar (SATIM) ne se renouvelle pas seul : la durée est payée d’un coup, avec rappel avant l’échéance.'
+        >
           <input
             type='number'
             min='1'
@@ -297,7 +300,123 @@ const Editor = ({
   )
 }
 
+type ConsultationTariff = {
+  id: string
+  name: string
+  durationMinutes: number
+  priceEuro: number
+  priceDzd: number | null
+}
+
+/**
+ * The E-Consultation's own tariff. It is not a plan: it is what the booking
+ * page charges for a consultation, held on the consultation type. Changing it
+ * here changes the booking page, the confirmation and the service pages.
+ */
+const ConsultationPrice = ({
+  tariff,
+  onSaved,
+}: {
+  tariff: ConsultationTariff
+  onSaved: () => Promise<void>
+}) => {
+  const [euro, setEuro] = useState(String(tariff.priceEuro))
+  const [dzd, setDzd] = useState(
+    tariff.priceDzd == null ? '' : String(tariff.priceDzd),
+  )
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    setEuro(String(tariff.priceEuro))
+    setDzd(tariff.priceDzd == null ? '' : String(tariff.priceDzd))
+  }, [tariff])
+
+  const changed =
+    euro !== String(tariff.priceEuro) ||
+    dzd !== (tariff.priceDzd == null ? '' : String(tariff.priceDzd))
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setDone(false)
+    try {
+      await AdminAPI.put(`catalogue/consultation-types/${tariff.id}`, {
+        priceEuro: Number(euro),
+        ...(dzd !== '' ? { priceDzd: Number(dzd) } : {}),
+      })
+      await onSaved()
+      setDone(true)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form
+      onSubmit={save}
+      className='grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end'
+    >
+      <div className='sm:col-span-3'>
+        <p className='font-semibold text-primary-deep'>{tariff.name}</p>
+        <p className='text-xs text-muted-foreground'>
+          {tariff.durationMinutes} minutes · payée avant le choix du créneau
+        </p>
+      </div>
+      <Field label='Prix (EUR)'>
+        <input
+          type='number'
+          min='0.5'
+          step='0.01'
+          className={INPUT}
+          value={euro}
+          onChange={(e) => {
+            setDone(false)
+            setEuro(e.target.value)
+          }}
+        />
+      </Field>
+      <Field
+        label='Prix (DZD)'
+        hint='Facturé aux clients basés en Algérie (SATIM)'
+      >
+        <input
+          type='number'
+          min='1'
+          className={INPUT}
+          value={dzd}
+          onChange={(e) => {
+            setDone(false)
+            setDzd(e.target.value)
+          }}
+        />
+      </Field>
+      <Button type='submit' disabled={saving || !changed}>
+        {saving ? 'Enregistrement…' : 'Enregistrer'}
+      </Button>
+      {error && (
+        <div className='sm:col-span-3'>
+          <Notice tone='error'>{error}</Notice>
+        </div>
+      )}
+      {done && (
+        <div className='sm:col-span-3'>
+          <Notice tone='success'>Tarif enregistré.</Notice>
+        </div>
+      )}
+    </form>
+  )
+}
+
 const Page = () => {
+  const tariffs = useAsync(
+    () => AdminAPI.get<ConsultationTariff[]>('catalogue/consultation-types'),
+    [],
+  )
   const { data, loading, error, reload } = useAsync(
     () => AdminAPI.get<{ list: Plan[] }>('plans/commercial'),
     [],
@@ -311,7 +430,7 @@ const Page = () => {
     <AdminFrame title='Offres'>
       <Hero
         title='Offres'
-        subtitle='Access, Access Plus, Suits, E-Orientation et abonnements clients. Ce que vous voyez est ce que le paiement facturera réellement.'
+        subtitle='Access, Access Plus, Suits, E-Orientation, abonnements clients et E-Consultation. Chaque prix se modifie ici et se retrouve aussitôt sur le site et au paiement.'
       />
 
       {error && <Notice tone='error'>{error}</Notice>}
@@ -367,6 +486,17 @@ const Page = () => {
             </Card>
           )}
         </div>
+      )}
+      {(tariffs.data?.length ?? 0) > 0 && (
+        <Card title='Tarif des consultations' className='qanoune-form mt-6'>
+          {tariffs.data?.map((tariff) => (
+            <ConsultationPrice
+              key={tariff.id}
+              tariff={tariff}
+              onSaved={tariffs.reload}
+            />
+          ))}
+        </Card>
       )}
       <p className='mt-4 flex items-start gap-2 text-xs text-muted-foreground'>
         <LuAlertTriangle className='mt-0.5 size-3.5 shrink-0' />

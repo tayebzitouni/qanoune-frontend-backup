@@ -37,7 +37,7 @@ const VISIBLE_BENEFITS = 4
 const ctaHref = (slug: string): string =>
   slug === 'plan-suits'
     ? `/signup?plan=${slug}`
-    : `/adhesion/paiement?plan=${slug}&periodicite=annuel`
+    : `/adhesion/paiement?plan=${slug}`
 
 /**
  * Les plans d'adhésion des cabinets, from the Qanoune Connect design.

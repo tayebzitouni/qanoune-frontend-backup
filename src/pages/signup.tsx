@@ -17,18 +17,10 @@ type Props = {
   professions: FlatProfession[]
   plans: Product[]
   initialPlanSlug: string | null
-  initialPeriod: 'annuel' | 'mensuel'
 }
 
 const Page = (props: Props) => {
-  const {
-    cities,
-    professions,
-    plans,
-    countries,
-    initialPlanSlug,
-    initialPeriod,
-  } = props
+  const { cities, professions, plans, countries, initialPlanSlug } = props
 
   return (
     <>
@@ -68,7 +60,6 @@ const Page = (props: Props) => {
             <SignupForm
               plans={plans}
               initialPlanSlug={initialPlanSlug ?? undefined}
-              initialPeriod={initialPeriod}
               professions={professions}
               countries={countries}
               cities={cities}
@@ -90,7 +81,6 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
       ...professions,
       plans: productResults.items,
       initialPlanSlug: typeof query.plan === 'string' ? query.plan : null,
-      initialPeriod: query.periodicite === 'mensuel' ? 'mensuel' : 'annuel',
     },
   }
 }

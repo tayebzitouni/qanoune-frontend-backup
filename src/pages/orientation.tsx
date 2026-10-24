@@ -7,6 +7,7 @@ import { FlatCity, FlatCountry } from '@/api/models/common'
 import { Listing } from '@/api/models/listing'
 import { Product } from '@/api/models/product'
 import { isDemoMode, searchDemo } from '@/components/Annuaire/demoProfessionals'
+import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
 import OrientationQuestionnaire from '@/components/Orientation/OrientationQuestionnaire'
 import {
   OrientationQuestion,
@@ -26,46 +27,49 @@ const OrientationPage = ({
   professionals,
   countries,
   cities,
-}: Props) => (
-  <>
-    <Head>
-      <title>E-Orientation | Qanoune</title>
-      <meta
-        name='description'
-        content='Répondez à quelques questions et laissez Qanoune identifier les cabinets les plus adaptés à votre situation.'
-      />
-    </Head>
-
-    <main className='orientation_page'>
-      <header className='orientation_hero'>
-        <div className='orientation_shell'>
-          <p className='orientation_eyebrow'>E-Orientation Qanoune</p>
-          <h1>
-            Trouvez le <span>professionnel adapté</span>
-          </h1>
-          <p>
-            Notre assistant croise votre problématique, votre pays, votre langue
-            et vos disponibilités. Répondez comme dans une conversation, puis
-            débloquez la mise en relation proposée.
-          </p>
-          <div className='orientation_price'>
-            <strong>15 €</strong>
-            <span>2 000 DZD · tarif Qanoune</span>
-          </div>
-        </div>
-      </header>
-
-      <div className='orientation_shell orientation_form_wrap'>
-        <OrientationQuestionnaire
-          questions={questions}
-          professionals={professionals}
-          countries={countries}
-          cities={cities}
+}: Props) => {
+  const { orientation } = useCatalogue()
+  return (
+    <>
+      <Head>
+        <title>E-Orientation | Qanoune</title>
+        <meta
+          name='description'
+          content='Répondez à quelques questions et laissez Qanoune identifier les cabinets les plus adaptés à votre situation.'
         />
-      </div>
-    </main>
-  </>
-)
+      </Head>
+
+      <main className='orientation_page'>
+        <header className='orientation_hero'>
+          <div className='orientation_shell'>
+            <p className='orientation_eyebrow'>E-Orientation Qanoune</p>
+            <h1>
+              Trouvez le <span>professionnel adapté</span>
+            </h1>
+            <p>
+              Notre assistant croise votre problématique, votre pays, votre
+              langue et vos disponibilités. Répondez comme dans une
+              conversation, puis débloquez la mise en relation proposée.
+            </p>
+            <div className='orientation_price'>
+              <strong>{orientation.prix}</strong>
+              <span>{orientation.prixLocal} · tarif Qanoune</span>
+            </div>
+          </div>
+        </header>
+
+        <div className='orientation_shell orientation_form_wrap'>
+          <OrientationQuestionnaire
+            questions={questions}
+            professionals={professionals}
+            countries={countries}
+            cities={cities}
+          />
+        </div>
+      </main>
+    </>
+  )
+}
 
 export const getServerSideProps: GetServerSideProps<Props> = async () => {
   let product: Product | undefined

@@ -34,35 +34,6 @@ export const isDinarCountry = (country?: string | null): boolean => {
 export const groupThousands = (amount: number): string =>
   String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
 
-/** The indicative euro→dinar rate the design uses for an equivalent. */
-export const EUR_TO_DZD = 150
-
-export type BillingPeriod = 'annuel' | 'mensuel'
-
-/**
- * Access Plus as it is sold: 550 € a year, or 45 € a month, and 82 500 DZD a
- * year in Algeria. Mirrors `ACCESS_PLUS` in the back end's features/payments/
- * planTerm, which is what the gateway really charges; the monthly dinar figure
- * is only an indicative equivalent, because SATIM sells the year, once.
- */
-export const ACCESS_PLUS_SLUG = 'plan-oustad'
-export const ACCESS_PLUS_PRICES = {
-  annuel: { eur: 550, dzd: 82500 },
-  mensuel: { eur: 45, dzd: 6750 },
-} as const
-
-export const parsePeriod = (value: unknown): BillingPeriod =>
-  value === 'mensuel' ? 'mensuel' : 'annuel'
-
-/** The amount and the other-currency equivalent for one choice of period. */
-export const accessPlusQuote = (period: BillingPeriod) => ({
-  euros: ACCESS_PLUS_PRICES[period].eur,
-  dzd: ACCESS_PLUS_PRICES[period].dzd,
-  /** Only the year is really charged in dinars; the month is an equivalent. */
-  dzdIsExact: period === 'annuel',
-  unit: period === 'annuel' ? 'an' : 'mois',
-})
-
 /**
  * What a purchase costs, in the currency the buyer will actually be charged and in
  * the other one.
@@ -86,12 +57,23 @@ export const purchaseLabels = (opts: {
     : { charged: eur, other: dzd, otherName: 'Tarif en dinars' }
 }
 
-/** 30 → "/ mois", 365 → "/ an". */
-const perTerm = (termDays: number): string => {
-  if (termDays === 30 || termDays === 31) return '/ mois'
-  if (termDays === 365 || termDays === 366) return '/ an'
-  return `/ ${termDays} jours`
+/**
+ * A term in words: 30 → "mois", 365 → "an", 183 → "6 mois", 45 → "45 jours".
+ * Months are recognised within a few days of a whole number, because a
+ * six-month term is 182 or 183 days depending on who counts.
+ */
+export const termWord = (termDays: number): string => {
+  if (termDays === 30 || termDays === 31) return 'mois'
+  if (termDays === 365 || termDays === 366) return 'an'
+  const months = Math.round(termDays / 30.4)
+  if (months >= 2 && months < 12 && Math.abs(termDays - months * 30.4) <= 4) {
+    return `${months} mois`
+  }
+  return `${termDays} jours`
 }
+
+/** 30 → "/ mois", 365 → "/ an", 183 → "/ 6 mois". */
+const perTerm = (termDays: number): string => `/ ${termWord(termDays)}`
 
 /**
  * The short price line for a plan card, for a professional in this country.
@@ -103,19 +85,9 @@ const perTerm = (termDays: number): string => {
 export const planPriceLabel = (
   plan: Product,
   country?: string | null,
-  period: BillingPeriod = 'annuel',
 ): string => {
   if (plan.slug === 'plan-marhaba') return '3 mois offerts'
   if (plan.slug === 'plan-suits') return 'Sur devis'
-
-  if (plan.slug === ACCESS_PLUS_SLUG) {
-    // Algeria pays the year in dinars; elsewhere the buyer picks the rhythm.
-    if (isDinarCountry(country)) {
-      return `${groupThousands(ACCESS_PLUS_PRICES.annuel.dzd)} DZD / an`
-    }
-    const quote = accessPlusQuote(period)
-    return `${groupThousands(quote.euros)} € / ${quote.unit}`
-  }
 
   if (isDinarCountry(country)) {
     if (!plan.priceDzd) return 'Sur devis'
@@ -171,17 +143,6 @@ export const planPriceDisplay = (
   if (plan.slug === 'plan-suits') {
     return { main: 'Sur étude', sub: null, detail: null }
   }
-  if (plan.slug === ACCESS_PLUS_SLUG) {
-    const year = ACCESS_PLUS_PRICES.annuel
-    const month = ACCESS_PLUS_PRICES.mensuel
-    return {
-      main: `${groupThousands(year.eur)} €`,
-      sub: `≈ ${groupThousands(year.dzd)} DZD`,
-      detail: `par an · ou ${month.eur} € / mois (≈ ${groupThousands(
-        month.dzd,
-      )} DZD / mois)`,
-    }
-  }
 
   const eur = plan.price
     ? `${groupThousands(plan.price)} € ${perTerm(plan.termDays || 365)}`
@@ -192,7 +153,13 @@ export const planPriceDisplay = (
       )}`
     : null
 
-  if (eur) return { main: eur, sub: dzd, detail: null }
+  // A plan that renews itself in euros but cannot in dinars (SATIM leaves no
+  // mandate) says so under the price: the dinar term is paid at once.
+  const detail =
+    eur && dzd && plan.isRecurring
+      ? `ou ${dzd} en Algérie, avec renouvellement manuel et rappels`
+      : null
+  if (eur) return { main: eur, sub: dzd, detail }
   // Dinar-only: the dinar price is the main one, with nothing beneath it.
   return { main: dzd ?? 'Sur devis', sub: null, detail: null }
 }

@@ -3,7 +3,7 @@ import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 
 import BookingAPI from '@/api/booking.api'
-import { FORFAITS, Forfait } from '@/components/EServices/data'
+import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 import { ECONSULTATION_TYPE_ID } from '@/components/Reservation/data'
 import FeaturedPros from '@/components/Reservation/FeaturedPros'
@@ -18,10 +18,9 @@ import {
 import SummaryCard from '@/components/Reservation/SummaryCard'
 import Wizard from '@/components/Reservation/Wizard'
 
-const PERSO = FORFAITS.find((f) => f.slug === 'perso') as Forfait
-
 const Page = () => {
   const router = useRouter()
+  const PERSO = useCatalogue().forfaits.find((f) => f.slug === 'perso')!
   const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
 
   /*

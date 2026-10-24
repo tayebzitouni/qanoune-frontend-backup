@@ -4,6 +4,7 @@ import React from 'react'
 import { CookiesProvider } from 'react-cookie'
 import ReactGA from 'react-ga'
 
+import { CatalogueProvider } from '@/components/Catalogue/CatalogueProvider'
 import CookieConsentDialog from '@/components/Cookies/CookieConsentDialog'
 import LegalNoticeBar from '@/components/Legal/LegalNoticeBar'
 import { SessionProvider } from '@/components/session/SessionProvider'
@@ -100,8 +101,10 @@ const MyApp = ({ Component, ...props }) => {
   return (
     <CookiesProvider>
       <SessionProvider>
-        {!inAdmin && <LegalNoticeBar />}
-        {getLayout(<Component {...props.pageProps} />)}
+        <CatalogueProvider>
+          {!inAdmin && <LegalNoticeBar />}
+          {getLayout(<Component {...props.pageProps} />)}
+        </CatalogueProvider>
       </SessionProvider>
       {!inAdmin && <CookieConsentDialog />}
     </CookiesProvider>

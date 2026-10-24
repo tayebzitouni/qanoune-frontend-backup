@@ -51,8 +51,6 @@ export interface Registration extends Account {
   password?: string
   /** The pro declares they accept aide juridictionnelle cases (#135). */
   acceptsLegalAid?: boolean
-  /** How a monthly-or-yearly plan is paid. Absent means annual. */
-  billingPeriod?: 'annuel' | 'mensuel'
   /** Identity card + professional card, required for Access Suits (#138). */
   cardId?: File | null
   cardPro?: File | null

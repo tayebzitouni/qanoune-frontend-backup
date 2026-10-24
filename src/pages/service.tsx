@@ -8,12 +8,11 @@ import {
   LuVideo,
 } from 'react-icons/lu'
 
+import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
 import { openChat } from '@/components/Chatbot/openChat'
 import {
   AIDE,
-  CONSULTATION,
   CONTRACTEK,
-  ORIENTATION,
   PAYS_COUVERTS,
   RESERVATION_URL,
 } from '@/components/EServices/data'
@@ -40,6 +39,8 @@ import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
  */
 const Page = () => {
   const router = useRouter()
+  const { consultation: CONSULTATION, orientation: ORIENTATION } =
+    useCatalogue()
   const URL = `${process.env.NEXT_PUBLIC_HOSTNAME}${router.asPath}`
 
   return (

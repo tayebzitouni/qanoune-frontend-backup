@@ -62,7 +62,6 @@ type LegacyRegistration = {
   calendlyEvent?: string
   password?: string
   acceptsLegalAid?: boolean
-  billingPeriod?: string
 }
 type LegacyProductRequest = Person & {
   planId: string
@@ -113,54 +112,6 @@ const perTerm = (termDays?: number | null): string => {
   return `/ ${termDays} jours`
 }
 
-type ClientOfferPrice = {
-  euro: number
-  dzd: number
-  termDays: number
-  label: string
-}
-
-/**
- * Public client prices agreed for the Qanoune catalogue.
- *
- * These values also exist at the server-side charging boundary. Keeping the
- * presentation contract here prevents stale database rows (notably the old
- * free E-Consultation and 29 EUR E-Orientation rows) from being shown to a
- * client while the backend charges the corrected amount.
- */
-const CLIENT_OFFER_PRICES: Record<string, ClientOfferPrice> = {
-  'e-consultation': {
-    euro: 29,
-    dzd: 8000,
-    termDays: 1,
-    label: '29 € / 8 000 DZD par consultation',
-  },
-  'e-orientation': {
-    euro: 15,
-    dzd: 2000,
-    termDays: 365,
-    label: '15 € / 2 000 DZD — paiement unique',
-  },
-  'abonnement-particulier': {
-    euro: 250,
-    dzd: 37500,
-    termDays: 365,
-    label: '250 € / 37 500 DZD par an',
-  },
-  'abonnement-start-up': {
-    euro: 250,
-    dzd: 37500,
-    termDays: 30,
-    label: 'à partir de 250 € / 37 500 DZD par mois',
-  },
-  'abonnement-entreprises-pme-mpi-tpe': {
-    euro: 350,
-    dzd: 52500,
-    termDays: 30,
-    label: 'à partir de 350 € / 52 500 DZD par mois',
-  },
-}
-
 const getProductType = (x: Plan): ProductType =>
   ['e-consultation', 'e-orientation'].includes(x.name)
     ? ProductType.PRESTATION
@@ -171,14 +122,12 @@ const getProductType = (x: Plan): ProductType =>
  *
  * Unlike the sign-up form, nothing here knows where the reader is, so a plan
  * priced on both rails states both figures rather than picking one — Access
- * Plus is 35 € a month or 60 000 DZD a year, and showing only the euro price to
+ * Plus is 35 € a month or 30 000 DZD for six months, and showing only the euro price to
  * an Algerian reader would misquote them by a factor of a hundred. The form
  * narrows it to the right one once a country has been chosen; see
  * api/planPricing.
  */
 const getProductSubtitle = (x: Plan): string => {
-  const agreedPrice = CLIENT_OFFER_PRICES[x.name]
-  if (agreedPrice) return agreedPrice.label
   let v = 'gratuite'
   if (x.name === 'e-consultation') {
     v = `à partir de ${x.price} €`
@@ -204,15 +153,13 @@ const mapProduct = (x: Plan): Product => ({
   subtitle: getProductSubtitle(x),
   displayName: x.displayName,
   description: x.description || '',
-  price: CLIENT_OFFER_PRICES[x.name]?.euro ?? x.price,
-  priceDzd: CLIENT_OFFER_PRICES[x.name]?.dzd ?? x.priceDzd ?? null,
+  // Every price is the plan row's: what the admin sets is what is shown and charged.
+  price: x.price,
+  priceDzd: x.priceDzd ?? null,
   // null, not undefined: a plan feature without a term must still serialize through getServerSideProps.
-  termDays: CLIENT_OFFER_PRICES[x.name]?.termDays ?? x.termDays ?? null,
-  termDaysDzd: CLIENT_OFFER_PRICES[x.name]?.termDays ?? x.termDaysDzd ?? null,
-  isRecurring:
-    x.name === 'e-orientation' || x.name === 'e-consultation'
-      ? false
-      : x.isRecurring ?? false,
+  termDays: x.termDays ?? null,
+  termDaysDzd: x.termDaysDzd ?? null,
+  isRecurring: x.isRecurring ?? false,
   expectMessage: [
     'laide-juridictionnelle',
     'e-consultation',
@@ -225,7 +172,7 @@ const mapProduct = (x: Plan): Product => ({
       : PaymentProvider.FREE,
   market: x.type,
   rank: x.rank,
-  live: Boolean(x.isPublished || CLIENT_OFFER_PRICES[x.name]),
+  live: Boolean(x.isPublished),
   features:
     x.planGroups
       ?.map((g) =>
@@ -284,7 +231,6 @@ const mapRegistration = (x: Registration): LegacyRegistration => ({
   planId: x.productId,
   password: x.password,
   acceptsLegalAid: x.acceptsLegalAid,
-  billingPeriod: x.billingPeriod,
 })
 const mapListing = (listing): Listing => ({
   email: listing.user?.email || '',

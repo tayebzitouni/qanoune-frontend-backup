@@ -84,7 +84,7 @@ export const DEFAULT_ORIENTATION_QUESTIONS: OrientationQuestion[] = [
   {
     id: 'budget',
     label: 'Quel budget envisagez-vous pour la prestation du cabinet ?',
-    help: "Le prix de l'E-Orientation reste fixe à 15 €.",
+    help: "Le prix de l'E-Orientation est fixe, quel que soit le budget.",
     options: [
       { id: 'moins-500', label: 'Moins de 500 €' },
       { id: '500-1500', label: 'De 500 € à 1 500 €' },

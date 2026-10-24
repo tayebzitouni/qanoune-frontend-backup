@@ -13,13 +13,7 @@ import Specialities from '@/api/enums/specialities.enum'
 import { Registration } from '@/api/models/auth'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
-import {
-  ACCESS_PLUS_PRICES,
-  BillingPeriod,
-  accessPlusQuote,
-  groupThousands,
-  planPriceLabel,
-} from '@/api/planPricing'
+import { groupThousands, planPriceLabel, termInWords } from '@/api/planPricing'
 import PlanPrice from '@/components/Adhesion/PlanPrice'
 import { PLAN_CONTENT, planName, sortPlans } from '@/components/Adhesion/plans'
 import SelectField from '@/components/SelectField'
@@ -55,8 +49,6 @@ type Props = {
   plans: Product[]
   /** A plan chosen on the adhesion page (`?plan=plan-oustad`), already selected. */
   initialPlanSlug?: string
-  /** The rhythm chosen on the payment summary (`mensuel`), annual otherwise. */
-  initialPeriod?: BillingPeriod
 }
 
 /*
@@ -102,7 +94,6 @@ const SignupForm = ({
   cities,
   professions,
   initialPlanSlug,
-  initialPeriod = 'annuel',
 }: Props) => {
   const plans = sortPlans(catalogue)
   // Arriving with a plan already chosen (from the plans page or its payment
@@ -110,7 +101,6 @@ const SignupForm = ({
   const [etape, setEtape] = useState(
     catalogue.some((p) => p.slug === initialPlanSlug) ? 1 : 0,
   )
-  const [period, setPeriod] = useState<BillingPeriod>(initialPeriod)
   const [loading, setLoading] = useState(false)
   const [errorAlert, setErrorAlert] = useState('')
   const router = useRouter()
@@ -182,7 +172,6 @@ const SignupForm = ({
         values.acceptsLegalAid,
       cardId: values.cardId,
       cardPro: values.cardPro,
-      billingPeriod: chosen?.slug === 'plan-oustad' ? period : undefined,
     })
   }
 
@@ -571,52 +560,31 @@ const SignupForm = ({
                         </div>
                         {chosen.slug === 'plan-oustad' && (
                           <>
-                            <div
-                              className='ob_period'
-                              role='group'
-                              aria-label='Fréquence de paiement'
-                            >
-                              {(['annuel', 'mensuel'] as const).map(
-                                (option) => {
-                                  const quote = accessPlusQuote(option)
-                                  return (
-                                    <button
-                                      key={option}
-                                      type='button'
-                                      aria-pressed={period === option}
-                                      className={
-                                        period === option ? 'is_on' : ''
-                                      }
-                                      onClick={() => setPeriod(option)}
-                                    >
-                                      <strong>
-                                        {option === 'annuel'
-                                          ? 'Annuel'
-                                          : 'Mensuel'}
-                                      </strong>
-                                      <span>
-                                        {groupThousands(quote.euros)} € /{' '}
-                                        {quote.unit}
-                                      </span>
-                                    </button>
-                                  )
-                                },
-                              )}
-                            </div>
-                            <p className='ob_intro_line'>
-                              <strong>Algérie</strong> — paiement en dinars :{' '}
-                              {groupThousands(ACCESS_PLUS_PRICES.annuel.dzd)}{' '}
-                              DZD pour un an, réglé en une fois sur la page
-                              SATIM. Il n&apos;y a pas de prélèvement
-                              automatique — nous vous préviendrons par e-mail
-                              avant l&apos;échéance.
-                            </p>
-                            <p className='ob_intro_line'>
-                              <strong>Autres pays</strong> —{' '}
-                              {period === 'mensuel'
-                                ? `${ACCESS_PLUS_PRICES.mensuel.eur} € par mois, prélevés automatiquement. Résiliable à tout moment.`
-                                : `${groupThousands(ACCESS_PLUS_PRICES.annuel.eur)} € réglés en une fois pour 12 mois, sans renouvellement automatique.`}
-                            </p>
+                            {chosen.priceDzd ? (
+                              <p className='ob_intro_line'>
+                                <strong>Algérie</strong> — paiement en dinars :{' '}
+                                {groupThousands(chosen.priceDzd)} DZD pour{' '}
+                                {termInWords(
+                                  chosen.termDaysDzd || chosen.termDays || 365,
+                                )}
+                                , réglé en une fois. Il n&apos;y a pas de
+                                prélèvement automatique — nous vous préviendrons
+                                par e-mail avant l&apos;échéance pour que vous
+                                puissiez renouveler.
+                              </p>
+                            ) : null}
+                            {chosen.price ? (
+                              <p className='ob_intro_line'>
+                                <strong>Autres pays</strong> — abonnement de{' '}
+                                {chosen.price} €{' '}
+                                {chosen.termDays === 30
+                                  ? 'par mois'
+                                  : 'pour ' +
+                                    termInWords(chosen.termDays || 365)}
+                                , prélevé automatiquement à chaque échéance.
+                                Résiliable à tout moment.
+                              </p>
+                            ) : null}
                           </>
                         )}
                         {chosen.slug === 'plan-marhaba' && (
@@ -715,7 +683,7 @@ const SignupForm = ({
                       <div className='ob_review_plan'>
                         <span>{planName(chosen.slug, chosen.displayName)}</span>
                         <strong>
-                          {planPriceLabel(chosen, values.country, period)}
+                          {planPriceLabel(chosen, values.country)}
                         </strong>
                       </div>
                       <ol className='ob_review_journey'>
@@ -787,7 +755,7 @@ const SignupForm = ({
                         return paid
                           ? `Payer ${
                               picked
-                                ? planPriceLabel(picked, values.country, period)
+                                ? planPriceLabel(picked, values.country)
                                 : ''
                             } et créer mon espace`
                           : 'Créer mon espace'

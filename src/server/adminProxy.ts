@@ -22,6 +22,7 @@ const PRIVATE_ROOTS = new Set([
   'articles',
   'audit',
   'campaigns',
+  'catalogue',
   'categories',
   'comments',
   'coordinates',
