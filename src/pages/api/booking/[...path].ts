@@ -50,6 +50,10 @@ const ALLOWED: Rule[] = [
   { method: 'POST', pattern: /^comments\/add\/to\/article$/ },
   { method: 'PUT', pattern: new RegExp(`^comments/${UUID}$`, 'i') },
   { method: 'DELETE', pattern: new RegExp(`^comments/${UUID}$`, 'i') },
+  // Legal documents the person still has to approve, and approving one. The
+  // back end reads the account from the token.
+  { method: 'GET', pattern: /^legal\/pending$/ },
+  { method: 'POST', pattern: /^legal\/accept$/ },
   { method: 'POST', pattern: /^appointments\/hold$/ },
   { method: 'POST', pattern: new RegExp(`^appointments/${UUID}/cancel$`, 'i') },
 ]

@@ -275,8 +275,16 @@ const ClientInfoStep = (props: Props) => {
                   <span className='checkmark'></span>
                   <span className='label_text'>
                     J&apos;accepte les{' '}
-                    <Link href='/conditions'>
-                      conditions d&apos;utilisation
+                    <Link href='/cgu'>
+                      <a target='_blank' rel='noopener noreferrer'>
+                        conditions d&apos;utilisation
+                      </a>
+                    </Link>{' '}
+                    et la{' '}
+                    <Link href='/confidentialite'>
+                      <a target='_blank' rel='noopener noreferrer'>
+                        politique de confidentialité
+                      </a>
                     </Link>
                   </span>
                   {errors.acceptTerms && (
@@ -296,8 +304,10 @@ const ClientInfoStep = (props: Props) => {
                   <span className='checkmark'></span>
                   <span className='label_text'>
                     J&apos;accepte les{' '}
-                    <Link href='/conditions'>
-                      conditions générales de vente
+                    <Link href='/cgv'>
+                      <a target='_blank' rel='noopener noreferrer'>
+                        conditions générales de vente
+                      </a>
                     </Link>
                     .
                   </span>

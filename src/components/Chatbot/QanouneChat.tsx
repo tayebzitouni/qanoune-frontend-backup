@@ -2,6 +2,8 @@ import Link from 'next/link'
 import React, { useEffect, useRef, useState } from 'react'
 import { LuHelpCircle, LuRotateCcw, LuX } from 'react-icons/lu'
 
+import { COOKIE_CHANGED_EVENT, loadCookiePrefs } from '@/lib/cookies'
+
 import {
   CHAT_GREETING,
   CHAT_LINKS,
@@ -11,8 +13,6 @@ import {
 import { OPEN_CHAT_EVENT } from './openChat'
 
 type Turn = ChatQuestion
-
-const COOKIE_NAME = 'qanouneAcceptCookie'
 
 /*
  * Qanoune Connect assistant: a scripted FAQ, not an AI. There is no request,
@@ -36,11 +36,10 @@ const QanouneChat = () => {
 
   // Keep clear of the cookie banner while it is still on screen.
   useEffect(() => {
-    const check = () =>
-      setBannerShown(!document.cookie.includes(`${COOKIE_NAME}=`))
+    const check = () => setBannerShown(!loadCookiePrefs())
     check()
-    const timer = window.setInterval(check, 1000)
-    return () => window.clearInterval(timer)
+    window.addEventListener(COOKIE_CHANGED_EVENT, check)
+    return () => window.removeEventListener(COOKIE_CHANGED_EVENT, check)
   }, [])
 
   useEffect(() => {

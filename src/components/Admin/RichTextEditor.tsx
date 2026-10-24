@@ -86,8 +86,15 @@ const RichTextEditor = ({ value, onChange }: Props) => {
   }
 
   const addLink = () => {
-    const entered = window.prompt('Adresse du lien (https://…)')?.trim()
+    const entered = window
+      .prompt('Adresse du lien (https://… ou /page du site)')
+      ?.trim()
     if (!entered) return
+    // A page of this site (/cgv) or the cookie panel needs no protocol.
+    if (/^\/(?!\/)/.test(entered) || entered === '#cookie-preferences') {
+      execute('createLink', entered)
+      return
+    }
     try {
       const url = new URL(entered)
       if (!['http:', 'https:', 'mailto:'].includes(url.protocol))

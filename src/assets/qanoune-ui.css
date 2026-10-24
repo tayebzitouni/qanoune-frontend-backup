@@ -1154,6 +1154,16 @@
   text-decoration: none;
 }
 
+.qa_ftr_legal button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--qa-muted-fg);
+  cursor: pointer;
+}
+
+.qa_ftr_legal button:hover,
 .qa_ftr_legal a:hover {
   color: var(--qa-deep);
   text-decoration: underline;

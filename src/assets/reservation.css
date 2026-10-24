@@ -1102,6 +1102,34 @@
   color: var(--resa-primary);
 }
 
+.resa_consent {
+  margin-top: 14px;
+}
+
+.resa_consent_check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--resa-muted-fg);
+  cursor: pointer;
+}
+
+.resa_consent_check input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--resa-primary);
+}
+
+.resa_consent_check a {
+  color: var(--resa-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .resa_paybox_note {
   margin: 6px 0 0;
   font-size: 12px;

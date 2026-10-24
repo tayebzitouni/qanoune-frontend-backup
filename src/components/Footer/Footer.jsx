@@ -4,6 +4,9 @@ import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube } from 'react-icons/fa'
 import { LuLock, LuMail, LuShieldCheck } from 'react-icons/lu'
 
 import { flagSrc } from '@/components/Qanoune/countryFlag'
+import { openCookiePreferences } from '@/lib/cookies'
+
+import { LEGAL_FOOTER_LINKS } from '../Legal/links'
 
 /*
  * Site footer, from the Qanoune Connect design (components/qanoune/site-footer.tsx).
@@ -134,17 +137,17 @@ const Footer = () => {
         <div className='qa_ftr_bottom'>
           <p>© {new Date().getFullYear()} Qanoune.com</p>
           <p className='qa_ftr_legal'>
-            <Link href='/conditions'>
-              <a>CGU/CGC</a>
-            </Link>
-            <span aria-hidden='true'>·</span>
-            <Link href='/termes'>
-              <a>Charte Cabinet</a>
-            </Link>
-            <span aria-hidden='true'>·</span>
-            <a href='https://api.qanoune.com/cadre_juridique_v5.pdf'>
-              Mentions légales
-            </a>
+            {LEGAL_FOOTER_LINKS.map(({ href, label }) => (
+              <React.Fragment key={href}>
+                <Link href={href}>
+                  <a>{label}</a>
+                </Link>
+                <span aria-hidden='true'>·</span>
+              </React.Fragment>
+            ))}
+            <button type='button' onClick={openCookiePreferences}>
+              Gérer les cookies
+            </button>
           </p>
         </div>
       </div>

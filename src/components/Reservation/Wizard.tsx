@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, {
   PropsWithChildren,
@@ -180,6 +181,8 @@ const Wizard = () => {
   ]
 
   const [submitting, setSubmitting] = useState(false)
+  // Paying is accepting the terms: an explicit, unticked box, as the CGV say.
+  const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const formatLabel = TYPES.find((t) => t.id === format)?.titre ?? ''
@@ -298,6 +301,13 @@ const Wizard = () => {
       return
     }
     if (!offering) return
+    if (!acceptedLegal) {
+      setErrors({
+        legal:
+          'Acceptez les conditions et la politique de confidentialité pour continuer.',
+      })
+      return
+    }
 
     setSubmitting(true)
     setSubmitError(null)
@@ -557,6 +567,41 @@ const Wizard = () => {
                 .
               </p>
             )}
+          </div>
+
+          <div className='resa_consent'>
+            <label className='resa_consent_check'>
+              <input
+                type='checkbox'
+                checked={acceptedLegal}
+                onChange={(e) => {
+                  setAcceptedLegal(e.target.checked)
+                  setErrors({ ...errors, legal: '' })
+                }}
+              />
+              <span>
+                J&apos;accepte les{' '}
+                <Link href='/cgu'>
+                  <a target='_blank' rel='noopener noreferrer'>
+                    conditions générales d&apos;utilisation
+                  </a>
+                </Link>
+                , les{' '}
+                <Link href='/cgv'>
+                  <a target='_blank' rel='noopener noreferrer'>
+                    conditions générales de vente
+                  </a>
+                </Link>{' '}
+                et la{' '}
+                <Link href='/confidentialite'>
+                  <a target='_blank' rel='noopener noreferrer'>
+                    politique de confidentialité
+                  </a>
+                </Link>
+                .
+              </span>
+            </label>
+            {errors.legal && <p className='resa_error'>{errors.legal}</p>}
           </div>
 
           {noSlots && (

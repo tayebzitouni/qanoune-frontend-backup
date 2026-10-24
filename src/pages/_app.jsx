@@ -2,11 +2,13 @@ import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 import React from 'react'
 import { CookiesProvider } from 'react-cookie'
-import CookieConsent from 'react-cookie-consent'
 import ReactGA from 'react-ga'
 
+import CookieConsentDialog from '@/components/Cookies/CookieConsentDialog'
+import LegalNoticeBar from '@/components/Legal/LegalNoticeBar'
 import { SessionProvider } from '@/components/session/SessionProvider'
 import Layout from '@/Layouts/Layout'
+import { COOKIE_CHANGED_EVENT, loadCookiePrefs } from '@/lib/cookies'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'react-phone-input-2/lib/high-res.css'
@@ -33,6 +35,8 @@ import '../assets/espacepro.css'
 import '../assets/clientspace.css'
 import '../assets/bookingconfirmation.css'
 import '../assets/comments.css'
+import '../assets/cookies.css'
+import '../assets/legal.css'
 import '../assets/main.css'
 import '../assets/responsive.css'
 import '../assets/simple-line-icon/simple-line-icons.css'
@@ -54,35 +58,51 @@ const MyApp = ({ Component, ...props }) => {
   // Use the layout defined at the page level, if available
   const getLayout = Component.getLayout || defaultLayout
   // The back-office is not the public site: no cookie banner over its tables.
-  const inAdmin = useRouter().pathname.startsWith('/admin')
+  const router = useRouter()
+  const inAdmin = router.pathname.startsWith('/admin')
+
+  // Audience measurement runs only with the visitor's consent: not before they
+  // have chosen, not after they refuse, and it stops if they withdraw.
   useEffect(() => {
     if (
-      process.env.NEXT_PUBLIC_GA_KEY &&
-      process.env.NODE_ENV === 'production'
+      !process.env.NEXT_PUBLIC_GA_KEY ||
+      process.env.NODE_ENV !== 'production'
     ) {
-      ReactGA.initialize(process.env.NEXT_PUBLIC_GA_KEY)
+      return undefined
+    }
+    let started = false
+    const track = () => {
+      if (!loadCookiePrefs()?.audience) return
+      if (!started) {
+        ReactGA.initialize(process.env.NEXT_PUBLIC_GA_KEY)
+        started = true
+      }
       ReactGA.pageview(window.location.pathname + window.location.search)
     }
-  })
+    const onConsent = () => {
+      const allowed = !!loadCookiePrefs()?.audience
+      // Google's documented switch: once off, the tag sends nothing, even
+      // though its script cannot be unloaded from the page.
+      window[`ga-disable-${process.env.NEXT_PUBLIC_GA_KEY}`] = !allowed
+      if (allowed) track()
+    }
+    track()
+    router.events.on('routeChangeComplete', track)
+    window.addEventListener(COOKIE_CHANGED_EVENT, onConsent)
+    return () => {
+      router.events.off('routeChangeComplete', track)
+      window.removeEventListener(COOKIE_CHANGED_EVENT, onConsent)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <CookiesProvider>
       <SessionProvider>
+        {!inAdmin && <LegalNoticeBar />}
         {getLayout(<Component {...props.pageProps} />)}
       </SessionProvider>
-      {!inAdmin && (
-        <CookieConsent
-          location='bottom'
-          buttonText="J'accepte"
-          cookieName='qanouneAcceptCookie'
-          className='cookies_banner'
-          style={{ background: '#fff', color: '#333' }}
-          expires={150}
-        >
-          Ce site utilise des cookies pour améliorer l&apos;expérience
-          utilisateur.&nbsp;
-        </CookieConsent>
-      )}
+      {!inAdmin && <CookieConsentDialog />}
     </CookiesProvider>
   )
 }

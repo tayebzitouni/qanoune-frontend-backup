@@ -435,8 +435,10 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                       />
                       <span>
                         J&apos;accepte les{' '}
-                        <Link href='/conditions'>
-                          <a>Conditions générales d&apos;utilisation (CGU)</a>
+                        <Link href='/cgu'>
+                          <a target='_blank' rel='noopener noreferrer'>
+                            Conditions générales d&apos;utilisation (CGU)
+                          </a>
                         </Link>
                         .
                       </span>
@@ -453,8 +455,10 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                       />
                       <span>
                         J&apos;accepte les{' '}
-                        <Link href='/conditions'>
-                          <a>Conditions générales de vente (CGV)</a>
+                        <Link href='/cgv'>
+                          <a target='_blank' rel='noopener noreferrer'>
+                            Conditions générales de vente (CGV)
+                          </a>
                         </Link>
                         .
                       </span>
@@ -471,8 +475,10 @@ const SignupForm = ({ plans, countries, cities, professions }: Props) => {
                       />
                       <span>
                         J&apos;accepte la{' '}
-                        <Link href='/termes'>
-                          <a>Charte professionnelle</a>
+                        <Link href='/charte-pro'>
+                          <a target='_blank' rel='noopener noreferrer'>
+                            Charte professionnelle
+                          </a>
                         </Link>
                         .
                       </span>
