@@ -105,11 +105,9 @@ const SignupForm = ({
 }: Props) => {
   const plans = sortPlans(catalogue)
   const [openPlans, setOpenPlans] = useState<string[]>([])
-  // Arriving with a plan already chosen (from the plans page or its payment
-  // summary) starts at the account details; "Précédent" still reaches the plan.
-  const [etape, setEtape] = useState(
-    catalogue.some((p) => p.slug === initialPlanSlug) ? 1 : 0,
-  )
+  // Always starts on the offer, with the plan already selected when one was chosen
+  // on the plans page: the offer is the first thing confirmed.
+  const [etape, setEtape] = useState(0)
   const [loading, setLoading] = useState(false)
   const [errorAlert, setErrorAlert] = useState('')
   const router = useRouter()
