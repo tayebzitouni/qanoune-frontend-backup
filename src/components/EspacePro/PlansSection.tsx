@@ -5,7 +5,12 @@ import api from '@/api'
 import AccountAPI from '@/api/account.api'
 import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
-import { planPriceDisplay } from '@/api/planPricing'
+import {
+  ACCESS_PLUS_SLUG,
+  BillingPeriod,
+  accessPlusQuote,
+  planPriceDisplay,
+} from '@/api/planPricing'
 import { PLAN_CONTENT, planName } from '@/components/Adhesion/plans'
 import { Skeletons, cx } from '@/components/Lv/ui'
 
@@ -36,8 +41,11 @@ const PlanCard = ({
   plan: Product
   current: boolean
   working: boolean
-  onChange: (plan: Product) => void
+  onChange: (plan: Product, period: BillingPeriod) => void
 }) => {
+  // Only Access Plus can be paid by the month; everything else is one price.
+  const [period, setPeriod] = useState<BillingPeriod>('annuel')
+  const hasPeriods = plan.slug === ACCESS_PLUS_SLUG
   const price = planPriceDisplay(plan)
   const included =
     PLAN_CONTENT[plan.slug]?.avantages.slice(0, 5) ??
@@ -67,6 +75,9 @@ const PlanCard = ({
             {PLAN_CONTENT[plan.slug]?.accroche ?? plan.subtitle}
           </p>
         )}
+        {price.detail && (
+          <p className='text-xs text-[#6b6790]'>{price.detail}</p>
+        )}
         {included.length > 0 && (
           <ul className='space-y-1.5'>
             {included.map((item) => (
@@ -79,6 +90,31 @@ const PlanCard = ({
             ))}
           </ul>
         )}
+        {hasPeriods && !current && (
+          <div
+            className='flex gap-2'
+            role='group'
+            aria-label='Fréquence de paiement'
+          >
+            {(['annuel', 'mensuel'] as const).map((option) => (
+              <button
+                key={option}
+                type='button'
+                aria-pressed={period === option}
+                onClick={() => setPeriod(option)}
+                className={cx(
+                  'rounded-full border px-4 py-1.5 text-xs font-medium',
+                  period === option
+                    ? 'border-[#2c1799] bg-[#2c1799] text-white'
+                    : 'border-[#d8d4f5] text-[#2c1799]',
+                )}
+              >
+                {option === 'annuel' ? 'Annuel' : 'Mensuel'} ·{' '}
+                {accessPlusQuote(option).euros} €
+              </button>
+            ))}
+          </div>
+        )}
         {current ? (
           <span className='w-fit rounded-full bg-[#2c1799] px-8 py-2.5 text-sm font-semibold text-white'>
             Vous êtes ici
@@ -87,7 +123,7 @@ const PlanCard = ({
           <button
             type='button'
             disabled={working || plan.price <= 0}
-            onClick={() => onChange(plan)}
+            onClick={() => onChange(plan, period)}
             className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
           >
             {working
@@ -135,11 +171,11 @@ const PlansSection = ({ current }: { current: string | null }) => {
     }
   }, [])
 
-  const changePlan = async (plan: Product) => {
+  const changePlan = async (plan: Product, period: BillingPeriod) => {
     setWorking(plan.id)
     setPaymentError('')
     try {
-      const checkoutUrl = await AccountAPI.changePlan(plan.id)
+      const checkoutUrl = await AccountAPI.changePlan(plan.id, period)
       window.location.assign(checkoutUrl)
     } catch (error) {
       setPaymentError(

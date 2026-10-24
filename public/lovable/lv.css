@@ -1102,6 +1102,12 @@
   .border-\[\#2a0ac3\]\/15 {
     border-color: oklab(38.87% 0.0093677 -0.243628/.15);
   }
+  .border-\[\#2c1799\] {
+    border-color: #2c1799;
+  }
+  .border-\[\#d8d4f5\] {
+    border-color: #d8d4f5;
+  }
   .border-\[\#e3e6f0\] {
     border-color: #e3e6f0;
   }
@@ -1709,6 +1715,9 @@
   }
   .text-\[\#2c1799\] {
     color: #2c1799;
+  }
+  .text-\[\#6b6790\] {
+    color: #6b6790;
   }
   .text-black {
     color: var(--color-black);

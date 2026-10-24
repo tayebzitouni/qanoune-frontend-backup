@@ -12,7 +12,7 @@ import {
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
-import PlanPrice from '@/components/Adhesion/PlanPrice'
+import { planPriceDisplay } from '@/api/planPricing'
 import {
   PLAN_CONTENT,
   PLAN_ORDER,
@@ -33,12 +33,19 @@ const PROFESSIONS = [
 
 const VISIBLE_BENEFITS = 4
 
+/** Access and Access Plus go to the payment summary; Suits to its application. */
+const ctaHref = (slug: string): string =>
+  slug === 'plan-suits'
+    ? `/signup?plan=${slug}`
+    : `/adhesion/paiement?plan=${slug}&periodicite=annuel`
+
 /**
  * Les plans d'adhésion des cabinets, from the Qanoune Connect design.
  *
- * Wording and benefits are the design's (components/Adhesion/plans); prices and
- * what can be bought are the catalogue's, so a tariff change never needs a
- * deploy. Each card leads to the real sign-up with the plan already chosen.
+ * Wording and benefits are the design's (components/Adhesion/plans); what can be
+ * bought comes from the catalogue. Access and Access Plus lead to the payment
+ * summary, where the rhythm is chosen and the terms accepted before the account
+ * details; Suits is a validated plan and goes straight to its application.
  */
 const Page = ({ plans, failed }: Props) => {
   const [open, setOpen] = useState<string[]>([])
@@ -98,6 +105,7 @@ const Page = ({ plans, failed }: Props) => {
             {plans.map((plan) => {
               const content = PLAN_CONTENT[plan.slug]
               if (!content) return null
+              const price = planPriceDisplay(plan)
               const expanded = open.includes(plan.slug)
               const extra = content.avantages.slice(VISIBLE_BENEFITS)
               return (
@@ -111,15 +119,24 @@ const Page = ({ plans, failed }: Props) => {
                   </div>
                   <div className='pl_bubble_wrap'>
                     <div className='pl_bubble'>
-                      <PlanPrice plan={plan} />
+                      <span className='pl_bubble_main'>{price.main}</span>
+                      {price.sub && (
+                        <span className='pl_bubble_sub'>{price.sub}</span>
+                      )}
                     </div>
                   </div>
 
                   <div className='pl_card_body'>
-                    <p className='pl_hook'>{content.accroche}</p>
-                    {content.intro && (
-                      <p className='pl_intro'>{content.intro}</p>
-                    )}
+                    <div className='pl_text'>
+                      <p className='pl_hook'>{content.accroche}</p>
+                      {price.detail && (
+                        <p className='pl_price_detail'>{price.detail}</p>
+                      )}
+                      {content.intro && (
+                        <p className='pl_intro'>{content.intro}</p>
+                      )}
+                    </div>
+
                     <ul className='pl_list'>
                       {content.avantages
                         .slice(0, VISIBLE_BENEFITS)
@@ -183,7 +200,7 @@ const Page = ({ plans, failed }: Props) => {
                           aria-hidden='true'
                         />
                       </button>
-                      <Link href={`/signup?plan=${plan.slug}`}>
+                      <Link href={ctaHref(plan.slug)}>
                         <a className='qa_btn is_primary is_full pl_cta'>
                           {content.cta} <LuArrowRight />
                         </a>
@@ -200,9 +217,9 @@ const Page = ({ plans, failed }: Props) => {
           </div>
 
           <p className='pl_footnote'>
-            Les prix sont ceux du catalogue Qanoune : en euros, avec le tarif en
-            dinars (DZD) pour les professionnels basés en Algérie. Le moyen de
-            paiement est déterminé selon votre pays.
+            Les équivalents en dinars (DZD) sont indicatifs, sauf pour les
+            professionnels basés en Algérie, qui règlent l’année en dinars. Le
+            moyen de paiement est déterminé selon votre pays.
           </p>
         </section>
       </div>

@@ -33,7 +33,12 @@ export default async function handler(
         authorization: `Bearer ${session.token}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({ planId: req.body?.planId }),
+      body: JSON.stringify({
+        planId: req.body?.planId,
+        // Only "mensuel" is meaningful; the back end treats anything else as annual.
+        billingPeriod:
+          req.body?.billingPeriod === 'mensuel' ? 'mensuel' : 'annuel',
+      }),
     },
   )
   const body = await upstream.text()

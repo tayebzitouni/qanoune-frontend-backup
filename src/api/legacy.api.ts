@@ -62,6 +62,7 @@ type LegacyRegistration = {
   calendlyEvent?: string
   password?: string
   acceptsLegalAid?: boolean
+  billingPeriod?: string
 }
 type LegacyProductRequest = Person & {
   planId: string
@@ -283,6 +284,7 @@ const mapRegistration = (x: Registration): LegacyRegistration => ({
   planId: x.productId,
   password: x.password,
   acceptsLegalAid: x.acceptsLegalAid,
+  billingPeriod: x.billingPeriod,
 })
 const mapListing = (listing): Listing => ({
   email: listing.user?.email || '',

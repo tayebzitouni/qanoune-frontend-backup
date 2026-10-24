@@ -39,20 +39,44 @@ export const SPACE_NAME: Record<Audience, string> = {
   PRO: 'Espace cabinet',
 }
 
+/** Whether this account does not belong behind this door (administrators go anywhere). */
+export const isWrongSpace = (
+  audience: Audience | null,
+  accountType?: string | null,
+): boolean => {
+  const type = (accountType ?? '').toUpperCase()
+  return Boolean(audience) && type !== 'ADMIN' && type !== audience
+}
+
 /**
- * What to tell someone who signed in through the wrong door, or null when the
- * account fits (or is an administrator, who has their own back office).
+ * What a sign-in through the wrong door says: that this e-mail has no account
+ * of that kind. Short on purpose — it does not explain the other space or lecture
+ * the person, it only says there is nothing for them behind this door. Null when
+ * the account fits.
+ */
+export const noAccountMessage = (
+  audience: Audience | null,
+  accountType?: string | null,
+): string | null => {
+  if (!isWrongSpace(audience, accountType)) return null
+  return audience === 'CLIENT'
+    ? 'Il n’y a pas de compte client associé à cet e-mail.'
+    : 'Il n’y a pas de compte cabinet associé à cet e-mail.'
+}
+
+/**
+ * For someone already signed in who opens the other space's page: what they are
+ * signed in as and where that account belongs.
  */
 export const wrongSpaceMessage = (
   audience: Audience | null,
   accountType?: string | null,
 ): string | null => {
-  const type = (accountType ?? '').toUpperCase()
-  if (!audience || type === 'ADMIN' || type === audience) return null
+  if (!isWrongSpace(audience, accountType)) return null
   if (audience === 'CLIENT') {
-    return 'Ce compte est un compte cabinet. « Mon espace » est réservé aux clients : utilisez « Espace cabinet » pour vous connecter.'
+    return 'Vous êtes connecté avec un compte cabinet. « Mon espace » est réservé aux clients.'
   }
-  return 'Ce compte est un compte client. « Espace cabinet » est réservé aux professionnels : utilisez « Mon espace » pour vous connecter.'
+  return 'Vous êtes connecté avec un compte client. « Espace cabinet » est réservé aux professionnels.'
 }
 
 /** The entry point of the other space, for the link that goes with the message. */

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { Product } from '@/api/models/product'
 import {
+  accessPlusQuote,
   isDinarCountry,
   planPriceDisplay,
   planPriceLabel,
+  parsePeriod,
   planPriceParts,
   purchaseLabels,
   termInWords,
@@ -44,15 +46,16 @@ describe('isDinarCountry', () => {
 describe('planPriceLabel', () => {
   it('quotes Access Plus in Algeria as a yearly dinar price', () => {
     // A no-break space groups the thousands, so the figure never wraps.
-    expect(planPriceLabel(accessPlus, 'Algérie')).toBe('60\u00a0000 DZD / an')
+    expect(planPriceLabel(accessPlus, 'Algérie')).toBe('82\u00a0500 DZD / an')
   })
 
   it('quotes Access Plus elsewhere as a monthly euro price', () => {
-    expect(planPriceLabel(accessPlus, 'France')).toBe('35 € / mois')
+    expect(planPriceLabel(accessPlus, 'France')).toBe('550 € / an')
+    expect(planPriceLabel(accessPlus, 'France', 'mensuel')).toBe('45 € / mois')
   })
 
   it('quotes the euro price before a country has been chosen', () => {
-    expect(planPriceLabel(accessPlus, '')).toBe('35 € / mois')
+    expect(planPriceLabel(accessPlus, '')).toBe('550 € / an')
   })
 
   it('says three months free for Access', () => {
@@ -173,10 +176,11 @@ describe('purchaseLabels', () => {
 })
 
 describe('planPriceDisplay', () => {
-  it('puts the euro price first and the dinar price beneath, as the design does', () => {
+  it('draws Access Plus as the design does: euros first, the dinar equivalent beneath', () => {
     expect(planPriceDisplay(accessPlus)).toEqual({
-      main: '35 € / mois',
-      sub: '60 000 DZD / an',
+      main: '550 €',
+      sub: '≈ 82 500 DZD',
+      detail: 'par an · ou 45 € / mois (≈ 6 750 DZD / mois)',
     })
   })
 
@@ -187,7 +191,7 @@ describe('planPriceDisplay', () => {
         price: 250,
         termDays: 365,
       } as Product),
-    ).toEqual({ main: '250 € / an', sub: null })
+    ).toEqual({ main: '250 € / an', sub: null, detail: null })
     expect(
       planPriceDisplay({
         slug: 'plan-y',
@@ -195,17 +199,19 @@ describe('planPriceDisplay', () => {
         priceDzd: 1000,
         termDays: 365,
       } as Product),
-    ).toEqual({ main: '1 000 DZD / an', sub: null })
+    ).toEqual({ main: '1 000 DZD / an', sub: null, detail: null })
   })
 
-  it('keeps the free and on-request plans as words', () => {
+  it('keeps the free and on-study plans as words', () => {
     expect(planPriceDisplay({ slug: 'plan-marhaba' } as Product)).toEqual({
       main: '3 mois offerts',
       sub: null,
+      detail: null,
     })
     expect(planPriceDisplay({ slug: 'plan-suits' } as Product)).toEqual({
-      main: 'Sur devis',
+      main: 'Sur étude',
       sub: null,
+      detail: null,
     })
   })
 
@@ -213,6 +219,31 @@ describe('planPriceDisplay', () => {
     expect(planPriceDisplay({ slug: 'plan-z' } as Product)).toEqual({
       main: 'Sur devis',
       sub: null,
+      detail: null,
     })
+  })
+})
+
+describe('Access Plus quote', () => {
+  it('prices the year and the month as agreed', () => {
+    expect(accessPlusQuote('annuel')).toEqual({
+      euros: 550,
+      dzd: 82500,
+      dzdIsExact: true,
+      unit: 'an',
+    })
+    expect(accessPlusQuote('mensuel')).toEqual({
+      euros: 45,
+      dzd: 6750,
+      dzdIsExact: false,
+      unit: 'mois',
+    })
+  })
+
+  it('reads anything but "mensuel" as annual', () => {
+    expect(parsePeriod('mensuel')).toBe('mensuel')
+    expect(parsePeriod('annuel')).toBe('annuel')
+    expect(parsePeriod(undefined)).toBe('annuel')
+    expect(parsePeriod('x')).toBe('annuel')
   })
 })

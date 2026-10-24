@@ -152,9 +152,11 @@
 .pl_card_head h2 {
   margin: 0;
   font-family: 'Poppins', sans-serif;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.2;
   font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   color: #fff;
 }
 
@@ -170,13 +172,37 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 96px;
-  min-height: 96px;
-  padding: 8px 12px;
+  gap: 2px;
+  width: 80px;
+  height: 80px;
+  padding: 6px;
   border-radius: 50%;
   background: var(--main-color-pink, #ed1e79);
   color: #fff;
-  font-size: 13px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.pl_bubble_main {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* The dinar equivalent under the price: smaller, as the design's PrixDzd. */
+.pl_bubble_sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+.pl_price_detail {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+.pl_text {
   text-align: center;
 }
 
@@ -338,4 +364,286 @@
   .pl_card_body {
     padding: 16px 16px 44px;
   }
+}
+
+/* Rows line up across the three cards, as in the design (subgrid). */
+@media (min-width: 992px) {
+  .pl_grid {
+    grid-template-rows: repeat(6, auto);
+    row-gap: 0;
+  }
+
+  .pl_card {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+  }
+
+  .pl_card_body {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    flex: none;
+  }
+
+  .pl_foot {
+    margin-top: 0;
+    align-self: end;
+  }
+
+  .pl_details {
+    grid-row-start: 3;
+  }
+
+  .pl_foot {
+    grid-row-start: 4;
+  }
+}
+
+/*=========== payment summary (/adhesion/paiement) ===========*/
+
+.pl_hero.is_compact {
+  padding: 40px 0 44px;
+}
+
+.pl_hero_inner.is_left {
+  max-width: 1024px;
+  text-align: left;
+}
+
+.pl_hero.is_compact h1 {
+  margin-top: 8px;
+}
+
+.pl_pay {
+  background: rgba(246, 245, 255, 0.5);
+  padding-bottom: 64px;
+}
+
+.pl_pay_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 32px 16px 0;
+}
+
+@media (min-width: 768px) {
+  .pl_pay_grid {
+    grid-template-columns: minmax(0, 1fr) 288px;
+  }
+}
+
+.pl_pay_main h2,
+.pl_pay_recap h2 {
+  margin: 28px 0 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--qa-deep, #1b1178);
+}
+
+.pl_pay_main h2:first-child {
+  margin-top: 0;
+}
+
+.pl_pay_periods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (min-width: 576px) {
+  .pl_pay_periods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pl_pay_period {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--qa-border, #e8e6fb);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  color: var(--qa-fg, #0f0a3c);
+  cursor: pointer;
+}
+
+.pl_pay_period.is_on {
+  border-color: var(--qa-primary, #2a19e0);
+  background: var(--qa-soft, #f6f5ff);
+  color: var(--qa-deep, #1b1178);
+}
+
+.pl_pay_period_name {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.pl_pay_period_name svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pl_pay_period_price {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pl_pay_period_price small {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.pl_pay_period_dzd {
+  font-size: 12px;
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+.pl_pay_hint {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+.pl_pay_terms {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+.pl_pay_terms li {
+  margin-bottom: 10px;
+}
+
+.pl_pay_terms li.has_icon {
+  display: flex;
+  gap: 8px;
+}
+
+.pl_pay_terms li.has_icon svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  color: var(--qa-primary, #2a19e0);
+}
+
+.pl_pay_accept {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.pl_pay_accept input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  accent-color: var(--qa-primary, #2a19e0);
+}
+
+.pl_pay_accept a {
+  color: var(--qa-primary, #2a19e0);
+  text-decoration: underline;
+}
+
+.pl_pay_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.pl_pay_actions .qa_btn {
+  height: auto;
+  min-height: 40px;
+  padding: 10px 18px;
+  white-space: normal;
+}
+
+.pl_pay_actions .qa_btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pl_pay_recap {
+  align-self: start;
+  padding: 24px;
+  border: 1px solid var(--qa-border, #e8e6fb);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--qa-shadow-card, 0 12px 32px -16px rgba(27, 17, 120, 0.22));
+}
+
+.pl_pay_recap h2 {
+  margin: 0;
+}
+
+.pl_pay_recap dl {
+  margin: 20px 0 0;
+  font-size: 14px;
+}
+
+.pl_pay_recap dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pl_pay_recap dt {
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+.pl_pay_recap dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.pl_pay_recap hr {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--qa-border, #e8e6fb);
+}
+
+.pl_pay_recap_label,
+.pl_pay_recap_dzd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--qa-muted-fg, #6b6790);
+}
+
+.pl_pay_recap_total {
+  margin: 8px 0 0;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--qa-deep, #1b1178);
+}
+
+.pl_pay_recap_note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--qa-muted-fg, #6b6790);
 }

@@ -34,6 +34,35 @@ export const isDinarCountry = (country?: string | null): boolean => {
 export const groupThousands = (amount: number): string =>
   String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
 
+/** The indicative euro→dinar rate the design uses for an equivalent. */
+export const EUR_TO_DZD = 150
+
+export type BillingPeriod = 'annuel' | 'mensuel'
+
+/**
+ * Access Plus as it is sold: 550 € a year, or 45 € a month, and 82 500 DZD a
+ * year in Algeria. Mirrors `ACCESS_PLUS` in the back end's features/payments/
+ * planTerm, which is what the gateway really charges; the monthly dinar figure
+ * is only an indicative equivalent, because SATIM sells the year, once.
+ */
+export const ACCESS_PLUS_SLUG = 'plan-oustad'
+export const ACCESS_PLUS_PRICES = {
+  annuel: { eur: 550, dzd: 82500 },
+  mensuel: { eur: 45, dzd: 6750 },
+} as const
+
+export const parsePeriod = (value: unknown): BillingPeriod =>
+  value === 'mensuel' ? 'mensuel' : 'annuel'
+
+/** The amount and the other-currency equivalent for one choice of period. */
+export const accessPlusQuote = (period: BillingPeriod) => ({
+  euros: ACCESS_PLUS_PRICES[period].eur,
+  dzd: ACCESS_PLUS_PRICES[period].dzd,
+  /** Only the year is really charged in dinars; the month is an equivalent. */
+  dzdIsExact: period === 'annuel',
+  unit: period === 'annuel' ? 'an' : 'mois',
+})
+
 /**
  * What a purchase costs, in the currency the buyer will actually be charged and in
  * the other one.
@@ -74,9 +103,19 @@ const perTerm = (termDays: number): string => {
 export const planPriceLabel = (
   plan: Product,
   country?: string | null,
+  period: BillingPeriod = 'annuel',
 ): string => {
   if (plan.slug === 'plan-marhaba') return '3 mois offerts'
   if (plan.slug === 'plan-suits') return 'Sur devis'
+
+  if (plan.slug === ACCESS_PLUS_SLUG) {
+    // Algeria pays the year in dinars; elsewhere the buyer picks the rhythm.
+    if (isDinarCountry(country)) {
+      return `${groupThousands(ACCESS_PLUS_PRICES.annuel.dzd)} DZD / an`
+    }
+    const quote = accessPlusQuote(period)
+    return `${groupThousands(quote.euros)} € / ${quote.unit}`
+  }
 
   if (isDinarCountry(country)) {
     if (!plan.priceDzd) return 'Sur devis'
@@ -125,9 +164,24 @@ export const planPriceParts = (plan: Product): string[] => {
  */
 export const planPriceDisplay = (
   plan: Product,
-): { main: string; sub: string | null } => {
-  if (plan.slug === 'plan-marhaba') return { main: '3 mois offerts', sub: null }
-  if (plan.slug === 'plan-suits') return { main: 'Sur devis', sub: null }
+): { main: string; sub: string | null; detail: string | null } => {
+  if (plan.slug === 'plan-marhaba') {
+    return { main: '3 mois offerts', sub: null, detail: null }
+  }
+  if (plan.slug === 'plan-suits') {
+    return { main: 'Sur étude', sub: null, detail: null }
+  }
+  if (plan.slug === ACCESS_PLUS_SLUG) {
+    const year = ACCESS_PLUS_PRICES.annuel
+    const month = ACCESS_PLUS_PRICES.mensuel
+    return {
+      main: `${groupThousands(year.eur)} €`,
+      sub: `≈ ${groupThousands(year.dzd)} DZD`,
+      detail: `par an · ou ${month.eur} € / mois (≈ ${groupThousands(
+        month.dzd,
+      )} DZD / mois)`,
+    }
+  }
 
   const eur = plan.price
     ? `${groupThousands(plan.price)} € ${perTerm(plan.termDays || 365)}`
@@ -138,9 +192,9 @@ export const planPriceDisplay = (
       )}`
     : null
 
-  if (eur) return { main: eur, sub: dzd }
+  if (eur) return { main: eur, sub: dzd, detail: null }
   // Dinar-only: the dinar price is the main one, with nothing beneath it.
-  return { main: dzd ?? 'Sur devis', sub: null }
+  return { main: dzd ?? 'Sur devis', sub: null, detail: null }
 }
 
 /** 365 -> "un an", 30 -> "un mois", 183 -> "183 jours": a term in running text. */

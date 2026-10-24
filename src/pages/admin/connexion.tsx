@@ -7,16 +7,9 @@ import LvRoot from '@/components/Lv/LvRoot'
 import { Button, Notice } from '@/components/Lv/ui'
 import { useReturnTo, useSession } from '@/components/session/SessionProvider'
 
-/** Where each kind of account belongs once signed in. */
-const HOME: Record<string, string> = {
-  ADMIN: '/admin',
-  PRO: '/espace-pro',
-  CLIENT: '/mon-espace',
-}
-
 const Page = () => {
   const router = useRouter()
-  const { session, loading, signIn } = useSession()
+  const { session, loading, signIn, signOut } = useSession()
   const returnTo = useReturnTo('')
 
   const [email, setEmail] = useState('')
@@ -24,18 +17,17 @@ const Page = () => {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const destination = (accountType: string): string => {
-    // A return path is only honoured for the space it belongs to; an admin
-    // link must not carry a cabinet into the back-office.
-    if (returnTo && accountType === 'ADMIN' && returnTo.startsWith('/admin')) {
-      return returnTo
-    }
-    return HOME[accountType] ?? '/'
-  }
+  // Only an administrator belongs here, and only the back office is ever the
+  // destination: this page never sends anyone to the client or cabinet space.
+  const destination = (): string =>
+    returnTo.startsWith('/admin') ? returnTo : '/admin'
 
-  // Already signed in: go where this account belongs.
+  // An administrator who is already signed in goes straight in. Anyone else
+  // stays on this page, signed out of nothing and sent nowhere.
   useEffect(() => {
-    if (!loading && session) router.replace(destination(session.accountType))
+    if (!loading && session?.accountType === 'ADMIN') {
+      router.replace(destination())
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, session])
 
@@ -46,7 +38,15 @@ const Page = () => {
     setError('')
     try {
       const fresh = await signIn(email.trim(), password)
-      router.replace(destination(fresh.accountType))
+      if (fresh.accountType !== 'ADMIN') {
+        // The password was right but this is not a back-office account: do not
+        // keep the session, and do not send the person into another space.
+        await signOut()
+        setError('Il n’y a pas de compte administrateur associé à cet e-mail.')
+        setBusy(false)
+        return
+      }
+      router.replace(destination())
     } catch (e) {
       setError((e as Error).message)
       setBusy(false)
@@ -75,7 +75,7 @@ const Page = () => {
                 Connexion
               </h1>
               <p className='mt-1 text-sm text-muted-foreground'>
-                Accès réservé à l’équipe Qanoune et aux cabinets partenaires.
+                Accès réservé à l’équipe Qanoune.
               </p>
 
               {error && (
@@ -115,11 +115,8 @@ const Page = () => {
                 {busy ? 'Connexion…' : 'Se connecter'}
               </Button>
               <p className='mt-4 text-center text-xs text-muted-foreground'>
-                Vous êtes client ?{' '}
-                <Link href='/login'>
-                  <a className='text-primary hover:underline'>
-                    Accéder à l’espace client
-                  </a>
+                <Link href='/'>
+                  <a className='text-primary hover:underline'>Retour au site</a>
                 </Link>
               </p>
             </form>

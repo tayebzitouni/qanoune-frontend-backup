@@ -70,11 +70,14 @@ const AccountAPI = {
   },
 
   /** Open the real hosted checkout for an upgrade or downgrade. */
-  changePlan: async (planId: string): Promise<string> => {
+  changePlan: async (
+    planId: string,
+    billingPeriod?: 'annuel' | 'mensuel',
+  ): Promise<string> => {
     const res = await fetch('/api/account/subscription', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ planId }),
+      body: JSON.stringify({ planId, billingPeriod }),
     })
     if (!res.ok) {
       throw new AccountError(

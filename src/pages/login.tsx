@@ -8,6 +8,7 @@ import { Creds } from '@/api/models/auth'
 import LoginForm from '@/components/LoginForm/LoginForm'
 import {
   audienceOfPath,
+  noAccountMessage,
   otherEntry,
   spaceOf,
   wrongSpaceMessage,
@@ -77,7 +78,7 @@ const Page = () => {
     try {
       const fresh = await signIn(email, password)
 
-      const wrong = wrongSpaceMessage(audience, fresh.accountType)
+      const wrong = noAccountMessage(audience, fresh.accountType)
       if (wrong) {
         // The password was right, the door was wrong: do not leave a session
         // behind that the next page would have to bounce.

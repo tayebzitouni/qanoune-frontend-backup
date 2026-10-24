@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   audienceOfPath,
+  noAccountMessage,
   otherEntry,
   spaceOf,
   wrongSpaceMessage,
@@ -40,26 +41,31 @@ describe('where an account belongs', () => {
 })
 
 describe('signing in through the wrong door', () => {
-  it('refuses a cabinet account on "Mon espace" and says where to go', () => {
-    const message = wrongSpaceMessage('CLIENT', 'PRO')
-    expect(message).toContain('compte cabinet')
-    expect(message).toContain('Espace cabinet')
+  it('says there is no client account for a cabinet e-mail on "Mon espace"', () => {
+    expect(noAccountMessage('CLIENT', 'PRO')).toBe(
+      'Il n’y a pas de compte client associé à cet e-mail.',
+    )
   })
 
-  it('refuses a client account on "Espace cabinet" and says where to go', () => {
-    const message = wrongSpaceMessage('PRO', 'CLIENT')
-    expect(message).toContain('compte client')
-    expect(message).toContain('Mon espace')
+  it('says there is no cabinet account for a client e-mail on "Espace cabinet"', () => {
+    expect(noAccountMessage('PRO', 'CLIENT')).toBe(
+      'Il n’y a pas de compte cabinet associé à cet e-mail.',
+    )
   })
 
-  it('lets the right account through, and an administrator anywhere', () => {
-    expect(wrongSpaceMessage('CLIENT', 'CLIENT')).toBeNull()
+  it('says nothing when the account fits, or for an administrator', () => {
+    expect(noAccountMessage('CLIENT', 'CLIENT')).toBeNull()
+    expect(noAccountMessage('PRO', 'PRO')).toBeNull()
+    expect(noAccountMessage('PRO', 'ADMIN')).toBeNull()
+    expect(noAccountMessage('CLIENT', 'ADMIN')).toBeNull()
+    expect(noAccountMessage(null, 'PRO')).toBeNull()
+  })
+
+  it('tells someone already signed in what they are signed in as', () => {
+    expect(wrongSpaceMessage('CLIENT', 'PRO')).toContain('compte cabinet')
+    expect(wrongSpaceMessage('PRO', 'CLIENT')).toContain('compte client')
     expect(wrongSpaceMessage('PRO', 'PRO')).toBeNull()
     expect(wrongSpaceMessage('PRO', 'ADMIN')).toBeNull()
-    expect(wrongSpaceMessage('CLIENT', 'ADMIN')).toBeNull()
-  })
-
-  it('asks nothing when the sign-in is not for a space', () => {
     expect(wrongSpaceMessage(null, 'PRO')).toBeNull()
   })
 
