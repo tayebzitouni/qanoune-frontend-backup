@@ -195,7 +195,8 @@
   --cp-border: #e8e6fb;
 
   padding-bottom: 72px;
-  background: rgba(246, 245, 255, 0.55);
+  /* Opaque: over the site's blue backdrop a translucent tint turns purple. */
+  background: #f7f6ff;
   font-family:
     'Poppins',
     -apple-system,
