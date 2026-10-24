@@ -3,16 +3,13 @@ import { useEffect, useState } from 'react'
 import React from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
-import api from '@/api'
 import { Article } from '@/api/models/article'
-import { Comment } from '@/api/models/comment'
+import ArticleComments from '@/components/Blog/ArticleComments'
 import Author from '@/components/Blog/Author'
-import BlogComments from '@/components/Blog/BlogComments'
 import BlogShare from '@/components/Blog/BlogShare'
 import Breadcrumb from '@/components/Section/Breadcrumb'
 
 import { articleCoverUrl, publicArticleContent } from './articleMedia'
-import CommentForm from './CommentForm'
 import ContentTable from './ContentTable'
 
 type Props = {
@@ -28,7 +25,8 @@ const decodeHtml = (html: string) => {
 }
 
 const BlogPage = ({ blog, url }: Props) => {
-  const { id, author, title, content, commentsCount, slug } = blog
+  const { id, author, title, content, slug } = blog
+  const commentsCount = blog.commentsCount ?? blog.comments?.length ?? 0
   const image = articleCoverUrl(blog)
   const repairedContent = publicArticleContent(content)
 
@@ -58,13 +56,6 @@ const BlogPage = ({ blog, url }: Props) => {
     }
     setHeaders(h)
   }, [])
-
-  const [comments, setComments] = useState<Comment[]>(blog.comments || [])
-
-  const onNewComment = async (comment: Comment) => {
-    const res = await api.submitComment(comment)
-    setComments([res, ...comments])
-  }
 
   return (
     <>
@@ -100,7 +91,9 @@ const BlogPage = ({ blog, url }: Props) => {
                   </div>
                   <div className='entry_post_info'>
                     By: <a>{authorName}</a>
-                    <a>{commentsCount} Comments</a>
+                    <a href='#art_comments_title'>
+                      {commentsCount} commentaire{commentsCount > 1 ? 's' : ''}
+                    </a>
                   </div>
                   <h5 className='f_p f_size_20 f_500 t_color mb-30'>{title}</h5>
                   <div
@@ -113,15 +106,7 @@ const BlogPage = ({ blog, url }: Props) => {
                   <Author account={author} />
                 </div>
               </div>
-              <BlogComments comments={comments} />
-
-              <div className='widget_title mt_100'>
-                <h3 className='f_p f_size_20 t_color3'>
-                  Laisser un commentaire
-                </h3>
-                <div className='border_bottom'></div>
-              </div>
-              <CommentForm blogId={id} onAddComment={onNewComment} />
+              <ArticleComments articleId={id} initial={blog.comments || []} />
             </div>
             <ContentTable headers={headers} />
           </div>

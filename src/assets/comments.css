@@ -1,0 +1,170 @@
+/*===== Article comments =====*/
+/*
+ * The comments under a guide or article. Prefixed `art_comment*` so nothing
+ * here reaches the rest of the site; colours come from the --qa-* tokens in
+ * qanoune-ui.css.
+ */
+
+.art_comments {
+  margin-top: 48px;
+  color: var(--qa-fg);
+}
+
+.art_comments_title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--qa-border);
+}
+
+.art_comments_empty {
+  color: var(--qa-muted-fg);
+  margin: 0 0 24px;
+}
+
+.art_comments_list {
+  list-style: none;
+  margin: 0 0 32px;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.art_comment {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.art_comment_avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--qa-soft);
+  border: 1px solid var(--qa-border);
+  color: var(--qa-primary);
+  font-weight: 700;
+}
+
+.art_comment_body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.art_comment_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.art_comment_date {
+  color: var(--qa-muted-fg);
+  font-size: 13px;
+}
+
+.art_comment_text {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.art_comment_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.art_comment_link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--qa-primary);
+  cursor: pointer;
+}
+
+.art_comment_link:hover {
+  text-decoration: underline;
+}
+
+.art_comment_link.is_danger {
+  color: #b42318;
+}
+
+.art_comments_form {
+  padding: 20px;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-xl);
+  background: var(--qa-soft);
+}
+
+.art_comments_form h4 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.art_comments_as {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--qa-muted-fg);
+}
+
+.art_comments_input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-md);
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+}
+
+.art_comments_input:focus {
+  outline: 2px solid var(--qa-edge);
+  outline-offset: 1px;
+}
+
+.art_comments_foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.art_comments_count {
+  font-size: 12px;
+  color: var(--qa-muted-fg);
+}
+
+.art_comments_error {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #b42318;
+}
+
+.art_comments_signin {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 575px) {
+  .art_comments_form {
+    padding: 16px;
+  }
+  .art_comment_avatar {
+    width: 34px;
+    height: 34px;
+  }
+}

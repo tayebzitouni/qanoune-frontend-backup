@@ -5,7 +5,6 @@ import PaymentProvider from './enums/payment.provider.enum'
 import ProductType from './enums/product.type.enum'
 import articleFactory from './factories/articleFactory'
 import categoryFactory from './factories/categoryFactory'
-import commentFactory from './factories/commentFactory'
 import listingFactory from './factories/listingFactory'
 import { productWithFeatures } from './factories/productFactory'
 import tagFactory from './factories/tagFactory'
@@ -14,7 +13,6 @@ import { IAPI } from './interfaces'
 import { Article, ArticleSearch } from './models/article'
 import { Creds, NewPassword, Registration, Reset } from './models/auth'
 import { CategorySearch } from './models/category'
-import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
 import { Listing, ListingSearch } from './models/listing'
 import { PaymentResponse, ProductRequest } from './models/payment'
@@ -228,8 +226,6 @@ const MockAPI: IAPI = {
       items: tagFactory.buildList(size),
     }
   },
-  submitComment: async (comment: Partial<Comment>) =>
-    commentFactory.build({ ...comment }),
   getCountries: async () => ({ countries: flatCountries, cities: flatCities }),
   getProfessions: async () => ({
     professions: flatProfessions,

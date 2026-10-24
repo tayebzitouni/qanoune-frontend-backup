@@ -9,7 +9,6 @@ import { IAPI } from './interfaces'
 import { Article, ArticleSearch } from './models/article'
 import { Creds, NewPassword, Registration, Reset } from './models/auth'
 import { Category, CategorySearch } from './models/category'
-import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
 import {
   CountriesList,
@@ -429,11 +428,6 @@ const LegacyAPI: IAPI = {
       })),
       pageCount: 0,
     }
-  },
-
-  submitComment: async (comment: Comment): Promise<Comment> => {
-    const res = await client.post('/comments/add/to/article', comment)
-    return res.data
   },
 
   getCountries: async (): Promise<CountriesList> => {

@@ -45,6 +45,11 @@ const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^notifications\/mine$/ },
   { method: 'POST', pattern: /^notifications\/read-all$/ },
   { method: 'POST', pattern: new RegExp(`^notifications/${UUID}/read$`, 'i') },
+  // Commenting under an article. The back end binds the comment to the
+  // caller's account and refuses to edit or delete anyone else's.
+  { method: 'POST', pattern: /^comments\/add\/to\/article$/ },
+  { method: 'PUT', pattern: new RegExp(`^comments/${UUID}$`, 'i') },
+  { method: 'DELETE', pattern: new RegExp(`^comments/${UUID}$`, 'i') },
   { method: 'POST', pattern: /^appointments\/hold$/ },
   { method: 'POST', pattern: new RegExp(`^appointments/${UUID}/cancel$`, 'i') },
 ]

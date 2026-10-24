@@ -1,7 +1,6 @@
 import { Article, ArticleSearch } from './models/article'
 import { Creds, NewPassword, Registration, Reset } from './models/auth'
 import { Category, CategorySearch } from './models/category'
-import { Comment } from './models/comment'
 import { ListResponse, Pager } from './models/filters'
 import {
   CountriesList,
@@ -29,7 +28,6 @@ export interface IAPI {
   submitRequest: (
     request: ProductRequest,
   ) => Promise<CheckoutResponse | PaymentResponse | void>
-  submitComment: (comment: Comment) => Promise<Comment>
   getArticles: (query: ArticleSearch & Pager) => Promise<ListResponse<Article>>
   getArticle: (id: string) => Promise<Article>
   getWebinars: (query: WebinarSearch & Pager) => Promise<ListResponse<Webinar>>

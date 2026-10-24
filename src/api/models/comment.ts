@@ -2,11 +2,15 @@ import { Model, UUID } from './common'
 
 export interface Comment extends Model {
   firstName: string
+  /** The public side only shows an initial ("B."). */
   lastName: string
-  email: string
   message: string
   likesCount?: number
   createdAt: string
+  updatedAt?: string
+  /** The account that wrote it; null for comments from before accounts. */
+  accountId?: UUID | null
+  edited?: boolean
   articleId?: UUID
 }
 
