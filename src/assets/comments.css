@@ -8,6 +8,8 @@
 .art_comments {
   margin-top: 48px;
   color: var(--qa-fg);
+  /* The article page centres its text on small screens; a conversation reads left to right. */
+  text-align: left;
 }
 
 .art_comments_title {
