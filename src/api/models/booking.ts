@@ -153,6 +153,8 @@ export type PurchaseSummary = {
   kind: 'professional-plan' | 'client-subscription' | 'orientation'
   headline: string
   planName: string
+  /** The plan's stable name (plan-oustad…). */
+  planSlug: string
   paidLabel: string
   periodLabel: string | null
   isRecurring: boolean
@@ -171,8 +173,13 @@ export type PurchaseView = {
   retry?: {
     planId: string
     planName: string
+    planSlug: string
     kind: 'professional-plan' | 'client-subscription' | 'orientation'
+    /** Opened at the payment page: there is no account, so paying again starts there. */
+    registration: boolean
   } | null
+  /** The key to the form that finishes a registration this payment opened. */
+  registrationToken?: string | null
 }
 
 /** What the slot picker needs to know about a paid, unscheduled booking. */

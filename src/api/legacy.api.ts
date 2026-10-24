@@ -12,6 +12,8 @@ import {
   NewPassword,
   Registration,
   Reset,
+  CompleteRegistration,
+  StartedRegistration,
   StartRegistration,
 } from './models/auth'
 import { Category, CategorySearch } from './models/category'
@@ -355,27 +357,54 @@ const LegacyAPI: IAPI = {
   },
 
   /**
-   * Open the account for a sign-up that pays first.
+   * Open a registration at the payment page.
    *
-   * Only who the person is, where they practise and the offer go up; the back
-   * end creates the account with its plan still pending and hands back where to
-   * pay. The profession, gender and city are asked for after the payment.
+   * Only the offer and the way to pay go up. The back end opens an account to
+   * hold them, with the plan pending until the payment lands, and hands back
+   * where to pay — or, for an offer with nothing to pay, the key to the form.
    */
   startRegistration: async (
     payload: StartRegistration,
-  ): Promise<string | null> => {
+  ): Promise<StartedRegistration> => {
     try {
-      const res = await client.post('/accounts', {
+      const res = await client.post('/registrations/start', {
+        planId: payload.productId,
+        rail: payload.rail,
+        ...(payload.simulate ? { simulate: payload.simulate } : {}),
+      })
+      return {
+        checkoutUrl: res.data?.checkoutUrl ?? null,
+        registrationToken: res.data?.registrationToken ?? null,
+      }
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(
+          error,
+          "Une erreur s'est produite. Veuillez contacter Qanoune",
+        ),
+      )
+    }
+  },
+
+  /** The one form after the payment: it turns the registration into an account. */
+  completeRegistration: async (
+    payload: CompleteRegistration,
+  ): Promise<void> => {
+    try {
+      await client.post('/registrations/complete', {
+        token: payload.token,
         firstName: payload.firstName,
         lastName: payload.lastName,
         email: payload.email,
         password: payload.password,
+        profession: payload.speciality,
+        sex: payload.gender,
+        phoneNumber: payload.phoneNumber,
         country: payload.country,
-        planId: payload.productId,
-        type: AccountType.PRO,
-        deferProfile: true,
+        city: payload.city,
+        street: payload.street,
+        acceptsLegalAid: payload.acceptsLegalAid,
       })
-      return res.data?.checkoutUrl ?? null
     } catch (error) {
       throw new Error(
         apiErrorMessage(

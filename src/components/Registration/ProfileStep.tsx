@@ -7,29 +7,37 @@ import { LuCheck, LuMail, LuRocket } from 'react-icons/lu'
 import PhoneInput from 'react-phone-input-2'
 import * as Yup from 'yup'
 
+import api from '@/api'
 import AccountAPI, { AccountError } from '@/api/account.api'
 import Specialities from '@/api/enums/specialities.enum'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
-import { ProAccount } from '@/api/models/proAccount'
 import SpaceAPI from '@/api/space.api'
 import RegistrationSteps from '@/components/Checkout/RegistrationSteps'
-import { pendingPayment } from '@/components/EspacePro/paymentGate'
-import {
-  toProfileForm,
-  toUpdatePayload,
-} from '@/components/EspacePro/profileMapping'
+import { toProfileForm } from '@/components/EspacePro/profileMapping'
 import SelectField from '@/components/SelectField'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
+
+import {
+  forgetRegistration,
+  PendingRegistration,
+  recallRegistration,
+  rememberRegistration,
+} from './registrationStore'
 
 type Props = {
   countries: FlatCountry[]
   cities: FlatCity[]
   professions: FlatProfession[]
-  /** The page was opened on the e-mail step (the link survives a reload). */
+  /** The page was opened on the e-mail step (the address survives a reload). */
   emailStep: boolean
 }
 
 type Values = {
+  firstName: string
+  lastName: string
+  email: string
+  password: string
+  confirmPassword: string
   gender: 'homme' | 'femme'
   speciality: string
   phoneNumber: string
@@ -42,6 +50,17 @@ type Values = {
 }
 
 const schema = Yup.object().shape({
+  firstName: Yup.string().trim().required('Ce champ est requis'),
+  lastName: Yup.string().trim().required('Ce champ est requis'),
+  email: Yup.string().email('E-mail invalide').required('Ce champ est requis'),
+  password: Yup.string()
+    .required('Ce champ est requis')
+    .min(8, 'Au moins 8 caractères')
+    .matches(/[a-zA-Z]/, 'Au moins une lettre')
+    .matches(/[0-9]/, 'Au moins un chiffre'),
+  confirmPassword: Yup.string()
+    .required('Ce champ est requis')
+    .oneOf([Yup.ref('password')], 'Les mots de passe ne correspondent pas'),
   speciality: Yup.string().required('Ce champ est requis'),
   phoneNumber: Yup.string().required('Ce champ est requis').min(3),
   country: Yup.string().required('Ce champ est requis'),
@@ -53,35 +72,32 @@ const isFranceCountry = (value: string): boolean =>
   value.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase() ===
     'france' || value.toLowerCase() === 'fra'
 
-/** The plan the account is on: the active one, else the last one chosen. */
-const planOf = (account: ProAccount): string | null => {
-  const subscriptions = (account.planSubscriptions ?? []).filter(
-    (subscription) => !subscription.canceledAt,
-  )
-  const active = subscriptions.find((entry) => entry.status === 'succeed')
-  return (active ?? subscriptions[subscriptions.length - 1])?.plan?.name ?? null
-}
-
 const POLL_MS = 4000
 const RESEND_SECONDS = 30
 
+type Stage = 'loading' | 'form' | 'email'
+
 /**
- * The step after a successful payment: the cabinet's profile, then the e-mail
- * confirmation that opens the space.
+ * The one form after the payment, then the e-mail confirmation that opens the
+ * space.
  *
- * The profile is saved through the same endpoints as the space's own profile
- * editor, so what is asked here is what the editor shows afterwards. The e-mail
- * step waits for the click on the link — it moves on by itself the moment the
- * address is confirmed, from whichever device the message was opened on.
+ * Paying came first, so the person has no account until this form is sent: it
+ * names who the cabinet is and how it signs in, and the back end turns the paid
+ * registration — found through the key in the address, or the one kept in the
+ * browser — into the account. The person is then signed in, their documents sent
+ * (Suits asks for both), and a message sent to confirm the address. The last
+ * screen waits for the click and moves on by itself, from whichever device the
+ * message is opened on.
  */
 const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
   const router = useRouter()
-  const { session, loading: sessionLoading } = useSession()
+  const { session, loading: sessionLoading, signIn } = useSession()
 
-  const [account, setAccount] = useState<ProAccount | null>(null)
-  const [stage, setStage] = useState<'loading' | 'form' | 'email'>('loading')
-  const [loadError, setLoadError] = useState('')
+  const [stage, setStage] = useState<Stage>('loading')
+  const [entry, setEntry] = useState<PendingRegistration | null>(null)
+  const [email, setEmail] = useState('')
   const [submitError, setSubmitError] = useState('')
+  const [docsNote, setDocsNote] = useState('')
   const [saving, setSaving] = useState(false)
 
   const [confirmed, setConfirmed] = useState(false)
@@ -89,50 +105,51 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
   const [resendNote, setResendNote] = useState('')
 
   const accountType = session?.accountType?.toUpperCase() ?? ''
-  const signedIn = !sessionLoading && Boolean(session) && accountType === 'PRO'
 
-  // Nobody signed in has a profile to complete; a client has their own space.
+  // Which step this is, read once on arrival: the key to a paid registration
+  // opens the form; the e-mail step needs the person signed in; anything else
+  // has no business here.
   useEffect(() => {
-    if (sessionLoading) return
-    if (!session) router.replace(signInHref('/inscription/profil'))
-    else if (accountType === 'CLIENT') router.replace('/mon-espace')
-    else if (accountType === 'ADMIN') window.location.assign('/admin')
-  }, [sessionLoading, session, accountType, router])
+    if (!router.isReady || sessionLoading) return
 
-  useEffect(() => {
-    if (!signedIn) return undefined
-    let cancelled = false
-    AccountAPI.getMine()
-      .then((mine) => {
-        if (cancelled) return
-        setAccount(mine)
-        // An offer not yet paid holds the space on the payment, not the profile.
-        if (pendingPayment(mine)) {
-          router.replace('/espace-pro')
-          return
-        }
-        const complete = Boolean(mine.profession?.trim())
-        if (complete && !emailStep) {
-          router.replace('/espace-pro')
-          return
-        }
-        setStage(complete ? 'email' : 'form')
-      })
-      .catch((error) => {
-        if (cancelled) return
-        setLoadError(
-          error instanceof AccountError
-            ? error.message
-            : 'Impossible de charger votre profil',
-        )
-      })
-    return () => {
-      cancelled = true
+    const queryToken =
+      typeof router.query.token === 'string' ? router.query.token : null
+    const queryPlan =
+      typeof router.query.plan === 'string' ? router.query.plan : null
+    const stored = recallRegistration()
+    const found: PendingRegistration | null = queryToken
+      ? { token: queryToken, plan: queryPlan ?? stored?.plan ?? null }
+      : stored
+
+    if (emailStep) {
+      if (!session) {
+        router.replace(signInHref('/inscription/profil?etape=email'))
+        return
+      }
+      AccountAPI.getMine()
+        .then((mine) => setEmail(toProfileForm(mine).email))
+        .catch(() => undefined)
+      setStage('email')
+      return
     }
-    // The page is read once on arrival: moving to the e-mail step later changes the
-    // router, and must not read it again and send a finished profile to the space.
+
+    if (found) {
+      rememberRegistration(found)
+      setEntry(found)
+      setStage('form')
+      // Keep the key out of the address bar, history and referrers.
+      if (queryToken) {
+        router.replace('/inscription/profil', undefined, { shallow: true })
+      }
+      return
+    }
+
+    // A cabinet already signed in has its space; nobody else has a form to fill.
+    router.replace(accountType === 'PRO' ? '/espace-pro' : '/signup')
+    // Read once on arrival: moving to the e-mail step later changes the router,
+    // and must not read it all over again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn])
+  }, [router.isReady, sessionLoading])
 
   // Waiting for the click: ask whether the address is confirmed, and go to the
   // space as soon as it is.
@@ -180,12 +197,11 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
     }
   }, [])
 
-  const base = account ? toProfileForm(account) : null
-  const plan = account ? planOf(account) : null
-  const isSuits = plan === 'plan-suits'
+  const isSuits = entry?.plan === 'plan-suits'
+  const wantsCard = isSuits || entry?.plan === 'plan-oustad'
 
   const submit = async (values: Values) => {
-    if (!account || !base) return
+    if (!entry) return
     setSubmitError('')
 
     if (isSuits && (!values.cardId || !values.cardPro)) {
@@ -197,61 +213,78 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
 
     setSaving(true)
     try {
-      const form = {
-        ...base,
-        sex: values.gender,
-        profession: values.speciality,
-        phone: values.phoneNumber,
-        remote: false,
-        address: {
-          street: values.street,
-          zipcode: base.address.zipcode,
-          city: values.city,
-          country: values.country,
-        },
-      }
-      await AccountAPI.updateMine({
-        ...toUpdatePayload(form, account, { includeAddress: true }),
+      await api.completeRegistration({
+        token: entry.token,
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        email: values.email.trim(),
+        password: values.password,
+        speciality: values.speciality as Specialities,
+        gender: values.gender,
+        phoneNumber: values.phoneNumber,
+        country: values.country,
+        city: values.city,
+        street: values.street,
         // Only a lawyer practising in France can take legal-aid cases.
         acceptsLegalAid:
           values.speciality === Specialities.AVOCAT &&
           isFranceCountry(values.country) &&
           values.acceptsLegalAid,
       })
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'Votre inscription n’a pas pu être enregistrée',
+      )
+      setSaving(false)
+      return
+    }
+
+    // The registration is an account now: the key has done its job.
+    forgetRegistration()
+    setEmail(values.email.trim())
+
+    try {
+      await signIn(values.email.trim(), values.password)
+    } catch {
+      setSubmitError(
+        'Votre inscription est enregistrée, mais la connexion automatique a échoué. Connectez-vous avec votre e-mail et votre mot de passe.',
+      )
+      setSaving(false)
+      return
+    }
+
+    try {
       if (values.cardId)
         await SpaceAPI.uploadDocument('identity', values.cardId)
       if (values.cardPro) {
         await SpaceAPI.uploadDocument('professional', values.cardPro)
       }
-      await AccountAPI.sendEmailConfirmation()
-      setResendIn(RESEND_SECONDS)
-      setStage('email')
-      router.replace('/inscription/profil?etape=email', undefined, {
-        shallow: true,
-      })
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : 'Votre profil n’a pas pu être enregistré',
+    } catch {
+      // The account stands; the documents can be sent again from the space.
+      setDocsNote(
+        'Vos pièces n’ont pas pu être envoyées : vous pourrez les ajouter depuis votre espace.',
       )
     }
+
+    try {
+      await AccountAPI.sendEmailConfirmation()
+      setResendIn(RESEND_SECONDS)
+    } catch {
+      setResendNote(
+        'Le message de confirmation n’a pas pu être envoyé : renvoyez-le ci-dessous.',
+      )
+    }
+
+    setStage('email')
+    router.replace('/inscription/profil?etape=email', undefined, {
+      shallow: true,
+    })
     setSaving(false)
   }
 
-  if (loadError) {
-    return (
-      <div className='co_wrap'>
-        <div className='ob_card co_panel'>
-          <p className='ob_alert' role='alert'>
-            {loadError}
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  if (stage === 'loading' || !base) {
+  if (stage === 'loading') {
     return (
       <div className='co_wrap'>
         <div className='ob_card co_panel co_wait' aria-busy='true'>
@@ -284,9 +317,9 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
               <h2 className='co_h'>Confirmez votre adresse e-mail</h2>
               <p>
                 Nous avons envoyé un lien de confirmation à{' '}
-                <strong>{base.email || session?.email}</strong>. Ouvrez le
-                message et cliquez sur le bouton : vous serez ensuite conduit(e)
-                à votre espace.
+                <strong>{email || session?.email}</strong>. Ouvrez le message et
+                cliquez sur le bouton : vous serez ensuite conduit(e) à votre
+                espace.
               </p>
               <p>
                 Vous ne le voyez pas ? Regardez dans vos courriers indésirables,
@@ -308,6 +341,7 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                 </Link>
               </div>
               {resendNote && <p className='co_ok_note'>{resendNote}</p>}
+              {docsNote && <p className='co_ok_note'>{docsNote}</p>}
             </>
           )}
         </div>
@@ -316,12 +350,17 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
   }
 
   const initialValues: Values = {
-    gender: base.sex === 'femme' ? 'femme' : 'homme',
-    speciality: base.profession,
-    phoneNumber: base.phone,
-    country: base.address.country,
-    city: base.address.city,
-    street: base.address.street,
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    gender: 'homme',
+    speciality: '',
+    phoneNumber: '',
+    country: '',
+    city: '',
+    street: '',
     acceptsLegalAid: false,
     cardId: null,
     cardPro: null,
@@ -355,14 +394,41 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
           return (
             <form onSubmit={handleSubmit} noValidate>
               <div className='ob_card co_panel'>
-                <h2 className='co_h'>Le profil de votre cabinet</h2>
+                <h2 className='co_h'>Votre inscription</h2>
                 <p className='co_hint'>
-                  Votre paiement est accepté. Ces informations nous permettent
-                  de présenter votre cabinet ; vous pourrez les modifier depuis
-                  votre espace.
+                  Votre paiement est accepté. Dites-nous qui vous êtes et
+                  choisissez vos identifiants : c’est le seul formulaire. Vous
+                  pourrez tout modifier depuis votre espace.
                 </p>
 
                 <div className='ob_grid'>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Prénom</span>
+                    <input
+                      className='ob_input'
+                      name='firstName'
+                      autoComplete='given-name'
+                      placeholder='Prénom'
+                      value={values.firstName}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('firstName')}
+                  </div>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Nom</span>
+                    <input
+                      className='ob_input'
+                      name='lastName'
+                      autoComplete='family-name'
+                      placeholder='Nom'
+                      value={values.lastName}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('lastName')}
+                  </div>
+
                   <div className='ob_field'>
                     <span className='ob_label'>Genre</span>
                     <div className='ob_toggle'>
@@ -401,6 +467,20 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                   </div>
 
                   <div className='ob_field'>
+                    <span className='ob_label'>E-mail professionnel</span>
+                    <input
+                      className='ob_input'
+                      type='email'
+                      name='email'
+                      autoComplete='email'
+                      placeholder='vous@cabinet.com'
+                      value={values.email}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('email')}
+                  </div>
+                  <div className='ob_field'>
                     <span className='ob_label'>Téléphone</span>
                     <PhoneInput
                       inputProps={{ name: 'phoneNumber' }}
@@ -411,6 +491,35 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                     />
                     {err('phoneNumber')}
                   </div>
+
+                  <div className='ob_field'>
+                    <span className='ob_label'>Mot de passe</span>
+                    <input
+                      className='ob_input'
+                      type='password'
+                      name='password'
+                      autoComplete='new-password'
+                      placeholder='Au moins 8 caractères'
+                      value={values.password}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('password')}
+                  </div>
+                  <div className='ob_field'>
+                    <span className='ob_label'>Confirmer le mot de passe</span>
+                    <input
+                      className='ob_input'
+                      type='password'
+                      name='confirmPassword'
+                      autoComplete='new-password'
+                      value={values.confirmPassword}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                    />
+                    {err('confirmPassword')}
+                  </div>
+
                   <div className='ob_field'>
                     <span className='ob_label'>Pays d&apos;exercice</span>
                     <SelectField
@@ -429,7 +538,6 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                     />
                     {err('country')}
                   </div>
-
                   <div className='ob_field'>
                     <span className='ob_label'>Ville</span>
                     <SelectField
@@ -444,7 +552,8 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                     />
                     {err('city')}
                   </div>
-                  <div className='ob_field'>
+
+                  <div className='ob_field ob_full'>
                     <span className='ob_label'>
                       Adresse du cabinet <small>(facultatif)</small>
                     </span>
@@ -478,7 +587,7 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                     )}
                 </div>
 
-                {(isSuits || plan === 'plan-oustad') && (
+                {wantsCard && (
                   <div
                     className={`ob_docs${isSuits ? '' : ' is_optional'}`}
                     style={{ marginTop: 20 }}
@@ -530,7 +639,12 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
 
                 {submitError && (
                   <p className='ob_alert' role='alert'>
-                    {submitError}
+                    {submitError}{' '}
+                    {/existe déjà|enregistrée/i.test(submitError) && (
+                      <Link href='/espace-cabinet'>
+                        <a>Se connecter</a>
+                      </Link>
+                    )}
                   </p>
                 )}
 

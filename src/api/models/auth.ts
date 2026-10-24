@@ -44,18 +44,41 @@ export type Principal = {
   permissions?: ACL[]
 }
 
+/** How a cabinet pays: euros (Mollie, outside Algeria) or dinars (SATIM, Algeria). */
+export type PaymentRail = 'eur' | 'dzd'
+
 /**
- * What the payment page asks to open an account: who the person is, where they
- * practise (it decides the payment rail) and the offer. The cabinet's profile
- * comes after the payment.
+ * What the payment page sends to open a registration: the offer and the way to
+ * pay — nothing about the person, who is asked once the payment has succeeded.
  */
 export interface StartRegistration {
+  productId: UUID
+  rail: PaymentRail
+  /** Staging only: ask the simulated gateway for a refusal. Ignored elsewhere. */
+  simulate?: 'refused'
+}
+
+export interface StartedRegistration {
+  /** Where to pay; null when there is nothing to pay. */
+  checkoutUrl: string | null
+  /** Opens the form straight away, for an offer with nothing to pay. */
+  registrationToken: string | null
+}
+
+/** The one form after the payment. */
+export interface CompleteRegistration {
+  token: string
   firstName: string
   lastName: string
   email: string
   password: string
+  speciality: Specialities
+  gender: string
+  phoneNumber: string
   country: string
-  productId: UUID
+  city: string
+  street: string
+  acceptsLegalAid: boolean
 }
 
 export interface Registration extends Account {

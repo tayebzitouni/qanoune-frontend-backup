@@ -8,11 +8,15 @@ import { LuAlertTriangle, LuArrowRight, LuCheck, LuClock } from 'react-icons/lu'
 import AccountAPI from '@/api/account.api'
 import BookingAPI from '@/api/booking.api'
 import { PurchaseSummary, PurchaseView } from '@/api/models/booking'
+import {
+  registrationHref,
+  rememberRegistration,
+} from '@/components/Registration/registrationStore'
 import Layout from '@/Layouts/Layout'
 
 type State =
   | { kind: 'checking' }
-  | { kind: 'paid'; summary: PurchaseSummary }
+  | { kind: 'paid'; summary: PurchaseSummary; registrationToken: string | null }
   | { kind: 'pending' }
   | { kind: 'failed'; message: string; retry: PurchaseView['retry'] }
 
@@ -88,7 +92,19 @@ const Page = () => {
           if (stopped) return
 
           if (view.status === 'paid' && view.summary) {
-            setState({ kind: 'paid', summary: view.summary })
+            // A payment that opened a registration comes with the key to the
+            // form that finishes it: keep it, in case this page is left.
+            if (view.registrationToken) {
+              rememberRegistration({
+                token: view.registrationToken,
+                plan: view.summary.planSlug,
+              })
+            }
+            setState({
+              kind: 'paid',
+              summary: view.summary,
+              registrationToken: view.registrationToken ?? null,
+            })
             return
           }
           if (view.status === 'failed') {
@@ -168,7 +184,16 @@ const Page = () => {
               </dl>
 
               <div className='bc_actions'>
-                <Link href={state.summary.nextPath}>
+                <Link
+                  href={
+                    state.registrationToken
+                      ? registrationHref({
+                          token: state.registrationToken,
+                          plan: state.summary.planSlug,
+                        })
+                      : state.summary.nextPath
+                  }
+                >
                   <a className='bc_btn is_primary'>
                     {state.summary.nextLabel} <LuArrowRight />
                   </a>
@@ -224,7 +249,12 @@ const Page = () => {
               <p className='bc_lead'>{state.message}</p>
               {retryError && <p className='bc_lead'>{retryError}</p>}
               <div className='bc_actions'>
-                {state.retry && (
+                {state.retry?.registration && (
+                  <Link href={`/paiement?plan=${state.retry.planSlug}`}>
+                    <a className='bc_btn is_primary'>Réessayer le paiement</a>
+                  </Link>
+                )}
+                {state.retry && !state.retry.registration && (
                   <button
                     type='button'
                     className='bc_btn is_primary'

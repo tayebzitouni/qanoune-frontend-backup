@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { Product } from '@/api/models/product'
-import { checkoutView, isPayable } from '@/components/Checkout/checkoutTerms'
+import {
+  checkoutView,
+  defaultRail,
+  isPayable,
+  railOptions,
+} from '@/components/Checkout/checkoutTerms'
 
 const NBSP = ' '
 
@@ -28,36 +33,61 @@ describe('what is payable', () => {
   })
 })
 
+describe('the ways to pay', () => {
+  it('offers one card per rail the plan has a price on', () => {
+    const options = railOptions(accessPlus)
+    expect(options.map((option) => option.rail)).toEqual(['eur', 'dzd'])
+    expect(options[0].price).toBe('35 € / mois')
+    expect(options[0].detail).toContain('automatique')
+    expect(options[1].price).toBe(`30${NBSP}000 DZD / 6 mois`)
+    expect(options[1].detail).toContain('unique')
+  })
+
+  it('offers none for what costs nothing today', () => {
+    expect(railOptions(access)).toEqual([])
+    expect(railOptions(suits)).toEqual([])
+  })
+
+  it('starts on euros, unless the offer is sold in dinars only', () => {
+    expect(defaultRail(accessPlus)).toBe('eur')
+    expect(defaultRail({ ...accessPlus, price: 0 } as Product)).toBe('dzd')
+  })
+})
+
 describe('the payment page', () => {
-  it('charges nothing for Access and says what follows the three months', () => {
-    const view = checkoutView(access, 'France')
+  it('shows 0 € and 0 DZD for Access, and says what follows the three months', () => {
+    const view = checkoutView(access, 'eur')
     expect(view.payable).toBe(false)
     expect(view.name).toBe('Access')
-    expect(view.formula).toBe('3 mois offerts')
+    expect(view.total).toBe('0 €')
+    expect(view.other).toBe('0 DZD')
     expect(view.button).toBe('Continuer sans paiement')
     expect(view.terms.join(' ')).toContain('Aucun montant')
   })
 
-  it('asks for no payment for Suits, which is studied first', () => {
-    const view = checkoutView(suits, 'France')
+  it('shows 0 for Suits too — nothing is asked at this step', () => {
+    const view = checkoutView(suits, 'eur')
     expect(view.payable).toBe(false)
+    expect(view.total).toBe('0 €')
+    expect(view.other).toBe('0 DZD')
     expect(view.formula).toBe('Sur étude')
-    expect(view.terms.join(' ')).toContain('carte professionnelle')
   })
 
-  it('bills Access Plus monthly, in euros, outside Algeria', () => {
-    const view = checkoutView(accessPlus, 'France')
+  it('bills Access Plus in euros, renewed automatically', () => {
+    const view = checkoutView(accessPlus, 'eur')
     expect(view.payable).toBe(true)
-    expect(view.total).toBe(`35${NBSP}€ / mois`.replace(NBSP, ' '))
+    expect(view.total).toBe('35 €')
+    expect(view.other).toBe(`ou 30${NBSP}000 DZD / 6 mois`)
     expect(view.totalLabel).toBe('Montant par échéance')
     expect(view.payment).toBe('Prélèvement automatique (Mollie)')
     expect(view.button).toBe('Payer 35 €')
     expect(view.terms.join(' ')).toContain('chaque mois')
   })
 
-  it('bills Access Plus once, in dinars, in Algeria — with no automatic renewal', () => {
-    const view = checkoutView(accessPlus, 'Algérie')
+  it('bills Access Plus once, in dinars — with no automatic renewal', () => {
+    const view = checkoutView(accessPlus, 'dzd')
     expect(view.total).toBe(`30${NBSP}000 DZD`)
+    expect(view.other).toBe('ou 35 € / mois')
     expect(view.button).toBe(`Payer 30${NBSP}000 DZD`)
     expect(view.formula).toBe('Paiement unique · 6 mois')
     expect(view.totalLabel).toBe('Total aujourd’hui')
@@ -66,18 +96,13 @@ describe('the payment page', () => {
     expect(terms).toContain('par e-mail avant l’échéance')
   })
 
-  it('never quotes an Algerian the euro price', () => {
+  it('never charges euros for the dinar rail, nor the other way round', () => {
     const noDinars = { ...accessPlus, priceDzd: null } as unknown as Product
-    const view = checkoutView(noDinars, 'Algérie')
-    expect(view.unavailable).toBe(true)
-    expect(view.total).toBeNull()
-    expect(view.terms.join(' ')).not.toContain('€')
-  })
+    const inDinars = checkoutView(noDinars, 'dzd')
+    expect(inDinars.unavailable).toBe(true)
+    expect(inDinars.terms.join(' ')).not.toContain('35')
 
-  it('shows both prices until the country is known', () => {
-    const view = checkoutView(accessPlus)
-    expect(view.formula).toBe('Selon votre pays')
-    expect(view.total).toContain('€')
-    expect(view.total).toContain('DZD')
+    const noEuros = { ...accessPlus, price: 0 } as Product
+    expect(checkoutView(noEuros, 'eur').unavailable).toBe(true)
   })
 })

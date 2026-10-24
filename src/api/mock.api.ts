@@ -16,6 +16,8 @@ import {
   NewPassword,
   Registration,
   Reset,
+  CompleteRegistration,
+  StartedRegistration,
   StartRegistration,
 } from './models/auth'
 import { CategorySearch } from './models/category'
@@ -186,11 +188,20 @@ const MockAPI: IAPI = {
     return null
   },
 
-  startRegistration: async (payload: StartRegistration) => {
+  startRegistration: async (
+    payload: StartRegistration,
+  ): Promise<StartedRegistration> => {
+    // No gateway in mock mode: nothing to pay, the form opens at once.
+    return {
+      checkoutUrl: null,
+      registrationToken: payload.productId ? 'mock-token' : null,
+    }
+  },
+
+  completeRegistration: async (payload: CompleteRegistration) => {
     if (payload.firstName === 'error') {
       throw new Error('Destined to fail')
     }
-    return null
   },
 
   getProducts: async (query: ProductSearch & Pager) => {

@@ -4,6 +4,8 @@ import {
   NewPassword,
   Registration,
   Reset,
+  CompleteRegistration,
+  StartedRegistration,
   StartRegistration,
 } from './models/auth'
 import { Category, CategorySearch } from './models/category'
@@ -42,10 +44,14 @@ export interface IAPI {
   /** Resolves to a checkout URL when the chosen plan must be paid for, else null. */
   register: (payload: Registration) => Promise<string | null>
   /**
-   * Opens the account for a sign-up that pays first: the profile is filled in
-   * afterwards. Same answer as `register`.
+   * Opens a registration at the payment page — only the offer and the way to
+   * pay — and says where to pay.
    */
-  startRegistration: (payload: StartRegistration) => Promise<string | null>
+  startRegistration: (
+    payload: StartRegistration,
+  ) => Promise<StartedRegistration>
+  /** The one form after the payment: who the cabinet is and how it signs in. */
+  completeRegistration: (payload: CompleteRegistration) => Promise<void>
   /**
    * @deprecated
    * Redirect to `my.qanoune.com` instead
