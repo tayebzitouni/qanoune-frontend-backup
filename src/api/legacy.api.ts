@@ -369,7 +369,7 @@ const LegacyAPI: IAPI = {
     try {
       const res = await client.post('/registrations/start', {
         planId: payload.productId,
-        rail: payload.rail,
+        ...(payload.country ? { country: payload.country } : {}),
         ...(payload.simulate ? { simulate: payload.simulate } : {}),
       })
       return {

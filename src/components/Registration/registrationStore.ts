@@ -47,6 +47,25 @@ export const forgetRegistration = (): void => {
   }
 }
 
+const COUNTRY_KEY = 'qanoune:registration-country'
+
+/** The country chosen on the payment page: the form after it starts from it. */
+export const rememberCheckoutCountry = (country: string): void => {
+  try {
+    window.localStorage.setItem(COUNTRY_KEY, country)
+  } catch {
+    // The form simply asks again.
+  }
+}
+
+export const recallCheckoutCountry = (): string => {
+  try {
+    return window.localStorage.getItem(COUNTRY_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
 /** The address of the form for a registration. */
 export const registrationHref = (entry: PendingRegistration): string =>
   `/inscription/profil?token=${encodeURIComponent(entry.token)}${

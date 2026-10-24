@@ -5,37 +5,42 @@ import { FaSpinner } from 'react-icons/fa'
 import { LuArrowLeft, LuCheck, LuCreditCard, LuLock } from 'react-icons/lu'
 
 import api from '@/api'
-import { PaymentRail } from '@/api/models/auth'
+import { FlatCountry } from '@/api/models/common'
 import { Product } from '@/api/models/product'
 import {
   registrationHref,
+  rememberCheckoutCountry,
   rememberRegistration,
 } from '@/components/Registration/registrationStore'
 
-import { checkoutView, defaultRail, railOptions } from './checkoutTerms'
+import { checkoutView, railForCountry, railOptions } from './checkoutTerms'
 
-type Props = { plan: Product }
+type Props = { plan: Product; countries: FlatCountry[] }
 
 /**
  * The page where an offer is confirmed and paid — the design's payment page: how
  * to pay, the conditions, a box to tick, and a summary beside it.
  *
- * It asks nothing about the person. Choosing the way to pay (euros or dinars)
- * decides the gateway; the person is asked who they are once the payment has
+ * The only thing it asks is the country the cabinet practises in, because that
+ * decides how it pays: dinars through SATIM in Algeria, euros through Mollie
+ * everywhere else. The person is asked who they are once the payment has
  * succeeded. An offer that costs nothing today shows the same page with 0 € and
- * 0 DZD and goes straight on. What the page says about the price is what the back
- * end then charges: both read the plan.
+ * 0 DZD, asks no country, and goes straight on. What the page says about the
+ * price is what the back end then charges: both read the plan and the country.
  */
-const ProCheckout = ({ plan }: Props) => {
+const ProCheckout = ({ plan, countries }: Props) => {
   const router = useRouter()
   const options = railOptions(plan)
-  const [rail, setRail] = useState<PaymentRail>(defaultRail(plan))
+  const [country, setCountry] = useState('')
   const [accepted, setAccepted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  const rail = railForCountry(country)
   const view = checkoutView(plan, rail)
-  const disabled = !accepted || loading || Boolean(view.unavailable)
+  const needsCountry = view.payable && !rail
+  const disabled =
+    !accepted || loading || needsCountry || Boolean(view.unavailable)
 
   const pay = async () => {
     if (disabled) return
@@ -44,13 +49,16 @@ const ProCheckout = ({ plan }: Props) => {
     try {
       const started = await api.startRegistration({
         productId: plan.id,
-        rail,
+        ...(view.payable ? { country } : {}),
         // Staging only: /paiement?simulation=refus walks through a refused
         // payment. The back end ignores it anywhere else.
         ...(router.query.simulation === 'refus'
           ? { simulate: 'refused' as const }
           : {}),
       })
+
+      // The form after the payment starts from the country chosen here.
+      if (country) rememberCheckoutCountry(country)
 
       if (started.checkoutUrl) {
         window.location.assign(started.checkoutUrl)
@@ -88,24 +96,38 @@ const ProCheckout = ({ plan }: Props) => {
         <div className='cp_main'>
           {options.length > 0 && (
             <>
-              <h2 className='cp_h'>Mode de paiement</h2>
-              <div
-                className='cp_rails'
-                role='group'
-                aria-label='Mode de paiement'
-              >
+              <h2 className='cp_h'>Pays et mode de paiement</h2>
+              <label className='cp_field' htmlFor='cp_country'>
+                <span>Pays d’exercice</span>
+                <select
+                  id='cp_country'
+                  className='cp_select'
+                  value={country}
+                  onChange={(event) => {
+                    setCountry(event.target.value)
+                    setAccepted(false)
+                  }}
+                >
+                  <option value='' disabled>
+                    Choisissez votre pays
+                  </option>
+                  {countries.map((item) => (
+                    <option key={item.slug} value={item.slug}>
+                      {item.displayName}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className='cp_rails' aria-live='polite'>
                 {options.map((option) => {
                   const selected = option.rail === rail
                   return (
-                    <button
+                    <div
                       key={option.rail}
-                      type='button'
-                      className={`cp_rail${selected ? ' is_selected' : ''}`}
-                      aria-pressed={selected}
-                      onClick={() => {
-                        setRail(option.rail)
-                        setAccepted(false)
-                      }}
+                      className={`cp_rail${selected ? ' is_selected' : ''}${
+                        rail && !selected ? ' is_dimmed' : ''
+                      }`}
                     >
                       <span className='cp_rail_title'>
                         {option.title}
@@ -113,17 +135,15 @@ const ProCheckout = ({ plan }: Props) => {
                       </span>
                       <span className='cp_rail_price'>{option.price}</span>
                       <span className='cp_rail_detail'>{option.detail}</span>
-                    </button>
+                    </div>
                   )
                 })}
               </div>
-              {options.length > 1 && (
-                <p className='cp_note'>
-                  En euros, l’abonnement est prélevé automatiquement à chaque
-                  échéance ; en dinars, le paiement est unique et se renouvelle
-                  à la main, avec des rappels.
-                </p>
-              )}
+              <p className='cp_note'>
+                {rail
+                  ? 'Le paiement correspond à votre pays d’exercice.'
+                  : 'Choisissez votre pays : il détermine le mode de paiement — SATIM en Algérie, Mollie partout ailleurs.'}
+              </p>
             </>
           )}
 

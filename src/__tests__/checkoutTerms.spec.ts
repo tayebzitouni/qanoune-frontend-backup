@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { Product } from '@/api/models/product'
 import {
   checkoutView,
-  defaultRail,
   isPayable,
+  railForCountry,
   railOptions,
 } from '@/components/Checkout/checkoutTerms'
 
@@ -34,7 +34,7 @@ describe('what is payable', () => {
 })
 
 describe('the ways to pay', () => {
-  it('offers one card per rail the plan has a price on', () => {
+  it('lists one way per rail the plan has a price on', () => {
     const options = railOptions(accessPlus)
     expect(options.map((option) => option.rail)).toEqual(['eur', 'dzd'])
     expect(options[0].price).toBe('35 € / mois')
@@ -43,14 +43,21 @@ describe('the ways to pay', () => {
     expect(options[1].detail).toContain('unique')
   })
 
-  it('offers none for what costs nothing today', () => {
+  it('lists none for what costs nothing today', () => {
     expect(railOptions(access)).toEqual([])
     expect(railOptions(suits)).toEqual([])
   })
 
-  it('starts on euros, unless the offer is sold in dinars only', () => {
-    expect(defaultRail(accessPlus)).toBe('eur')
-    expect(defaultRail({ ...accessPlus, price: 0 } as Product)).toBe('dzd')
+  it('follows the country: dinars in Algeria, euros everywhere else', () => {
+    expect(railForCountry('Algérie')).toBe('dzd')
+    expect(railForCountry('ALGERIE')).toBe('dzd')
+    expect(railForCountry('France')).toBe('eur')
+    expect(railForCountry('Belgique')).toBe('eur')
+  })
+
+  it('says nothing until a country is chosen', () => {
+    expect(railForCountry('')).toBeNull()
+    expect(railForCountry(undefined)).toBeNull()
   })
 })
 
@@ -71,6 +78,18 @@ describe('the payment page', () => {
     expect(view.total).toBe('0 €')
     expect(view.other).toBe('0 DZD')
     expect(view.formula).toBe('Sur étude')
+  })
+
+  it('waits for the country before saying what is charged', () => {
+    const view = checkoutView(accessPlus, null)
+    expect(view.payable).toBe(true)
+    expect(view.total).toBe('—')
+    expect(view.formula).toBe('Selon votre pays')
+    expect(view.totalNote).toContain('pays')
+    expect(view.unavailable).toBeUndefined()
+    // The free offers need no country at all.
+    expect(checkoutView(access, null).total).toBe('0 €')
+    expect(checkoutView(suits, null).total).toBe('0 €')
   })
 
   it('bills Access Plus in euros, renewed automatically', () => {

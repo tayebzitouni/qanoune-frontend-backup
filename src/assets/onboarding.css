@@ -32,7 +32,10 @@
 
 /* ---------- hero ---------- */
 .ob_hero {
-  background: linear-gradient(125deg, #2a19e0 0%, #4b17c4 55%, #a3178f 130%);
+  background-color: #2a19e0;
+  background-image: var(--qa-banner);
+  background-position: center;
+  background-size: cover;
   color: #fff;
   padding: 56px 0 96px;
 }

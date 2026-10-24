@@ -20,6 +20,7 @@ import { signInHref, useSession } from '@/components/session/SessionProvider'
 import {
   forgetRegistration,
   PendingRegistration,
+  recallCheckoutCountry,
   recallRegistration,
   rememberRegistration,
 } from './registrationStore'
@@ -358,7 +359,8 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
     gender: 'homme',
     speciality: '',
     phoneNumber: '',
-    country: '',
+    // The country chosen on the payment page.
+    country: recallCheckoutCountry(),
     city: '',
     street: '',
     acceptsLegalAid: false,

@@ -14,7 +14,6 @@ import {
   planName,
   sortPlans,
 } from '@/components/Adhesion/plans'
-import OfferChooser from '@/components/Checkout/OfferChooser'
 import { checkoutHref, planSlugFromQuery } from '@/components/Checkout/planSlug'
 import RegistrationSteps from '@/components/Checkout/RegistrationSteps'
 import Layout from '@/Layouts/Layout'
@@ -24,9 +23,9 @@ type Props = { plans: Product[]; failed: boolean }
 /**
  * Where a cabinet starts joining: choose the offer, then pay.
  *
- * On top, plain cards to choose from; below, each plan in full. Either way the
- * choice goes straight to the payment page — the account details, the profile and
- * the e-mail confirmation follow the payment, not the other way round.
+ * Each plan is shown in full, and choosing one goes straight to its payment page
+ * — the account details, the profile and the e-mail confirmation follow the
+ * payment, not the other way round.
  */
 const Page = ({ plans, failed }: Props) => {
   const [open, setOpen] = useState<string[]>([])
@@ -73,19 +72,16 @@ const Page = ({ plans, failed }: Props) => {
         <div className='co_wrap'>
           <div className='co_steps_card ob_card'>
             <RegistrationSteps current={0} />
-            <h2 className='co_h'>Choisissez votre offre</h2>
-            {failed && (
-              <p className='ob_alert' role='alert'>
-                Les offres n’ont pas pu être chargées. Réessayez dans un
-                instant.
-              </p>
-            )}
-            <OfferChooser plans={plans} />
           </div>
         </div>
 
         <section id='plans' className='pl_section co_details'>
-          <h2 className='co_details_title'>Le détail des offres</h2>
+          <h2 className='co_details_title'>Choisissez votre offre</h2>
+          {failed && (
+            <p className='pl_error' role='alert'>
+              Les offres n’ont pas pu être chargées. Réessayez dans un instant.
+            </p>
+          )}
           <div className='pl_grid'>
             {plans.map((plan) => {
               const content = PLAN_CONTENT[plan.slug]

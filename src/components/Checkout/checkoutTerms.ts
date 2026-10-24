@@ -1,6 +1,6 @@
 import { PaymentRail } from '@/api/models/auth'
 import { Product } from '@/api/models/product'
-import { groupThousands, termWord } from '@/api/planPricing'
+import { groupThousands, isDinarCountry, termWord } from '@/api/planPricing'
 import { planName } from '@/components/Adhesion/plans'
 
 /*
@@ -87,9 +87,13 @@ export const railOptions = (plan: Product): RailOption[] => {
   return options
 }
 
-/** The rail shown first: euros, unless the offer is only sold in dinars. */
-export const defaultRail = (plan: Product): PaymentRail =>
-  plan.price || !plan.priceDzd ? 'eur' : 'dzd'
+/**
+ * How a cabinet in this country pays: dinars through SATIM in Algeria, euros
+ * through Mollie everywhere else — the rule the back end applies, so the page
+ * never says one thing and charges another. Null until a country is chosen.
+ */
+export const railForCountry = (country?: string | null): PaymentRail | null =>
+  country ? (isDinarCountry(country) ? 'dzd' : 'eur') : null
 
 const unavailable = (name: string, where: string): CheckoutView => ({
   name,
@@ -108,9 +112,28 @@ const unavailable = (name: string, where: string): CheckoutView => ({
   unavailable: true,
 })
 
+/** A paid offer before the country is chosen: it is what decides the price. */
+const awaitingCountry = (name: string): CheckoutView => ({
+  name,
+  payable: true,
+  hero: 'Choisissez votre pays pour régler votre offre.',
+  formula: 'Selon votre pays',
+  payment: null,
+  total: '—',
+  other: null,
+  totalLabel: 'Total aujourd’hui',
+  totalNote:
+    'Choisissez votre pays d’exercice : il détermine la devise et le mode de paiement.',
+  terms: [
+    'Le montant et le mode de paiement dépendent de votre pays d’exercice : en dinars par SATIM en Algérie, en euros par Mollie partout ailleurs.',
+    CGV_LINE,
+  ],
+  button: 'Payer',
+})
+
 export const checkoutView = (
   plan: Product,
-  rail: PaymentRail,
+  rail: PaymentRail | null,
 ): CheckoutView => {
   const name = planName(plan.slug, plan.displayName)
 
@@ -153,6 +176,8 @@ export const checkoutView = (
       button: 'Continuer',
     }
   }
+
+  if (!rail) return awaitingCountry(name)
 
   if (rail === 'dzd') {
     if (!plan.priceDzd) return unavailable(name, 'en dinars')

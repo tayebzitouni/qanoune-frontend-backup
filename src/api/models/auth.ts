@@ -48,12 +48,14 @@ export type Principal = {
 export type PaymentRail = 'eur' | 'dzd'
 
 /**
- * What the payment page sends to open a registration: the offer and the way to
- * pay — nothing about the person, who is asked once the payment has succeeded.
+ * What the payment page sends to open a registration: the offer and the country
+ * the cabinet practises in, which decides how it pays — nothing else about the
+ * person, who is asked once the payment has succeeded.
  */
 export interface StartRegistration {
   productId: UUID
-  rail: PaymentRail
+  /** Asked for an offer that is paid for; one with nothing to pay needs none. */
+  country?: string
   /** Staging only: ask the simulated gateway for a refusal. Ignored elsewhere. */
   simulate?: 'refused'
 }

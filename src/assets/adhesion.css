@@ -26,12 +26,10 @@
 }
 
 .pl_hero {
-  background-image: linear-gradient(
-    135deg,
-    var(--qa-deep, #1b1178) 0%,
-    var(--qa-primary, #2a19e0) 55%,
-    var(--qa-edge, #3a2bf0) 100%
-  );
+  background-color: var(--qa-deep, #1b1178);
+  background-image: var(--qa-banner);
+  background-position: center;
+  background-size: cover;
   color: #fff;
   padding: 56px 0 64px;
 }

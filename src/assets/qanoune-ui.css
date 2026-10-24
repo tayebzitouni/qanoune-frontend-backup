@@ -25,6 +25,17 @@
  * value, and the export's own #ed1e79 was a near-identical duplicate of it.
  */
 :root {
+  /*
+   * The design's banner: its photograph under a deep-indigo gradient, as the heroes of
+   * the plans, payment and registration pages draw it (the design's bg-qanoune-banner).
+   */
+  --qa-banner: linear-gradient(
+      275.54deg,
+      oklch(0.3984 0.2542 271.26 / 0.94) 50.17%,
+      oklch(0.3228 0.1212 282.83 / 0.65) 96.33%
+    ),
+    url('/img/home-background.png');
+
   /* Indigo ramp — export --primary-deep / --primary / --ring */
   --qa-deep: #1b1178;
   --qa-primary: #2a19e0;
