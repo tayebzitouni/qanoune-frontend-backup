@@ -308,12 +308,19 @@
   color: var(--cp-primary);
 }
 
-/* the box to tick: a round one, as in the design */
+/* the boxes to tick: round ones as in the design, one document per line */
+.cp_consents {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 24px;
+}
+
 .cp_check {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin: 24px 0 0;
+  margin: 0;
   font-size: 14px;
   line-height: 1.55;
   cursor: pointer;

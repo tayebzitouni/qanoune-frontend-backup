@@ -17,6 +17,8 @@ import { checkoutView, railForCountry, railOptions } from './checkoutTerms'
 
 type Props = { plan: Product; countries: FlatCountry[] }
 
+type ConsentKey = 'cgv' | 'cgu' | 'charte' | 'offre'
+
 /**
  * The page where an offer is confirmed and paid — the design's payment page: how
  * to pay, the conditions, a box to tick, and a summary beside it.
@@ -32,15 +34,30 @@ const ProCheckout = ({ plan, countries }: Props) => {
   const router = useRouter()
   const options = railOptions(plan)
   const [country, setCountry] = useState('')
-  const [accepted, setAccepted] = useState(false)
+  // One box per document, each on its own line: what is accepted is what is
+  // recorded, document by document, once the account exists.
+  const [accepted, setAccepted] = useState<Record<ConsentKey, boolean>>({
+    cgv: false,
+    cgu: false,
+    charte: false,
+    offre: false,
+  })
+  const tick = (key: ConsentKey, value: boolean) =>
+    setAccepted((current) => ({ ...current, [key]: value }))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   const rail = railForCountry(country)
   const view = checkoutView(plan, rail)
   const needsCountry = view.payable && !rail
+  const allAccepted =
+    accepted.cgv &&
+    accepted.cgu &&
+    accepted.charte &&
+    // The conditions of the offer are only there to read when it is paid for.
+    (!view.payable || accepted.offre)
   const disabled =
-    !accepted || loading || needsCountry || Boolean(view.unavailable)
+    !allAccepted || loading || needsCountry || Boolean(view.unavailable)
 
   const pay = async () => {
     if (disabled) return
@@ -105,7 +122,8 @@ const ProCheckout = ({ plan, countries }: Props) => {
                   value={country}
                   onChange={(event) => {
                     setCountry(event.target.value)
-                    setAccepted(false)
+                    // The conditions change with the country: read them again.
+                    tick('offre', false)
                   }}
                 >
                   <option value='' disabled>
@@ -165,34 +183,66 @@ const ProCheckout = ({ plan, countries }: Props) => {
             )}
           </ul>
 
-          <label className='cp_check'>
-            <input
-              type='checkbox'
-              checked={accepted}
-              onChange={(event) => setAccepted(event.target.checked)}
-            />
-            <span>
-              J’ai lu les{' '}
-              <Link href='/cgv'>
-                <a target='_blank' rel='noopener noreferrer'>
-                  CGV
-                </a>
-              </Link>
-              , les{' '}
-              <Link href='/cgu'>
-                <a target='_blank' rel='noopener noreferrer'>
-                  CGU
-                </a>
-              </Link>{' '}
-              et la{' '}
-              <Link href='/charte-pro'>
-                <a target='_blank' rel='noopener noreferrer'>
-                  charte professionnelle
-                </a>
-              </Link>
-              {view.payable ? ', ainsi que les conditions de cette offre' : ''}.
-            </span>
-          </label>
+          <div className='cp_consents'>
+            <label className='cp_check'>
+              <input
+                type='checkbox'
+                checked={accepted.cgv}
+                onChange={(event) => tick('cgv', event.target.checked)}
+              />
+              <span>
+                J’ai lu les conditions générales de vente (
+                <Link href='/cgv'>
+                  <a target='_blank' rel='noopener noreferrer'>
+                    CGV
+                  </a>
+                </Link>
+                ).
+              </span>
+            </label>
+            <label className='cp_check'>
+              <input
+                type='checkbox'
+                checked={accepted.cgu}
+                onChange={(event) => tick('cgu', event.target.checked)}
+              />
+              <span>
+                J’ai lu les conditions générales d’utilisation (
+                <Link href='/cgu'>
+                  <a target='_blank' rel='noopener noreferrer'>
+                    CGU
+                  </a>
+                </Link>
+                ).
+              </span>
+            </label>
+            <label className='cp_check'>
+              <input
+                type='checkbox'
+                checked={accepted.charte}
+                onChange={(event) => tick('charte', event.target.checked)}
+              />
+              <span>
+                J’accepte la{' '}
+                <Link href='/charte-pro'>
+                  <a target='_blank' rel='noopener noreferrer'>
+                    charte professionnelle
+                  </a>
+                </Link>
+                .
+              </span>
+            </label>
+            {view.payable && !view.unavailable && (
+              <label className='cp_check'>
+                <input
+                  type='checkbox'
+                  checked={accepted.offre}
+                  onChange={(event) => tick('offre', event.target.checked)}
+                />
+                <span>J’ai lu les conditions de paiement de cette offre.</span>
+              </label>
+            )}
+          </div>
 
           {error && (
             <p className='cp_error' role='alert'>
