@@ -38,3 +38,34 @@ export const nextSearchQuery = (
   })
   return next
 }
+
+/** Whether the address carries any of the three filters. */
+export const hasActiveFilters = (query: Query): boolean =>
+  SEARCH_KEYS.some((key) => {
+    const value = first(query[key]).trim()
+    return value !== '' && value !== 'ALL'
+  })
+
+/** The address with the three filters taken off, back on the first page. */
+export const clearedSearchQuery = (current: Query): Query => {
+  const next: Query = { ...current }
+  SEARCH_KEYS.forEach((key) => delete next[key])
+  delete next.page
+  return next
+}
+
+/**
+ * Whether the values on screen differ from what the address already answers, so
+ * that choosing the same thing twice does not load the list again.
+ */
+export const differsFromQuery = (
+  query: Query,
+  values: Partial<SearchValues>,
+): boolean => {
+  const shown = searchValuesFromQuery(query)
+  return SEARCH_KEYS.some((key) => {
+    const wanted = (values[key] ?? '').trim()
+    const normal = wanted === 'ALL' ? '' : wanted
+    return normal !== shown[key].trim()
+  })
+}

@@ -31,6 +31,9 @@ const ListPager = (props: Props) => {
   }
   const pageCount = Math.ceil(totalCount / pager.size)
 
+  // One page or none: there is nothing to page through.
+  if (pageCount <= 1) return null
+
   const handlePageClick = ({ selected }) => {
     const full = { ...query, page: selected + 1 }
     router.push({

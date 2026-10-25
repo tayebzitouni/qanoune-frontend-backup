@@ -11,9 +11,9 @@ import Layout from '@/Layouts/Layout'
 /**
  * How a guide will look on the site, before it is there.
  *
- * Reads the draft the guide form left in this tab's session storage and draws it
- * with the real article page. Nothing is published or saved by looking at it;
- * comments and sharing are not shown, since nobody can use them yet.
+ * Reads the draft the guide form stored under the id in the address (?d=…) and
+ * draws it with the real article page. Nothing is published or saved by looking
+ * at it; comments and sharing are not shown, since nobody can use them yet.
  */
 const Page = () => {
   const router = useRouter()
@@ -21,10 +21,13 @@ const Page = () => {
   const [draft, setDraft] = useState<GuideDraft | null>(null)
   const [ready, setReady] = useState(false)
 
+  const id = typeof router.query.d === 'string' ? router.query.d : null
+
   useEffect(() => {
-    setDraft(loadGuidePreview())
+    if (!router.isReady) return
+    setDraft(loadGuidePreview(id))
     setReady(true)
-  }, [])
+  }, [router.isReady, id])
 
   if (!ready) return null
 
@@ -58,14 +61,25 @@ const Page = () => {
     comments: [],
     categories: draft.categories.map((name) => ({ displayName: name })),
     tags: draft.tags.map((name) => ({ name })),
-    author: {
-      id: session?.accountId ?? '',
-      firstName: session?.firstName ?? 'Qanoune',
-      lastName: session?.lastName ?? '',
-      // A cabinet is shown as a professional, the team as the administrator.
-      profession: session?.accountType === 'PRO' ? 'Cabinet partenaire' : '',
-      description: '',
-    },
+    // The guide's own author when it is being edited; whoever is previewing a
+    // new one otherwise.
+    author: draft.author
+      ? {
+          id: draft.author.id ?? '',
+          firstName: draft.author.firstName,
+          lastName: draft.author.lastName,
+          profession: draft.author.profession ?? '',
+          description: draft.author.description ?? '',
+        }
+      : {
+          id: session?.accountId ?? '',
+          firstName: session?.firstName ?? 'Qanoune',
+          lastName: session?.lastName ?? '',
+          // A cabinet is shown as a professional, the team as the administrator.
+          profession:
+            session?.accountType === 'PRO' ? 'Cabinet partenaire' : '',
+          description: '',
+        },
   } as unknown as Article
 
   return (

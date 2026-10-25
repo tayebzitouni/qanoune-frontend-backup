@@ -1,12 +1,32 @@
 /**
  * Handing a guide that is not published yet to the page that previews it.
  *
- * The draft is kept in the browser's session storage (never sent anywhere) and
- * read by /guides/apercu, which draws it with the same layout as a published
- * guide. It lives for the tab's session only.
+ * The draft never leaves the browser. Each click on "Prévisualiser" stores the
+ * draft under its OWN id and opens /guides/apercu?d=<id>, so the preview page
+ * can only ever read the draft that click produced.
+ *
+ * Why not session storage, as before: the preview tab has to be opened inside
+ * the click (browsers refuse a tab opened after an await), which is before the
+ * draft is saved. A tab opened that way starts with a COPY of the opener's
+ * session storage taken at that instant, so it read the previous preview — or
+ * nothing — and never the draft just written. Local storage is shared by the two
+ * tabs, and the id removes any doubt about which draft is meant.
  */
 
-export const GUIDE_PREVIEW_KEY = 'qanoune:guide-preview'
+export const GUIDE_PREVIEW_PREFIX = 'qanoune:guide-preview:'
+
+/** A draft older than this is forgotten the next time one is saved. */
+const MAX_AGE_MS = 6 * 60 * 60 * 1000
+/** Drafts kept at once: the last few previews, not every one ever made. */
+const MAX_DRAFTS = 8
+
+export type GuideAuthor = {
+  id?: string
+  firstName: string
+  lastName: string
+  profession?: string | null
+  description?: string | null
+}
 
 export type GuideDraft = {
   title: string
@@ -18,24 +38,86 @@ export type GuideDraft = {
   content: string
   /** An image address or a small data URL; empty when there is no cover. */
   coverUrl: string
+  /** Who wrote the guide being edited; absent for a new guide. */
+  author?: GuideAuthor | null
 }
 
-export const saveGuidePreview = (draft: GuideDraft): boolean => {
+type Stored = { savedAt: number; draft: GuideDraft }
+
+const storage = (): Storage | null => {
   try {
-    window.sessionStorage.setItem(GUIDE_PREVIEW_KEY, JSON.stringify(draft))
-    return true
+    return window.localStorage
   } catch {
-    // Storage blocked or full: the caller says the preview is unavailable.
-    return false
+    return null
   }
 }
 
-export const loadGuidePreview = (): GuideDraft | null => {
+/** A fresh id for one preview. */
+export const newPreviewId = (): string => {
+  const random =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+  return random
+}
+
+const forgetStale = (store: Storage, now: number): void => {
+  const kept: { key: string; savedAt: number }[] = []
+  for (let index = store.length - 1; index >= 0; index -= 1) {
+    const key = store.key(index)
+    if (key && key.startsWith(GUIDE_PREVIEW_PREFIX)) {
+      let savedAt = 0
+      try {
+        savedAt =
+          (JSON.parse(store.getItem(key) ?? '{}') as Stored).savedAt ?? 0
+      } catch {
+        savedAt = 0
+      }
+      if (now - savedAt > MAX_AGE_MS) store.removeItem(key)
+      else kept.push({ key, savedAt })
+    }
+  }
+  kept
+    .sort((a, b) => b.savedAt - a.savedAt)
+    .slice(MAX_DRAFTS - 1) // room for the one about to be saved
+    .forEach(({ key }) => store.removeItem(key))
+}
+
+/** Stores the draft and returns the id to open the preview with, or null. */
+export const saveGuidePreview = (
+  draft: GuideDraft,
+  now: number = Date.now(),
+): string | null => {
+  const store = storage()
+  if (!store) return null
   try {
-    const raw = window.sessionStorage.getItem(GUIDE_PREVIEW_KEY)
+    forgetStale(store, now)
+    const id = newPreviewId()
+    store.setItem(
+      `${GUIDE_PREVIEW_PREFIX}${id}`,
+      JSON.stringify({ savedAt: now, draft } satisfies Stored),
+    )
+    return id
+  } catch {
+    // Storage blocked or full: the caller says the preview is unavailable.
+    return null
+  }
+}
+
+/** The draft saved under this id, or null when there is none. */
+export const loadGuidePreview = (id: string | null): GuideDraft | null => {
+  if (!id) return null
+  const store = storage()
+  if (!store) return null
+  try {
+    const raw = store.getItem(`${GUIDE_PREVIEW_PREFIX}${id}`)
     if (!raw) return null
-    const draft = JSON.parse(raw) as Partial<GuideDraft>
-    if (typeof draft.title !== 'string' || typeof draft.content !== 'string') {
+    const draft = (JSON.parse(raw) as Partial<Stored>).draft
+    if (
+      !draft ||
+      typeof draft.title !== 'string' ||
+      typeof draft.content !== 'string'
+    ) {
       return null
     }
     return {
@@ -46,11 +128,16 @@ export const loadGuidePreview = (): GuideDraft | null => {
       tags: Array.isArray(draft.tags) ? draft.tags : [],
       content: draft.content,
       coverUrl: draft.coverUrl ?? '',
+      author: draft.author ?? null,
     }
   } catch {
     return null
   }
 }
+
+/** The address the preview of this draft opens at. */
+export const previewUrl = (id: string): string =>
+  `/guides/apercu?d=${encodeURIComponent(id)}`
 
 /** A comma-separated field as a list. */
 export const listOf = (value: string): string[] =>
@@ -60,8 +147,8 @@ export const listOf = (value: string): string[] =>
     .filter(Boolean)
 
 /**
- * The chosen cover as a small JPEG data URL, so it fits session storage and can
- * be shown in another tab. Null when the browser cannot read the file.
+ * The chosen cover as a small JPEG data URL, so it fits storage and can be shown
+ * in another tab. Null when the browser cannot read the file.
  */
 export const coverDataUrl = async (file: File): Promise<string | null> => {
   try {

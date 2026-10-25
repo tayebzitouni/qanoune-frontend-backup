@@ -66,7 +66,7 @@ const Page = (props: GuideProps) => {
             </div>
             <div className='col-lg-8'>
               <div className='row'>
-                {articles ? (
+                {articles && articles.length > 0 ? (
                   articles.map((blog, index) => (
                     <BlogItem
                       key={index}

@@ -13,6 +13,7 @@ import { AdminAPI, Listing } from '@/api/admin.api'
 import {
   coverDataUrl,
   listOf,
+  previewUrl,
   saveGuidePreview,
 } from '@/components/Blog/guidePreview'
 import {
@@ -66,6 +67,16 @@ export type ContentItem = {
   calendlyEvent?: string | null
   categories?: { displayName: string }[]
   tags?: { name?: string; displayName?: string }[]
+  /** Who wrote it, as the admin and professional lists return it. */
+  user?: {
+    account?: {
+      id?: string
+      firstName?: string | null
+      lastName?: string | null
+      profession?: string | null
+      description?: string | null
+    } | null
+  } | null
 }
 
 export type FieldSpec = {
@@ -276,16 +287,21 @@ export const ContentManager = ({
   }
 
   /**
-   * Show the guide as it will look on the site, in a new tab, without saving or
-   * publishing anything. The tab is opened first, while the click is still the
-   * click, because browsers refuse a tab opened after an await.
+   * Show the guide as it is in the form right now — saved or not — in a new tab,
+   * without saving or publishing anything.
+   *
+   * The tab is opened first, while the click is still the click, because browsers
+   * refuse a tab opened after an await. The draft is then stored under a fresh id
+   * and the tab is sent to that id, so it can only ever show this draft (see
+   * guidePreview.ts for why the id matters).
    */
   const previewGuide = async () => {
     const tab = window.open('about:blank', '_blank')
     const coverSrc = cover
       ? await coverDataUrl(cover)
       : coverUrl.trim() || editing?.imageUrl || ''
-    const saved = saveGuidePreview({
+    const account = editing?.user?.account
+    const id = saveGuidePreview({
       title: form.title ?? '',
       subtitle: form.subtitle ?? '',
       country: form.country ?? '',
@@ -293,8 +309,17 @@ export const ContentManager = ({
       tags: listOf(form.tags ?? ''),
       content,
       coverUrl: coverSrc ?? '',
+      author: account
+        ? {
+            id: account.id,
+            firstName: account.firstName ?? '',
+            lastName: account.lastName ?? '',
+            profession: account.profession ?? null,
+            description: account.description ?? null,
+          }
+        : null,
     })
-    if (!saved) {
+    if (!id) {
       tab?.close()
       setNotice({
         tone: 'error',
@@ -302,8 +327,8 @@ export const ContentManager = ({
       })
       return
     }
-    if (tab) tab.location.href = '/guides/apercu'
-    else window.location.assign('/guides/apercu')
+    if (tab) tab.location.href = previewUrl(id)
+    else window.location.assign(previewUrl(id))
   }
 
   const submit = async (event: React.FormEvent) => {
