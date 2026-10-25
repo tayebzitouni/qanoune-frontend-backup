@@ -74,7 +74,8 @@ const isFranceCountry = (value: string): boolean =>
     'france' || value.toLowerCase() === 'fra'
 
 const POLL_MS = 4000
-const RESEND_SECONDS = 30
+// The server allows one resend a minute per address; waiting less only earns a 429.
+const RESEND_SECONDS = 60
 
 type Stage = 'loading' | 'form' | 'email'
 
