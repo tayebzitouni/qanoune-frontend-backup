@@ -11,6 +11,10 @@ import Layout from '@/Layouts/Layout'
 
 type State = 'checking' | 'done' | 'failed' | 'missing'
 
+/** A message from the server, ended with a full stop so a sentence can follow it. */
+const sentence = (text: string): string =>
+  /[.!?…]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`
+
 /**
  * Where the link in the confirmation message lands.
  *
@@ -118,8 +122,9 @@ const Page = () => {
                 <p>
                   {state === 'missing'
                     ? 'Le lien est incomplet.'
-                    : message ||
-                      'Le lien a expiré ou a déjà été remplacé.'}{' '}
+                    : sentence(
+                        message || 'Le lien a expiré ou a déjà été remplacé.',
+                      )}{' '}
                   Connectez-vous à votre espace : nous pourrons vous renvoyer un
                   message de confirmation.
                 </p>
