@@ -93,10 +93,9 @@ export const saveGuidePreview = (
   try {
     forgetStale(store, now)
     const id = newPreviewId()
-    store.setItem(
-      `${GUIDE_PREVIEW_PREFIX}${id}`,
-      JSON.stringify({ savedAt: now, draft } satisfies Stored),
-    )
+    // A typed variable, not `satisfies`: the site's compiler does not know it.
+    const stored: Stored = { savedAt: now, draft }
+    store.setItem(`${GUIDE_PREVIEW_PREFIX}${id}`, JSON.stringify(stored))
     return id
   } catch {
     // Storage blocked or full: the caller says the preview is unavailable.
