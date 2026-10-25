@@ -3,9 +3,14 @@ import { useRouter } from 'next/router'
 import React from 'react'
 import { FaSearch } from 'react-icons/fa'
 
-import { ArticleSearch } from '@/api/models/article'
 import { Category } from '@/api/models/category'
 import { FlatCountry } from '@/api/models/common'
+
+import {
+  nextSearchQuery,
+  SearchValues,
+  searchValuesFromQuery,
+} from './blogSearchQuery'
 
 type Props = {
   categories: Category[]
@@ -15,30 +20,22 @@ type Props = {
 const BlogSearch = ({ categories, countries }: Props) => {
   const router = useRouter()
   const { query } = router
-  const filters: ArticleSearch = {}
 
-  for (const key of ['name', 'country', 'category']) {
-    if (key in query) {
-      filters[key] = query[key]
-    }
-  }
-  const handleSubmit = (values: ArticleSearch) => {
-    // filter out `ALL`
-    const filtered = {}
-    for (const key in values) {
-      if (values[key] !== `ALL`) {
-        filtered[key] == values[key]
-      }
-    }
-    const full = { ...query, ...filtered, page: 1 }
+  // The answers live in the address: submitting rewrites it, and the list is read
+  // again from there.
+  const handleSubmit = (values: SearchValues) => {
     router.push({
       pathname: router.pathname,
-      query: full,
+      query: nextSearchQuery(query, values),
     })
   }
 
   return (
-    <Formik initialValues={{ ...filters }} onSubmit={handleSubmit}>
+    <Formik
+      enableReinitialize
+      initialValues={searchValuesFromQuery(query)}
+      onSubmit={handleSubmit}
+    >
       <Form className='blog_search_form'>
         <div className='widget_title'>
           <h3 className='f_p f_size_20 t_color3'>Recherche</h3>
