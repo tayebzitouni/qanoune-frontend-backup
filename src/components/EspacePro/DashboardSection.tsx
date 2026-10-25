@@ -195,13 +195,14 @@ const AppointmentRow = ({
   onOpen: (appointmentId: string) => void
 }) => (
   <article className='flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'>
-    <DateTile iso={appointment.startAt} />
+    <DateTile iso={appointment.startAt} timezone={appointment.timezone} />
     <div className='min-w-[11rem] flex-1 basis-44'>
       <h3 className='truncate text-sm font-semibold text-primary-deep'>
         {appointment.consultationType?.name || 'Consultation Qanoune'}
       </h3>
       <p className='truncate text-sm text-muted-foreground'>
-        {timeOf(appointment.startAt)} · {clientName(appointment)}
+        {timeOf(appointment.startAt, appointment.timezone)} ·{' '}
+        {clientName(appointment)}
         {appointment.subject ? ` · ${appointment.subject}` : ''}
       </p>
       {appointment.meetLink && appointment.status === 'confirmed' && (

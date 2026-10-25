@@ -14,7 +14,38 @@ import { statusLabel } from './format'
  * The day and month of an appointment, as a small tile. A paid booking that has
  * no slot yet has no date: it reads "À planifier" instead of a made-up day.
  */
-export const DateTile = ({ iso }: { iso?: string | null }) =>
+/**
+ * An instant written in the zone the appointment is held in, not the one the
+ * browser happens to be in: the e-mails, the booking pages and the details all say
+ * "heure d’Alger", so the lists must read the same time. Without a zone — or one
+ * the browser does not know — it falls back to the browser's own.
+ */
+const inZone = (
+  iso: string,
+  options: Intl.DateTimeFormatOptions,
+  timezone?: string,
+  kind: 'date' | 'time' = 'date',
+): string => {
+  const date = new Date(iso)
+  const format = (extra: Intl.DateTimeFormatOptions) =>
+    kind === 'time'
+      ? date.toLocaleTimeString('fr-FR', { ...options, ...extra })
+      : date.toLocaleDateString('fr-FR', { ...options, ...extra })
+  if (!timezone) return format({})
+  try {
+    return format({ timeZone: timezone })
+  } catch {
+    return format({})
+  }
+}
+
+export const DateTile = ({
+  iso,
+  timezone,
+}: {
+  iso?: string | null
+  timezone?: string
+}) =>
   !iso ? (
     <span className='grid size-14 shrink-0 place-items-center rounded-xl bg-gold/20 text-center text-[0.65rem] font-semibold uppercase leading-tight text-gold-foreground'>
       À<br />
@@ -26,20 +57,17 @@ export const DateTile = ({ iso }: { iso?: string | null }) =>
       className='grid size-14 shrink-0 place-items-center rounded-xl bg-primary-soft text-center leading-tight text-primary-deep'
     >
       <span className='text-lg font-semibold'>
-        {new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit' })}
+        {inZone(iso, { day: '2-digit' }, timezone)}
       </span>
       <span className='text-[0.7rem] uppercase'>
-        {new Date(iso).toLocaleDateString('fr-FR', { month: 'short' })}
+        {inZone(iso, { month: 'short' }, timezone)}
       </span>
     </time>
   )
 
-export const timeOf = (iso?: string | null): string =>
+export const timeOf = (iso?: string | null, timezone?: string): string =>
   iso
-    ? new Date(iso).toLocaleTimeString('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+    ? inZone(iso, { hour: '2-digit', minute: '2-digit' }, timezone, 'time')
     : 'Créneau à choisir'
 
 export const StatusBadge = ({ status }: { status: string }) => (

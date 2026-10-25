@@ -44,10 +44,11 @@ const inZone = (iso: string, timezone: string): string => {
     minute: '2-digit',
   }
   try {
-    return new Date(iso).toLocaleString('fr-FR', {
+    const when = new Date(iso).toLocaleString('fr-FR', {
       ...options,
       timeZone: timezone,
     })
+    return timezone === 'Africa/Algiers' ? `${when} (heure d’Alger)` : when
   } catch {
     return new Date(iso).toLocaleString('fr-FR', options)
   }

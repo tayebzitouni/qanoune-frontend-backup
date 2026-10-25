@@ -36,6 +36,26 @@ export const dayKey = (date: Date): string =>
     date.getDate(),
   ).padStart(2, '0')}`
 
+/**
+ * The day an instant falls on in the zone the appointment is held in
+ * ("2026-11-03"). The browser's own day when there is no zone or it is unknown.
+ */
+export const dayKeyIn = (date: Date, timezone?: string | null): string => {
+  if (timezone) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(date)
+    } catch {
+      // An unknown zone: fall through to the browser's day.
+    }
+  }
+  return dayKey(date)
+}
+
 export type CalendarDay = {
   date: Date
   key: string
@@ -63,7 +83,7 @@ export const monthWeeks = (year: number, month: number): CalendarDay[][] => {
   )
 }
 
-/** The appointments that have a time, by the local day they start, earliest first. */
+/** The appointments that have a time, by the day they start in their own zone, earliest first. */
 export const groupByDay = (
   items: SpaceAppointment[],
 ): Map<string, SpaceAppointment[]> => {
@@ -71,7 +91,7 @@ export const groupByDay = (
   items.forEach((item) => {
     const start = startOf(item)
     if (!start) return
-    const key = dayKey(start)
+    const key = dayKeyIn(start, item.timezone)
     groups.set(key, [...(groups.get(key) ?? []), item])
   })
   groups.forEach((list) =>

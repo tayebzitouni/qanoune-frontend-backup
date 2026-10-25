@@ -102,7 +102,7 @@ export const AppointmentCard = ({
   onCancel: (appointment: SpaceAppointment) => void
 }) => (
   <article className='flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'>
-    <DateTile iso={appointment.startAt} />
+    <DateTile iso={appointment.startAt} timezone={appointment.timezone} />
     <div className='min-w-[11rem] flex-1 basis-44'>
       <h3
         className={
@@ -116,7 +116,7 @@ export const AppointmentCard = ({
       <p className='text-sm text-muted-foreground'>
         {needsSlot(appointment)
           ? 'Réglée — choisissez le jour et l’heure'
-          : timeOf(appointment.startAt)}{' '}
+          : timeOf(appointment.startAt, appointment.timezone)}{' '}
         ·{' '}
         {appointment.side === 'client'
           ? `avec ${appointment.counterpart}`

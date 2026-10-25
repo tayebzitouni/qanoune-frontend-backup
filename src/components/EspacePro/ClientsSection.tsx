@@ -205,13 +205,16 @@ const ClientsSection = ({ appointments, onOpenConsultation }: Props) => {
                     }}
                     className='flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left shadow-card transition-colors hover:bg-primary-soft'
                   >
-                    <DateTile iso={appointment.startAt} />
+                    <DateTile
+                      iso={appointment.startAt}
+                      timezone={appointment.timezone}
+                    />
                     <span className='min-w-0 flex-1'>
                       <span className='block truncate text-sm font-semibold text-primary-deep'>
                         {appointment.consultationType?.name || 'Consultation'}
                       </span>
                       <span className='block truncate text-xs text-muted-foreground'>
-                        {timeOf(appointment.startAt)}
+                        {timeOf(appointment.startAt, appointment.timezone)}
                         {appointment.subject ? ` · ${appointment.subject}` : ''}
                       </span>
                     </span>

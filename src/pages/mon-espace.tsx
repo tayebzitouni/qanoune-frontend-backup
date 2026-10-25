@@ -417,13 +417,14 @@ const Page = ({ plans, orientation }: Props) => {
               {next ? (
                 <>
                   <div className='flex items-center gap-3'>
-                    <DateTile iso={next.startAt} />
+                    <DateTile iso={next.startAt} timezone={next.timezone} />
                     <div className='min-w-0'>
                       <p className='truncate text-sm font-semibold text-primary-deep'>
                         {next.consultationType || 'Consultation'}
                       </p>
                       <p className='truncate text-sm text-muted-foreground'>
-                        {timeOf(next.startAt)} · avec {next.counterpart}
+                        {timeOf(next.startAt, next.timezone)} · avec{' '}
+                        {next.counterpart}
                       </p>
                     </div>
                   </div>

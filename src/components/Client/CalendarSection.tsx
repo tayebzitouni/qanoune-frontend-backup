@@ -181,7 +181,8 @@ const CalendarSection = ({
                 )}
               />
               <span className='truncate'>
-                {timeOf(item.startAt)} {item.consultationType ?? 'Consultation'}
+                {timeOf(item.startAt, item.timezone)}{' '}
+                {item.consultationType ?? 'Consultation'}
               </span>
             </span>
           ))}
@@ -265,6 +266,11 @@ const CalendarSection = ({
               </li>
             ))}
           </ul>
+          {appointments.some((item) => item.timezone === 'Africa/Algiers') && (
+            <p className='mt-2 text-xs text-muted-foreground'>
+              Heures indiquées à l’heure d’Alger, comme dans vos e-mails.
+            </p>
+          )}
         </Card>
 
         <Card title={dayTitle(selected)} className='self-start'>
