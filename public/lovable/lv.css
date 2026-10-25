@@ -540,6 +540,9 @@
   .mt-6 {
     margin-top: calc(var(--spacing) * 6);
   }
+  .mr-auto {
+    margin-right: auto;
+  }
   .mb-0 {
     margin-bottom: calc(var(--spacing) * 0);
   }
@@ -569,6 +572,9 @@
   }
   .ml-2 {
     margin-left: calc(var(--spacing) * 2);
+  }
+  .ml-auto {
+    margin-left: auto;
   }
   .line-clamp-2 {
     -webkit-line-clamp: 2;
@@ -600,6 +606,10 @@
   .aspect-square {
     aspect-ratio: 1;
   }
+  .size-1\.5 {
+    width: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 1.5);
+  }
   .size-2 {
     width: calc(var(--spacing) * 2);
     height: calc(var(--spacing) * 2);
@@ -619,6 +629,10 @@
   .size-5 {
     width: calc(var(--spacing) * 5);
     height: calc(var(--spacing) * 5);
+  }
+  .size-6 {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
   }
   .size-7 {
     width: calc(var(--spacing) * 7);
@@ -728,6 +742,9 @@
   }
   .min-h-20 {
     min-height: calc(var(--spacing) * 20);
+  }
+  .min-h-\[3\.4rem\] {
+    min-height: 3.4rem;
   }
   .min-h-\[170px\] {
     min-height: 170px;
@@ -871,6 +888,9 @@
   }
   .grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid-cols-7 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   .grid-cols-\[1fr_auto_1fr_auto\] {
     grid-template-columns: 1fr auto 1fr auto;
@@ -1026,6 +1046,9 @@
   :where(.divide-border > :not(:last-child)) {
     border-color: var(--border);
   }
+  .self-start {
+    align-self: flex-start;
+  }
   .truncate {
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1103,7 +1126,7 @@
     border-style: dashed;
   }
   .border-\[\#2a0ac3\]\/15 {
-    border-color: oklab(38.87% 0.0093677 -0.243628/0.15);
+    border-color: oklab(38.87% 0.0093677 -0.243628/.15);
   }
   .border-\[\#e3e6f0\] {
     border-color: #e3e6f0;
@@ -1286,7 +1309,21 @@
   .bg-magenta {
     background-color: var(--magenta);
   }
-  .bg-muted,
+  .bg-muted {
+    background-color: var(--muted);
+  }
+  .bg-muted-foreground\/40 {
+    background-color: var(--muted-foreground);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-muted-foreground\/40 {
+      background-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 40%,
+        transparent
+      );
+    }
+  }
   .bg-muted\/20 {
     background-color: var(--muted);
   }
@@ -1422,6 +1459,7 @@
   .bg-red-50 {
     background-color: var(--color-red-50);
   }
+  .bg-success,
   .bg-success\/10 {
     background-color: var(--success);
   }
@@ -1731,8 +1769,14 @@
   .text-gold-foreground {
     color: var(--gold-foreground);
   }
-  .text-muted-foreground {
+  .text-muted-foreground,
+  .text-muted-foreground\/60 {
     color: var(--muted-foreground);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .text-muted-foreground\/60 {
+      color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+    }
   }
   .text-primary {
     color: var(--primary);
@@ -1798,6 +1842,9 @@
   }
   .not-italic {
     font-style: normal;
+  }
+  .line-through {
+    text-decoration-line: line-through;
   }
   .underline {
     text-decoration-line: underline;
@@ -2009,7 +2056,7 @@
       }
     }
     .hover\:bg-\[\#2a0ac3\]\/10:hover {
-      background-color: oklab(38.87% 0.0093677 -0.243628/0.1);
+      background-color: oklab(38.87% 0.0093677 -0.243628/.1);
     }
     .hover\:bg-\[\#cfcfcf\]:hover {
       background-color: #cfcfcf;
@@ -2195,8 +2242,14 @@
     .sm\:flex {
       display: flex;
     }
+    .sm\:hidden {
+      display: none;
+    }
     .sm\:inline {
       display: inline;
+    }
+    .sm\:min-h-\[5\.6rem\] {
+      min-height: 5.6rem;
     }
     .sm\:max-w-2xl {
       max-width: var(--container-2xl);
@@ -2228,8 +2281,18 @@
     .sm\:items-end {
       align-items: flex-end;
     }
+    .sm\:items-start {
+      align-items: flex-start;
+    }
     .sm\:justify-between {
       justify-content: space-between;
+    }
+    .sm\:p-2 {
+      padding: calc(var(--spacing) * 2);
+    }
+    .sm\:text-xs {
+      font-size: var(--text-xs);
+      line-height: var(--tw-leading, var(--text-xs--line-height));
     }
   }
   @media (min-width: 48rem) {
@@ -2381,6 +2444,9 @@
     }
     .xl\:grid-cols-5 {
       grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .xl\:grid-cols-\[minmax\(0\,1fr\)_24rem\] {
+      grid-template-columns: minmax(0, 1fr) 24rem;
     }
     .xl\:grid-cols-\[minmax\(0\,1fr\)_minmax\(0\,420px\)\] {
       grid-template-columns: minmax(0, 1fr) minmax(0, 420px);

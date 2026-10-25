@@ -23,6 +23,7 @@ const Page = () => {
   const { session, loading } = useSession()
   const [state, setState] = useState<State>('checking')
   const [message, setMessage] = useState('')
+  const [accountType, setAccountType] = useState<string | null>(null)
 
   const token = typeof router.query.token === 'string' ? router.query.token : ''
 
@@ -34,8 +35,10 @@ const Page = () => {
     }
     let cancelled = false
     AccountAPI.confirmEmail(token)
-      .then(() => {
-        if (!cancelled) setState('done')
+      .then((result) => {
+        if (cancelled) return
+        setAccountType(result.accountType)
+        setState('done')
       })
       .catch((error) => {
         if (cancelled) return
@@ -47,7 +50,8 @@ const Page = () => {
     }
   }, [router.isReady, token])
 
-  const spacePath = '/espace-pro'
+  // A client's address leads to their own space, a cabinet's to the cabinet space.
+  const spacePath = accountType === 'CLIENT' ? '/mon-espace' : '/espace-pro'
   const goTo = session ? spacePath : signInHref(spacePath)
 
   // Signed in here already: no need to ask them to click.

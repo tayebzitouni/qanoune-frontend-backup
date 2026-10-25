@@ -400,6 +400,25 @@ const BookingAPI = {
   },
 
   /**
+   * Move a confirmed consultation to another time, from its personal link.
+   *
+   * The server re-checks the time against the diary and the rules, replaces the
+   * Meet room and tells both people which time now applies.
+   */
+  reschedule: async (params: {
+    token: string
+    startAt: string
+    timezone: string
+  }): Promise<BookingConfirmation & { previousStartAt?: string }> => {
+    try {
+      const { data } = await client.post('/appointments/reschedule', params)
+      return data
+    } catch (error) {
+      throw asBookingError(error, 'Le rendez-vous n’a pas pu être déplacé')
+    }
+  },
+
+  /**
    * Attach documents to a booking that has just been held.
    *
    * Ordered hold → attach → pay, so the files always have a booking to hang

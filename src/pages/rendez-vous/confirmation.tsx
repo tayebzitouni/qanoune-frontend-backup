@@ -226,6 +226,8 @@ const Page = () => {
   }, [state, router])
 
   const confirmed = state.kind === 'confirmed' ? state.confirmed : null
+  // Arriving from the page where the time was just changed.
+  const moved = router.query.deplace === '1'
   const summary = confirmed?.summary ?? null
   const cancelToken = summary?.cancellationToken ?? queryToken
   const cancelHref = cancelToken
@@ -257,10 +259,19 @@ const Page = () => {
                 <LuCheck />
               </span>
               <h1>
-                {summary?.free
-                  ? 'Rendez-vous confirmé'
-                  : 'Paiement reçu, rendez-vous confirmé'}
+                {moved
+                  ? 'Rendez-vous déplacé'
+                  : summary?.free
+                    ? 'Rendez-vous confirmé'
+                    : 'Paiement reçu, rendez-vous confirmé'}
               </h1>
+              {moved && (
+                <p className='bc_lead'>
+                  Votre rendez-vous a été déplacé : le créneau ci-dessous est le
+                  seul qui s’applique, l’ancien est libéré. Un e-mail vous le
+                  confirme.
+                </p>
+              )}
 
               {summary ? (
                 <p className='bc_lead'>

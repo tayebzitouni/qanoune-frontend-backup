@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { LuCalendar, LuVideo } from 'react-icons/lu'
 
 import { SpaceAppointment } from '@/api/space.api'
+import { isInactive } from '@/components/Client/calendarModel'
 import {
   Button,
   ButtonLink,
@@ -72,6 +73,17 @@ export const slotHref = (appointment: SpaceAppointment): string | null =>
       )}&paye=${appointment.priceAmount ? 1 : 0}`
     : null
 
+/**
+ * Where a client moves a confirmed consultation to another time, from the
+ * personal link of that booking. Null when the rules no longer let them.
+ */
+export const rescheduleHref = (appointment: SpaceAppointment): string | null =>
+  appointment.side === 'client' && appointment.rescheduleToken
+    ? `/rendez-vous/modifier?annulation=${encodeURIComponent(
+        appointment.rescheduleToken,
+      )}`
+    : null
+
 /** Whether the client may still cancel this booking themselves. */
 export const isCancellable = (appointment: SpaceAppointment): boolean =>
   appointment.side === 'client' &&
@@ -92,7 +104,13 @@ export const AppointmentCard = ({
   <article className='flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-card'>
     <DateTile iso={appointment.startAt} />
     <div className='min-w-[11rem] flex-1 basis-44'>
-      <h3 className='text-sm font-semibold text-primary-deep'>
+      <h3
+        className={
+          isInactive(appointment.status)
+            ? 'text-sm font-semibold text-muted-foreground line-through'
+            : 'text-sm font-semibold text-primary-deep'
+        }
+      >
         {appointment.consultationType || 'Consultation Qanoune'}
       </h3>
       <p className='text-sm text-muted-foreground'>
@@ -127,6 +145,15 @@ export const AppointmentCard = ({
             external
           >
             <LuVideo /> Rejoindre
+          </ButtonLink>
+        )}
+        {rescheduleHref(appointment) && (
+          <ButtonLink
+            size='sm'
+            variant='outline'
+            href={rescheduleHref(appointment) as string}
+          >
+            Modifier
           </ButtonLink>
         )}
         <Button size='sm' onClick={() => onOpen(appointment.id)}>

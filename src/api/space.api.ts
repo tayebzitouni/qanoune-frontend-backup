@@ -29,6 +29,11 @@ export type SpaceAppointment = {
    * /rendez-vous/creneau?annulation=<slotToken>. Null in every other case.
    */
   slotToken?: string | null
+  /**
+   * The key to move a confirmed consultation, for the client who owns it while
+   * the rules still allow it: /rendez-vous/modifier?annulation=<rescheduleToken>.
+   */
+  rescheduleToken?: string | null
   /** A consultation with the Qanoune team (no cabinet assigned): the kind a subscription's credits pay for. */
   team?: boolean
   createdAt: string

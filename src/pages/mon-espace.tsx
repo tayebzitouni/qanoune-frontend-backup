@@ -26,6 +26,7 @@ import AppointmentsSection, {
   isCancellable,
   slotHref,
 } from '@/components/Client/AppointmentsSection'
+import CalendarSection from '@/components/Client/CalendarSection'
 import ConsumptionTimeline from '@/components/Client/ConsumptionTimeline'
 import PaymentsSection from '@/components/Client/PaymentsSection'
 import ClientProfileEditor from '@/components/Client/ProfileEditor'
@@ -64,6 +65,7 @@ type Props = { plans: Product[]; orientation: Product | null }
 type Section =
   | 'overview'
   | 'appointments'
+  | 'calendar'
   | 'payments'
   | 'plans'
   | 'notifications'
@@ -76,6 +78,7 @@ const SECTIONS: {
 }[] = [
   { key: 'overview', label: 'Aperçu', icon: LuLayoutDashboard },
   { key: 'appointments', label: 'Rendez-vous', icon: LuCalendarCheck },
+  { key: 'calendar', label: 'Calendrier', icon: LuCalendar },
   { key: 'payments', label: 'Paiements', icon: LuCreditCard },
   { key: 'plans', label: 'Mon offre', icon: LuSparkles },
   { key: 'notifications', label: 'Notifications', icon: LuBell },
@@ -130,6 +133,27 @@ const Page = ({ plans, orientation }: Props) => {
   useEffect(() => {
     if (session && accountType === 'CLIENT') load()
   }, [session, accountType, load])
+
+  // A booking, a change or a cancellation made elsewhere (another tab, the
+  // e-mail link, the team) shows here without a manual reload: the space is read
+  // again when the visitor returns to it, and every minute while it stays open.
+  useEffect(() => {
+    if (!session || accountType !== 'CLIENT') return undefined
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      SpaceAPI.mine()
+        .then(setSpace)
+        .catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    const timer = window.setInterval(refresh, 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+      window.clearInterval(timer)
+    }
+  }, [session, accountType])
 
   // Soonest first: the next one is the first. Only bookings that have a time:
   // a paid one still waiting for its slot is listed apart, below.
@@ -271,6 +295,11 @@ const Page = ({ plans, orientation }: Props) => {
       subtitle: account
         ? `Membre depuis le ${frenchDate(account.memberSince)}. Retrouvez ici votre abonnement, vos rendez-vous et vos paiements.`
         : 'Suivez votre abonnement et vos consultations sans perdre le fil.',
+    },
+    calendar: {
+      title: 'Mon calendrier',
+      subtitle:
+        'Vos consultations jour par jour, à jour dès qu’une réservation, un changement ou une annulation est enregistré.',
     },
     appointments: {
       title: 'Mes rendez-vous',
@@ -502,6 +531,17 @@ const Page = ({ plans, orientation }: Props) => {
       {space && account && section === 'appointments' && (
         <AppointmentsSection
           appointments={space.appointments}
+          cancelling={cancelling}
+          onOpen={setOpenConsultation}
+          onCancel={cancelBooking}
+        />
+      )}
+
+      {space && account && section === 'calendar' && (
+        <CalendarSection
+          appointments={space.appointments.filter(
+            (item) => item.side === 'client',
+          )}
           cancelling={cancelling}
           onOpen={setOpenConsultation}
           onCancel={cancelBooking}

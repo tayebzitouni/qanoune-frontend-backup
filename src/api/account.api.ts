@@ -92,7 +92,9 @@ const AccountAPI = {
   },
 
   /** Confirm an address from the link in the message; no session needed. */
-  confirmEmail: async (token: string): Promise<void> => {
+  confirmEmail: async (
+    token: string,
+  ): Promise<{ accountType: string | null }> => {
     const res = await fetch('/api/account/confirm-email', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -104,6 +106,8 @@ const AccountAPI = {
         res.status,
       )
     }
+    const data = (await res.json()) as { accountType?: string | null }
+    return { accountType: data.accountType ?? null }
   },
 
   /** Open the real hosted checkout for an upgrade or downgrade. */
