@@ -100,13 +100,21 @@ export const upcoming = (
         (startOf(left) as Date).getTime() - (startOf(right) as Date).getTime(),
     )
 
-/** Over, most recent first — cancelled ones included, as what they were. */
+/**
+ * Over, most recent first — and the cancelled ones whenever they were due, as what
+ * they were: a booking cancelled for next week is no longer "to come", and it
+ * must not vanish from the list either.
+ */
 export const past = (
   items: SpaceAppointment[],
   now: Date = new Date(),
 ): SpaceAppointment[] =>
   items
-    .filter((item) => item.startAt && endTime(item) < now.getTime())
+    .filter(
+      (item) =>
+        item.startAt &&
+        (endTime(item) < now.getTime() || isInactive(item.status)),
+    )
     .sort(
       (left, right) =>
         (startOf(right) as Date).getTime() - (startOf(left) as Date).getTime(),

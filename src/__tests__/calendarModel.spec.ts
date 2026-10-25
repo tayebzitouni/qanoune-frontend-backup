@@ -137,7 +137,14 @@ describe('upcoming and past', () => {
   })
 
   it('lists what is over, most recent first, cancelled included', () => {
-    expect(past(all, NOW).map((item) => item.id)).toEqual(['d', 'e'])
+    // c was due after d but is cancelled: it belongs here, not in what is to come.
+    expect(past(all, NOW).map((item) => item.id)).toEqual(['c', 'd', 'e'])
+  })
+
+  it('never lists a cancelled booking as still to come', () => {
+    const coming = upcoming(all, NOW).map((item) => item.id)
+    expect(coming).not.toContain('c')
+    expect(coming).not.toContain('e')
   })
 
   it('counts a booking that is under way as still to come', () => {
