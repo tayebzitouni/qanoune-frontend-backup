@@ -7,7 +7,6 @@ import {
   LuCheck,
   LuCheckCircle2,
   LuMailCheck,
-  LuRocket,
 } from 'react-icons/lu'
 
 import api from '@/api'
@@ -15,7 +14,6 @@ import AccountAPI, { AccountError } from '@/api/account.api'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
 import { planPriceDisplay } from '@/api/planPricing'
-import SpaceAPI from '@/api/space.api'
 import SuitsAPI, { SuitsError } from '@/api/suits.api'
 import { PLAN_CONTENT, PLAN_ORDER } from '@/components/Adhesion/plans'
 import { CheckoutBody } from '@/components/Checkout/lv/ProCheckoutLv'
@@ -49,28 +47,6 @@ type Step = 'account' | 'rdv' | 'code' | 'plan' | 'done'
 const ACCESS = 'plan-marhaba'
 const ACCESS_PLUS = 'plan-oustad'
 const SUITS = 'plan-suits'
-
-const ANCIENNETES = [
-  'Moins de 3 ans',
-  '3 à 7 ans',
-  '8 à 15 ans',
-  'Plus de 15 ans',
-]
-const DISPONIBILITES = ['Sous 24 h', 'Sous 48 h', 'Sous 72 h', 'Selon agenda']
-const LANGUES = [
-  'Français',
-  'Arabe',
-  'Anglais',
-  'Tamazight',
-  'Espagnol',
-  'Italien',
-]
-const PRESENCES = [
-  'Oui — site web du cabinet',
-  'Oui — réseaux sociaux uniquement',
-  'Oui — site web et réseaux sociaux',
-  'Non, pas encore',
-]
 
 const RESEND_SECONDS = 60
 const POLL_MS = 4000
@@ -133,7 +109,7 @@ const OnboardingForm = ({
           .then(setConfirmed)
           .catch(() => undefined)
         SuitsAPI.mine()
-          .then((application) => setStep(application ? 'plan' : 'rdv'))
+          .then((application) => setStep(application ? 'done' : 'rdv'))
           .catch(() => setStep('rdv'))
       }
     }
@@ -174,36 +150,18 @@ const OnboardingForm = ({
   const [resendIn, setResendIn] = useState(RESEND_SECONDS)
   const [resendNote, setResendNote] = useState('')
 
-  const [suite, setSuite] = useState({
-    anciennete: ANCIENNETES[0],
-    disponibilite: DISPONIBILITES[0],
-    competences: '',
-    langues: [] as string[],
-    presence: PRESENCES[0],
-    siteWeb: '',
-    linkedin: '',
-    facebook: '',
-    references: '',
-    domaines: '',
-    verification: '',
-    engagement: false,
-  })
-  const [cardId, setCardId] = useState<File | null>(null)
-  const [cardPro, setCardPro] = useState<File | null>(null)
-
   const plan = orderedPlans.find((entry) => entry.slug === planSlug)
-  const content = PLAN_CONTENT[planSlug]
   const avecRdv = planSlug === SUITS
   const professionName =
     professions.find((entry) => entry.slug === compte.profession)
       ?.displayName ?? 'Avocat'
 
   const etapes = avecRdv
-    ? ['Compte', 'Rendez-vous', 'Validation', 'Plan', 'Mise en ligne']
+    ? ['Compte', 'Rendez-vous', 'Mise en ligne']
     : ['Compte', 'Validation', 'Plan', 'Mise en ligne']
   const etapeAffichee = useMemo(() => {
     const order: Step[] = avecRdv
-      ? ['account', 'rdv', 'code', 'plan', 'done']
+      ? ['account', 'rdv', 'done']
       : ['account', 'code', 'plan', 'done']
     return Math.max(0, order.indexOf(step))
   }, [avecRdv, step])
@@ -246,21 +204,13 @@ const OnboardingForm = ({
         .then(setConfirmed)
         .catch(() => undefined)
       SuitsAPI.mine()
-        .then((application) => setStep(application ? 'plan' : 'rdv'))
+        .then((application) => setStep(application ? 'done' : 'rdv'))
         .catch(() => setStep('rdv'))
     }
     // Read once, when the session is known: moving between steps must not read
     // it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionLoading, session])
-
-  const toggleLangue = (langue: string) =>
-    setSuite((current) => ({
-      ...current,
-      langues: current.langues.includes(langue)
-        ? current.langues.filter((entry) => entry !== langue)
-        : [...current.langues, langue],
-    }))
 
   const countryCities = useMemo(
     () => cities.filter((city) => city.country === compte.pays),
@@ -410,7 +360,7 @@ const OnboardingForm = ({
         meetingAt: rdv.meetingAt,
         answers: rdvAnswers(rdv),
       })
-      setStep('code')
+      setStep('done')
     } catch (caught) {
       setError(
         caught instanceof SuitsError
@@ -428,52 +378,9 @@ const OnboardingForm = ({
     setSaving(false)
   }
 
-  const sendSuitsRequest = async () => {
-    setError('')
-    setSaving(true)
-    try {
-      await SuitsAPI.complete({
-        seniority: suite.anciennete,
-        availability: suite.disponibilite,
-        competences: suite.competences,
-        languages: suite.langues,
-        onlinePresence: suite.presence,
-        website: suite.siteWeb,
-        linkedin: suite.linkedin,
-        otherNetworks: suite.facebook,
-        references: suite.references,
-        domains: suite.domaines,
-        verification: suite.verification,
-        certified: suite.engagement,
-      })
-    } catch (caught) {
-      setError(
-        caught instanceof SuitsError
-          ? caught.message
-          : 'Votre demande n’a pas pu être enregistrée.',
-      )
-      setSaving(false)
-      return
-    }
-
-    // The cards are what the team checks first; the request stands without them
-    // and they can be sent again from the space.
-    try {
-      if (cardId) await SpaceAPI.uploadDocument('identity', cardId)
-      if (cardPro) await SpaceAPI.uploadDocument('professional', cardPro)
-    } catch {
-      setError(
-        'Votre demande est enregistrée, mais vos pièces n’ont pas pu être envoyées : vous pourrez les ajouter depuis votre espace.',
-      )
-    }
-    setSaving(false)
-    setStep('done')
-  }
-
   const goBack = () => {
     setError('')
-    if (step === 'code' && avecRdv) setStep('rdv')
-    else if (step === 'plan') setStep('code')
+    if (step === 'plan') setStep('code')
   }
 
   const backDisabled =
@@ -482,23 +389,16 @@ const OnboardingForm = ({
     step === 'done' ||
     (step === 'code' && !avecRdv)
 
-  const suitsReady =
-    suite.engagement && Boolean(cardId) && Boolean(cardPro) && !saving
   const primaryDisabled =
     saving ||
     (step === 'account' && !compteValide) ||
     (step === 'rdv' && !rdvSuitsValide(rdv)) ||
-    (step === 'code' && !confirmed) ||
-    (step === 'plan' && planSlug === SUITS && !suitsReady)
+    (step === 'code' && !confirmed)
 
   const primaryAction = () => {
     if (step === 'account') createAccount()
     else if (step === 'rdv') bookMeeting()
     else if (step === 'code') afterCode()
-    else if (step === 'plan') {
-      if (planSlug === SUITS) sendSuitsRequest()
-      else router.push(`/paiement?plan=${ACCESS_PLUS}`)
-    }
   }
 
   const primaryLabel =
@@ -508,13 +408,9 @@ const OnboardingForm = ({
         ? 'Confirmer le rendez-vous'
         : step === 'code'
           ? 'Continuer'
-          : planSlug === SUITS
-            ? 'Envoyer ma demande'
-            : 'Valider et payer'
+          : 'Continuer'
 
   /* ------------------------------------------------------------------ markup */
-
-  const price = plan ? planPriceDisplay(plan) : null
 
   return (
     <section className={sectionClassName}>
@@ -523,7 +419,7 @@ const OnboardingForm = ({
           aria-label='Étapes de l’inscription'
           className={cx(
             'grid grid-cols-2 gap-3 border-b border-border pb-5',
-            avecRdv ? 'sm:grid-cols-5' : 'sm:grid-cols-4',
+            avecRdv ? 'sm:grid-cols-3' : 'sm:grid-cols-4',
           )}
         >
           {etapes.map((etape, index) => (
@@ -896,333 +792,21 @@ const OnboardingForm = ({
             <CheckoutBody plan={plan} embedded />
           )}
 
-          {step === 'plan' && planSlug !== ACCESS_PLUS && plan && content && (
-            <div className='space-y-4'>
-              <div className='rounded-2xl border border-border p-5'>
-                <div className='flex flex-wrap items-baseline justify-between gap-2'>
-                  <p className='text-sm font-semibold text-primary-deep'>
-                    Plan {content.nom}
-                  </p>
-                  <p className='text-sm font-semibold text-primary'>
-                    {price?.main}
-                  </p>
-                </div>
-                {price?.detail && (
-                  <p className='mt-2 text-xs text-muted-foreground'>
-                    {price.detail}
-                  </p>
-                )}
-                {content.intro && (
-                  <p className='mt-4 text-sm font-medium text-primary-deep'>
-                    {content.intro}
-                  </p>
-                )}
-                <ul className='mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2'>
-                  {content.avantages.map((line) => (
-                    <li key={line} className='flex gap-2'>
-                      <LuCheck className='mt-0.5 size-4 shrink-0 text-primary' />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-                {content.conditions && (
-                  <div className='mt-4 rounded-xl border border-primary/25 bg-primary-soft p-4'>
-                    <p className='text-xs font-semibold uppercase tracking-wide text-primary-deep'>
-                      Conditions d&apos;accès
-                    </p>
-                    <ul className='mt-2 space-y-1 text-sm text-primary-deep/85'>
-                      {content.conditions.map((line) => (
-                        <li key={line}>• {line}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {content.note && (
-                  <p className='mt-4 text-xs text-primary'>{content.note}</p>
-                )}
-              </div>
-
-              {planSlug === SUITS && (
-                <div className='space-y-4 rounded-2xl border border-primary/25 bg-primary-soft p-5'>
-                  <p className='text-sm font-semibold text-primary-deep'>
-                    Demande d&apos;éligibilité au plan Suits
-                  </p>
-                  <p className='text-xs text-primary-deep/80'>
-                    Votre demande sera étudiée par l&apos;équipe Qanoune.com.
-                    L&apos;accès à Suits n&apos;est pas automatique et reste
-                    soumis à vérification et validation de votre profil.
-                  </p>
-
-                  <div className='grid gap-4 sm:grid-cols-2'>
-                    <div className='space-y-1.5'>
-                      <Label htmlFor='anciennete'>
-                        Ancienneté professionnelle
-                      </Label>
-                      <select
-                        id='anciennete'
-                        value={suite.anciennete}
-                        onChange={(event) =>
-                          setSuite((s) => ({
-                            ...s,
-                            anciennete: event.target.value,
-                          }))
-                        }
-                        className={SELECT_CLASS}
-                      >
-                        {ANCIENNETES.map((entry) => (
-                          <option key={entry}>{entry}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className='space-y-1.5'>
-                      <Label htmlFor='dispo'>
-                        Disponibilité pour les mises en relation
-                      </Label>
-                      <select
-                        id='dispo'
-                        value={suite.disponibilite}
-                        onChange={(event) =>
-                          setSuite((s) => ({
-                            ...s,
-                            disponibilite: event.target.value,
-                          }))
-                        }
-                        className={SELECT_CLASS}
-                      >
-                        {DISPONIBILITES.map((entry) => (
-                          <option key={entry}>{entry}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className='space-y-1.5 sm:col-span-2'>
-                      <Label htmlFor='competences'>
-                        Compétences clés affichées sur votre fiche
-                      </Label>
-                      <Input
-                        id='competences'
-                        value={suite.competences}
-                        onChange={(event) =>
-                          setSuite((s) => ({
-                            ...s,
-                            competences: event.target.value,
-                          }))
-                        }
-                        placeholder="Rédaction de contrats, arbitrage, fusions-acquisitions, prud'hommes…"
-                      />
-                    </div>
-                    <div className='space-y-2 sm:col-span-2'>
-                      <Label>Langues de travail</Label>
-                      <div className='flex flex-wrap gap-2'>
-                        {LANGUES.map((langue) => {
-                          const actif = suite.langues.includes(langue)
-                          return (
-                            <button
-                              key={langue}
-                              type='button'
-                              onClick={() => toggleLangue(langue)}
-                              className={cx(
-                                'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors',
-                                actif
-                                  ? 'border-primary bg-primary text-primary-foreground'
-                                  : 'border-input bg-background text-muted-foreground hover:border-primary',
-                              )}
-                            >
-                              {langue}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                    <div className='space-y-1.5 sm:col-span-2'>
-                      <Label htmlFor='presence'>
-                        Présence en ligne du cabinet
-                      </Label>
-                      <select
-                        id='presence'
-                        value={suite.presence}
-                        onChange={(event) =>
-                          setSuite((s) => ({
-                            ...s,
-                            presence: event.target.value,
-                          }))
-                        }
-                        className={SELECT_CLASS}
-                      >
-                        {PRESENCES.map((entry) => (
-                          <option key={entry}>{entry}</option>
-                        ))}
-                      </select>
-                    </div>
-                    {(suite.presence === 'Oui — site web du cabinet' ||
-                      suite.presence ===
-                        'Oui — site web et réseaux sociaux') && (
-                      <div className='space-y-1.5 sm:col-span-2'>
-                        <Label htmlFor='site-web'>Site web du cabinet</Label>
-                        <Input
-                          id='site-web'
-                          value={suite.siteWeb}
-                          onChange={(event) =>
-                            setSuite((s) => ({
-                              ...s,
-                              siteWeb: event.target.value,
-                            }))
-                          }
-                          placeholder='https://cabinet-exemple.com'
-                        />
-                      </div>
-                    )}
-                    {(suite.presence === 'Oui — réseaux sociaux uniquement' ||
-                      suite.presence ===
-                        'Oui — site web et réseaux sociaux') && (
-                      <>
-                        <div className='space-y-1.5'>
-                          <Label htmlFor='linkedin'>LinkedIn</Label>
-                          <Input
-                            id='linkedin'
-                            value={suite.linkedin}
-                            onChange={(event) =>
-                              setSuite((s) => ({
-                                ...s,
-                                linkedin: event.target.value,
-                              }))
-                            }
-                            placeholder='linkedin.com/in/…'
-                          />
-                        </div>
-                        <div className='space-y-1.5 sm:col-span-2'>
-                          <Label htmlFor='facebook'>
-                            Autres réseaux (Facebook, Instagram, X…)
-                          </Label>
-                          <Input
-                            id='facebook'
-                            value={suite.facebook}
-                            onChange={(event) =>
-                              setSuite((s) => ({
-                                ...s,
-                                facebook: event.target.value,
-                              }))
-                            }
-                            placeholder='facebook.com/cabinet — instagram.com/cabinet'
-                          />
-                        </div>
-                      </>
-                    )}
-                    <div className='space-y-1.5 sm:col-span-2'>
-                      <Label htmlFor='references'>
-                        Références et expérience significatives
-                      </Label>
-                      <textarea
-                        id='references'
-                        rows={3}
-                        value={suite.references}
-                        onChange={(event) =>
-                          setSuite((s) => ({
-                            ...s,
-                            references: event.target.value,
-                          }))
-                        }
-                        placeholder="Dossiers marquants, domaines d'expertise, publications, distinctions…"
-                        className='w-full rounded-lg border border-input bg-background p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                      />
-                    </div>
-                    <div className='space-y-1.5 sm:col-span-2'>
-                      <Label htmlFor='domaines'>
-                        Domaines d&apos;intervention
-                      </Label>
-                      <Input
-                        id='domaines'
-                        value={suite.domaines}
-                        onChange={(event) =>
-                          setSuite((s) => ({
-                            ...s,
-                            domaines: event.target.value,
-                          }))
-                        }
-                        placeholder='Droit des affaires, droit social, contentieux…'
-                      />
-                    </div>
-                    <div className='space-y-1.5 sm:col-span-2'>
-                      <Label htmlFor='verification'>
-                        Éléments de vérification (n° d&apos;inscription, ordre,
-                        barreau…)
-                      </Label>
-                      <Input
-                        id='verification'
-                        value={suite.verification}
-                        onChange={(event) =>
-                          setSuite((s) => ({
-                            ...s,
-                            verification: event.target.value,
-                          }))
-                        }
-                        placeholder='Barreau d’Alger — n° 12345'
-                      />
-                    </div>
-                    <div className='space-y-1.5'>
-                      <Label htmlFor='card-id'>Carte d&apos;identité</Label>
-                      <input
-                        id='card-id'
-                        type='file'
-                        accept='image/*,application/pdf'
-                        onChange={(event) =>
-                          setCardId(event.currentTarget.files?.[0] ?? null)
-                        }
-                        className='block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-primary-foreground'
-                      />
-                    </div>
-                    <div className='space-y-1.5'>
-                      <Label htmlFor='card-pro'>Carte professionnelle</Label>
-                      <input
-                        id='card-pro'
-                        type='file'
-                        accept='image/*,application/pdf'
-                        onChange={(event) =>
-                          setCardPro(event.currentTarget.files?.[0] ?? null)
-                        }
-                        className='block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-primary-foreground'
-                      />
-                    </div>
-                  </div>
-                  <div className='flex items-start gap-3 text-xs text-primary-deep'>
-                    <Checkbox
-                      id='suits-engagement'
-                      checked={suite.engagement}
-                      onCheckedChange={(checked) =>
-                        setSuite((s) => ({ ...s, engagement: checked }))
-                      }
-                    />
-                    <Label
-                      htmlFor='suits-engagement'
-                      className='text-xs font-normal leading-normal'
-                    >
-                      Je certifie l&apos;exactitude des informations transmises
-                      et j&apos;accepte leur vérification par Qanoune.com.
-                    </Label>
-                  </div>
-                </div>
-              )}
-
-              <p className='text-xs text-muted-foreground'>
-                Vous pourrez changer de plan à tout moment depuis votre espace
-                cabinet.
-              </p>
-            </div>
-          )}
-
           {step === 'done' && (
             <div className='text-center'>
               <span className='mx-auto grid size-14 place-items-center rounded-full bg-primary-soft text-primary'>
                 <LuCheckCircle2 className='size-6' />
               </span>
               <p className='mt-4 font-semibold text-primary-deep'>
-                Votre demande est envoyée
+                Votre inscription est terminée
               </p>
               <div className='mx-auto mt-4 max-w-lg rounded-2xl border border-gold/40 bg-gold/10 p-4 text-left text-sm text-primary-deep'>
-                Statut : <strong>en attente de validation</strong>. Votre
-                demande d&apos;accès au plan Suits sera étudiée par
-                l&apos;équipe Qanoune.com (expérience, références, disponibilité
-                et vérification des informations). En attendant, votre profil
-                reste actif au niveau Access.
+                Nous avons bien reçu votre demande pour le plan Suits, et votre
+                rendez-vous d&apos;étude est réservé.{' '}
+                <strong>Nous vous contacterons très bientôt.</strong> Un e-mail
+                de confirmation vous a été envoyé avec le détail de votre
+                rendez-vous. En attendant, votre profil reste actif au niveau
+                Access.
               </div>
               <Link href='/espace-pro'>
                 <a className='mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90'>
@@ -1265,9 +849,8 @@ const OnboardingForm = ({
                 disabled={primaryDisabled}
                 onClick={primaryAction}
               >
-                {step === 'plan' && <LuRocket className='size-4' />}
                 {primaryLabel}
-                {step !== 'plan' && <LuArrowRight className='size-4' />}
+                <LuArrowRight className='size-4' />
               </Button>
             )}
           </div>
