@@ -18,6 +18,7 @@ import {
   Reset,
   ResetWithCode,
   CompleteRegistration,
+  RegisterCabinet,
   StartedRegistration,
   StartRegistration,
 } from './models/auth'
@@ -313,6 +314,15 @@ const MockAPI: IAPI = {
     if (payload.email !== 'admin@test.com') {
       throw new Error('Function not implemented.')
     }
+  },
+  registerCabinet: async (payload: RegisterCabinet): Promise<void> => {
+    if (!payload.email) throw new Error('Function not implemented.')
+    await waitFor(1)
+  },
+  startSuitsCheckout: async (token: string): Promise<string> => {
+    await waitFor(1)
+    if (!token) throw new Error('Function not implemented.')
+    return '/paiement/confirmation'
   },
   resetPasswordWithCode: async (payload: ResetWithCode): Promise<void> => {
     await waitFor(1)

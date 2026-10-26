@@ -10,6 +10,7 @@ import {
   LuCalendarClock,
   LuCalendarDays,
   LuCreditCard,
+  LuCrown,
   LuLayoutDashboard,
   LuMail,
   LuMegaphone,
@@ -43,6 +44,7 @@ const NAV: {
     title: 'Personnes',
     items: [
       { href: '/admin/cabinets', label: 'Cabinets', icon: LuScale },
+      { href: '/admin/suits', label: 'Demandes Suits', icon: LuCrown },
       { href: '/admin/clients', label: 'Clients', icon: LuUsers },
     ],
   },

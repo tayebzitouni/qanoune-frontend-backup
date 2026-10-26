@@ -11,6 +11,8 @@
 export type PlanContent = {
   slug: string
   nom: string
+  /** The design's label over the name: Bienvenue, Intermédiaire, Premium. */
+  niveau: string
   accroche: string
   positionnement: string
   ruban: string
@@ -23,6 +25,8 @@ export type PlanContent = {
   cta: string
   /** Subject to validation by the team, not activated automatically. */
   surValidation?: boolean
+  /** A sentence about the price that is not a figure (for a plan priced on study). */
+  prixDetail?: string
 }
 
 export const PLAN_ORDER = ['plan-marhaba', 'plan-oustad', 'plan-suits'] as const
@@ -31,7 +35,8 @@ export const PLAN_CONTENT: Record<string, PlanContent> = {
   'plan-marhaba': {
     slug: 'plan-marhaba',
     nom: 'Access',
-    accroche: 'Découvrez Qanoune.com pendant 3 mois.',
+    niveau: 'Bienvenue',
+    accroche: 'Gratuité pendant trois mois pour référencer votre activité.',
     positionnement:
       'Offre de découverte permettant aux professionnels de commencer à référencer leur activité sur Qanoune.com.',
     ruban: '3 mois offerts',
@@ -51,6 +56,7 @@ export const PLAN_CONTENT: Record<string, PlanContent> = {
   'plan-oustad': {
     slug: 'plan-oustad',
     nom: 'Access Plus',
+    niveau: 'Intermédiaire',
     accroche:
       'Les outils, méthodes et ressources pour devenir un professionnel augmenté.',
     positionnement:
@@ -80,7 +86,11 @@ export const PLAN_CONTENT: Record<string, PlanContent> = {
   'plan-suits': {
     slug: 'plan-suits',
     nom: 'Suits',
-    accroche: 'Un niveau premium, sélectif et vérifié.',
+    niveau: 'Premium',
+    accroche:
+      'Les outils et la visibilité premium, pour des profils sélectionnés et vérifiés.',
+    prixDetail:
+      'Conditions tarifaires communiquées lors de la validation du profil',
     positionnement:
       'Le plan Suits est réservé à des professionnels et cabinets expérimentés, vérifiés et disponibles, présentant un niveau de qualité et de performance correspondant aux standards de Qanoune.com.',
     ruban: 'Sélectif',

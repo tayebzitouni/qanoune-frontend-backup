@@ -75,6 +75,23 @@ export interface StartedRegistration {
   registrationToken: string | null
 }
 
+/** A cabinet joining: the form that now comes first. */
+export interface RegisterCabinet {
+  firstName: string
+  lastName: string
+  cabinetName?: string
+  email: string
+  password: string
+  profession: string
+  phoneNumber?: string
+  country: string
+  city: string
+  street?: string
+  acceptsLegalAid: boolean
+  /** Every box of the consent block was ticked. */
+  consent: boolean
+}
+
 /** The one form after the payment. */
 export interface CompleteRegistration {
   token: string

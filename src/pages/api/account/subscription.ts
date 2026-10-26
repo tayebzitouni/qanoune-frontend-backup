@@ -33,7 +33,10 @@ export default async function handler(
         authorization: `Bearer ${session.token}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({ planId: req.body?.planId }),
+      body: JSON.stringify({
+        planId: req.body?.planId,
+        ...(req.body?.period ? { period: req.body.period } : {}),
+      }),
     },
   )
   const body = await upstream.text()

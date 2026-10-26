@@ -55,6 +55,12 @@ const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^legal\/pending$/ },
   { method: 'POST', pattern: /^legal\/accept$/ },
   { method: 'POST', pattern: /^appointments\/hold$/ },
+  // A cabinet's own Suits request: the team's meeting slots, booking one, and
+  // completing what it says about itself. The account comes from the token.
+  { method: 'GET', pattern: /^suits\/slots$/ },
+  { method: 'GET', pattern: /^suits\/mine$/ },
+  { method: 'POST', pattern: /^suits\/mine$/ },
+  { method: 'PUT', pattern: /^suits\/mine$/ },
   { method: 'POST', pattern: new RegExp(`^appointments/${UUID}/cancel$`, 'i') },
 ]
 

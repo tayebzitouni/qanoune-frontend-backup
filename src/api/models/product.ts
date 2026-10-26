@@ -43,6 +43,12 @@ export interface Product extends Model {
   termDaysDzd?: number | null
   /** Whether the gateway renews the plan on its own, where it can. */
   isRecurring?: boolean
+  /**
+   * What a year paid at once costs, in euros / in dinars. Absent when the plan has
+   * no annual option on that rail: the payment page then offers none.
+   */
+  annualPrice?: number | null
+  annualPriceDzd?: number | null
   category?: string
   type: ProductType
   payment: PaymentProvider

@@ -1,128 +1,75 @@
 import { GetServerSideProps } from 'next'
 import Head from 'next/head'
-import Link from 'next/link'
-import React, { useState } from 'react'
-import { LuArrowDown, LuArrowRight } from 'react-icons/lu'
+import React from 'react'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
+import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import { Product } from '@/api/models/product'
-import PlanCard from '@/components/Adhesion/PlanCard'
-import {
-  PLAN_CONTENT,
-  PLAN_ORDER,
-  planName,
-  sortPlans,
-} from '@/components/Adhesion/plans'
-import { checkoutHref } from '@/components/Checkout/planSlug'
+import AdhesionPage from '@/components/Adhesion/lv/AdhesionPage'
+import { PLAN_ORDER, planName, sortPlans } from '@/components/Adhesion/plans'
+import { planSlugFromQuery } from '@/components/Checkout/planSlug'
 import Layout from '@/Layouts/Layout'
 
-type Props = { plans: Product[]; failed: boolean }
-
-const PROFESSIONS = [
-  'Avocat',
-  'Notaire',
-  'Huissier de justice',
-  'Expert-comptable',
-  'Commissaire aux comptes',
-]
-
-/** Every plan leads straight to its payment page, the offer already chosen. */
-const ctaHref = checkoutHref
+type Props = {
+  plans: Product[]
+  failed: boolean
+  countries: FlatCountry[]
+  cities: FlatCity[]
+  professions: FlatProfession[]
+  planInitial: string | null
+}
 
 /**
- * Les plans d'adhésion des cabinets, from the Qanoune Connect design.
+ * Les plans d'adhésion des cabinets, exactly as the Qanoune Connect design draws
+ * them: the sign-up form first, then the three plans.
  *
- * Wording and benefits are the design's (components/Adhesion/plans); what can be
- * bought comes from the catalogue. Every plan leads to its payment page, where
- * the offer is confirmed and paid before the cabinet's profile is filled in.
+ * Wording, benefits and layout are the design's; what a plan costs and what can be
+ * bought come from the catalogue. Every cabinet fills in the form first and starts
+ * on the free Access term; the plan it chose decides what comes next — nothing for
+ * Access, the payment page for Access Plus, a meeting with the team for Suits.
  */
-const Page = ({ plans, failed }: Props) => {
-  const [open, setOpen] = useState<string[]>([])
-  const toggle = (slug: string) =>
-    setOpen((current) =>
-      current.includes(slug)
-        ? current.filter((entry) => entry !== slug)
-        : [...current, slug],
-    )
-
-  return (
-    <>
-      <Head>
-        <title>
-          Plans d&apos;adhésion pour les cabinets partenaires | Qanoune
-        </title>
-        <meta
-          name='description'
-          content="Trois plans d'adhésion — Access, Access Plus et Suits — pour les avocats, notaires, huissiers, experts-comptables et commissaires aux comptes."
-        />
-      </Head>
-
-      <div className='pl_page'>
-        <section className='pl_hero'>
-          <div className='pl_hero_inner'>
-            <p className='pl_hero_kicker'>Bienvenue !</p>
-            <h1>
-              Trois plans d&apos;adhésion pour les professionnels du droit et du
-              chiffre
-            </h1>
-            <p className='pl_hero_lead'>
-              L&apos;inscription est strictement réservée à cette catégorie.
-            </p>
-            <ul className='pl_pros'>
-              {PROFESSIONS.map((profession) => (
-                <li key={profession}>{profession}</li>
-              ))}
-            </ul>
-            <a
-              href='#plans'
-              className='pl_hero_arrow'
-              aria-label="Voir les plans d'adhésion"
-            >
-              <LuArrowDown />
-            </a>
-          </div>
-        </section>
-
-        <section id='plans' className='pl_section'>
-          {failed && (
-            <p className='pl_error'>
-              Les plans n’ont pas pu être chargés. Réessayez dans un instant.
-            </p>
-          )}
-
-          <div className='pl_grid'>
-            {plans.map((plan) => {
-              const content = PLAN_CONTENT[plan.slug]
-              if (!content) return null
-              return (
-                <PlanCard
-                  key={plan.slug}
-                  plan={plan}
-                  expanded={open.includes(plan.slug)}
-                  onToggle={() => toggle(plan.slug)}
-                  action={
-                    <Link href={ctaHref(plan.slug)}>
-                      <a className='qa_btn is_primary is_full pl_cta'>
-                        {content.cta} <LuArrowRight />
-                      </a>
-                    </Link>
-                  }
-                />
-              )
-            })}
-          </div>
-
-          <p className='pl_footnote'>
-            Les équivalents en dinars (DZD) sont indicatifs, sauf pour les
-            professionnels basés en Algérie, qui règlent l’année en dinars. Le
-            moyen de paiement est déterminé selon votre pays.
-          </p>
-        </section>
-      </div>
-    </>
-  )
-}
+const Page = ({
+  plans,
+  failed,
+  countries,
+  cities,
+  professions,
+  planInitial,
+}: Props) => (
+  <>
+    <Head>
+      <title>
+        Plans d&apos;adhésion pour les cabinets partenaires | Qanoune
+      </title>
+      <meta
+        name='description'
+        content="Trois plans d'adhésion — Access, Access Plus et Suits — pour les avocats, notaires, huissiers, experts-comptables et commissaires aux comptes."
+      />
+      <meta
+        property='og:title'
+        content="Trois plans d'adhésion cabinets | Qanoune"
+      />
+      <meta
+        property='og:description'
+        content="Trois plans d'adhésion pour les cabinets Euro-Maghreb."
+      />
+    </Head>
+    {failed ? (
+      <p role='alert' style={{ padding: '120px 24px', textAlign: 'center' }}>
+        Les plans n’ont pas pu être chargés. Réessayez dans un instant.
+      </p>
+    ) : (
+      <AdhesionPage
+        plans={plans}
+        countries={countries}
+        cities={cities}
+        professions={professions}
+        planInitial={planInitial}
+      />
+    )}
+  </>
+)
 
 Page.getLayout = (page: React.ReactNode) => (
   <Layout mClass='menu_four hosting_menu' nClass='w_menu' slogo='sticky_logo'>
@@ -130,11 +77,23 @@ Page.getLayout = (page: React.ReactNode) => (
   </Layout>
 )
 
-export const getServerSideProps: GetServerSideProps<Props> = async () => {
+export const getServerSideProps: GetServerSideProps<Props> = async ({
+  query,
+}) => {
+  const requested = planSlugFromQuery(query.plan)
+  const planInitial =
+    requested && (PLAN_ORDER as readonly string[]).includes(requested)
+      ? requested
+      : null
+
   try {
-    const result = await api.getProducts({ market: AccountType.PRO })
+    const [products, geography, jobs] = await Promise.all([
+      api.getProducts({ market: AccountType.PRO }),
+      api.getCountries(),
+      api.getProfessions(),
+    ])
     const plans = sortPlans(
-      result.items.filter((item) =>
+      products.items.filter((item) =>
         (PLAN_ORDER as readonly string[]).includes(item.slug),
       ),
     ).map((plan) => ({
@@ -143,10 +102,28 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
       displayName: planName(plan.slug, plan.displayName),
     }))
     return {
-      props: { plans: JSON.parse(JSON.stringify(plans)), failed: false },
+      props: JSON.parse(
+        JSON.stringify({
+          plans,
+          failed: false,
+          countries: geography.countries,
+          cities: geography.cities,
+          professions: jobs.professions,
+          planInitial,
+        }),
+      ),
     }
   } catch {
-    return { props: { plans: [], failed: true } }
+    return {
+      props: {
+        plans: [],
+        failed: true,
+        countries: [],
+        cities: [],
+        professions: [],
+        planInitial,
+      },
+    }
   }
 }
 

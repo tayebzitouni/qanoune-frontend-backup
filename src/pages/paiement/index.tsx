@@ -4,16 +4,20 @@ import React from 'react'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
-import { FlatCountry } from '@/api/models/common'
 import { Product } from '@/api/models/product'
 import { planName } from '@/components/Adhesion/plans'
+import ProCheckoutLv from '@/components/Checkout/lv/ProCheckoutLv'
 import { planSlugFromQuery } from '@/components/Checkout/planSlug'
-import ProCheckout from '@/components/Checkout/ProCheckout'
 import Layout from '@/Layouts/Layout'
 
-type Props = { plan: Product; countries: FlatCountry[] }
+type Props = { plan: Product }
 
-const Page = ({ plan, countries }: Props) => (
+/**
+ * The payment page of a cabinet that already exists: it chose Access Plus in the
+ * form, and now chooses how to pay for it. Reached from the end of the form, and
+ * from the cabinet's own space.
+ */
+const Page = ({ plan }: Props) => (
   <>
     <Head>
       <title>{`Paiement de votre plan ${planName(
@@ -22,33 +26,34 @@ const Page = ({ plan, countries }: Props) => (
       )} | Qanoune`}</title>
       <meta name='robots' content='noindex' />
     </Head>
-    <ProCheckout plan={plan} countries={countries} />
+    <ProCheckoutLv plan={plan} />
   </>
 )
 
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {
-  const slug = planSlugFromQuery(query.plan)
-  const [products, countries] = await Promise.all([
-    api.getProducts({ market: AccountType.PRO }),
-    api.getCountries(),
-  ])
-  const plan = slug ? products.items.find((p) => p.slug === slug) : undefined
+  const slug = planSlugFromQuery(query.plan) ?? 'plan-oustad'
+  const products = await api.getProducts({ market: AccountType.PRO })
+  const plan = products.items.find((item) => item.slug === slug)
 
-  // No offer chosen (or one that does not exist): choosing one comes first.
-  if (!plan) {
-    return { redirect: { destination: '/signup', permanent: false } }
+  // Only Access Plus is paid for here: Access is free, and Suits is paid through
+  // the link the team sends after it accepts the request. Anything else starts at
+  // the form, where the plan is chosen.
+  if (!plan || slug !== 'plan-oustad') {
+    return {
+      redirect: {
+        destination: `/adhesion?plan=${encodeURIComponent(
+          slug === 'plan-suits' ? 'suits' : 'access',
+        )}#inscription`,
+        permanent: false,
+      },
+    }
   }
 
   // Plain JSON: the catalogue may carry values Next cannot serialise.
-  return {
-    props: {
-      plan: JSON.parse(JSON.stringify(plan)),
-      countries: JSON.parse(JSON.stringify(countries.countries)),
-    },
-  }
+  return { props: { plan: JSON.parse(JSON.stringify(plan)) } }
 }
 
-Page.getLayout = (page) => (
+Page.getLayout = (page: React.ReactNode) => (
   <Layout
     slogo='sticky_logo'
     mClass='menu_four'

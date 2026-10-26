@@ -34,6 +34,7 @@ const PRIVATE_ROOTS = new Set([
   'serviceRequests',
   'skills',
   'space',
+  'suits-applications',
   'tags',
   'users',
 ])

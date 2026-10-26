@@ -6,6 +6,7 @@ import {
   Reset,
   ResetWithCode,
   CompleteRegistration,
+  RegisterCabinet,
   StartedRegistration,
   StartRegistration,
 } from './models/auth'
@@ -70,4 +71,8 @@ export interface IAPI {
   requestReset: (creds: Reset) => Promise<void>
   /** Chooses a new password from the six-digit code in the reset message. */
   resetPasswordWithCode: (payload: ResetWithCode) => Promise<void>
+  /** A cabinet joins: the form first (see AccountService.registerCabinet). */
+  registerCabinet: (payload: RegisterCabinet) => Promise<void>
+  /** Opens the payment behind an e-mailed Suits payment link. */
+  startSuitsCheckout: (token: string) => Promise<string>
 }

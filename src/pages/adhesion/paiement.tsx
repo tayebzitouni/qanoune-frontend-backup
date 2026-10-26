@@ -1,16 +1,18 @@
 import type { GetServerSideProps } from 'next'
 
-import { checkoutHref, planSlugFromQuery } from '@/components/Checkout/planSlug'
+import { planSlugFromQuery } from '@/components/Checkout/planSlug'
 
 /**
- * The payment page lives at /paiement now: an old address leads there with the
- * plan chosen, or to the choice of an offer when there is none.
+ * An old address for the payment: it leads to the plans page (the form first),
+ * with the plan chosen when the link named one.
  */
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   const plan = planSlugFromQuery(query.plan)
   return {
     redirect: {
-      destination: plan ? checkoutHref(plan) : '/signup',
+      destination: `/adhesion${
+        plan ? `?plan=${encodeURIComponent(plan)}` : ''
+      }#inscription`,
       permanent: false,
     },
   }

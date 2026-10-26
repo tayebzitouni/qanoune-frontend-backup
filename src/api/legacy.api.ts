@@ -14,6 +14,7 @@ import {
   Reset,
   ResetWithCode,
   CompleteRegistration,
+  RegisterCabinet,
   StartedRegistration,
   StartRegistration,
 } from './models/auth'
@@ -46,6 +47,8 @@ type Plan = {
   termDays?: number
   termDaysDzd?: number | null
   isRecurring?: boolean
+  annualPrice?: number | null
+  annualPriceDzd?: number | null
   rank: number
   category?: string
   type: AccountType
@@ -169,6 +172,8 @@ const mapProduct = (x: Plan): Product => ({
   termDays: x.termDays ?? null,
   termDaysDzd: x.termDaysDzd ?? null,
   isRecurring: x.isRecurring ?? false,
+  annualPrice: x.annualPrice ?? null,
+  annualPriceDzd: x.annualPriceDzd ?? null,
   expectMessage: [
     'laide-juridictionnelle',
     'e-consultation',
@@ -382,6 +387,55 @@ const LegacyAPI: IAPI = {
         apiErrorMessage(
           error,
           "Une erreur s'est produite. Veuillez contacter Qanoune",
+        ),
+      )
+    }
+  },
+
+  /**
+   * A cabinet joins: the form first. The account exists as soon as this answers,
+   * on the free Access term, and the confirmation e-mail (with its code) has been
+   * sent by the server. What comes next (payment, a meeting, nothing) depends on
+   * the plan the person chose.
+   */
+  registerCabinet: async (payload: RegisterCabinet): Promise<void> => {
+    try {
+      await client.post('/registrations/cabinet', {
+        firstName: payload.firstName,
+        lastName: payload.lastName,
+        ...(payload.cabinetName ? { cabinetName: payload.cabinetName } : {}),
+        email: payload.email,
+        password: payload.password,
+        profession: payload.profession,
+        ...(payload.phoneNumber ? { phoneNumber: payload.phoneNumber } : {}),
+        country: payload.country,
+        city: payload.city,
+        ...(payload.street ? { street: payload.street } : {}),
+        acceptsLegalAid: payload.acceptsLegalAid,
+        consent: payload.consent,
+      })
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(
+          error,
+          "Une erreur s'est produite. Veuillez contacter Qanoune",
+        ),
+      )
+    }
+  },
+
+  /** Opens the payment behind the link the team e-mailed after accepting a Suits request. */
+  startSuitsCheckout: async (token: string): Promise<string> => {
+    try {
+      const res = await client.post('/registrations/suits-checkout', { token })
+      const url = res.data?.checkoutUrl
+      if (!url) throw new Error('missing')
+      return String(url)
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(
+          error,
+          'Le paiement n’a pas pu être ouvert. Réessayez dans un instant.',
         ),
       )
     }

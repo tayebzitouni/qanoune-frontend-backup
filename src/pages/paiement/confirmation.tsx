@@ -161,7 +161,8 @@ const Page = () => {
               <h1>{state.summary.headline}</h1>
               <p className='bc_lead'>
                 <strong>{state.summary.paidLabel}</strong> réglés.{' '}
-                {state.summary.kind === 'professional-plan'
+                {state.summary.kind === 'professional-plan' &&
+                state.registrationToken
                   ? 'Dernière étape : complétez le profil de votre cabinet.'
                   : 'Voici le récapitulatif de votre achat.'}
               </p>
@@ -254,16 +255,27 @@ const Page = () => {
                     <a className='bc_btn is_primary'>Réessayer le paiement</a>
                   </Link>
                 )}
-                {state.retry && !state.retry.registration && (
-                  <button
-                    type='button'
-                    className='bc_btn is_primary'
-                    disabled={retrying}
-                    onClick={() => retryPayment(state.retry!.planId)}
-                  >
-                    {retrying ? 'Préparation…' : 'Réessayer le paiement'}
-                  </button>
-                )}
+                {state.retry &&
+                  !state.retry.registration &&
+                  state.retry.kind === 'professional-plan' && (
+                    // Back to the payment page: the way to pay (a month or a year)
+                    // is chosen there, and a retry must not guess it.
+                    <Link href={`/paiement?plan=${state.retry.planSlug}`}>
+                      <a className='bc_btn is_primary'>Réessayer le paiement</a>
+                    </Link>
+                  )}
+                {state.retry &&
+                  !state.retry.registration &&
+                  state.retry.kind !== 'professional-plan' && (
+                    <button
+                      type='button'
+                      className='bc_btn is_primary'
+                      disabled={retrying}
+                      onClick={() => retryPayment(state.retry!.planId)}
+                    >
+                      {retrying ? 'Préparation…' : 'Réessayer le paiement'}
+                    </button>
+                  )}
                 <Link
                   href={
                     state.retry?.kind === 'professional-plan'

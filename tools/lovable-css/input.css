@@ -23,6 +23,9 @@
 @source '../../src/pages/espace-pro';
 @source '../../src/pages/mon-espace.tsx';
 @source '../../src/pages/paiement';
+@source '../../src/pages/adhesion.tsx';
+@source '../../src/components/Adhesion/lv';
+@source '../../src/components/Checkout/lv';
 
 :host {
   --radius: 0.875rem;
@@ -131,6 +134,77 @@
 @utility bg-hero-gradient {
   background-image: var(--gradient-qanoune-banner);
   background-color: var(--qanoune-banner);
+}
+
+/* The hero band of the public pages: the banner gradient over the home picture. */
+@utility bg-qanoune-banner {
+  background-image: var(--gradient-qanoune-banner), url(/img/home-background.png);
+  background-color: var(--qanoune-banner);
+  background-position: center;
+  background-size: cover;
+}
+
+@utility highlight-magenta {
+  background-color: var(--magenta);
+  color: var(--magenta-foreground);
+  padding: 0.05em 0.3em;
+  box-decoration-break: clone;
+}
+
+/* H1 of the public pages: left, one size everywhere. */
+@utility h1-title {
+  font-size: 2rem;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: left;
+  max-width: 56rem;
+  margin-left: 0;
+  margin-right: auto;
+  @media (min-width: 768px) {
+    font-size: 3rem;
+  }
+}
+
+/* H2 of the public pages: centred, indigo, with the gold rule. */
+@utility h2-title {
+  width: 100%;
+  font-size: 1.875rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--primary-deep);
+  &::after {
+    content: '';
+    display: block;
+    width: 4.5rem;
+    height: 4px;
+    border-radius: 999px;
+    margin: 0.85rem auto 0;
+    background-color: var(--gold);
+  }
+  @media (min-width: 768px) {
+    font-size: 2.25rem;
+  }
+}
+
+@utility h3-title {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+@utility plan-title {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 @utility bg-soft-gradient {

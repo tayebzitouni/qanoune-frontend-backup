@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react'
 import { LuCheck } from 'react-icons/lu'
 
 import api from '@/api'
-import AccountAPI from '@/api/account.api'
 import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
 import { planPriceDisplay } from '@/api/planPricing'
+import SuitsAPI, { SuitsApplication } from '@/api/suits.api'
 import { PLAN_CONTENT, planName } from '@/components/Adhesion/plans'
+import { meetingText } from '@/components/Admin/suitsView'
 import { Skeletons, cx } from '@/components/Lv/ui'
 
 /*
@@ -27,16 +28,55 @@ const RIBBON: Record<string, string> = {
   'plan-suits': 'Exclusif',
 }
 
+/** Where a cabinet's Suits request stands, in words, and what it can do about it. */
+const suitsStanding = (
+  application: SuitsApplication,
+): { text: string; payUrl: string | null } => {
+  switch (application.status) {
+    case 'requested':
+      return {
+        text: `Rendez-vous d’étude : ${meetingText(
+          application.meetingAt,
+        )}. En attente de l’équipe Qanoune.`,
+        payUrl: null,
+      }
+    case 'meeting_done':
+      return {
+        text: 'Rendez-vous effectué : l’équipe Qanoune étudie votre demande.',
+        payUrl: null,
+      }
+    case 'accepted':
+      return {
+        text: 'Votre demande est acceptée : le lien de paiement vous est envoyé par e-mail.',
+        payUrl: null,
+      }
+    case 'payment_sent':
+      return {
+        text: 'Votre demande est acceptée. Réglez votre abonnement pour activer le plan Suits.',
+        payUrl: application.payUrl,
+      }
+    case 'paid':
+      return { text: 'Votre abonnement Suits est réglé.', payUrl: null }
+    default:
+      return {
+        text: 'Votre demande n’a pas été retenue. Vous gardez votre plan actuel.',
+        payUrl: null,
+      }
+  }
+}
+
 const PlanCard = ({
   plan,
   current,
   working,
   onChange,
+  suits,
 }: {
   plan: Product
   current: boolean
   working: boolean
   onChange: (plan: Product) => void
+  suits: SuitsApplication | null
 }) => {
   const price = planPriceDisplay(plan)
   const included =
@@ -82,22 +122,40 @@ const PlanCard = ({
             ))}
           </ul>
         )}
+        {plan.slug === 'plan-suits' && suits && (
+          <p className='rounded-xl bg-[#f6f5ff] p-3 text-xs leading-relaxed text-[#1b1178]'>
+            {suitsStanding(suits).text}
+          </p>
+        )}
         {current ? (
           <span className='w-fit rounded-full bg-[#2c1799] px-8 py-2.5 text-sm font-semibold text-white'>
             Vous êtes ici
           </span>
+        ) : plan.slug === 'plan-suits' && suits ? (
+          suitsStanding(suits).payUrl ? (
+            <a
+              href={suitsStanding(suits).payUrl as string}
+              className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
+            >
+              Régler mon abonnement
+            </a>
+          ) : null
         ) : (
           <button
             type='button'
-            disabled={working || plan.price <= 0}
+            disabled={
+              working || (plan.slug !== 'plan-suits' && plan.price <= 0)
+            }
             onClick={() => onChange(plan)}
             className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
           >
             {working
               ? 'Préparation…'
-              : plan.price <= 0
-                ? 'Formule gratuite'
-                : 'Changer de plan'}
+              : plan.slug === 'plan-suits'
+                ? 'Faire ma demande'
+                : plan.price <= 0
+                  ? 'Formule gratuite'
+                  : 'Changer de plan'}
           </button>
         )}
       </div>
@@ -117,6 +175,19 @@ const PlansSection = ({ current }: { current: string | null }) => {
   const [failed, setFailed] = useState(false)
   const [working, setWorking] = useState('')
   const [paymentError, setPaymentError] = useState('')
+  const [suits, setSuits] = useState<SuitsApplication | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    SuitsAPI.mine()
+      .then((application) => {
+        if (!cancelled) setSuits(application)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -138,20 +209,16 @@ const PlansSection = ({ current }: { current: string | null }) => {
     }
   }, [])
 
-  const changePlan = async (plan: Product) => {
+  // Access Plus is paid on its own page, where a month or a year is chosen; Suits
+  // starts with the request (a meeting with the team), never with a payment.
+  const changePlan = (plan: Product) => {
     setWorking(plan.id)
     setPaymentError('')
-    try {
-      const checkoutUrl = await AccountAPI.changePlan(plan.id)
-      window.location.assign(checkoutUrl)
-    } catch (error) {
-      setPaymentError(
-        error instanceof Error
-          ? error.message
-          : 'Impossible de préparer le paiement sécurisé.',
-      )
-      setWorking('')
-    }
+    window.location.assign(
+      plan.slug === 'plan-suits'
+        ? '/adhesion?plan=suits#inscription'
+        : `/paiement?plan=${encodeURIComponent(plan.slug)}`,
+    )
   }
 
   return (
@@ -187,6 +254,7 @@ const PlansSection = ({ current }: { current: string | null }) => {
               current={plan.slug === current}
               working={working === plan.id}
               onChange={changePlan}
+              suits={suits}
             />
           ))}
         </div>
