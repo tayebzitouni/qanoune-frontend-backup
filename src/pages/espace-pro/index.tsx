@@ -85,6 +85,7 @@ const Page = () => {
   const [space, setSpace] = useState<AccountSpace | null>(null)
   /** The weekly opening hours, for the side column. Null while loading. */
   const [hours, setHours] = useState<WeeklyHour[] | null>(null)
+  const [suitsVersion, setSuitsVersion] = useState(0)
 
   // Another kind of account has its own place: a client's space is on the
   // site, the team's is the admin back-office. Send them there instead of
@@ -261,6 +262,8 @@ const Page = () => {
           ? frenchDate(space.subscription.expireAt)
           : null,
         onAvatarUploaded: load,
+        onHoursSaved: setHours,
+        onSuitsBooked: () => setSuitsVersion((value) => value + 1),
       }}
       waiting={waiting}
       onLogout={async () => {
@@ -611,6 +614,7 @@ const Page = () => {
           space={space}
           onDocumentUploaded={load}
           onOpenConsultation={setOpenConsultation}
+          suitsVersion={suitsVersion}
         />
       )}
 

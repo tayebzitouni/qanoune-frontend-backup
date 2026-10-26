@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import React from 'react'
+import React, { useState } from 'react'
 import { LuLogOut, LuPencil } from 'react-icons/lu'
 
 import { WeeklyHour } from '@/api/space.api'
@@ -12,6 +12,8 @@ import {
   RAIL_MORE,
   hrefFor,
 } from '@/components/EspacePro/cabinetNav'
+import HoursDialog from '@/components/EspacePro/HoursDialog'
+import SuitsBookingDialog from '@/components/EspacePro/SuitsBookingDialog'
 import LegalNoticeBar from '@/components/Legal/LegalNoticeBar'
 import LvRoot from '@/components/Lv/LvRoot'
 import { Skeletons, cx, initialsOf } from '@/components/Lv/ui'
@@ -81,6 +83,10 @@ const dayLine = (hours: WeeklyHour[], day: number): string =>
     .map((hour) => `${hour.startTime.slice(0, 5)}-${hour.endTime.slice(0, 5)}`)
     .join(' · ')
 
+/**
+ * The plans from the lowest to the highest. Upgrade is only offered upwards:
+ * Access is the welcome offer of a new cabinet, so nobody goes back to it.
+ */
 const PLAN_ROWS = [
   { name: 'plan-marhaba', label: 'Plan Access' },
   { name: 'plan-oustad', label: 'Plan Access Plus' },
@@ -99,6 +105,10 @@ export type ProSideProps = {
   plan: string | null
   planExpires?: string | null
   onAvatarUploaded: () => void | Promise<void>
+  /** The hours as just saved from the Horaires card, so the page behind follows. */
+  onHoursSaved: (hours: WeeklyHour[]) => void
+  /** After a Suits meeting is booked, so the plans of the page behind follow. */
+  onSuitsBooked?: () => void
 }
 
 const SideCard = ({
@@ -123,117 +133,150 @@ const SideCard = ({
   </section>
 )
 
-const ProSide = ({
-  name,
-  profession,
-  avatar,
-  visits,
-  phoneClicks,
-  hours,
-  plan,
-  planExpires,
-  onAvatarUploaded,
-}: ProSideProps) => (
-  <div className='space-y-5'>
-    <SideCard>
-      <AvatarUploader
-        variant='card'
-        name={name || '?'}
-        src={avatar}
-        onUploaded={onAvatarUploaded}
-      />
-      <h2 className='mt-4 text-center text-lg font-bold text-[#0f0a3c]'>
-        {name || '—'}
-      </h2>
-      <p className='border-b border-[#e3e6f0] pb-3 text-center text-xs text-muted-foreground'>
-        {profession || 'Professionnel'}
-      </p>
-      <div className='mt-4 space-y-3'>
-        <div className='rounded-lg bg-[#2c1799] py-3 text-center text-white'>
-          <strong className='block text-xl font-bold leading-tight'>
-            {visits}
-          </strong>
-          <span className='text-sm font-medium'>visites</span>
-        </div>
-        <div className='rounded-lg bg-[#2c1799] py-3 text-center text-white'>
-          <strong className='block text-xl font-bold leading-tight'>
-            {phoneClicks}
-          </strong>
-          <span className='text-sm font-medium'>Téléphone clics</span>
-        </div>
-      </div>
-    </SideCard>
+const ProSide = (props: ProSideProps) => {
+  const {
+    name,
+    profession,
+    avatar,
+    visits,
+    phoneClicks,
+    hours,
+    plan,
+    planExpires,
+    onAvatarUploaded,
+    onHoursSaved,
+    onSuitsBooked,
+  } = props
+  const [dialog, setDialog] = useState<'hours' | 'suits' | null>(null)
+  const currentRank = PLAN_ROWS.findIndex((row) => row.name === plan)
 
-    <SideCard
-      title='Horaires'
-      action={
-        <Link href={hrefFor('availability')}>
-          <a
+  return (
+    <div className='space-y-5'>
+      <SideCard>
+        <AvatarUploader
+          variant='card'
+          name={name || '?'}
+          src={avatar}
+          onUploaded={onAvatarUploaded}
+        />
+        <h2 className='mt-4 text-center text-lg font-bold text-[#0f0a3c]'>
+          {name || '—'}
+        </h2>
+        <p className='border-b border-[#e3e6f0] pb-3 text-center text-xs text-muted-foreground'>
+          {profession || 'Professionnel'}
+        </p>
+        <div className='mt-4 space-y-3'>
+          <div className='rounded-lg bg-[#2c1799] py-3 text-center text-white'>
+            <strong className='block text-xl font-bold leading-tight'>
+              {visits}
+            </strong>
+            <span className='text-sm font-medium'>visites</span>
+          </div>
+          <div className='rounded-lg bg-[#2c1799] py-3 text-center text-white'>
+            <strong className='block text-xl font-bold leading-tight'>
+              {phoneClicks}
+            </strong>
+            <span className='text-sm font-medium'>Téléphone clics</span>
+          </div>
+        </div>
+      </SideCard>
+
+      <SideCard
+        title='Horaires'
+        action={
+          <button
+            type='button'
             aria-label='Modifier mes horaires'
             title='Modifier mes horaires'
+            onClick={() => setDialog('hours')}
             className='grid size-7 place-items-center rounded-full bg-[#d9d9d9] text-[#2c1799] hover:bg-[#cfcfcf]'
           >
             <LuPencil className='size-3.5' />
-          </a>
-        </Link>
-      }
-    >
-      {hours === null ? (
-        <Skeletons count={2} />
-      ) : (
-        <dl className='space-y-1.5 text-xs'>
-          {DAYS.map(([day, label]) => {
-            const line = dayLine(hours, day)
-            // A day with no window is not listed: the card shows when to book,
-            // not a column of dashes.
-            if (!line && (day === 0 || day === 6)) return null
+          </button>
+        }
+      >
+        {hours === null ? (
+          <Skeletons count={2} />
+        ) : (
+          <dl className='space-y-1.5 text-xs'>
+            {DAYS.map(([day, label]) => {
+              const line = dayLine(hours, day)
+              // A day with no window is not listed: the card shows when to book,
+              // not a column of dashes.
+              if (!line && (day === 0 || day === 6)) return null
+              return (
+                <div key={day} className='flex justify-between gap-3'>
+                  <dt className='text-[#0f0a3c]'>{label}</dt>
+                  <dd
+                    className={
+                      line ? 'text-[#0f0a3c]' : 'text-muted-foreground'
+                    }
+                  >
+                    {line || 'Fermé'}
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
+        )}
+      </SideCard>
+
+      <SideCard title='Plan d’abonnement'>
+        <ul className='space-y-2'>
+          {PLAN_ROWS.map((row, rank) => {
+            const current = plan === row.name
+            const upgrade = rank > currentRank && rank > 0
             return (
-              <div key={day} className='flex justify-between gap-3'>
-                <dt className='text-[#0f0a3c]'>{label}</dt>
-                <dd
-                  className={line ? 'text-[#0f0a3c]' : 'text-muted-foreground'}
-                >
-                  {line || 'Fermé'}
-                </dd>
-              </div>
+              <li key={row.name}>
+                {current ? (
+                  <span className='block rounded-lg bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-3 py-2.5 text-center text-sm font-semibold text-white'>
+                    {row.label}
+                  </span>
+                ) : (
+                  <span className='flex items-center justify-between gap-2 rounded-lg bg-[#d9d9d9] px-3 py-2 text-sm font-bold italic text-[#0f0a3c]'>
+                    {row.label}
+                    {upgrade &&
+                      (row.name === 'plan-suits' ? (
+                        <button
+                          type='button'
+                          onClick={() => setDialog('suits')}
+                          className='rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-3 py-1 text-[0.65rem] font-semibold not-italic text-white'
+                        >
+                          Upgrade
+                        </button>
+                      ) : (
+                        <Link href={`/paiement?plan=${row.name}`}>
+                          <a className='rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-3 py-1 text-[0.65rem] font-semibold not-italic text-white'>
+                            Upgrade
+                          </a>
+                        </Link>
+                      ))}
+                  </span>
+                )}
+              </li>
             )
           })}
-        </dl>
-      )}
-    </SideCard>
+        </ul>
+        {planExpires && (
+          <p className='mt-3 text-xs text-muted-foreground'>
+            Valable jusqu’au {planExpires}.
+          </p>
+        )}
+      </SideCard>
 
-    <SideCard title='Plan d’abonnement'>
-      <ul className='space-y-2'>
-        {PLAN_ROWS.map((row) => {
-          const current = plan === row.name
-          return (
-            <li key={row.name}>
-              {current ? (
-                <span className='block rounded-lg bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-3 py-2.5 text-center text-sm font-semibold text-white'>
-                  {row.label}
-                </span>
-              ) : (
-                <span className='flex items-center justify-between gap-2 rounded-lg bg-[#d9d9d9] px-3 py-2 text-sm font-bold italic text-[#0f0a3c]'>
-                  {row.label}
-                  <Link href={hrefFor('plans')}>
-                    <a className='rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-3 py-1 text-[0.65rem] font-semibold not-italic text-white'>
-                      Upgrade
-                    </a>
-                  </Link>
-                </span>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {planExpires && (
-        <p className='mt-3 text-xs text-muted-foreground'>
-          Valable jusqu’au {planExpires}.
-        </p>
+      {dialog === 'hours' && (
+        <HoursDialog onClose={() => setDialog(null)} onSaved={onHoursSaved} />
       )}
-    </SideCard>
-  </div>
-)
+      {dialog === 'suits' && (
+        <SuitsBookingDialog
+          profession={profession}
+          onClose={() => setDialog(null)}
+          onBooked={() => onSuitsBooked?.()}
+        />
+      )}
+    </div>
+  )
+}
 
 type FrameProps = {
   title: string

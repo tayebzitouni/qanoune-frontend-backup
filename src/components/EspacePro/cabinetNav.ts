@@ -3,7 +3,6 @@ import {
   LuBell,
   LuBookOpen,
   LuCalendarCheck,
-  LuCalendarClock,
   LuCreditCard,
   LuFileText,
   LuHelpCircle,
@@ -25,7 +24,6 @@ export type ProSection =
   | 'messages'
   | 'agenda'
   | 'clients'
-  | 'availability'
   | 'documents'
   | 'billing'
   | 'articles'
@@ -46,12 +44,14 @@ export type ProEntry = {
  *
  * The first nine are the rail of the Figma design, in its order: the profile
  * home, notifications, messages, the agenda, articles, statistics, the plans,
- * the website and help. The five after the divider are what the space had
- * before and keeps: the dashboard, clients, availability, payments, documents
- * and verification — nothing was dropped to make the rail match.
+ * the website and help, plus the documents, kept near the top. The four after
+ * the divider are what the space had before and keeps: the dashboard, clients,
+ * payments and verification. The weekly hours are edited from the Horaires card.
  */
 export const RAIL_MAIN: ProEntry[] = [
   { key: 'home', label: 'Accueil', icon: LuHome },
+  // The documents are what the team checks first: near the top.
+  { key: 'documents', label: 'Documents', icon: LuFileText },
   { key: 'notifications', label: 'Notifications', icon: LuBell },
   { key: 'messages', label: 'Messages', icon: LuMessageSquare },
   { key: 'agenda', label: 'Rendez-vous', icon: LuCalendarCheck },
@@ -65,9 +65,7 @@ export const RAIL_MAIN: ProEntry[] = [
 export const RAIL_MORE: ProEntry[] = [
   { key: 'dashboard', label: 'Tableau de bord', icon: LuLayoutDashboard },
   { key: 'clients', label: 'Mes clients', icon: LuUsers },
-  { key: 'availability', label: 'Disponibilités', icon: LuCalendarClock },
   { key: 'billing', label: 'Paiements', icon: LuCreditCard },
-  { key: 'documents', label: 'Documents', icon: LuFileText },
   { key: 'certifications', label: 'Vérification', icon: LuShieldCheck },
 ]
 

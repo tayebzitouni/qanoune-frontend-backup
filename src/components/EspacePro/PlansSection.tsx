@@ -8,6 +8,7 @@ import { planPriceDisplay } from '@/api/planPricing'
 import SuitsAPI, { SuitsApplication } from '@/api/suits.api'
 import { PLAN_CONTENT, planName } from '@/components/Adhesion/plans'
 import { meetingText } from '@/components/Admin/suitsView'
+import SuitsBookingDialog from '@/components/EspacePro/SuitsBookingDialog'
 import { Skeletons, cx } from '@/components/Lv/ui'
 
 /*
@@ -71,12 +72,17 @@ const PlanCard = ({
   working,
   onChange,
   suits,
+  rank,
+  currentRank,
 }: {
   plan: Product
   current: boolean
   working: boolean
   onChange: (plan: Product) => void
   suits: SuitsApplication | null
+  /** Where this plan stands among the three, and where the cabinet's own does. */
+  rank: number
+  currentRank: number
 }) => {
   const price = planPriceDisplay(plan)
   const included =
@@ -140,22 +146,26 @@ const PlanCard = ({
               Régler mon abonnement
             </a>
           ) : null
+        ) : rank < currentRank || rank === 0 ? (
+          // Going back is not offered, and Access is the welcome offer of a new
+          // cabinet: a cabinet that has had a plan cannot take it again.
+          <p className='text-xs text-[#6b6790]'>
+            {rank === 0
+              ? 'Offre de bienvenue réservée aux nouveaux cabinets.'
+              : 'Votre plan actuel est supérieur à celui-ci.'}
+          </p>
         ) : (
           <button
             type='button'
-            disabled={
-              working || (plan.slug !== 'plan-suits' && plan.price <= 0)
-            }
+            disabled={working}
             onClick={() => onChange(plan)}
             className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
           >
             {working
               ? 'Préparation…'
               : plan.slug === 'plan-suits'
-                ? 'Faire ma demande'
-                : plan.price <= 0
-                  ? 'Formule gratuite'
-                  : 'Changer de plan'}
+                ? 'Réserver mon rendez-vous'
+                : 'Passer à ce plan'}
           </button>
         )}
       </div>
@@ -170,12 +180,19 @@ const PlanCard = ({
   )
 }
 
-const PlansSection = ({ current }: { current: string | null }) => {
+const PlansSection = ({
+  current,
+  profession,
+}: {
+  current: string | null
+  profession: string
+}) => {
   const [plans, setPlans] = useState<Product[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [working, setWorking] = useState('')
   const [paymentError, setPaymentError] = useState('')
   const [suits, setSuits] = useState<SuitsApplication | null>(null)
+  const [booking, setBooking] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -188,6 +205,8 @@ const PlansSection = ({ current }: { current: string | null }) => {
       cancelled = true
     }
   }, [])
+
+  const currentRank = ORDER.indexOf(current ?? '')
 
   useEffect(() => {
     let cancelled = false
@@ -210,15 +229,16 @@ const PlansSection = ({ current }: { current: string | null }) => {
   }, [])
 
   // Access Plus is paid on its own page, where a month or a year is chosen; Suits
-  // starts with the request (a meeting with the team), never with a payment.
+  // starts with the request (a meeting with the team, booked over this page),
+  // never with a payment.
   const changePlan = (plan: Product) => {
+    if (plan.slug === 'plan-suits') {
+      setBooking(true)
+      return
+    }
     setWorking(plan.id)
     setPaymentError('')
-    window.location.assign(
-      plan.slug === 'plan-suits'
-        ? '/adhesion?plan=suits#inscription'
-        : `/paiement?plan=${encodeURIComponent(plan.slug)}`,
-    )
+    window.location.assign(`/paiement?plan=${encodeURIComponent(plan.slug)}`)
   }
 
   return (
@@ -255,9 +275,18 @@ const PlansSection = ({ current }: { current: string | null }) => {
               working={working === plan.id}
               onChange={changePlan}
               suits={suits}
+              rank={ORDER.indexOf(plan.slug)}
+              currentRank={currentRank}
             />
           ))}
         </div>
+      )}
+      {booking && (
+        <SuitsBookingDialog
+          profession={profession}
+          onClose={() => setBooking(false)}
+          onBooked={setSuits}
+        />
       )}
       <p className='mt-6 text-center text-xs text-muted-foreground'>
         Le prix et le moyen de paiement sont déterminés par Qanoune selon votre

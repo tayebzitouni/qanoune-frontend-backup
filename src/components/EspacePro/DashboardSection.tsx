@@ -17,7 +17,7 @@ import {
 import { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { ProAccount, ProAccountPlanSubscription } from '@/api/models/proAccount'
-import SpaceAPI, { AccountSpace } from '@/api/space.api'
+import { AccountSpace } from '@/api/space.api'
 import { planName } from '@/components/Adhesion/plans'
 import {
   Avatar,
@@ -34,7 +34,6 @@ import {
   StatCard,
   cx,
 } from '@/components/Lv/ui'
-import WeekEditor from '@/components/Lv/WeekEditor'
 import {
   frenchDate,
   frenchDateTime,
@@ -65,6 +64,8 @@ type Props = {
   onDocumentUploaded: () => void | Promise<void>
   /** Open one consultation in the shared panel (notes, summary, payment). */
   onOpenConsultation: (appointmentId: string) => void
+  /** Changes when a Suits meeting was booked from the side column. */
+  suitsVersion?: number
 }
 
 const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
@@ -84,10 +85,6 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   clients: [
     'Mes clients',
     'Les personnes que vous avez consultées, avec leurs coordonnées et leur historique.',
-  ],
-  availability: [
-    'Disponibilités',
-    'Les plages sur lesquelles les clients peuvent réserver.',
   ],
   documents: [
     'Documents',
@@ -233,6 +230,7 @@ const DashboardSection = ({
   space,
   onDocumentUploaded,
   onOpenConsultation,
+  suitsVersion,
 }: Props) => {
   const [title, subtitle] = TITLES[section]
   const [messageSearch, setMessageSearch] = useState('')
@@ -394,9 +392,6 @@ const DashboardSection = ({
                 <div className='flex flex-wrap gap-2'>
                   <ButtonLink href={hrefFor('clients')} variant='outline'>
                     Mes clients
-                  </ButtonLink>
-                  <ButtonLink href={hrefFor('availability')} variant='outline'>
-                    Mes disponibilités
                   </ButtonLink>
                   <ButtonLink href={hrefFor('articles')} variant='outline'>
                     Écrire un article
@@ -565,16 +560,6 @@ const DashboardSection = ({
         />
       )}
 
-      {section === 'availability' && (
-        <Card title='Horaires hebdomadaires'>
-          <WeekEditor
-            load={SpaceAPI.hours}
-            save={SpaceAPI.saveHours}
-            savedMessage='Disponibilités enregistrées : les clients ne verront que ces plages.'
-          />
-        </Card>
-      )}
-
       {section === 'documents' && (
         <>
           <Notice tone='warn'>
@@ -618,7 +603,11 @@ const DashboardSection = ({
       )}
 
       {section === 'plans' && (
-        <PlansSection current={active?.plan?.name ?? null} />
+        <PlansSection
+          key={suitsVersion}
+          current={active?.plan?.name ?? null}
+          profession={form.profession}
+        />
       )}
 
       {section === 'certifications' && (
