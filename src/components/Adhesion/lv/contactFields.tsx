@@ -1,5 +1,6 @@
 import React from 'react'
 
+import merge from './merge'
 import { Input, Label, SELECT_CLASS } from './ui'
 
 /** The dialling codes of the countries the platform serves. */
@@ -42,7 +43,7 @@ export const TelephoneField = ({
         aria-label='Indicatif pays'
         value={indicatif}
         onChange={(event) => onIndicatifChange(event.target.value)}
-        className={`${SELECT_CLASS} w-24 shrink-0 px-2 pr-6`}
+        className={merge(SELECT_CLASS, 'w-24 shrink-0 px-2 pr-6')}
       >
         {PAYS_INDICATIFS.map((entry) => (
           <option key={entry.pays} value={entry.indicatif}>

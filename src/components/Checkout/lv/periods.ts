@@ -28,6 +28,14 @@ export type PayOption = {
   autoRenews: boolean
   /** The same offer on the other rail, when the plan has a figure for it. */
   other: string | null
+  /** Why this way of paying cannot be chosen for this cabinet, when it cannot. */
+  unavailable?: string
+}
+
+/** A term in words for a sentence: "1 an", "1 mois", "6 mois", "45 jours". */
+export const termText = (termDays: number): string => {
+  const word = termWord(termDays)
+  return word === 'an' || word === 'mois' ? `1 ${word}` : word
 }
 
 export const railOf = (country?: string | null): PaymentRail =>
@@ -74,7 +82,8 @@ export const payOptions = (plan: Product, rail: PaymentRail): PayOption[] => {
   }
 
   // Dinars: SATIM takes one payment and leaves nothing to renew with, so a month
-  // is not on offer. A year if the plan has one, otherwise the plan's own term.
+  // is shown but cannot be chosen. A year if the plan has one, otherwise the plan's
+  // own term.
   if (plan.annualPriceDzd) {
     options.push({
       key: 'annual',
@@ -103,6 +112,20 @@ export const payOptions = (plan: Product, rail: PaymentRail): PayOption[] => {
         : null,
     })
   }
+  if (plan.price) {
+    options.push({
+      key: 'monthly',
+      period: 'monthly',
+      title: 'Mensuel',
+      amount: plan.price,
+      currency: 'EUR',
+      per: `/ ${termWord(plan.termDays || 30)}`,
+      termDays: plan.termDays || 30,
+      autoRenews: Boolean(plan.isRecurring),
+      other: null,
+      unavailable: 'Paiement mensuel en euros, hors Algérie',
+    })
+  }
   return options
 }
 
@@ -119,12 +142,12 @@ export const termsFor = (option: PayOption): string[] => {
     )
   } else if (option.currency === 'EUR') {
     lines.push(
-      `${total} réglés en une fois pour ${termWord(option.termDays)} d’accès.`,
+      `${total} réglés en une fois pour ${termText(option.termDays)} d’accès.`,
       'Pas de renouvellement annuel automatique dans cette offre.',
     )
   } else {
     lines.push(
-      `${total} réglés en une fois pour ${termWord(option.termDays)} d’accès à partir de la souscription.`,
+      `${total} réglés en une fois pour ${termText(option.termDays)} d’accès à partir de la souscription.`,
       'Pas de prélèvement automatique : le renouvellement se fait à la main, et nous vous prévenons par e-mail avant l’échéance.',
     )
   }

@@ -1,4 +1,3 @@
-import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   LuArrowDown,
@@ -15,7 +14,6 @@ import { planPriceDisplay } from '@/api/planPricing'
 import { PLAN_CONTENT, PLAN_ORDER } from '@/components/Adhesion/plans'
 import LvRoot from '@/components/Lv/LvRoot'
 import { cx } from '@/components/Lv/ui'
-import { useSession } from '@/components/session/SessionProvider'
 
 import OnboardingForm from './OnboardingForm'
 import { NoteBubble, Partners, ProDemo, ReassuranceRelations } from './Sections'
@@ -55,8 +53,6 @@ const AdhesionBody = ({
   professions,
   planInitial,
 }: Props) => {
-  const router = useRouter()
-  const { session } = useSession()
   const page = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState<string[]>([])
   const [requested, setRequested] = useState<{
@@ -83,23 +79,12 @@ const AdhesionBody = ({
    * A plan's button. Everyone starts with the form, with that plan chosen; a
    * cabinet already signed in goes straight to what comes next for it.
    */
-  const choose = useCallback(
-    (slug: string) => {
-      if (session?.accountType?.toUpperCase() === 'PRO') {
-        if (slug === 'plan-marhaba') {
-          router.push('/espace-pro')
-        } else if (slug === 'plan-oustad') {
-          router.push('/paiement?plan=plan-oustad')
-        } else {
-          window.location.assign('/adhesion?plan=suits#inscription')
-        }
-        return
-      }
-      setRequested({ slug, n: Date.now() })
-      scrollInRoot(page.current, 'inscription')
-    },
-    [router, session],
-  )
+  const choose = useCallback((slug: string) => {
+    // Always through the form: a cabinet already signed in is taken to the step
+    // it is at (the form does that), not past it to the payment.
+    setRequested({ slug, n: Date.now() })
+    scrollInRoot(page.current, 'inscription')
+  }, [])
 
   const ordered = PLAN_ORDER.map((slug) =>
     plans.find((plan) => plan.slug === slug),

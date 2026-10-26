@@ -6,7 +6,6 @@ import { LuArrowLeft, LuCheck, LuCreditCard, LuLock } from 'react-icons/lu'
 
 import AccountAPI, { AccountError } from '@/api/account.api'
 import { Product } from '@/api/models/product'
-import { termWord } from '@/api/planPricing'
 import { Button, Checkbox, Label } from '@/components/Adhesion/lv/ui'
 import { planName } from '@/components/Adhesion/plans'
 import { toProfileForm } from '@/components/EspacePro/profileMapping'
@@ -21,6 +20,7 @@ import {
   railOf,
   secureLine,
   termsFor,
+  termText,
 } from './periods'
 
 type Props = { plan: Product }
@@ -67,7 +67,9 @@ const Body = ({ plan }: Props) => {
   // The payment belongs to a cabinet that already exists: the form comes first.
   useEffect(() => {
     if (loading) return
-    if (!session) {
+    // Paying belongs to a cabinet: anyone else (no session, or a client account)
+    // starts at the form.
+    if (!session || session.accountType?.toUpperCase() !== 'PRO') {
       router.replace(
         `/adhesion?plan=${encodeURIComponent(
           plan.slug === 'plan-oustad' ? 'access-plus' : plan.slug,
@@ -99,8 +101,12 @@ const Body = ({ plan }: Props) => {
           (asked === 'annuel' && option.key === 'annual') ||
           (asked === 'mensuel' && option.key === 'monthly'),
       ) ?? options[0]
+    const open = options.filter((option) => !option.unavailable)
+    const target = wanted.unavailable ? open[0] : wanted
     setChoice((current) =>
-      options.some((option) => option.key === current) ? current : wanted.key,
+      open.some((option) => option.key === current)
+        ? current
+        : target?.key ?? '',
     )
   }, [options, asked])
 
@@ -180,12 +186,14 @@ const Body = ({ plan }: Props) => {
                       key={option.key}
                       variant='outline'
                       aria-pressed={on}
+                      disabled={Boolean(option.unavailable)}
                       onClick={() => {
                         setChoice(option.key)
                         setConsents(NOTHING_TICKED)
                       }}
                       className={cx(
                         'h-auto min-w-0 flex-col items-start gap-1 whitespace-normal rounded-lg p-4 text-left',
+                        option.unavailable && 'opacity-60',
                         on
                           ? 'border-primary bg-primary-soft text-primary-deep'
                           : 'border-border bg-card text-foreground',
@@ -201,6 +209,11 @@ const Body = ({ plan }: Props) => {
                           {option.per}
                         </span>
                       </span>
+                      {option.unavailable && (
+                        <span className='text-xs text-muted-foreground'>
+                          {option.unavailable}
+                        </span>
+                      )}
                       {option.other && (
                         <span className='text-xs text-muted-foreground'>
                           {option.other}
@@ -310,7 +323,7 @@ const Body = ({ plan }: Props) => {
                   <dd>
                     {selected.autoRenews
                       ? 'Mensuelle'
-                      : `Paiement unique · ${termWord(selected.termDays)}`}
+                      : `Paiement unique · ${termText(selected.termDays)}`}
                   </dd>
                 </div>
                 <div className='flex justify-between gap-3'>
@@ -341,7 +354,7 @@ const Body = ({ plan }: Props) => {
               <p className='mt-4 text-xs leading-relaxed text-muted-foreground'>
                 {selected.autoRenews
                   ? 'Puis le même montant chaque mois, jusqu’à résiliation.'
-                  : `${termWord(selected.termDays)} d’accès à partir de la souscription.`}
+                  : `${termText(selected.termDays)} d’accès à partir de la souscription.`}
               </p>
             </>
           ) : (

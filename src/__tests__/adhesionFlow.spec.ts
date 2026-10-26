@@ -19,6 +19,9 @@ import {
   termsFor,
 } from '@/components/Checkout/lv/periods'
 
+const choosable = (options: ReturnType<typeof payOptions>) =>
+  options.filter((option) => !option.unavailable)
+
 const plusPlan = (over: Partial<Product> = {}): Product =>
   ({
     id: 'p1',
@@ -85,14 +88,19 @@ describe('how an Access Plus cabinet can pay', () => {
     })
   })
 
-  it('offers no month in dinars: SATIM cannot renew', () => {
-    const options = payOptions(plusPlan(), 'dzd')
+  it('shows the month in dinars but cannot be chosen: SATIM cannot renew', () => {
+    const all = payOptions(plusPlan(), 'dzd')
+    expect(all.map((option) => option.key)).toEqual(['annual', 'monthly'])
+    expect(all[1].unavailable).toMatch(/hors Algérie/)
+    const options = choosable(all)
     expect(options.map((option) => option.key)).toEqual(['annual'])
     expect(options[0]).toMatchObject({ amount: 60000, currency: 'DZD' })
   })
 
   it('falls back to the plan’s own dinar term when it has no annual price', () => {
-    const options = payOptions(plusPlan({ annualPriceDzd: null }), 'dzd')
+    const options = choosable(
+      payOptions(plusPlan({ annualPriceDzd: null }), 'dzd'),
+    )
     expect(options).toHaveLength(1)
     expect(options[0].period).toBeUndefined()
     expect(options[0]).toMatchObject({
@@ -112,7 +120,9 @@ describe('how an Access Plus cabinet can pay', () => {
 
   it('offers nothing where the plan has no price on the rail', () => {
     expect(
-      payOptions(plusPlan({ priceDzd: null, annualPriceDzd: null }), 'dzd'),
+      choosable(
+        payOptions(plusPlan({ priceDzd: null, annualPriceDzd: null }), 'dzd'),
+      ),
     ).toEqual([])
   })
 

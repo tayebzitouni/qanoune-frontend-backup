@@ -117,7 +117,25 @@ const OnboardingForm = ({
   // A plan button elsewhere on the page chooses the plan here, until the account
   // exists (after that the plan is the one the account was made for).
   useEffect(() => {
-    if (requestedPlan && step === 'account') setPlanSlug(requestedPlan.slug)
+    if (!requestedPlan || step !== 'account') return
+    setPlanSlug(requestedPlan.slug)
+    // A cabinet already signed in has its account: it continues from the step
+    // after the form for the plan it picked.
+    if (session?.accountType?.toUpperCase() === 'PRO') {
+      setCompte((current) => ({ ...current, email: session.email ?? '' }))
+      if (requestedPlan.slug === ACCESS) {
+        router.push('/espace-pro')
+      } else if (requestedPlan.slug === ACCESS_PLUS) {
+        setStep('plan')
+      } else {
+        AccountAPI.isEmailConfirmed()
+          .then(setConfirmed)
+          .catch(() => undefined)
+        SuitsAPI.mine()
+          .then((application) => setStep(application ? 'plan' : 'rdv'))
+          .catch(() => setStep('rdv'))
+      }
+    }
     // Only a new request matters, not the step the form is on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedPlan])
