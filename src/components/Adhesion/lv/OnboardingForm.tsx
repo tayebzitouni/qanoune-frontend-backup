@@ -81,7 +81,11 @@ const passwordIssue = (password: string): string | null => {
   return null
 }
 
-const isFrance = (slug: string): boolean => slug.toLowerCase() === 'france'
+/** A country as the list writes it ("Algérie"), reduced to what can be compared. */
+const plain = (value: string): string =>
+  value.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase()
+
+const isFrance = (country: string): boolean => plain(country) === 'france'
 
 const OnboardingForm = ({
   plans,
@@ -125,7 +129,9 @@ const OnboardingForm = ({
     password: '',
     confirm: '',
     profession: professions[0]?.slug ?? '',
-    pays: countries.find((country) => country.slug === 'algerie')?.slug ?? '',
+    pays:
+      countries.find((country) => plain(country.slug) === 'algerie')?.slug ??
+      '',
     ville: '',
     indicatif: '+213',
     telephone: '',

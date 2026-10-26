@@ -146,7 +146,7 @@ const AdhesionBody = ({
                 }),
               )}
             >
-              <LuArrowDown className='!size-8' />
+              <LuArrowDown className='size-8' />
             </a>
           </div>
           <div id='inscription' className='min-w-0 scroll-mt-24'>
@@ -195,6 +195,11 @@ const AdhesionBody = ({
                     <p className='text-sm leading-relaxed text-primary-deep'>
                       {content.accroche}
                     </p>
+                    {plan.slug === 'plan-marhaba' && (
+                      <p className='mx-auto mt-3 w-fit rounded-full bg-muted px-3 py-1 text-xs text-primary-deep'>
+                        <strong>0 €</strong> · sans engagement
+                      </p>
+                    )}
                     {price.detail && (
                       <p className='mx-auto mt-3 w-fit max-w-full rounded-2xl bg-muted px-3 py-1 text-xs text-primary-deep'>
                         {price.detail}

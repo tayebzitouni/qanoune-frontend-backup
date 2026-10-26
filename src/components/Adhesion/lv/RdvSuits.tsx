@@ -115,6 +115,21 @@ const COMPETENCES: Record<string, string[]> = {
   ],
 }
 
+/**
+ * The skills offered for a profession, whichever way the list names it
+ * ("E-Comptable" for the design's "Expert-comptable", "Huissier" for "Huissier
+ * de justice"); a lawyer's when it is not one of ours.
+ */
+const competencesFor = (profession: string): string[] => {
+  const name = profession.toLowerCase()
+  if (name.includes('comptable')) return COMPETENCES['Expert-comptable']
+  if (name.includes('commissaire'))
+    return COMPETENCES['Commissaire aux comptes']
+  if (name.includes('huissier')) return COMPETENCES['Huissier de justice']
+  if (name.includes('notaire')) return COMPETENCES.Notaire
+  return COMPETENCES.Avocat
+}
+
 const PRESENCES = [
   'Site web et réseaux sociaux',
   'Site web uniquement',
@@ -167,7 +182,7 @@ const RdvSuits = ({
 
   const set = (patch: Partial<RdvSuitsState>) =>
     onChange({ ...value, ...patch })
-  const competences = COMPETENCES[profession] ?? COMPETENCES.Avocat
+  const competences = competencesFor(profession)
 
   return (
     <div className='space-y-8'>

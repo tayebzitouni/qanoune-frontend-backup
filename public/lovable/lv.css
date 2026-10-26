@@ -117,6 +117,7 @@
     --leading-snug: 1.375;
     --leading-normal: 1.5;
     --leading-relaxed: 1.625;
+    --animate-spin: spin 1s linear infinite;
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     --default-transition-duration: 0.15s;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -550,6 +551,9 @@
   .my-1 {
     margin-block: calc(var(--spacing) * 1);
   }
+  .my-5 {
+    margin-block: calc(var(--spacing) * 5);
+  }
   .my-6 {
     margin-block: calc(var(--spacing) * 6);
   }
@@ -582,6 +586,9 @@
   }
   .mt-6 {
     margin-top: calc(var(--spacing) * 6);
+  }
+  .mt-7 {
+    margin-top: calc(var(--spacing) * 7);
   }
   .mt-8 {
     margin-top: calc(var(--spacing) * 8);
@@ -681,10 +688,6 @@
   }
   .aspect-square {
     aspect-ratio: 1;
-  }
-  .\!size-8 {
-    width: calc(var(--spacing) * 8) !important;
-    height: calc(var(--spacing) * 8) !important;
   }
   .size-1\.5 {
     width: calc(var(--spacing) * 1.5);
@@ -839,6 +842,9 @@
   }
   .min-h-20 {
     min-height: calc(var(--spacing) * 20);
+  }
+  .min-h-28 {
+    min-height: calc(var(--spacing) * 28);
   }
   .min-h-36 {
     min-height: calc(var(--spacing) * 36);
@@ -1006,6 +1012,9 @@
   }
   .animate-pulse {
     animation: var(--animate-pulse);
+  }
+  .animate-spin {
+    animation: var(--animate-spin);
   }
   .cursor-default {
     cursor: default;
@@ -1486,6 +1495,9 @@
   .bg-\[\#f1f5ff\] {
     background-color: #f1f5ff;
   }
+  .bg-\[\#f6f5ff\] {
+    background-color: #f6f5ff;
+  }
   .bg-\[\#f29100\] {
     background-color: #f29100;
   }
@@ -1944,6 +1956,9 @@
   .pb-12 {
     padding-bottom: calc(var(--spacing) * 12);
   }
+  .pb-16 {
+    padding-bottom: calc(var(--spacing) * 16);
+  }
   .pb-20 {
     padding-bottom: calc(var(--spacing) * 20);
   }
@@ -2101,6 +2116,9 @@
   }
   .text-\[\#0f0a3c\] {
     color: #0f0a3c;
+  }
+  .text-\[\#1b1178\] {
+    color: #1b1178;
   }
   .text-\[\#2c1799\] {
     color: #2c1799;
@@ -2786,6 +2804,9 @@
     .md\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    .md\:grid-cols-\[minmax\(0\,1fr\)_18rem\] {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+    }
     .md\:grid-cols-\[minmax\(0\,1fr\)_minmax\(0\,1fr\)\] {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
@@ -2840,6 +2861,9 @@
     }
     .lg\:top-20 {
       top: calc(var(--spacing) * 20);
+    }
+    .lg\:top-24 {
+      top: calc(var(--spacing) * 24);
     }
     .lg\:order-1 {
       order: 1;
@@ -3465,6 +3489,11 @@
   syntax: '*';
   inherits: false;
   initial-value: '';
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 @keyframes pulse {
   50% {
