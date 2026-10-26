@@ -50,6 +50,15 @@ describe('class names where the last word wins', () => {
     expect(merge('px-4 py-2 text-sm', 'p-4')).toBe('text-sm p-4')
   })
 
+  it('lets a caller change how a button wraps and aligns its content', () => {
+    expect(
+      merge('whitespace-nowrap items-center', 'whitespace-normal items-start'),
+    ).toBe('whitespace-normal items-start')
+    expect(
+      merge('justify-center font-medium', 'justify-between font-normal'),
+    ).toBe('justify-between font-normal')
+  })
+
   it('does not mistake a text size for a text colour or an alignment', () => {
     expect(merge('text-sm text-primary', 'text-center text-xs')).toBe(
       'text-primary text-center text-xs',

@@ -83,13 +83,14 @@ export const ConsentCgu = ({
   pro = false,
 }: {
   value: ConsentState
-  onChange: (value: ConsentState) => void
+  /** A state setter: each box is applied to the latest state, however fast they are ticked. */
+  onChange: React.Dispatch<React.SetStateAction<ConsentState>>
   id?: string
   className?: string
   pro?: boolean
 }) => {
   const set = (key: keyof ConsentState) => (checked: boolean) =>
-    onChange({ ...value, [key]: checked })
+    onChange((current) => ({ ...current, [key]: checked }))
 
   return (
     <div className={cx('space-y-3', className)}>

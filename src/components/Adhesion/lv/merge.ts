@@ -21,6 +21,16 @@ const groupOf = (utility: string): string | null => {
   if (/^py-/.test(utility)) return 'py'
   if (/^p-/.test(utility)) return 'p'
   if (/^gap-/.test(utility)) return 'gap'
+  if (/^whitespace-/.test(utility)) return 'whitespace'
+  if (/^items-/.test(utility)) return 'items'
+  if (/^justify-/.test(utility)) return 'justify'
+  if (
+    /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.test(
+      utility,
+    )
+  ) {
+    return 'font-weight'
+  }
   if (/^rounded(-|$)/.test(utility)) return 'rounded'
   if (/^bg-/.test(utility)) return 'bg'
   if (

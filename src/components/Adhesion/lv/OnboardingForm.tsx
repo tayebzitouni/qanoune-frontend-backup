@@ -218,11 +218,14 @@ const OnboardingForm = ({
     if (step !== 'account') return
     if (planSlug === ACCESS_PLUS && planInitial === ACCESS_PLUS) {
       setCompte((current) => ({ ...current, email: session.email ?? '' }))
-      setConfirmed(true)
       setStep('plan')
     } else if (planSlug === SUITS && planInitial === SUITS) {
       setCompte((current) => ({ ...current, email: session.email ?? '' }))
-      setConfirmed(true)
+      // Whether the address is confirmed is asked, not assumed: the code step is
+      // skipped only for a cabinet that really has confirmed it.
+      AccountAPI.isEmailConfirmed()
+        .then(setConfirmed)
+        .catch(() => undefined)
       SuitsAPI.mine()
         .then((application) => setStep(application ? 'plan' : 'rdv'))
         .catch(() => setStep('rdv'))
@@ -350,7 +353,10 @@ const OnboardingForm = ({
         phoneNumber: phoneForServer(compte.indicatif, compte.telephone),
         country: compte.pays,
         city: compte.ville.trim(),
-        acceptsLegalAid: isFrance(compte.pays) && compte.aideJuridictionnelle,
+        acceptsLegalAid:
+          isFrance(compte.pays) &&
+          compte.profession === 'avocat' &&
+          compte.aideJuridictionnelle,
         consent: consentValide(consent, true),
       })
     } catch (caught) {

@@ -32,6 +32,9 @@ type Plan = {
   type?: string
   price: number
   priceDzd: number | null
+  /** What a year paid at once costs; null: no annual option on that rail. */
+  annualPrice?: number | null
+  annualPriceDzd?: number | null
   termDays: number
   termDaysDzd: number | null
   isRecurring: boolean
@@ -70,6 +73,8 @@ type Form = {
   description: string
   price: string
   priceDzd: string
+  annualPrice: string
+  annualPriceDzd: string
   termDays: string
   termDaysDzd: string
   isRecurring: boolean
@@ -83,6 +88,9 @@ const toForm = (plan: Plan): Form => ({
   description: plan.description ?? '',
   price: String(plan.price ?? 0),
   priceDzd: plan.priceDzd == null ? '' : String(plan.priceDzd),
+  annualPrice: plan.annualPrice == null ? '' : String(plan.annualPrice),
+  annualPriceDzd:
+    plan.annualPriceDzd == null ? '' : String(plan.annualPriceDzd),
   termDays: String(plan.termDays ?? 30),
   termDaysDzd: plan.termDaysDzd == null ? '' : String(plan.termDaysDzd),
   isRecurring: !!plan.isRecurring,
@@ -108,6 +116,14 @@ const toPatch = (plan: Plan, form: Form): Record<string, unknown> => {
     if (form.price !== before.price) patch.price = Number(form.price)
     if (form.priceDzd !== before.priceDzd) {
       patch.priceDzd = form.priceDzd === '' ? null : Number(form.priceDzd)
+    }
+    if (form.annualPrice !== before.annualPrice) {
+      patch.annualPrice =
+        form.annualPrice === '' ? null : Number(form.annualPrice)
+    }
+    if (form.annualPriceDzd !== before.annualPriceDzd) {
+      patch.annualPriceDzd =
+        form.annualPriceDzd === '' ? null : Number(form.annualPriceDzd)
     }
     if (form.termDays !== before.termDays)
       patch.termDays = Number(form.termDays)
@@ -229,6 +245,34 @@ const Editor = ({
             className={cx(INPUT, 'disabled:opacity-60')}
             value={form.priceDzd}
             onChange={(e) => set('priceDzd', e.target.value)}
+          />
+        </Field>
+        <Field
+          label='Prix annuel (EUR)'
+          hint='Un an payé d’un coup. Vide : pas d’option annuelle en euros.'
+        >
+          <input
+            type='number'
+            min='0'
+            step='1'
+            disabled={locked}
+            className={cx(INPUT, 'disabled:opacity-60')}
+            value={form.annualPrice}
+            onChange={(e) => set('annualPrice', e.target.value)}
+          />
+        </Field>
+        <Field
+          label='Prix annuel (DZD)'
+          hint='Vide : en dinars, la durée dinar ci-dessous s’applique.'
+        >
+          <input
+            type='number'
+            min='0'
+            step='1'
+            disabled={locked}
+            className={cx(INPUT, 'disabled:opacity-60')}
+            value={form.annualPriceDzd}
+            onChange={(e) => set('annualPriceDzd', e.target.value)}
           />
         </Field>
         <Field label='Durée euro (jours)'>
