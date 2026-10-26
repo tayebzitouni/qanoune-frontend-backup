@@ -158,7 +158,10 @@ const ForgotForm = (props: Props) => {
                     {({ values, errors, touched }) => (
                       <Form className='login-form sign-in-form'>
                         <div className='form-group text_box'>
-                          <label className='f_p text_c f_400' htmlFor='forgot_email'>
+                          <label
+                            className='f_p text_c f_400'
+                            htmlFor='forgot_email'
+                          >
                             Email
                           </label>
                           <Field
@@ -217,7 +220,10 @@ const ForgotForm = (props: Props) => {
                       {({ values, errors, touched }) => (
                         <Form className='login-form sign-in-form'>
                           <div className='form-group text_box'>
-                            <label className='f_p text_c f_400' htmlFor='forgot_code'>
+                            <label
+                              className='f_p text_c f_400'
+                              htmlFor='forgot_code'
+                            >
                               Code à 6 chiffres
                             </label>
                             <Field
@@ -237,7 +243,10 @@ const ForgotForm = (props: Props) => {
                             ) : null}
                           </div>
                           <div className='form-group text_box'>
-                            <label className='f_p text_c f_400' htmlFor='forgot_password'>
+                            <label
+                              className='f_p text_c f_400'
+                              htmlFor='forgot_password'
+                            >
                               Nouveau mot de passe
                             </label>
                             <Field
@@ -254,7 +263,10 @@ const ForgotForm = (props: Props) => {
                             ) : null}
                           </div>
                           <div className='form-group text_box'>
-                            <label className='f_p text_c f_400' htmlFor='forgot_confirm'>
+                            <label
+                              className='f_p text_c f_400'
+                              htmlFor='forgot_confirm'
+                            >
                               Confirmation
                             </label>
                             <Field

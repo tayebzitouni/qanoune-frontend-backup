@@ -576,7 +576,10 @@ const LegacyAPI: IAPI = {
       )
     } catch (error) {
       throw new Error(
-        apiErrorMessage(error, 'Ce lien n’est plus valable. Demandez-en un nouveau.'),
+        apiErrorMessage(
+          error,
+          'Ce lien n’est plus valable. Demandez-en un nouveau.',
+        ),
       )
     }
   },
@@ -590,9 +593,7 @@ const LegacyAPI: IAPI = {
     }
   },
   /** Chooses a new password from the six-digit code in the reset message. */
-  resetPasswordWithCode: async (
-    payload: ResetWithCode,
-  ): Promise<void> => {
+  resetPasswordWithCode: async (payload: ResetWithCode): Promise<void> => {
     try {
       await client.post(`/auth/reset-password-code`, {
         email: payload.email,
