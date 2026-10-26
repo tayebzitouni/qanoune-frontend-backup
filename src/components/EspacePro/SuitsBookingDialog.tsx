@@ -8,7 +8,8 @@ import RdvSuits, {
   RdvSuitsState,
 } from '@/components/Adhesion/lv/RdvSuits'
 import { meetingText } from '@/components/Admin/suitsView'
-import { Button, Notice, SidePanel, Skeletons } from '@/components/Lv/ui'
+import Modal from '@/components/EspacePro/Modal'
+import { Button, Notice, Skeletons } from '@/components/Lv/ui'
 
 /**
  * The meeting with the team that opens a Suits request, booked from the cabinet's
@@ -71,24 +72,37 @@ const SuitsBookingDialog = ({
   }
 
   const past = existing && existing.status !== 'requested'
+  const booking = existing !== undefined && !done && !past
 
   return (
-    <SidePanel
+    <Modal
+      wide
       title='Plan Suits'
       subtitle='Réservez votre rendez-vous d’étude'
       onClose={onClose}
+      footer={
+        done ? (
+          <Button onClick={onClose}>Fermer</Button>
+        ) : booking ? (
+          <>
+            <Button variant='ghost' onClick={onClose}>
+              Annuler
+            </Button>
+            <Button disabled={saving || !rdvSuitsValide(value)} onClick={book}>
+              {saving ? 'Réservation…' : 'Confirmer le rendez-vous'}
+            </Button>
+          </>
+        ) : undefined
+      }
     >
       {existing === undefined && <Skeletons count={3} />}
 
       {done && (
-        <>
-          <Notice tone='success'>
-            Nous avons bien reçu votre demande Suits : votre rendez-vous est
-            réservé ({meetingText(done.meetingAt)}). Nous vous contacterons très
-            bientôt. Un e-mail de confirmation vous a été envoyé.
-          </Notice>
-          <Button onClick={onClose}>Fermer</Button>
-        </>
+        <Notice tone='success'>
+          Nous avons bien reçu votre demande Suits : votre rendez-vous est
+          réservé ({meetingText(done.meetingAt)}). Nous vous contacterons très
+          bientôt. Un e-mail de confirmation vous a été envoyé.
+        </Notice>
       )}
 
       {existing !== undefined && !done && past && (
@@ -98,7 +112,7 @@ const SuitsBookingDialog = ({
         </Notice>
       )}
 
-      {existing !== undefined && !done && !past && (
+      {booking && (
         <>
           {existing && (
             <Notice tone='info'>
@@ -114,14 +128,9 @@ const SuitsBookingDialog = ({
             onChange={setValue}
           />
           {error && <Notice tone='error'>{error}</Notice>}
-          <div className='flex justify-end'>
-            <Button disabled={saving || !rdvSuitsValide(value)} onClick={book}>
-              {saving ? 'Réservation…' : 'Confirmer le rendez-vous'}
-            </Button>
-          </div>
         </>
       )}
-    </SidePanel>
+    </Modal>
   )
 }
 

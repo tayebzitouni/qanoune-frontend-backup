@@ -2726,6 +2726,9 @@
     .sm\:p-2 {
       padding: calc(var(--spacing) * 2);
     }
+    .sm\:p-5 {
+      padding: calc(var(--spacing) * 5);
+    }
     .sm\:text-base {
       font-size: var(--text-base);
       line-height: var(--tw-leading, var(--text-base--line-height));
