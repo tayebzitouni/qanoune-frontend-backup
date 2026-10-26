@@ -83,6 +83,24 @@ const AccountAPI = {
     }
   },
 
+  /**
+   * Confirm the signed-in person's address from the six-digit code in the
+   * message. Refuses with the server's own words (wrong, expired, too many tries).
+   */
+  verifyEmailCode: async (code: string): Promise<void> => {
+    const res = await fetch('/api/account/verify-email-code', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code }),
+    })
+    if (!res.ok) {
+      throw new AccountError(
+        await messageFrom(res, 'Ce code n’a pas pu être vérifié'),
+        res.status,
+      )
+    }
+  },
+
   /** Whether the signed-in person has confirmed their e-mail address. */
   isEmailConfirmed: async (): Promise<boolean> => {
     const res = await fetch('/api/account/verify-email')

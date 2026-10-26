@@ -17,6 +17,7 @@ import { toProfileForm } from '@/components/EspacePro/profileMapping'
 import SelectField from '@/components/SelectField'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 
+import EmailCodeForm from './EmailCodeForm'
 import {
   forgetRegistration,
   PendingRegistration,
@@ -188,7 +189,7 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
     setResendNote('')
     try {
       await AccountAPI.sendEmailConfirmation()
-      setResendNote('Le message vient d’être renvoyé.')
+      setResendNote('Un nouveau code vient d’être envoyé.')
       setResendIn(RESEND_SECONDS)
     } catch (error) {
       setResendNote(
@@ -318,11 +319,12 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
             <>
               <h2 className='co_h'>Confirmez votre adresse e-mail</h2>
               <p>
-                Nous avons envoyé un lien de confirmation à{' '}
-                <strong>{email || session?.email}</strong>. Ouvrez le message et
-                cliquez sur le bouton : vous serez ensuite conduit(e) à votre
-                espace.
+                Nous avons envoyé un code à 6 chiffres à{' '}
+                <strong>{email || session?.email}</strong>. Saisissez-le
+                ci-dessous, ou cliquez sur le bouton du message : vous serez
+                ensuite conduit(e) à votre espace.
               </p>
+              <EmailCodeForm onConfirmed={() => setConfirmed(true)} />
               <p>
                 Vous ne le voyez pas ? Regardez dans vos courriers indésirables,
                 ou renvoyez-le.
@@ -335,8 +337,8 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                   disabled={resendIn > 0}
                 >
                   {resendIn > 0
-                    ? `Renvoyer le message (${resendIn} s)`
-                    : 'Renvoyer le message'}
+                    ? `Renvoyer le code (${resendIn} s)`
+                    : 'Renvoyer le code'}
                 </button>
                 <Link href='/espace-pro'>
                   <a className='ob_btn is_ghost'>Continuer sans attendre</a>

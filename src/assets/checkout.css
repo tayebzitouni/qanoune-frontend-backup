@@ -589,6 +589,59 @@
   color: var(--ob-success);
 }
 
+/* The six-digit code typed on the e-mail confirmation screen. */
+.co_code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+  margin: 22px auto 6px;
+}
+
+.co_code_label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+
+.co_code_input {
+  width: 100%;
+  height: 56px;
+  border: 1px solid var(--ob-border, #dcd8f2);
+  border-radius: 14px;
+  background: #fff;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono',
+    Menlo, monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  text-align: center;
+  text-indent: 0.5em;
+  color: var(--ob-primary-deep);
+}
+
+.co_code_input:focus-visible {
+  outline: 2px solid var(--ob-primary);
+  outline-offset: 2px;
+}
+
+.co_code_input[aria-invalid='true'] {
+  border-color: #d93a54;
+}
+
+.co_wait .co_code_error {
+  margin: 0;
+  font-size: 13px;
+  color: #d93a54;
+}
+
+.co_code .ob_btn {
+  width: 100%;
+  justify-content: center;
+}
+
 @media (max-width: 479px) {
   .co_wrap {
     padding-right: 14px;

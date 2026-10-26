@@ -16,6 +16,7 @@ import {
   NewPassword,
   Registration,
   Reset,
+  ResetWithCode,
   CompleteRegistration,
   StartedRegistration,
   StartRegistration,
@@ -310,6 +311,12 @@ const MockAPI: IAPI = {
   requestReset: async (payload: Reset): Promise<void> => {
     await waitFor(1)
     if (payload.email !== 'admin@test.com') {
+      throw new Error('Function not implemented.')
+    }
+  },
+  resetPasswordWithCode: async (payload: ResetWithCode): Promise<void> => {
+    await waitFor(1)
+    if (payload.code !== '123456') {
       throw new Error('Function not implemented.')
     }
   },

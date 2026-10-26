@@ -12,6 +12,7 @@ import {
   NewPassword,
   Registration,
   Reset,
+  ResetWithCode,
   CompleteRegistration,
   StartedRegistration,
   StartRegistration,
@@ -563,18 +564,47 @@ const LegacyAPI: IAPI = {
   validate: async (payload: NewPassword): Promise<void> => {
     const { token, newPassword, confirmPassword } = payload
 
-    client.post(
-      `/auth/reset-password`,
-      { password: newPassword, passwordConfirm: confirmPassword },
-      {
-        headers: {
-          'reset-password': `Bearer ${token}`,
+    try {
+      await client.post(
+        `/auth/reset-password`,
+        { password: newPassword, passwordConfirm: confirmPassword },
+        {
+          headers: {
+            'reset-password': `Bearer ${token}`,
+          },
         },
-      },
-    )
+      )
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(error, 'Ce lien n’est plus valable. Demandez-en un nouveau.'),
+      )
+    }
   },
   requestReset: async (payload: Reset): Promise<void> => {
-    client.post(`/auth/forgot-password`, payload)
+    try {
+      await client.post(`/auth/forgot-password`, payload)
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(error, 'Le message n’a pas pu être envoyé.'),
+      )
+    }
+  },
+  /** Chooses a new password from the six-digit code in the reset message. */
+  resetPasswordWithCode: async (
+    payload: ResetWithCode,
+  ): Promise<void> => {
+    try {
+      await client.post(`/auth/reset-password-code`, {
+        email: payload.email,
+        code: payload.code,
+        password: payload.newPassword,
+        passwordConfirm: payload.confirmPassword,
+      })
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(error, 'Le mot de passe n’a pas pu être changé.'),
+      )
+    }
   },
 }
 export default LegacyAPI

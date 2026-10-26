@@ -14,6 +14,14 @@ export type Reset = {
   email: string
 }
 
+/** A new password chosen with the six-digit code from the reset message. */
+export type ResetWithCode = {
+  email: string
+  code: string
+  newPassword: string
+  confirmPassword: string
+}
+
 export type NewPassword = {
   token: string
   newPassword: string

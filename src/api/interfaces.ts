@@ -4,6 +4,7 @@ import {
   NewPassword,
   Registration,
   Reset,
+  ResetWithCode,
   CompleteRegistration,
   StartedRegistration,
   StartRegistration,
@@ -67,4 +68,6 @@ export interface IAPI {
    * Redirect to `my.qanoune.com` instead
    */
   requestReset: (creds: Reset) => Promise<void>
+  /** Chooses a new password from the six-digit code in the reset message. */
+  resetPasswordWithCode: (payload: ResetWithCode) => Promise<void>
 }

@@ -11,7 +11,10 @@ const Page = () => {
       <Head>
         <title>Mot de passe oublié</title>
       </Head>
-      <ForgotForm requestReset={api.requestReset} />
+      <ForgotForm
+        requestReset={api.requestReset}
+        resetWithCode={api.resetPasswordWithCode}
+      />
     </>
   )
 }
