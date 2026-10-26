@@ -18,6 +18,7 @@ import { planPriceDisplay } from '@/api/planPricing'
 import SpaceAPI from '@/api/space.api'
 import SuitsAPI, { SuitsError } from '@/api/suits.api'
 import { PLAN_CONTENT, PLAN_ORDER } from '@/components/Adhesion/plans'
+import { CheckoutBody } from '@/components/Checkout/lv/ProCheckoutLv'
 import { cx } from '@/components/Lv/ui'
 import { useSession } from '@/components/session/SessionProvider'
 
@@ -890,7 +891,12 @@ const OnboardingForm = ({
             </div>
           )}
 
-          {step === 'plan' && plan && content && (
+          {/* Access Plus: the step is the payment itself (a year or a month). */}
+          {step === 'plan' && planSlug === ACCESS_PLUS && plan && (
+            <CheckoutBody plan={plan} embedded />
+          )}
+
+          {step === 'plan' && planSlug !== ACCESS_PLUS && plan && content && (
             <div className='space-y-4'>
               <div className='rounded-2xl border border-border p-5'>
                 <div className='flex flex-wrap items-baseline justify-between gap-2'>
@@ -1253,15 +1259,17 @@ const OnboardingForm = ({
             >
               <LuArrowLeft className='size-4' /> Retour
             </Button>
-            <Button
-              className='rounded-full'
-              disabled={primaryDisabled}
-              onClick={primaryAction}
-            >
-              {step === 'plan' && <LuRocket className='size-4' />}
-              {primaryLabel}
-              {step !== 'plan' && <LuArrowRight className='size-4' />}
-            </Button>
+            {!(step === 'plan' && planSlug === ACCESS_PLUS) && (
+              <Button
+                className='rounded-full'
+                disabled={primaryDisabled}
+                onClick={primaryAction}
+              >
+                {step === 'plan' && <LuRocket className='size-4' />}
+                {primaryLabel}
+                {step !== 'plan' && <LuArrowRight className='size-4' />}
+              </Button>
+            )}
           </div>
         )}
         {step === 'account' && (

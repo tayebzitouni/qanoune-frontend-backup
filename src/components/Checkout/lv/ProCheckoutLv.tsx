@@ -23,7 +23,14 @@ import {
   termText,
 } from './periods'
 
-type Props = { plan: Product }
+type Props = {
+  plan: Product
+  /**
+   * Drawn inside another card (the last step of the sign-up form): no banner, one
+   * column, and the person is already known to be a cabinet.
+   */
+  embedded?: boolean
+}
 
 type ConsentKey = 'cgu' | 'cgv' | 'charte' | 'confidentialite' | 'mentions'
 
@@ -53,7 +60,7 @@ const NOTHING_TICKED: Record<ConsentKey, boolean> = {
   mentions: false,
 }
 
-const Body = ({ plan }: Props) => {
+export const CheckoutBody = ({ plan, embedded = false }: Props) => {
   const router = useRouter()
   const { session, loading } = useSession()
   const name = planName(plan.slug, plan.displayName)
@@ -70,6 +77,7 @@ const Body = ({ plan }: Props) => {
     // Paying belongs to a cabinet: anyone else (no session, or a client account)
     // starts at the form.
     if (!session || session.accountType?.toUpperCase() !== 'PRO') {
+      if (embedded) return
       router.replace(
         `/adhesion?plan=${encodeURIComponent(
           plan.slug === 'plan-oustad' ? 'access-plus' : plan.slug,
@@ -133,20 +141,28 @@ const Body = ({ plan }: Props) => {
   }
 
   return (
-    <div className='bg-secondary/40 pb-16'>
-      <section className='bg-qanoune-banner py-10 text-primary-foreground'>
-        <div className='mx-auto max-w-5xl px-4 md:px-6'>
-          <p className='text-sm text-primary-foreground/80'>
-            Adhésion professionnelle
-          </p>
-          <h1 className='h1-title mt-2'>Votre plan {name}</h1>
-          <p className='mt-3 text-primary-foreground/85'>
-            Choisissez votre rythme de paiement.
-          </p>
-        </div>
-      </section>
+    <div className={embedded ? '' : 'bg-secondary/40 pb-16'}>
+      {!embedded && (
+        <section className='bg-qanoune-banner py-10 text-primary-foreground'>
+          <div className='mx-auto max-w-5xl px-4 md:px-6'>
+            <p className='text-sm text-primary-foreground/80'>
+              Adhésion professionnelle
+            </p>
+            <h1 className='h1-title mt-2'>Votre plan {name}</h1>
+            <p className='mt-3 text-primary-foreground/85'>
+              Choisissez votre rythme de paiement.
+            </p>
+          </div>
+        </section>
+      )}
 
-      <div className='mx-auto grid max-w-5xl gap-8 px-4 py-8 md:grid-cols-[minmax(0,1fr)_18rem] md:px-6'>
+      <div
+        className={
+          embedded
+            ? 'grid gap-6'
+            : 'mx-auto grid max-w-5xl gap-8 px-4 py-8 md:grid-cols-[minmax(0,1fr)_18rem] md:px-6'
+        }
+      >
         <div className='min-w-0'>
           {waiting ? (
             <p className='flex items-center gap-2 text-sm text-muted-foreground'>
@@ -281,11 +297,15 @@ const Body = ({ plan }: Props) => {
               )}
 
               <div className='mt-6 flex flex-wrap items-center justify-between gap-3'>
-                <Link href='/adhesion#plans'>
-                  <a className='inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground'>
-                    <LuArrowLeft className='size-4' /> Retour aux plans
-                  </a>
-                </Link>
+                {embedded ? (
+                  <span />
+                ) : (
+                  <Link href='/adhesion#plans'>
+                    <a className='inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground'>
+                      <LuArrowLeft className='size-4' /> Retour aux plans
+                    </a>
+                  </Link>
+                )}
                 <Button
                   disabled={!accepted || !selected || paying}
                   onClick={pay}
@@ -309,7 +329,13 @@ const Body = ({ plan }: Props) => {
           )}
         </div>
 
-        <aside className='self-start rounded-lg border border-border bg-card p-6 shadow-card lg:sticky lg:top-24'>
+        <aside
+          className={
+            embedded
+              ? 'rounded-lg border border-border bg-card p-6'
+              : 'self-start rounded-lg border border-border bg-card p-6 shadow-card lg:sticky lg:top-24'
+          }
+        >
           <h2 className='h3-title text-primary-deep'>Récapitulatif</h2>
           <dl className='mt-5 space-y-4 text-sm'>
             <div className='flex justify-between gap-3'>
@@ -369,7 +395,7 @@ const Body = ({ plan }: Props) => {
 /** The payment page of the design, for a cabinet that has filled in its form. */
 const ProCheckoutLv = (props: Props) => (
   <LvRoot>
-    <Body {...props} />
+    <CheckoutBody {...props} />
   </LvRoot>
 )
 
