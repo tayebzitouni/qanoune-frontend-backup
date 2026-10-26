@@ -46,10 +46,13 @@ const WeekEditor = ({
   load,
   save,
   savedMessage,
+  compact = false,
 }: {
   load: () => Promise<WeeklyHours>
   save: (hours: WeeklyHour[]) => Promise<WeeklyHours>
   savedMessage: string
+  /** One row per day, for a narrow dialog; the default is a card per day in a grid. */
+  compact?: boolean
 }) => {
   const [week, setWeek] = useState<Window[][] | null>(null)
   const [timezone, setTimezone] = useState('')
@@ -103,6 +106,88 @@ const WeekEditor = ({
     }
   }
 
+  const edit = (
+    day: number,
+    index: number,
+    field: 'startTime' | 'endTime',
+    value: string,
+  ) =>
+    update(day, (windows) =>
+      windows.map((item, i) =>
+        i === index ? { ...item, [field]: value } : item,
+      ),
+    )
+
+  const dayWindows = (day: number, label: string, windows: Window[]) =>
+    windows.length ? (
+      <ul className={compact ? 'space-y-2' : 'mt-3 space-y-2'}>
+        {windows.map((window, index) => (
+          // eslint-disable-next-line react/no-array-index-key
+          <li
+            key={index}
+            className='grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2'
+          >
+            <input
+              aria-label={`${label} début`}
+              type='time'
+              className={INPUT}
+              value={window.startTime}
+              onChange={(event) =>
+                edit(day, index, 'startTime', event.target.value)
+              }
+            />
+            <span className='text-muted-foreground'>–</span>
+            <input
+              aria-label={`${label} fin`}
+              type='time'
+              className={INPUT}
+              value={window.endTime}
+              onChange={(event) =>
+                edit(day, index, 'endTime', event.target.value)
+              }
+            />
+            <Button
+              variant='ghost'
+              className='h-9 w-9 rounded-md p-0'
+              aria-label='Supprimer la plage'
+              onClick={() =>
+                update(day, (list) => list.filter((_, i) => i !== index))
+              }
+            >
+              <LuTrash2 />
+            </Button>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p
+        className={
+          compact
+            ? 'pt-2 text-sm text-muted-foreground'
+            : 'mt-3 text-sm text-muted-foreground'
+        }
+      >
+        Fermé — aucune plage.
+      </p>
+    )
+
+  const addWindow = (day: number, label: string) => (
+    <Button
+      variant='ghost'
+      size='sm'
+      className='rounded-md'
+      aria-label={`Ajouter une plage le ${label.toLowerCase()}`}
+      onClick={() =>
+        update(day, (windows) => [
+          ...windows,
+          { startTime: '09:00', endTime: '17:00' },
+        ])
+      }
+    >
+      <LuPlus /> Plage
+    </Button>
+  )
+
   return (
     <>
       {error && <Notice tone='error'>{error}</Notice>}
@@ -112,90 +197,38 @@ const WeekEditor = ({
         !error && <Skeletons count={4} />
       ) : (
         <>
-          <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-            {DAYS.map(([day, label]) => (
-              <section
-                key={day}
-                className='qanoune-form border border-border p-4 shadow-card'
-              >
-                <div className='flex items-center justify-between'>
-                  <h2 className='font-semibold text-primary-deep'>{label}</h2>
-                  <Button
-                    variant='ghost'
-                    size='sm'
-                    className='rounded-md'
-                    onClick={() =>
-                      update(day, (windows) => [
-                        ...windows,
-                        { startTime: '09:00', endTime: '17:00' },
-                      ])
-                    }
-                  >
-                    <LuPlus /> Plage
-                  </Button>
-                </div>
-
-                {week[day].length ? (
-                  <ul className='mt-3 space-y-2'>
-                    {week[day].map((window, index) => (
-                      // eslint-disable-next-line react/no-array-index-key
-                      <li
-                        key={index}
-                        className='grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2'
-                      >
-                        <input
-                          aria-label={`${label} début`}
-                          type='time'
-                          className={INPUT}
-                          value={window.startTime}
-                          onChange={(event) =>
-                            update(day, (windows) =>
-                              windows.map((item, i) =>
-                                i === index
-                                  ? { ...item, startTime: event.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                        />
-                        <span className='text-muted-foreground'>–</span>
-                        <input
-                          aria-label={`${label} fin`}
-                          type='time'
-                          className={INPUT}
-                          value={window.endTime}
-                          onChange={(event) =>
-                            update(day, (windows) =>
-                              windows.map((item, i) =>
-                                i === index
-                                  ? { ...item, endTime: event.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                        />
-                        <Button
-                          variant='ghost'
-                          className='h-9 w-9 rounded-md p-0'
-                          aria-label='Supprimer la plage'
-                          onClick={() =>
-                            update(day, (windows) =>
-                              windows.filter((_, i) => i !== index),
-                            )
-                          }
-                        >
-                          <LuTrash2 />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className='mt-3 text-sm text-muted-foreground'>
-                    Fermé — aucune plage.
-                  </p>
-                )}
-              </section>
-            ))}
+          <div
+            className={
+              compact
+                ? 'grid gap-2'
+                : 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3'
+            }
+          >
+            {DAYS.map(([day, label]) =>
+              compact ? (
+                <section
+                  key={day}
+                  className='grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-start gap-3 rounded-xl border border-border bg-background px-3 py-2.5'
+                >
+                  <h2 className='pt-2 font-semibold text-primary-deep'>
+                    {label}
+                  </h2>
+                  <div>{dayWindows(day, label, week[day])}</div>
+                  {addWindow(day, label)}
+                </section>
+              ) : (
+                <section
+                  key={day}
+                  className='qanoune-form border border-border p-4 shadow-card'
+                >
+                  <div className='flex items-center justify-between'>
+                    <h2 className='font-semibold text-primary-deep'>{label}</h2>
+                    {addWindow(day, label)}
+                  </div>
+                  {dayWindows(day, label, week[day])}
+                </section>
+              ),
+            )}
           </div>
 
           <div className='mt-6 flex flex-wrap items-center gap-3'>

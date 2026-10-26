@@ -839,6 +839,9 @@
   .max-h-96 {
     max-height: calc(var(--spacing) * 96);
   }
+  .max-h-\[90vh\] {
+    max-height: 90vh;
+  }
   .min-h-20 {
     min-height: calc(var(--spacing) * 20);
   }
@@ -1041,6 +1044,9 @@
   }
   .grid-cols-\[1fr_auto_1fr_auto\] {
     grid-template-columns: 1fr auto 1fr auto;
+  }
+  .grid-cols-\[5\.5rem_minmax\(0\,1fr\)_auto\] {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   }
   .grid-cols-\[8rem_1fr\] {
     grid-template-columns: 8rem 1fr;
@@ -1918,6 +1924,9 @@
   }
   .pt-1 {
     padding-top: calc(var(--spacing) * 1);
+  }
+  .pt-2 {
+    padding-top: calc(var(--spacing) * 2);
   }
   .pt-3 {
     padding-top: calc(var(--spacing) * 3);
