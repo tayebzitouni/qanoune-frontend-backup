@@ -226,7 +226,9 @@ const SkillPicker = ({
               aria-hidden='true'
             />
             <input
-              className={cx(INPUT, 'pl-9')}
+              className={INPUT}
+              // INPUT sets its own horizontal padding, which would beat a class.
+              style={{ paddingLeft: '2.25rem' }}
               type='search'
               placeholder='Rechercher une compétence…'
               aria-label='Rechercher une compétence'

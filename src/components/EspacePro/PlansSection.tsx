@@ -118,7 +118,7 @@ const COPY: Record<
 }
 
 const PILL =
-  'inline-flex h-12 w-full max-w-[220px] items-center justify-center rounded-full px-6 text-base'
+  'inline-flex h-12 w-full max-w-[250px] items-center justify-center whitespace-nowrap rounded-full px-6 text-base'
 const GRADIENT_PILL = `${PILL} bg-gradient-to-r from-[#e82499] to-[#2a0ac3] font-bold italic text-white hover:opacity-90`
 
 const PlanCard = ({
@@ -141,9 +141,11 @@ const PlanCard = ({
 }) => {
   const price = planPriceDisplay(plan)
   const copy = COPY[plan.slug]
-  const items: Include[] =
-    copy?.items ??
-    (plan.features ?? []).map((feature) => ({ text: feature.displayName }))
+  // A plan the design words itself (all three) lists only what the design lists:
+  // the catalogue's own feature lines are for plans the design does not know.
+  const items: Include[] = copy
+    ? copy.items ?? []
+    : (plan.features ?? []).map((feature) => ({ text: feature.displayName }))
 
   return (
     <article className='relative flex min-h-[240px] flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)] md:flex-row'>

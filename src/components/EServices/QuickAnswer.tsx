@@ -86,6 +86,7 @@ const QuickAnswer = () => (
         <Scene
           src='/img/service/situation-consultation.svg'
           kind='is_consult'
+          reverse
           bubble={
             <Bubble tag='Demande de titre de séjour'>
               Je suis étudiant en France et je souhaite séjourner de manière
@@ -172,6 +173,7 @@ const QuickAnswer = () => (
         <Scene
           src='/img/service/situation-startup.svg'
           kind='is_startup'
+          reverse
           bubble={
             <Bubble tag='Formalités juridiques'>
               Je viens de recruter quelqu&apos;un et je dois élaborer le

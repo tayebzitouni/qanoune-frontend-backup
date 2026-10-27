@@ -1123,15 +1123,15 @@
 }
 
 .es_quick_illu.is_consult {
-  width: 200px;
+  width: 270px;
 }
 
 .es_quick_illu.is_orient {
-  width: 250px;
+  width: 330px;
 }
 
 .es_quick_illu.is_startup {
-  width: 170px;
+  width: 210px;
 }
 
 .es_quick_scene .es_quick_bubble {
@@ -1141,6 +1141,16 @@
 
 .es_quick_scene.is_reverse .es_quick_bubble {
   margin: 40px -40px 0 0;
+}
+
+/*
+ * The bubble sits at the top of the picture, as the Figma draws it (above the
+ * plant, clear of the person on the right).
+ */
+.es_quick_scene.is_reverse:has(.is_consult) .es_quick_bubble,
+.es_quick_scene.is_reverse:has(.is_startup) .es_quick_bubble {
+  align-self: flex-start;
+  margin: 0 -56px 0 0;
 }
 
 .es_journey {
