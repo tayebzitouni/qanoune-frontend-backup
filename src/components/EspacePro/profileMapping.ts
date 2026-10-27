@@ -163,10 +163,13 @@ const featuredNames = (account: ProAccount): string[] => {
     .filter(Boolean)
 }
 
-const emptyLinks = (): Record<SocialNetwork, string> =>
-  Object.fromEntries(
-    SOCIAL_NETWORKS.map((network) => [network, '']),
-  ) as Record<SocialNetwork, string>
+const emptyLinks = (): Record<SocialNetwork, string> => {
+  const links = {} as Record<SocialNetwork, string>
+  SOCIAL_NETWORKS.forEach((network) => {
+    links[network] = ''
+  })
+  return links
+}
 
 export const toProfileForm = (account: ProAccount): ProfileForm => {
   const address = primaryAddress(account)
