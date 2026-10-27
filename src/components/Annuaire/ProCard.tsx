@@ -2,9 +2,11 @@ import Link from 'next/link'
 import React from 'react'
 import {
   LuBadgeCheck,
+  LuBriefcase,
   LuClock,
   LuMapPin,
   LuMessageSquare,
+  LuPhone,
 } from 'react-icons/lu'
 
 import Specialities from '@/api/enums/specialities.enum'
@@ -13,6 +15,7 @@ import { flagSrc } from '@/components/Qanoune/countryFlag'
 import { capitalise } from '@/utils'
 
 import ProAvatar from './ProAvatar'
+import SocialLinksRow from './SocialLinksRow'
 
 /*
  * Professional card for the annuaire.
@@ -26,10 +29,12 @@ import ProAvatar from './ProAvatar'
  * The verified badge reads `listing.isConfirmed`, which DirectoryService
  * already returns on every row (it even orders the listing by it) — the
  * mapping from the raw API response had just been dropping the field.
- * Languages, years of experience, fee, visio/bookable badges, last-seen line
- * and social links stay absent: unlike isConfirmed, `Listing` has no field for
- * any of them. They need fields on the listing (and, for availability, the
- * per-professional diary that does not exist yet) before they can be shown.
+ * Languages, years of experience, fee and the visio/bookable badges stay absent
+ * from real listings: `Listing` has no field for them. The phone number, the
+ * website and the social links come from the cabinet's "Présence digitale"; the
+ * API only sends the phone and the website for the Plus and Suits plans, so the
+ * card shows whatever it receives. The card shows at most three competences (six
+ * on Suits) — the ones the cabinet put forward; the rest are on its page.
  */
 
 /** Only avocats carry an honorific, as ListItem did. */
@@ -71,13 +76,17 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
     languages,
     yearsExperience,
     lastLoginAt,
+    phoneNumber,
+    website,
+    socialLinks,
+    acceptsLegalAid,
   } = listing
 
   const photo = avatar?.url || avatarUrl
   const address = addresses?.[0]
   const place = [address?.city, address?.country].filter(Boolean).join(', ')
-  const shown = skills?.slice(0, 3) ?? []
-  const rest = (skills?.length ?? 0) - shown.length
+  // The API already limits the list to what the plan allows (3, or 6 on Suits).
+  const shown = skills ?? []
 
   const fullName = capitalise(
     `${honorificFor(speciality)}${lastName} ${firstName}`,
@@ -127,15 +136,22 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
 
       {description && <p className='ann_pro_desc'>{description}</p>}
 
-      {(shown.length > 0 || languages?.length > 0) && (
+      {(shown.length > 0 || acceptsLegalAid) && (
         <div className='ann_pro_tags'>
           {shown.map((skill) => (
             <span className='ann_tag' key={skill.id ?? skill.displayName}>
               {skill.displayName}
             </span>
           ))}
-          {rest > 0 && <span className='ann_tag is_more'>+{rest}</span>}
-          {languages?.map((language) => (
+          {acceptsLegalAid && (
+            <span className='ann_tag is_legal'>Aide juridictionnelle</span>
+          )}
+        </div>
+      )}
+
+      {languages?.length > 0 && (
+        <div className='ann_pro_tags'>
+          {languages.map((language) => (
             <span className='ann_tag is_lang' key={language}>
               {language}
             </span>
@@ -146,7 +162,9 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
       {(typeof yearsExperience === 'number' || lastLoginAt) && (
         <div className='ann_pro_meta'>
           {typeof yearsExperience === 'number' && (
-            <span>{yearsExperience} ans d&apos;expérience</span>
+            <span className='ann_pro_exp'>
+              <LuBriefcase /> {yearsExperience} ans d&apos;expérience
+            </span>
           )}
           {lastLoginAt && (
             <span>
@@ -156,6 +174,17 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
           )}
         </div>
       )}
+
+      {phoneNumber && (
+        <a
+          className='ann_pro_phone'
+          href={`tel:${phoneNumber.replace(/\s/g, '')}`}
+        >
+          <LuPhone /> {phoneNumber}
+        </a>
+      )}
+
+      <SocialLinksRow website={website} socialLinks={socialLinks} />
 
       {/*
         Two actions, as in the export: the profile is the secondary move and

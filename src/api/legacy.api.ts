@@ -247,7 +247,8 @@ const mapRegistration = (x: Registration): LegacyRegistration => ({
   acceptsLegalAid: x.acceptsLegalAid,
 })
 const mapListing = (listing): Listing => ({
-  email: listing.user?.email || '',
+  // Only sent for the Plus and Suits plans (the professional e-mail, never the login one).
+  email: listing.email || '',
   gender: listing.user?.account.sex || '',
   phoneNumber: listing.phoneNumber || '',
   id: listing.id,
@@ -266,6 +267,13 @@ const mapListing = (listing): Listing => ({
       ? listing.yearsExperience
       : listing.onboardingData?.suits?.yearsExperience,
   lastLoginAt: listing.lastLoginAt || listing.user?.lastLoginAt,
+  plan: listing.plan,
+  website: listing.website || undefined,
+  socialLinks: listing.socialLinks ?? undefined,
+  skillCount:
+    typeof listing.skillCount === 'number' ? listing.skillCount : undefined,
+  acceptsLegalAid: Boolean(listing.acceptsLegalAid),
+  cabinetName: listing.cabinetName || undefined,
   addresses: listing.addresses
     .filter((x) => x.street || x.city || x.country)
     .map((y) => ({

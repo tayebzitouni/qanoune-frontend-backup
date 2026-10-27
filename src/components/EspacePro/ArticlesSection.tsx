@@ -30,6 +30,7 @@ const ArticlesSection = () => (
     updateExtras={articleExtras}
     allowed={cabinetArticlePermissions}
     hint='Votre article est relu par l’équipe Qanoune avant d’apparaître dans les Guides du site.'
+    layout='rows'
   />
 )
 

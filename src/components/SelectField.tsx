@@ -52,6 +52,16 @@ const SelectField = (props: Props) => {
       onChange(payload)
     }
   }
+  // A long list (the competences) may come with headings: `group` on the items.
+  const groupOf = (item: Named) => (item as Named & { group?: string }).group
+  const groups = Array.from(
+    new Set(localItems.map(groupOf).filter(Boolean)),
+  ) as string[]
+  const renderItem = (item: Named, idx: number) => (
+    <option key={`${valueField}-${idx}`} value={item[valueField]}>
+      {item[labelField]}
+    </option>
+  )
   return (
     <div className={wrapperCls}>
       <select
@@ -65,11 +75,18 @@ const SelectField = (props: Props) => {
           {label}
         </option>
         <option value='ALL'>Tout</option>
-        {localItems?.map((item, idx) => (
-          <option key={`${valueField}-${idx}`} value={item[valueField]}>
-            {item[labelField]}
-          </option>
-        ))}
+        {groups.length > 0
+          ? [
+              ...groups.map((group) => (
+                <optgroup key={group} label={group}>
+                  {localItems
+                    .filter((item) => groupOf(item) === group)
+                    .map(renderItem)}
+                </optgroup>
+              )),
+              ...localItems.filter((item) => !groupOf(item)).map(renderItem),
+            ]
+          : localItems?.map(renderItem)}
       </select>
     </div>
   )

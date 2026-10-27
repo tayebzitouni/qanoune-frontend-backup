@@ -28,10 +28,12 @@ describe('demo professionals (staging preview)', () => {
     expect(findDemo('demo-nabil-sahoui')?.lastName).toBe('Sahoui')
   })
 
-  it('carries no contact details', () => {
-    expect(DEMO_PROFESSIONALS.every((p) => !p.email && !p.phoneNumber)).toBe(
-      true,
-    )
+  it('carries no e-mail, and a phone only where the plan allows it', () => {
+    expect(DEMO_PROFESSIONALS.every((p) => !p.email)).toBe(true)
+    expect(
+      DEMO_PROFESSIONALS.every((p) => !p.phoneNumber || p.plan !== 'access'),
+    ).toBe(true)
+    expect(DEMO_PROFESSIONALS.some((p) => p.phoneNumber)).toBe(true)
   })
 
   it('filters by profession, ignoring case', () => {

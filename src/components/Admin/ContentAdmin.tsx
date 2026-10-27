@@ -16,6 +16,7 @@ import {
   previewUrl,
   saveGuidePreview,
 } from '@/components/Blog/guidePreview'
+import ArticleRows from '@/components/EspacePro/ArticleRows'
 import {
   Badge,
   Button,
@@ -66,6 +67,8 @@ export type ContentItem = {
   videoUrl?: string | null
   calendlyEvent?: string | null
   categories?: { displayName: string }[]
+  /** Only read for the cabinet's article list (how many remarks it has). */
+  comments?: { status?: string }[]
   tags?: { name?: string; displayName?: string }[]
   /** Who wrote it, as the admin and professional lists return it. */
   user?: {
@@ -120,6 +123,8 @@ export type ManagerProps = {
   optionsPath?: string
   /** Shown above the form, to say what happens after saving. */
   hint?: string
+  /** `rows` is the cabinet's "Mes articles" list; `cards` the admin grid. */
+  layout?: 'cards' | 'rows'
 }
 
 type Props = ManagerProps & {
@@ -200,6 +205,7 @@ export const ContentManager = ({
   allowed,
   optionsPath,
   hint,
+  layout = 'cards',
 }: ManagerProps) => {
   const list = useAsync(
     () =>
@@ -472,7 +478,7 @@ export const ContentManager = ({
         </Notice>
       )}
 
-      {isArticle && !formOpen && (
+      {isArticle && !formOpen && layout === 'cards' && (
         <div className='mb-6 flex justify-end'>
           <Button onClick={openCreate}>
             <LuPlus /> Ajouter un {noun.toLowerCase()}
@@ -680,124 +686,138 @@ export const ContentManager = ({
           </div>
         )}
 
-        <div>
-          {items.length > 0 && (
-            <div className='mb-4 space-y-3'>
-              <SearchField
-                value={search}
-                onChange={setSearch}
-                placeholder={`Rechercher un ${noun.toLowerCase()}`}
-              />
-              {badges.length > 1 && (
-                <Pills
-                  label='Filtrer par statut'
-                  value={filter}
-                  onChange={setFilter}
-                  options={[
-                    { value: 'all', label: 'Tous', count: items.length },
-                    ...badges.map(([badge, count]) => ({
-                      value: badge,
-                      label: badge,
-                      count,
-                    })),
-                  ]}
+        {layout === 'rows' ? (
+          <ArticleRows
+            items={items}
+            loading={list.loading}
+            describe={describe}
+            allowed={allowed}
+            onEdit={startEdit}
+            onCreate={openCreate}
+            createLabel={`Rédiger un nouvel ${noun.toLowerCase()}`}
+          />
+        ) : (
+          <div>
+            {items.length > 0 && (
+              <div className='mb-4 space-y-3'>
+                <SearchField
+                  value={search}
+                  onChange={setSearch}
+                  placeholder={`Rechercher un ${noun.toLowerCase()}`}
                 />
-              )}
-            </div>
-          )}
+                {badges.length > 1 && (
+                  <Pills
+                    label='Filtrer par statut'
+                    value={filter}
+                    onChange={setFilter}
+                    options={[
+                      { value: 'all', label: 'Tous', count: items.length },
+                      ...badges.map(([badge, count]) => ({
+                        value: badge,
+                        label: badge,
+                        count,
+                      })),
+                    ]}
+                  />
+                )}
+              </div>
+            )}
 
-          {list.loading && !list.data ? (
-            <Skeletons count={4} />
-          ) : shown.length ? (
-            <div className='grid gap-4 sm:grid-cols-2'>
-              {shown.map((item) => {
-                const info = describe(item)
-                const can = allowed?.(item) ?? ALL
-                return (
-                  <article
-                    key={item.id}
-                    className='overflow-hidden rounded-2xl border border-border bg-card shadow-card'
-                  >
-                    {item.imageUrl && (
-                      <img
-                        src={item.imageUrl}
-                        alt=''
-                        loading='lazy'
-                        className='h-32 w-full object-cover'
-                        onError={(event) => {
-                          // A cover that cannot load is simply not shown.
-                          event.currentTarget.style.display = 'none'
-                        }}
-                      />
-                    )}
-                    <div className='p-5'>
-                      <div className='flex items-start justify-between gap-2'>
-                        <p className='text-xs font-medium uppercase tracking-wide text-gold-foreground'>
-                          {info.kicker}
-                        </p>
-                        <Badge tone={info.tone}>{info.badge}</Badge>
-                      </div>
-                      <h3 className='mt-2 font-semibold text-primary-deep'>
-                        {item.title}
-                      </h3>
-                      <p className='mt-2 flex items-center gap-1.5 text-xs text-muted-foreground'>
-                        <LuEye className='size-3.5' />
-                        {info.meta}
-                      </p>
-                      {can.note && (
-                        <p className='mt-2 text-xs text-muted-foreground'>
-                          {can.note}
-                        </p>
+            {list.loading && !list.data ? (
+              <Skeletons count={4} />
+            ) : shown.length ? (
+              <div className='grid gap-4 sm:grid-cols-2'>
+                {shown.map((item) => {
+                  const info = describe(item)
+                  const can = allowed?.(item) ?? ALL
+                  return (
+                    <article
+                      key={item.id}
+                      className='overflow-hidden rounded-2xl border border-border bg-card shadow-card'
+                    >
+                      {item.imageUrl && (
+                        <img
+                          src={item.imageUrl}
+                          alt=''
+                          loading='lazy'
+                          className='h-32 w-full object-cover'
+                          onError={(event) => {
+                            // A cover that cannot load is simply not shown.
+                            event.currentTarget.style.display = 'none'
+                          }}
+                        />
                       )}
-                      <div className='mt-4 flex flex-wrap gap-2'>
-                        {can.edit && (
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            disabled={working === item.id}
-                            onClick={() => startEdit(item)}
-                          >
-                            <LuPencil /> Modifier
-                          </Button>
+                      <div className='p-5'>
+                        <div className='flex items-start justify-between gap-2'>
+                          <p className='text-xs font-medium uppercase tracking-wide text-gold-foreground'>
+                            {info.kicker}
+                          </p>
+                          <Badge tone={info.tone}>{info.badge}</Badge>
+                        </div>
+                        <h3 className='mt-2 font-semibold text-primary-deep'>
+                          {item.title}
+                        </h3>
+                        <p className='mt-2 flex items-center gap-1.5 text-xs text-muted-foreground'>
+                          <LuEye className='size-3.5' />
+                          {info.meta}
+                        </p>
+                        {can.note && (
+                          <p className='mt-2 text-xs text-muted-foreground'>
+                            {can.note}
+                          </p>
                         )}
-                        {can.status && (
-                          <Button
-                            size='sm'
-                            variant={info.published ? 'outline' : 'primary'}
-                            disabled={working === item.id}
-                            onClick={() => setPublished(item, !info.published)}
-                          >
-                            {info.published ? 'Archiver' : 'Publier'}
-                          </Button>
-                        )}
-                        {can.remove && (
-                          <Button
-                            size='sm'
-                            variant='danger'
-                            disabled={working === item.id}
-                            onClick={() => remove(item)}
-                          >
-                            <LuTrash2 /> Supprimer
-                          </Button>
-                        )}
+                        <div className='mt-4 flex flex-wrap gap-2'>
+                          {can.edit && (
+                            <Button
+                              size='sm'
+                              variant='outline'
+                              disabled={working === item.id}
+                              onClick={() => startEdit(item)}
+                            >
+                              <LuPencil /> Modifier
+                            </Button>
+                          )}
+                          {can.status && (
+                            <Button
+                              size='sm'
+                              variant={info.published ? 'outline' : 'primary'}
+                              disabled={working === item.id}
+                              onClick={() =>
+                                setPublished(item, !info.published)
+                              }
+                            >
+                              {info.published ? 'Archiver' : 'Publier'}
+                            </Button>
+                          )}
+                          {can.remove && (
+                            <Button
+                              size='sm'
+                              variant='danger'
+                              disabled={working === item.id}
+                              onClick={() => remove(item)}
+                            >
+                              <LuTrash2 /> Supprimer
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          ) : items.length ? (
-            <EmptyState title='Aucun résultat'>
-              Modifiez la recherche ou le filtre.
-            </EmptyState>
-          ) : (
-            <EmptyState title={`Aucun ${noun.toLowerCase()} pour le moment`}>
-              {isArticle
-                ? 'Ajoutez le premier avec le bouton ci-dessus.'
-                : 'Créez le premier avec le formulaire.'}
-            </EmptyState>
-          )}
-        </div>
+                    </article>
+                  )
+                })}
+              </div>
+            ) : items.length ? (
+              <EmptyState title='Aucun résultat'>
+                Modifiez la recherche ou le filtre.
+              </EmptyState>
+            ) : (
+              <EmptyState title={`Aucun ${noun.toLowerCase()} pour le moment`}>
+                {isArticle
+                  ? 'Ajoutez le premier avec le bouton ci-dessus.'
+                  : 'Créez le premier avec le formulaire.'}
+              </EmptyState>
+            )}
+          </div>
+        )}
       </div>
     </>
   )

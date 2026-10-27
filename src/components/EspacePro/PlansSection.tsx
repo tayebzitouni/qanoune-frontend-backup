@@ -6,7 +6,7 @@ import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
 import { planPriceDisplay } from '@/api/planPricing'
 import SuitsAPI, { SuitsApplication } from '@/api/suits.api'
-import { PLAN_CONTENT, planName } from '@/components/Adhesion/plans'
+import { planName } from '@/components/Adhesion/plans'
 import { meetingText } from '@/components/Admin/suitsView'
 import SuitsBookingDialog from '@/components/EspacePro/SuitsBookingDialog'
 import { Skeletons, cx } from '@/components/Lv/ui'
@@ -66,6 +66,61 @@ const suitsStanding = (
   }
 }
 
+/**
+ * What each plan includes, as the Figma "Trois plans d'adhésion" screen words it
+ * (the prices come from the catalogue, never from the design's sample figures).
+ */
+type Include = { text: string; note?: string }
+const COPY: Record<
+  string,
+  { intro?: React.ReactNode; items?: Include[]; outro?: React.ReactNode }
+> = {
+  'plan-marhaba': {
+    items: [
+      { text: 'Affichage annuaire professionnel' },
+      { text: 'Carte web professionnelle' },
+      { text: 'Référencement web SEO' },
+      { text: 'Publication d’articles', note: '(Exigée)' },
+    ],
+  },
+  'plan-oustad': {
+    intro: (
+      <>
+        En plus des offres du plan{' '}
+        <strong className='font-bold uppercase text-[#0f0a3c]'>
+          {planName('plan-marhaba', 'Access')}
+        </strong>
+      </>
+    ),
+    items: [
+      { text: 'Outil de prise de rendez-vous' },
+      { text: 'Affichage des coordonnées tél' },
+      { text: '40% off / ateliers modèle juridique 3.0' },
+      { text: '40% off / solutions Legaltechs' },
+      { text: '40% off / site web juridique clé en main' },
+    ],
+  },
+  'plan-suits': {
+    intro: (
+      <>
+        En plus des offres des plans{' '}
+        <strong className='font-bold text-[#0f0a3c]'>précédents..</strong>
+        <br />
+        Des offres supplémentaires à découvrir
+      </>
+    ),
+    outro: (
+      <span className='text-xs text-[#e82499]'>
+        Accessible sous conditions d’expertise et d’éligibilité
+      </span>
+    ),
+  },
+}
+
+const PILL =
+  'inline-flex h-[54px] w-full max-w-[250px] items-center justify-center rounded-full px-6 text-lg'
+const GRADIENT_PILL = `${PILL} bg-gradient-to-r from-[#e82499] to-[#2a0ac3] font-bold italic text-white hover:opacity-90`
+
 const PlanCard = ({
   plan,
   current,
@@ -85,17 +140,22 @@ const PlanCard = ({
   currentRank: number
 }) => {
   const price = planPriceDisplay(plan)
-  const included =
-    PLAN_CONTENT[plan.slug]?.avantages.slice(0, 5) ??
-    (plan.features ?? []).map((feature) => feature.displayName)
+  const copy = COPY[plan.slug]
+  const items: Include[] =
+    copy?.items ??
+    (plan.features ?? []).map((feature) => ({ text: feature.displayName }))
 
   return (
-    <article className='relative flex min-h-[220px] overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)]'>
-      <div className='relative flex w-[38%] shrink-0 flex-col items-center justify-center gap-3 rounded-r-[110px] bg-[#2a0ac3] px-4 py-6 text-center text-white'>
-        <h3 className='text-xl font-bold uppercase leading-tight'>
+    <article className='relative flex min-h-[392px] flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)] md:flex-row'>
+      {/*
+        The indigo panel: its right edge is half an ellipse as tall as the card
+        (Figma: 270 x 392, curve starting 160 px along the top edge).
+      */}
+      <div className='relative flex shrink-0 flex-col items-center justify-center gap-4 rounded-b-[2rem] bg-[#2a0ac3] px-4 py-8 text-center text-white md:w-[34.7%] md:rounded-b-none md:[border-bottom-right-radius:40%_50%] md:[border-top-right-radius:40%_50%]'>
+        <h3 className='text-[1.75rem] font-bold uppercase leading-tight'>
           {planName(plan.slug, plan.displayName)}
         </h3>
-        <div className='grid min-h-20 min-w-20 place-items-center rounded-full bg-[#e82499] px-3 py-2 text-center text-sm font-semibold leading-snug'>
+        <div className='grid min-h-[84px] min-w-[84px] place-items-center rounded-full bg-[#e82499] px-4 py-3 text-center text-xl font-semibold leading-tight'>
           <span>
             <span className='block'>{price.main}</span>
             {price.sub && (
@@ -107,41 +167,52 @@ const PlanCard = ({
         </div>
       </div>
 
-      <div className='flex min-w-0 flex-1 flex-col justify-center gap-4 p-6 pr-14'>
-        {(PLAN_CONTENT[plan.slug]?.accroche || plan.subtitle) && (
-          <p className='text-sm text-[#0f0a3c]'>
-            {PLAN_CONTENT[plan.slug]?.accroche ?? plan.subtitle}
+      <div className='flex min-w-0 flex-1 flex-col justify-center gap-4 px-6 py-8 pr-20 md:pl-12'>
+        {copy?.intro && (
+          <p className='text-[1.05rem] leading-snug text-[#0f0a3c]'>
+            {copy.intro}
           </p>
         )}
-        {price.detail && (
-          <p className='text-xs text-[#6b6790]'>{price.detail}</p>
-        )}
-        {included.length > 0 && (
-          <ul className='space-y-1.5'>
-            {included.map((item) => (
-              <li key={item} className='flex items-start gap-2 text-sm'>
-                <span className='mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#2c1799] text-white'>
-                  <LuCheck className='size-2.5' />
+        {items.length > 0 && (
+          <ul className='space-y-2'>
+            {items.map((item) => (
+              <li
+                key={item.text}
+                className='flex items-start gap-3 text-[1rem] text-[#0f0a3c]'
+              >
+                <span className='mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#2c1799] text-white'>
+                  <LuCheck className='size-3' />
                 </span>
-                {item}
+                <span>
+                  {item.text}
+                  {item.note && (
+                    <span className='ml-3 text-sm text-[#e82499]'>
+                      {item.note}
+                    </span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
         )}
+        {price.detail && (
+          <p className='text-xs text-[#6b6790]'>{price.detail}</p>
+        )}
+        {copy?.outro}
         {plan.slug === 'plan-suits' && suits && (
           <p className='rounded-xl bg-[#f6f5ff] p-3 text-xs leading-relaxed text-[#1b1178]'>
             {suitsStanding(suits).text}
           </p>
         )}
         {current ? (
-          <span className='w-fit rounded-full bg-[#2c1799] px-8 py-2.5 text-sm font-semibold text-white'>
-            Vous êtes ici
+          <span className={`${PILL} bg-[#2c1799] font-semibold text-white`}>
+            Vous êtes ICI
           </span>
         ) : plan.slug === 'plan-suits' && suits ? (
           suitsStanding(suits).payUrl ? (
             <a
               href={suitsStanding(suits).payUrl as string}
-              className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
+              className={GRADIENT_PILL}
             >
               Régler mon abonnement
             </a>
@@ -159,20 +230,20 @@ const PlanCard = ({
             type='button'
             disabled={working}
             onClick={() => onChange(plan)}
-            className='w-fit rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-8 py-2.5 text-sm font-bold italic text-white hover:opacity-90'
+            className={GRADIENT_PILL}
           >
             {working
               ? 'Préparation…'
               : plan.slug === 'plan-suits'
                 ? 'Réserver mon rendez-vous'
-                : 'Passer à ce plan'}
+                : 'Upgrade'}
           </button>
         )}
       </div>
 
       <span
         aria-hidden='true'
-        className='absolute -right-12 bottom-6 w-44 rotate-[-45deg] bg-[#f29100] py-1 text-center text-sm font-bold text-white'
+        className='absolute -right-14 bottom-8 w-52 rotate-[-45deg] bg-[#f29100] py-1.5 text-center text-lg font-bold text-white'
       >
         {RIBBON[plan.slug] ?? ''}
       </span>
@@ -243,14 +314,15 @@ const PlansSection = ({
 
   return (
     <div>
-      <div className='mx-auto mb-8 max-w-xl text-center'>
-        <h2 className='text-3xl leading-tight text-[#0f0a3c]'>
-          Trois plans d’adhésion pour nos{' '}
-          <strong className='font-bold'>cabinets partenaires</strong>
+      <div className='mx-auto mb-10 max-w-2xl text-center'>
+        <h2 className='text-[2rem] leading-[1.15] text-[#0f0a3c] md:text-[2.5rem]'>
+          Trois plans d’adhésion pour
+          <br />
+          nos <strong className='font-bold'>cabinets partenaires</strong>
         </h2>
         <span
           aria-hidden='true'
-          className='mx-auto mt-3 block h-1 w-24 rounded-full bg-[#f29100]'
+          className='mx-auto mt-5 block h-1.5 w-[124px] rounded-full bg-[#f29100]'
         />
       </div>
 
@@ -266,7 +338,7 @@ const PlansSection = ({
         </p>
       )}
       {plans && (
-        <div className={cx('space-y-6')}>
+        <div className={cx('space-y-8')}>
           {plans.map((plan) => (
             <PlanCard
               key={plan.id}

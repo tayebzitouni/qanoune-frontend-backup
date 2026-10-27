@@ -20,6 +20,7 @@ import {
   isDemoMode,
 } from '@/components/Annuaire/demoProfessionals'
 import ProAvatar from '@/components/Annuaire/ProAvatar'
+import SocialLinksRow from '@/components/Annuaire/SocialLinksRow'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 import { capitalise } from '@/utils'
@@ -77,6 +78,8 @@ const Page = ({ listing, url }: Props) => {
     avatarUrl,
     email,
     phoneNumber,
+    website,
+    socialLinks,
   } = listing
 
   const photo = avatar?.url || avatarUrl
@@ -243,6 +246,13 @@ const Page = ({ listing, url }: Props) => {
                     </a>
                   )}
                 </div>
+
+                {/* The website is only sent for the Plus and Suits plans. */}
+                <SocialLinksRow
+                  className='ann_pro_social ann_contact_social'
+                  website={website}
+                  socialLinks={socialLinks}
+                />
 
                 <hr className='ann_contact_sep' />
 

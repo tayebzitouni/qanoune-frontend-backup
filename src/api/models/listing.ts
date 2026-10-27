@@ -11,6 +11,7 @@ import { Coordinate } from './coordinate'
 import { Person } from './person'
 import { ProductRestriction } from './product'
 import { Skill } from './skill'
+import { SocialLinks } from './socialLinks'
 import { Upload } from './upload'
 import Addon from '../enums/addon.enum'
 import Countries from '../enums/country.enum'
@@ -27,6 +28,18 @@ export interface Listing extends Person {
   description?: string
   /** The professional's documents have been confirmed by an admin (#139). */
   isConfirmed?: boolean
+  /**
+   * The plan the cabinet is on today. The phone, the professional e-mail and the
+   * website are only public on the Plus and Suits plans: the API leaves them out
+   * for Access, so the page only has to show what it receives.
+   */
+  plan?: 'access' | 'plus' | 'suits'
+  website?: string
+  socialLinks?: SocialLinks
+  /** How many competences the cabinet has in all (the card shows a few). */
+  skillCount?: number
+  acceptsLegalAid?: boolean
+  cabinetName?: string
   /** Spoken languages when exposed by the directory API. */
   languages?: string[]
   /** Optional public profile metadata; rendered only when the API supplies it. */

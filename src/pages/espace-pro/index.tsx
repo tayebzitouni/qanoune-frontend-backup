@@ -6,11 +6,13 @@ import api from '@/api'
 import AccountAPI, { AccountError } from '@/api/account.api'
 import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
-import { FlatCity, FlatCountry } from '@/api/models/common'
+import { FlatCity, FlatCountry, FlatSkill } from '@/api/models/common'
 import { ProAccount } from '@/api/models/proAccount'
+import { SocialNetwork } from '@/api/models/socialLinks'
 import SpaceAPI, { AccountSpace, WeeklyHour } from '@/api/space.api'
 import { ProSection, PRO_SECTIONS } from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
+import DigitalPresence from '@/components/EspacePro/DigitalPresence'
 import DocumentSlot from '@/components/EspacePro/DocumentSlot'
 import { pendingPayment } from '@/components/EspacePro/paymentGate'
 import PaymentRequired from '@/components/EspacePro/PaymentRequired'
@@ -22,6 +24,7 @@ import {
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
 import ProFrame from '@/components/EspacePro/ProShell'
+import SkillPicker from '@/components/EspacePro/SkillPicker'
 import {
   Badge,
   Button,
@@ -48,12 +51,12 @@ import { frenchDate } from '@/components/Space/format'
  * fields (name, sex, activation) on every call — so one form state backs all the
  * cards and a section save flushes the lot.
  *
- * Deliberately not wired yet, and marked as such in the UI rather than faked:
- *  - Présence digitale (website + social links need new coordinate types on the
- *    back end — see the onboarding/profile specs).
+ * Présence digitale (website + social links) has its own card and its own save:
+ * a bad link must not block a change to the name or the address, and the back
+ * end checks each link before it keeps it.
  */
 
-type Section = 'apropos' | 'information' | null
+type Section = 'apropos' | 'information' | 'digital' | null
 
 const Page = () => {
   const router = useRouter()
@@ -111,6 +114,25 @@ const Page = () => {
       })
       .catch(() => {
         // Country/city stay free text below if this fails.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  /** The competence lists of every profession (the team's file), for the picker. */
+  const [catalogue, setCatalogue] = useState<{
+    professions: { name?: string; slug?: string; displayName: string }[]
+    skills: FlatSkill[]
+  }>({ professions: [], skills: [] })
+  useEffect(() => {
+    let cancelled = false
+    api
+      .getProfessions()
+      .then((res) => {
+        if (!cancelled) setCatalogue(res)
+      })
+      .catch(() => {
+        // Without the list the picker lets the cabinet type its own.
       })
     return () => {
       cancelled = true
@@ -218,6 +240,7 @@ const Page = () => {
       const updated = await AccountAPI.updateMine(
         toUpdatePayload(form, account, {
           includeAddress: editing === 'information',
+          includeDigital: editing === 'digital',
         }),
       )
       setAccount(updated)
@@ -237,6 +260,25 @@ const Page = () => {
     ? `${form.firstName} ${form.lastName}`.trim() || session?.firstName || ''
     : ''
   const plan = account ? activePlanName(account) : null
+  // What the annuaire card may show: three competences, six on Suits.
+  const featuredLimit = plan === 'plan-suits' ? 6 : 3
+  const professionKey = (form?.profession ?? '').trim().toLowerCase()
+  const professionSlug =
+    catalogue.professions.find(
+      (p) =>
+        (p.slug ?? p.name ?? '').toLowerCase() === professionKey ||
+        p.displayName.toLowerCase() === professionKey,
+    )?.slug ??
+    catalogue.professions.find(
+      (p) => (p.name ?? '').toLowerCase() === professionKey,
+    )?.name ??
+    ''
+  const professionSkills = professionSlug
+    ? catalogue.skills.filter(
+        (s) =>
+          (s.speciality ?? '').toLowerCase() === professionSlug.toLowerCase(),
+      )
+    : []
   // An offer chosen but not paid: the space holds on the payment, not the profile.
   const unpaid = account ? pendingPayment(account) : null
   const waiting = sessionLoading || !session || accountType !== 'PRO'
@@ -289,8 +331,6 @@ const Page = () => {
         <>
           <div>
             <div className='space-y-6'>
-              {saveError && <Notice tone='error'>{saveError}</Notice>}
-
               <Card
                 title='À propos'
                 action={
@@ -304,6 +344,9 @@ const Page = () => {
                 }
               >
                 <div className='space-y-4'>
+                  {editing === 'apropos' && saveError && (
+                    <Notice tone='error'>{saveError}</Notice>
+                  )}
                   <Field
                     label='Profession'
                     readOnly={editing !== 'apropos'}
@@ -346,6 +389,11 @@ const Page = () => {
                   const ro = editing !== 'information'
                   return (
                     <div className='grid gap-4 sm:grid-cols-2'>
+                      {editing === 'information' && saveError && (
+                        <div className='sm:col-span-2'>
+                          <Notice tone='error'>{saveError}</Notice>
+                        </div>
+                      )}
                       <Field
                         label='Nom & prénom'
                         readOnly={ro}
@@ -546,27 +594,53 @@ const Page = () => {
                       <div className='sm:col-span-2'>
                         <Label>Compétences</Label>
                         {ro ? (
-                          <div className='flex flex-wrap gap-2'>
-                            {form.skills.length ? (
-                              form.skills.map((s) => (
-                                <Badge tone='info' key={s}>
-                                  {s}
-                                </Badge>
-                              ))
-                            ) : (
-                              <span className='text-sm text-muted-foreground'>
-                                —
-                              </span>
+                          <div className='space-y-2'>
+                            <div className='flex flex-wrap gap-2'>
+                              {form.skills.length ? (
+                                [
+                                  ...form.featuredSkills,
+                                  ...form.skills.filter(
+                                    (s) => !form.featuredSkills.includes(s),
+                                  ),
+                                ].map((s) => (
+                                  <Badge
+                                    tone={
+                                      form.featuredSkills.includes(s)
+                                        ? 'success'
+                                        : 'muted'
+                                    }
+                                    key={s}
+                                  >
+                                    {form.featuredSkills.includes(s) && '★ '}
+                                    {s}
+                                  </Badge>
+                                ))
+                              ) : (
+                                <span className='text-sm text-muted-foreground'>
+                                  —
+                                </span>
+                              )}
+                            </div>
+                            {form.skills.length > 0 && (
+                              <p className='text-xs text-muted-foreground'>
+                                ★ = affichées sur votre carte de l’annuaire (
+                                {form.featuredSkills.length} / {featuredLimit}).
+                                Les autres sont visibles sur votre page.
+                              </p>
                             )}
                           </div>
                         ) : (
-                          <textarea
-                            className={cx(INPUT, 'h-auto py-2')}
-                            rows={3}
-                            placeholder='Une compétence par ligne'
-                            value={form.skills.join('\n')}
-                            onChange={(e) =>
-                              set('skills', e.target.value.split('\n'))
+                          <SkillPicker
+                            catalogue={professionSkills}
+                            selected={form.skills}
+                            featured={form.featuredSkills}
+                            limit={featuredLimit}
+                            onChange={({ skills, featured }) =>
+                              setForm((f) =>
+                                f
+                                  ? { ...f, skills, featuredSkills: featured }
+                                  : f,
+                              )
                             }
                           />
                         )}
@@ -591,12 +665,33 @@ const Page = () => {
                 })()}
               </Card>
 
-              {/* Présence digitale — display only for now */}
-              <Card title='Présence digitale'>
-                <p className='text-sm text-muted-foreground'>
-                  Le site web et les réseaux sociaux arrivent prochainement (ils
-                  nécessitent une évolution du back-end).
-                </p>
+              <Card
+                title='Présence digitale'
+                action={
+                  <EditControls
+                    editing={editing === 'digital'}
+                    saving={saving}
+                    onEdit={() => setEditing('digital')}
+                    onCancel={cancel}
+                    onSave={save}
+                  />
+                }
+              >
+                {editing === 'digital' && saveError && (
+                  <Notice tone='error'>{saveError}</Notice>
+                )}
+                <DigitalPresence
+                  website={form.website}
+                  socialLinks={form.socialLinks}
+                  readOnly={editing !== 'digital'}
+                  onWebsite={(value) => set('website', value)}
+                  onLink={(network: SocialNetwork, value: string) =>
+                    set('socialLinks', {
+                      ...form.socialLinks,
+                      [network]: value,
+                    })
+                  }
+                />
               </Card>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { Address } from './address'
 import { UUID } from './common'
 import { Coordinate } from './coordinate'
 import { Skill } from './skill'
+import { SocialLinks } from './socialLinks'
 import { Upload } from './upload'
 
 /**
@@ -38,7 +39,13 @@ export interface ProAccount {
   profession?: string | null
   description?: string | null
 
-  /** Phone and e-mail live here, by `type`. Website/social do not exist yet. */
+  /** The cabinet's website and social links (Présence digitale). */
+  website?: string | null
+  socialLinks?: SocialLinks | null
+  /** Names (slugs) of the competences put forward in the annuaire. */
+  featuredSkills?: string[] | null
+
+  /** Phone and e-mail live here, by `type`. */
   coordinates?: Coordinate[]
   addresses?: Address[]
   skills?: Skill[]

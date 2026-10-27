@@ -310,4 +310,59 @@ describe('Suits verification-pending state (#139)', () => {
   it('is never pending for Access / Plus', () => {
     expect(isVerificationPending(account({ isConfirmed: false }))).toBe(false)
   })
+
+  describe('présence digitale and the competences put forward', () => {
+    const withSkills = () =>
+      account({
+        website: 'https://cabinet.example',
+        socialLinks: { linkedin: 'https://linkedin.com/in/x' },
+        skills: [
+          { id: 's1', name: 'droit-penal', displayName: 'Droit pénal' },
+          { id: 's2', name: 'droit-social', displayName: 'Droit social' },
+          { id: 's3', name: 'droit-fiscal', displayName: 'Droit fiscal' },
+        ] as never,
+        featuredSkills: ['droit-social', 'droit-penal'],
+      })
+
+    it('reads the website, one link per network and the put-forward competences', () => {
+      const form = toProfileForm(withSkills())
+      expect(form.website).toBe('https://cabinet.example')
+      expect(form.socialLinks.linkedin).toBe('https://linkedin.com/in/x')
+      expect(form.socialLinks.tiktok).toBe('')
+      // Stored by slug, edited by display name, in the cabinet's own order.
+      expect(form.featuredSkills).toEqual(['Droit social', 'Droit pénal'])
+    })
+
+    it('starts with empty links for an account that never filled them in', () => {
+      const form = toProfileForm(account())
+      expect(form.website).toBe('')
+      expect(Object.values(form.socialLinks).every((v) => v === '')).toBe(true)
+      expect(form.featuredSkills).toEqual([])
+    })
+
+    it('always sends the put-forward competences with the skills, as a subset of them', () => {
+      const acc = withSkills()
+      const form = toProfileForm(acc)
+      form.skills = ['Droit pénal']
+      const payload = toUpdatePayload(form, acc)
+      expect(payload.skills).toEqual(['Droit pénal'])
+      expect(payload.featuredSkills).toEqual(['Droit pénal'])
+    })
+
+    it('sends the website and links only when the digital card is saved', () => {
+      const acc = withSkills()
+      const form = toProfileForm(acc)
+      expect(toUpdatePayload(form, acc).website).toBeUndefined()
+      expect(toUpdatePayload(form, acc).socialLinks).toBeUndefined()
+
+      form.website = ' www.cabinet.example '
+      form.socialLinks.tiktok = ''
+      const payload = toUpdatePayload(form, acc, { includeDigital: true })
+      expect(payload.website).toBe('www.cabinet.example')
+      expect(payload.socialLinks).toMatchObject({
+        linkedin: 'https://linkedin.com/in/x',
+        tiktok: '',
+      })
+    })
+  })
 })

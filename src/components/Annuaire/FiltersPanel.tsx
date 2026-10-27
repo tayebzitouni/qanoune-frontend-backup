@@ -48,33 +48,52 @@ type FieldProps = {
   id: string
   label: string
   value: string
-  options: { slug: string; displayName: string }[]
+  /** A `group` gathers the options under a heading (long competence lists). */
+  options: { slug: string; displayName: string; group?: string }[]
   /** Disabled until its parent is chosen — a city list without a country is noise. */
   disabled?: boolean
   onChange: (value: string) => void
 }
 
-const Field = (props: FieldProps) => (
-  <div className='ann_field'>
-    <label className='ann_label' htmlFor={props.id}>
-      {props.label}
-    </label>
-    <select
-      id={props.id}
-      className='ann_select'
-      value={props.value}
-      disabled={props.disabled}
-      onChange={(e) => props.onChange(e.target.value)}
-    >
-      <option value={ALL}>Tout</option>
-      {props.options.map((o) => (
-        <option key={o.slug} value={o.slug}>
-          {o.displayName}
-        </option>
-      ))}
-    </select>
-  </div>
+const renderOption = (o: FieldProps['options'][number]) => (
+  <option key={o.slug} value={o.slug}>
+    {o.displayName}
+  </option>
 )
+
+const Field = (props: FieldProps) => {
+  const groups = Array.from(
+    new Set(props.options.map((o) => o.group).filter(Boolean)),
+  ) as string[]
+  return (
+    <div className='ann_field'>
+      <label className='ann_label' htmlFor={props.id}>
+        {props.label}
+      </label>
+      <select
+        id={props.id}
+        className='ann_select'
+        value={props.value}
+        disabled={props.disabled}
+        onChange={(e) => props.onChange(e.target.value)}
+      >
+        <option value={ALL}>Tout</option>
+        {groups.length > 0
+          ? [
+              ...groups.map((group) => (
+                <optgroup key={group} label={group}>
+                  {props.options
+                    .filter((o) => o.group === group)
+                    .map(renderOption)}
+                </optgroup>
+              )),
+              ...props.options.filter((o) => !o.group).map(renderOption),
+            ]
+          : props.options.map(renderOption)}
+      </select>
+    </div>
+  )
+}
 
 const FiltersPanel = (props: Props) => {
   const { filters, professions, skills, countries, cities, onChange } = props

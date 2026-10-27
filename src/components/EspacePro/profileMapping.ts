@@ -1,5 +1,6 @@
 import { CoordinateType } from '@/api/enums/coordinate.type.enum'
 import { ProAccount } from '@/api/models/proAccount'
+import { SOCIAL_NETWORKS, SocialNetwork } from '@/api/models/socialLinks'
 
 /*
  * Flattening a professional's account into an editable form, and back.
@@ -30,7 +31,13 @@ export interface ProfileForm {
   address: ProfileAddress
   /** The pro has no address / works remotely — only the city is meaningful. */
   remote: boolean
+  /** Every competence the cabinet has, by display name. */
   skills: string[]
+  /** The ones put forward on the annuaire card (3, or 6 on Suits), by display name. */
+  featuredSkills: string[]
+  /** Présence digitale: the website and one link per network ('' when empty). */
+  website: string
+  socialLinks: Record<SocialNetwork, string>
   /** Read-only on this form; shown on the profile card. */
   visitCount: number
   phoneClickCount: number
@@ -48,6 +55,11 @@ export interface UpdateAccountPayload {
   phoneNumber: string
   address?: ProfileAddress
   skills: string[]
+  /** Sent with the skills: the put-forward ones are always a subset of them. */
+  featuredSkills: string[]
+  /** Only sent when the Présence digitale card is saved. */
+  website?: string
+  socialLinks?: Record<string, string>
   cardId?: string
   cardPro?: string
   avatar?: string
@@ -138,6 +150,24 @@ export const normalizeSex = (sex?: string | null): string => {
   return ''
 }
 
+/** The skills' stored names (slugs) put back into the display names the form uses. */
+const featuredNames = (account: ProAccount): string[] => {
+  const byName = new Map(
+    (account.skills ?? []).map((skill) => [
+      (skill as { name?: string }).name ?? skill.slug ?? '',
+      skill.displayName ?? '',
+    ]),
+  )
+  return (account.featuredSkills ?? [])
+    .map((name) => byName.get(name) ?? '')
+    .filter(Boolean)
+}
+
+const emptyLinks = (): Record<SocialNetwork, string> =>
+  Object.fromEntries(
+    SOCIAL_NETWORKS.map((network) => [network, '']),
+  ) as Record<SocialNetwork, string>
+
 export const toProfileForm = (account: ProAccount): ProfileForm => {
   const address = primaryAddress(account)
 
@@ -163,6 +193,9 @@ export const toProfileForm = (account: ProAccount): ProfileForm => {
     skills: (account.skills ?? [])
       .map((s) => s.displayName ?? '')
       .filter(Boolean),
+    featuredSkills: featuredNames(account),
+    website: account.website ?? '',
+    socialLinks: { ...emptyLinks(), ...(account.socialLinks ?? {}) },
     visitCount: account.visitCount ?? 0,
     phoneClickCount: account.phoneClickCount ?? 0,
   }
@@ -182,6 +215,8 @@ export const toProfileForm = (account: ProAccount): ProfileForm => {
 export interface UpdateOptions {
   /** Include the address block. Only the Information section sets this. */
   includeAddress?: boolean
+  /** Include the website and social links. Only the Présence digitale card sets this. */
+  includeDigital?: boolean
 }
 
 export const toUpdatePayload = (
@@ -209,9 +244,24 @@ export const toUpdatePayload = (
     // Always sent: the back end wipes skills and repopulates from the payload,
     // so an omitted list is a deleted list.
     skills: form.skills.map((s) => s.trim()).filter(Boolean),
+    // Always a subset of the skills above; the back end refuses more than the
+    // plan allows and drops any that are no longer a competence of the cabinet.
+    featuredSkills: form.featuredSkills
+      .map((s) => s.trim())
+      .filter((name) => form.skills.some((skill) => skill.trim() === name)),
     // Preserved unless the caller replaces them after a new upload.
     ...(account.cardId ? { cardId: account.cardId } : {}),
     ...(account.cardPro ? { cardPro: account.cardPro } : {}),
+  }
+
+  if (options.includeDigital) {
+    payload.website = form.website.trim()
+    payload.socialLinks = Object.fromEntries(
+      SOCIAL_NETWORKS.map((network) => [
+        network,
+        (form.socialLinks[network] ?? '').trim(),
+      ]),
+    )
   }
 
   if (options.includeAddress) {

@@ -45,22 +45,45 @@ const renderPanel = (patch: Partial<AnnuaireFilters>) =>
 describe('Annuaire filters', () => {
   afterEach(cleanup)
 
-  it('only notaire and huissier have no competence filter', () => {
-    expect(hasSkillFilter('notaire')).toBe(false)
-    expect(hasSkillFilter('Huissier')).toBe(false)
+  it('offers the competence filter to every profession', () => {
+    // The team's competence file lists competences for notaries and bailiffs
+    // too, so none is left out any more.
+    expect(hasSkillFilter('notaire')).toBe(true)
+    expect(hasSkillFilter('Huissier')).toBe(true)
     expect(hasSkillFilter('avocat')).toBe(true)
     expect(hasSkillFilter('E-Comptable')).toBe(true)
     expect(hasSkillFilter('')).toBe(true)
     expect(hasSkillFilter(undefined)).toBe(true)
   })
 
-  it('hides Compétence for a notaire and a huissier', () => {
+  it('shows Compétence for every profession, notaire and huissier included', () => {
     for (const speciality of ['notaire', 'huissier']) {
       const { unmount } = renderPanel({ speciality })
-      expect(screen.queryByLabelText('Compétence')).toBeNull()
+      expect(screen.getByLabelText('Compétence')).toBeTruthy()
       expect(screen.getByLabelText('Profession')).toBeTruthy()
       unmount()
     }
+  })
+
+  it('groups a long competence list under its headings', () => {
+    const grouped = [
+      { slug: 'a', displayName: 'A', speciality: 'avocat', group: 'Domaines' },
+      { slug: 'b', displayName: 'B', speciality: 'avocat', group: 'Types' },
+    ]
+    const { container } = render(
+      <FiltersPanel
+        filters={{ speciality: 'avocat', skill: '', country: '', city: '' }}
+        professions={professions as never}
+        skills={grouped as never}
+        countries={countries as never}
+        cities={cities as never}
+        onChange={() => undefined}
+      />,
+    )
+    const labels = Array.from(container.querySelectorAll('optgroup')).map(
+      (group) => group.getAttribute('label'),
+    )
+    expect(labels).toEqual(['Domaines', 'Types'])
   })
 
   it('keeps Compétence for an avocat and an e-comptable', () => {

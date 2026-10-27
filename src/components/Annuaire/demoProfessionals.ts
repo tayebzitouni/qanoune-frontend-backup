@@ -4,6 +4,7 @@ import { Address } from '@/api/models/address'
 import { ListResponse } from '@/api/models/filters'
 import { Listing } from '@/api/models/listing'
 import { Skill } from '@/api/models/skill'
+import { SocialLinks } from '@/api/models/socialLinks'
 import { DEFAULT_PAGE_SIZE } from '@/utils'
 
 /*
@@ -74,6 +75,11 @@ type Seed = {
   description: string
   skills: Skill[]
   languages: string[]
+  /** Like the API: the phone and the website only reach the public on Plus/Suits. */
+  plan?: 'access' | 'plus' | 'suits'
+  phone?: string
+  website?: string
+  social?: SocialLinks
 }
 
 const SEEDS: Seed[] = [
@@ -89,6 +95,13 @@ const SEEDS: Seed[] = [
       'Avocat au barreau d’Alger, accompagne entreprises et particuliers en droit des affaires et droit du travail.',
     skills: [SKILLS.commercial, SKILLS.social, SKILLS.contrats],
     languages: ['Français', 'Arabe'],
+    plan: 'suits',
+    phone: '+213 550 12 34 56',
+    website: 'https://www.sahoui-avocats.example',
+    social: {
+      linkedin: 'https://www.linkedin.com/in/demo-sahoui',
+      facebook: 'https://www.facebook.com/demo.sahoui',
+    },
   },
   {
     slug: 'wassim-jouini',
@@ -115,6 +128,9 @@ const SEEDS: Seed[] = [
       'Avocat à Marrakech, spécialiste des successions et du droit immobilier pour la diaspora.',
     skills: [SKILLS.immobilier, SKILLS.famille, SKILLS.civil],
     languages: ['Français', 'Arabe', 'Anglais'],
+    plan: 'plus',
+    phone: '+212 661 00 22 33',
+    social: { linkedin: 'https://www.linkedin.com/in/demo-oualid' },
   },
   {
     slug: 'anissa-boudjellal',
@@ -128,6 +144,10 @@ const SEEDS: Seed[] = [
       'Avocate à Oran, intervient en droit civil, droit de la famille et droit pénal.',
     skills: [SKILLS.civil, SKILLS.famille, SKILLS.penal],
     languages: ['Français', 'Arabe', 'Amazigh'],
+    plan: 'access',
+    // An Access cabinet: no phone, no website on the public side; links stay public.
+    phone: '+213 770 00 11 22',
+    social: { instagram: 'https://www.instagram.com/demo.boudjellal' },
   },
   {
     slug: 'camille-lefevre',
@@ -141,6 +161,9 @@ const SEEDS: Seed[] = [
       'Avocate à Paris, droit des étrangers et droit de la famille, dossiers franco-maghrébins.',
     skills: [SKILLS.etrangers, SKILLS.famille],
     languages: ['Français', 'Anglais'],
+    plan: 'plus',
+    phone: '+33 6 12 34 56 78',
+    website: 'https://www.lefevre-avocats.example',
   },
   {
     slug: 'lucas-peeters',
@@ -244,7 +267,11 @@ export const DEMO_PROFESSIONALS: Listing[] = SEEDS.map((s, index) => ({
   firstName: s.firstName,
   lastName: s.lastName,
   email: '',
-  phoneNumber: '',
+  // What the API would send: contact details for Plus and Suits only.
+  phoneNumber: s.plan && s.plan !== 'access' ? s.phone ?? '' : '',
+  plan: s.plan ?? 'access',
+  website: s.plan && s.plan !== 'access' ? s.website : undefined,
+  socialLinks: s.social,
   speciality: s.speciality,
   description: s.description,
   isConfirmed: s.isConfirmed,

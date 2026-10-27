@@ -1,10 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from '@testing-library/react'
+import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -59,21 +53,22 @@ describe('Home search', () => {
   })
   afterEach(cleanup)
 
-  it('shows Compétence for an avocat and hides it for notaire and huissier', () => {
+  it('shows Compétence for every profession, notaire and huissier included', () => {
+    // The team's competence file lists competences for all of them.
     const { container } = renderBar()
     expect(field(container, 'skill')).toBeTruthy()
 
     choose(field(container, 'speciality') as HTMLSelectElement, 'notaire')
-    expect(field(container, 'skill')).toBeNull()
+    expect(field(container, 'skill')).toBeTruthy()
 
     choose(field(container, 'speciality') as HTMLSelectElement, 'huissier')
-    expect(field(container, 'skill')).toBeNull()
+    expect(field(container, 'skill')).toBeTruthy()
 
     choose(field(container, 'speciality') as HTMLSelectElement, 'avocat')
     expect(field(container, 'skill')).toBeTruthy()
   })
 
-  it('clears a competence chosen before switching to a notaire', () => {
+  it('clears a competence chosen before switching to another profession', () => {
     const { container } = renderBar()
     choose(field(container, 'speciality') as HTMLSelectElement, 'avocat')
     choose(field(container, 'skill') as HTMLSelectElement, 'droit-civil')
@@ -83,19 +78,33 @@ describe('Home search', () => {
 
     const { query } = push.mock.calls[0][0]
     expect(query.speciality).toBe('notaire')
-    expect('skill' in query).toBe(false)
+    expect(query.skill).toBeFalsy()
   })
 
-  it('does not forward a competence already in the URL for a huissier', () => {
-    routerQuery = { speciality: 'huissier', skill: 'stale' }
+  it('groups a long competence list under its headings', () => {
+    skills.push(
+      {
+        slug: 'a-domaine',
+        displayName: 'A',
+        speciality: 'avocat',
+        group: 'Domaines principaux',
+      } as never,
+      {
+        slug: 'a-type',
+        displayName: 'B',
+        speciality: 'avocat',
+        group: 'Types d’intervention',
+      } as never,
+    )
     const { container } = renderBar()
-    expect(field(container, 'skill')).toBeNull()
-
-    fireEvent.submit(container.querySelector('form') as HTMLFormElement)
-
-    const { query } = push.mock.calls[0][0]
-    expect(query.speciality).toBe('huissier')
-    expect('skill' in query).toBe(false)
+    choose(field(container, 'speciality') as HTMLSelectElement, 'avocat')
+    const labels = Array.from(
+      (field(container, 'skill') as HTMLSelectElement).querySelectorAll(
+        'optgroup',
+      ),
+    ).map((group) => group.getAttribute('label'))
+    skills.length = 1
+    expect(labels).toEqual(['Domaines principaux', 'Types d’intervention'])
   })
 
   it('still sends the competence for an avocat, and still goes to /annuaire', () => {
@@ -126,7 +135,6 @@ describe('Home search', () => {
       country: 'Belgique',
       city: 'Bruxelles',
     })
-    expect(screen.queryByText('Compétence')).toBeNull()
   })
 
   it('reloads the city choices and clears the old city when country changes', () => {

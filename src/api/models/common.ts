@@ -54,4 +54,6 @@ export interface Profession extends Named {
 
 export interface FlatSkill extends Named {
   speciality: string
+  /** A heading for the competence pickers ("Domaines principaux"…). */
+  group?: string
 }
