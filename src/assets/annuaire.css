@@ -206,6 +206,17 @@
   color: var(--main-color-pink);
 }
 
+/* The dinar price under the euro one, small and grey (Lovable's PrixDzd). */
+.ann_es_local {
+  display: block;
+  font-size: 11.2px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--qa-muted-fg);
+}
+
 .ann_es_text {
   margin: 6px 0 0;
   font-size: 12px;
@@ -526,6 +537,84 @@
 .ann_tag.is_more {
   color: var(--qa-muted-fg);
   background: var(--qa-soft);
+}
+
+/* Lovable: bg-magenta text-magenta-foreground, beside the competences. */
+.ann_tag.is_legal {
+  color: #fff;
+  background: #ed1e79;
+}
+
+/* The experience, as Lovable's soft indigo pill with its briefcase. */
+.ann_pro_meta .ann_pro_exp {
+  padding: 4px 10px;
+  font-size: 11.2px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--qa-deep);
+  background: var(--qa-soft);
+  border-radius: 9999px;
+}
+
+.ann_pro_meta .ann_pro_exp svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ann_pro_phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--qa-primary);
+}
+
+.ann_pro_phone:hover {
+  text-decoration: underline;
+}
+
+.ann_pro_phone svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ann_contact_social {
+  margin-top: 14px;
+}
+
+/* Round outlined link buttons (Lovable SocialLink: size-8, border, muted). */
+.ann_pro_social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ann_pro_social a {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--qa-muted-fg);
+  border: 1px solid var(--qa-border);
+  border-radius: 9999px;
+  transition:
+    color 0.15s linear,
+    border-color 0.15s linear,
+    background-color 0.15s linear;
+}
+
+.ann_pro_social a:hover {
+  color: var(--qa-primary);
+  background: var(--qa-soft);
+  border-color: var(--qa-primary);
+}
+
+.ann_pro_social svg {
+  width: 16px;
+  height: 16px;
 }
 
 .ann_pro_meta {
@@ -1023,10 +1112,13 @@
 }
 
 /* Languages use the same navy treatment as the other profile tags. */
+/* Lovable: bg-yellow text-yellow-foreground shadow-sm — not the indigo of the competences. */
 .ann_tag.is_lang {
-  color: #fff;
-  background: var(--qa-deep);
-  border: 1px solid var(--qa-deep);
+  font-weight: 600;
+  color: #510b00;
+  background: #ff9b00;
+  border: 0;
+  box-shadow: 0 1px 2px rgba(27, 17, 120, 0.08);
 }
 
 /* Staging preview notice above the demo listing. */

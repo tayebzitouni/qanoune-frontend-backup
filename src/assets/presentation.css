@@ -43,9 +43,8 @@
   color: #fff;
 }
 
-.pn_hero .qa_highlight::after {
-  background: var(--qa-gold);
-  opacity: 0.85;
+.pn_hero .qa_highlight {
+  --qa-hl: rgba(245, 166, 34, 0.85);
 }
 
 .pn_br {

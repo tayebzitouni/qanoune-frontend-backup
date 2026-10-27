@@ -178,10 +178,6 @@
   .es_hero_title_line + .es_hero_title_line {
     margin-top: 8px;
   }
-
-  .es_hero h1 .qa_highlight span {
-    padding-inline: 4px;
-  }
 }
 
 /*=========== à la carte ===========*/
@@ -522,11 +518,13 @@
   box-shadow: var(--es-shadow-lift);
 }
 
+/* Lovable: text-[0.6rem] text-primary-deep/80, on its own line. */
 .es_plan_local {
   display: block;
-  font-size: 15px;
+  font-size: 9.6px;
   line-height: 1.25;
-  font-weight: 600;
+  font-weight: 500;
+  opacity: 0.8;
 }
 
 .es_plan_from {
@@ -936,9 +934,8 @@
 /*=========== quick answer, journey and service cards (2026-10 design) ===========*/
 
 /* The 2026-10 design underlines the hero keyword in gold, not magenta. */
-.es_hero .qa_highlight::after {
-  background: var(--es-gold);
-  opacity: 0.85;
+.es_hero .qa_highlight {
+  --qa-hl: rgba(245, 166, 34, 0.85);
 }
 
 /* The three entry panels overlap the hero by 64px (export -mt-16). */
@@ -1108,6 +1105,47 @@
   box-shadow: var(--es-shadow-lift);
 }
 
+/*
+ * The situation scene: the illustration, with its bubble laid over it. Lovable's
+ * flex row with the bubble pulled 40px onto the picture and pushed 40px down.
+ * On a phone only the picture shows (the bubble stays desktop-only).
+ */
+.es_quick_scene {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.es_quick_illu {
+  position: relative;
+  z-index: 0;
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.es_quick_illu.is_consult {
+  width: 200px;
+}
+
+.es_quick_illu.is_orient {
+  width: 250px;
+}
+
+.es_quick_illu.is_startup {
+  width: 170px;
+}
+
+.es_quick_scene .es_quick_bubble {
+  z-index: 2;
+  margin: 40px 0 0 -40px;
+}
+
+.es_quick_scene.is_reverse .es_quick_bubble {
+  margin: 40px -40px 0 0;
+}
+
 .es_journey {
   max-width: 1280px;
   margin: 64px auto 0;
@@ -1248,12 +1286,13 @@
   color: var(--es-primary);
 }
 
-/* The dinar price is the same size and weight as the euro one, joined by a slash. */
-.es_card_price_local::before {
-  content: '/';
-  margin-right: 12px;
-  font-weight: 400;
-  opacity: 0.4;
+/* The dinar price under the euro one, small and grey (Lovable's PrixDzd). */
+.es_card_price_local {
+  flex-basis: 100%;
+  font-size: 11.2px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--es-muted-fg);
 }
 
 .es_card_local {

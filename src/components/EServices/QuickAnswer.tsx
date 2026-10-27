@@ -10,8 +10,9 @@ import { RESERVATION_URL } from './data'
  *
  * Destinations are the real ones. The export sent both orientation buttons to
  * /orientation, which does not exist here; the E-Orientation section of this
- * page is the nearest real target. The export's three situation illustrations
- * are not carried over (assets not imported) — the speech bubbles stay.
+ * page is the nearest real target. The three situation illustrations are the
+ * ones drawn in the Figma "E-services" frame (vector, exported as SVG), each
+ * with its speech bubble laid over it as in the export.
  */
 
 const Bubble = ({ tag, children }: { tag: string; children: string }) => (
@@ -19,6 +20,30 @@ const Bubble = ({ tag, children }: { tag: string; children: string }) => (
     <span className='es_quick_tag'>{tag}</span>
     <blockquote>{children}</blockquote>
   </figure>
+)
+
+const Scene = ({
+  src,
+  kind,
+  bubble,
+  reverse,
+}: {
+  src: string
+  kind: 'is_consult' | 'is_orient' | 'is_startup'
+  bubble: React.ReactNode
+  reverse?: boolean
+}) => (
+  <div className={`es_quick_scene${reverse ? ' is_reverse' : ''}`}>
+    {reverse && bubble}
+    <img
+      className={`es_quick_illu ${kind}`}
+      src={src}
+      alt=''
+      aria-hidden='true'
+      loading='lazy'
+    />
+    {!reverse && bubble}
+  </div>
 )
 
 const QuickAnswer = () => (
@@ -58,22 +83,36 @@ const QuickAnswer = () => (
             </a>
           </Link>
         </div>
-        <Bubble tag='Demande de titre de séjour'>
-          Je suis étudiant en France et je souhaite séjourner de manière plus
-          durable et travailler à plein temps. Quelle est la procédure à suivre
-          pour être en règle ?
-        </Bubble>
+        <Scene
+          src='/img/service/situation-consultation.svg'
+          kind='is_consult'
+          bubble={
+            <Bubble tag='Demande de titre de séjour'>
+              Je suis étudiant en France et je souhaite séjourner de manière
+              plus durable et travailler à plein temps. Quelle est la procédure
+              à suivre pour être en règle ?
+            </Bubble>
+          }
+        />
       </div>
     </section>
 
     <section className='es_quick_panel'>
       <div className='es_quick_grid is_reverse'>
-        <Bubble tag='Je conjugue mariage-divorce'>
-          Je suis entrepreneur et je suis sur le point de me marier. Afin de
-          préserver les intérêts de ma société et séparer le conjugal et le
-          travail, dois-je faire un contrat de mariage ? Je songe à faire appel
-          à un avocat spécialisé ou à un notaire, pouvez-vous m&apos;aider ?
-        </Bubble>
+        <Scene
+          src='/img/service/situation-orientation.svg'
+          kind='is_orient'
+          reverse
+          bubble={
+            <Bubble tag='Je conjugue mariage-divorce'>
+              Je suis entrepreneur et je suis sur le point de me marier. Afin de
+              préserver les intérêts de ma société et séparer le conjugal et le
+              travail, dois-je faire un contrat de mariage ? Je songe à faire
+              appel à un avocat spécialisé ou à un notaire, pouvez-vous
+              m&apos;aider ?
+            </Bubble>
+          }
+        />
         <div>
           <h2>Le Cabinet Digital Qanoune vous oriente</h2>
           <ul className='es_quick_arrows'>
@@ -130,11 +169,17 @@ const QuickAnswer = () => (
             </a>
           </Link>
         </div>
-        <Bubble tag='Formalités juridiques'>
-          Je viens de recruter quelqu&apos;un et je dois élaborer le contrat,
-          enregistrer sa déclaration et sa fiche de paie, je ne sais pas comment
-          faire, je suis dépassé !
-        </Bubble>
+        <Scene
+          src='/img/service/situation-startup.svg'
+          kind='is_startup'
+          bubble={
+            <Bubble tag='Formalités juridiques'>
+              Je viens de recruter quelqu&apos;un et je dois élaborer le
+              contrat, enregistrer sa déclaration et sa fiche de paie, je ne
+              sais pas comment faire, je suis dépassé !
+            </Bubble>
+          }
+        />
       </div>
     </section>
   </div>

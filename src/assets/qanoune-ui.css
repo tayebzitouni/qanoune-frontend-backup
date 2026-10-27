@@ -81,39 +81,32 @@
   );
 }
 
-/*=========== magenta highlight ===========*/
+/*=========== heading highlight ===========*/
 /*
- * The bar is drawn behind the glyphs and clipped to the bottom of the line, so
- * descenders sit on top of it. Used on both migrated hero headings.
+ * The band of the Lovable heading highlight: a fine bar laid UNDER the text, on
+ * the line. It is the element's own background, sized in em and anchored to the
+ * bottom of its text box, so it sits just below the baseline whatever the line
+ * height of the heading — the old absolutely positioned bar was measured from
+ * the line box and rode up through the middle of the letters on taller lines.
+ * Set --qa-hl to change the colour (the 2026-10 heroes use gold).
  */
 
 .qa_highlight {
-  position: relative;
-  display: inline-block;
+  --qa-hl: var(--main-color-pink);
+  display: inline;
+  margin: 0 -0.15em;
+  padding: 0 0.15em;
+  white-space: nowrap;
+  background-image: linear-gradient(var(--qa-hl), var(--qa-hl));
+  background-repeat: no-repeat;
+  background-size: 100% 0.3em;
+  background-position: 0 calc(100% - 0.02em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .qa_highlight span {
-  position: relative;
-  z-index: 1;
-  padding: 0 8px;
-}
-
-.qa_highlight::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 12px;
-  background: var(--main-color-pink);
-  z-index: 0;
-}
-
-@media (min-width: 768px) {
-  .qa_highlight::after {
-    bottom: 8px;
-    height: 16px;
-  }
+  padding: 0;
 }
 
 /*=========== buttons ===========*/

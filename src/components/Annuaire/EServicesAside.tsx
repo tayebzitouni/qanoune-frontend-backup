@@ -20,7 +20,8 @@ const EServicesAside = () => {
 
       <div className='ann_es_card'>
         <p className='ann_es_eyebrow'>
-          E-consultation · {CONSULTATION.prix} / {CONSULTATION.prixLocal}
+          E-consultation · {CONSULTATION.prix}
+          <span className='ann_es_local'>{CONSULTATION.prixLocal}</span>
         </p>
         <p className='ann_es_text'>
           Une réponse juridique en visio, par téléphone ou à l&apos;écrit, avec
@@ -33,7 +34,8 @@ const EServicesAside = () => {
 
       <div className='ann_es_card'>
         <p className='ann_es_eyebrow'>
-          E-orientation · {ORIENTATION.prix} / {ORIENTATION.prixLocal}
+          E-orientation · {ORIENTATION.prix}
+          <span className='ann_es_local'>{ORIENTATION.prixLocal}</span>
         </p>
         <p className='ann_es_text'>
           Notre assistant qualifie votre besoin et sélectionne trois cabinets

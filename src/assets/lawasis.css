@@ -60,24 +60,21 @@
   color: #fff;
 }
 
+/* Same band as .qa_highlight: under the text, on the line. */
 .la_hl {
-  position: relative;
-  display: inline-block;
-}
-
-.la_hl::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  bottom: 4px;
-  height: 12px;
-  background: rgba(245, 166, 34, 0.85);
-}
-
-.la_hl > span {
-  position: relative;
-  z-index: 1;
+  display: inline;
+  margin: 0 -0.15em;
+  padding: 0 0.15em;
+  white-space: nowrap;
+  background-image: linear-gradient(
+    rgba(245, 166, 34, 0.85),
+    rgba(245, 166, 34, 0.85)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0.3em;
+  background-position: 0 calc(100% - 0.02em);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .la_lead {

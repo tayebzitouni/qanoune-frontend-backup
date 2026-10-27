@@ -663,12 +663,13 @@
   color: var(--qa-deep);
 }
 
-/* Same size and weight as the euro price, joined by a slash. */
-.ac_svc_price_local::before {
-  content: '/';
-  margin-right: 12px;
-  font-weight: 400;
-  opacity: 0.4;
+/* The dinar price under the euro one, small and grey (Lovable's PrixDzd). */
+.ac_svc_price_local {
+  flex-basis: 100%;
+  font-size: 11.2px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--qa-muted-fg);
 }
 
 .ac_svc_note {
