@@ -33,7 +33,7 @@ const plusPlan = (over: Partial<Product> = {}): Product =>
     termDaysDzd: 183,
     isRecurring: true,
     annualPrice: 420,
-    annualPriceDzd: 60000,
+    annualPriceDzd: null,
     ...over,
   }) as Product
 
@@ -88,26 +88,24 @@ describe('how an Access Plus cabinet can pay', () => {
     })
   })
 
-  it('shows the month in dinars but cannot be chosen: SATIM cannot renew', () => {
-    const all = payOptions(plusPlan(), 'dzd')
-    expect(all.map((option) => option.key)).toEqual(['annual', 'monthly'])
-    expect(all[1].unavailable).toMatch(/hors Algérie/)
-    const options = choosable(all)
-    expect(options.map((option) => option.key)).toEqual(['annual'])
-    expect(options[0]).toMatchObject({ amount: 60000, currency: 'DZD' })
-  })
-
-  it('falls back to the plan’s own dinar term when it has no annual price', () => {
-    const options = choosable(
-      payOptions(plusPlan({ annualPriceDzd: null }), 'dzd'),
-    )
-    expect(options).toHaveLength(1)
+  it('offers Algeria one thing: six months for 30 000 DZD, paid once', () => {
+    const options = payOptions(plusPlan(), 'dzd')
+    // No month (SATIM cannot renew) and no invented year.
+    expect(options.map((option) => option.key)).toEqual(['default'])
     expect(options[0].period).toBeUndefined()
     expect(options[0]).toMatchObject({
-      key: 'default',
+      title: '6 mois',
       amount: 30000,
+      currency: 'DZD',
       termDays: 183,
+      autoRenews: false,
     })
+  })
+
+  it('adds a year in dinars only if the plan carries an annual dinar price', () => {
+    const options = payOptions(plusPlan({ annualPriceDzd: 55000 }), 'dzd')
+    expect(options.map((option) => option.key)).toEqual(['default', 'annual'])
+    expect(options[1]).toMatchObject({ amount: 55000, period: 'annual' })
   })
 
   it('shows only the month while the plan has no annual price', () => {
@@ -119,11 +117,9 @@ describe('how an Access Plus cabinet can pay', () => {
   })
 
   it('offers nothing where the plan has no price on the rail', () => {
-    expect(
-      choosable(
-        payOptions(plusPlan({ priceDzd: null, annualPriceDzd: null }), 'dzd'),
-      ),
-    ).toEqual([])
+    expect(choosable(payOptions(plusPlan({ priceDzd: null }), 'dzd'))).toEqual(
+      [],
+    )
   })
 
   it('follows the country, Algeria in dinars and everywhere else in euros', () => {

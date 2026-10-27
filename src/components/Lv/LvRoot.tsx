@@ -29,7 +29,18 @@ const ensureProperties = () => {
   document.head.appendChild(link)
 }
 
-const LvRoot = ({ children }: { children: React.ReactNode }) => {
+/**
+ * `siteBackground`: the host is see-through, so the icon pattern the site paints
+ * behind its pages (.body_wrapper, /img/bg_10.svg) shows around the content, as on
+ * every other public page. The spaces and the admin keep the design's own ground.
+ */
+const LvRoot = ({
+  children,
+  siteBackground = false,
+}: {
+  children: React.ReactNode
+  siteBackground?: boolean
+}) => {
   const host = useRef<HTMLDivElement>(null)
   const [root, setRoot] = useState<ShadowRoot | null>(null)
   const [styled, setStyled] = useState(false)
@@ -48,7 +59,13 @@ const LvRoot = ({ children }: { children: React.ReactNode }) => {
     <div
       ref={host}
       data-lv-host=''
-      style={{ display: 'block', minHeight: '100vh' }}
+      style={{
+        display: 'block',
+        minHeight: '100vh',
+        // The host's own white ground would hide the site's pattern; an outside
+        // style wins over the :host rule inside the shadow root.
+        ...(siteBackground ? { backgroundColor: 'transparent' } : {}),
+      }}
     >
       {root &&
         createPortal(

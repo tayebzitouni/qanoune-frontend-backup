@@ -172,6 +172,11 @@ const AdhesionBody = ({
                 <div className='relative -mt-9 flex justify-center'>
                   <span className='flex size-20 flex-col items-center justify-center gap-0.5 rounded-full bg-magenta px-2 text-center leading-tight text-magenta-foreground'>
                     <span className='text-xs font-semibold'>{price.main}</span>
+                    {price.sub && (
+                      <span className='text-[0.6rem] font-medium opacity-85'>
+                        {price.sub}
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -299,7 +304,7 @@ const AdhesionBody = ({
 
 /** The plans page of the design, with its sign-up form: the page rendered in the style root. */
 const AdhesionPage = (props: Props) => (
-  <LvRoot>
+  <LvRoot siteBackground>
     <AdhesionBody {...props} />
   </LvRoot>
 )

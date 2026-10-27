@@ -201,7 +201,7 @@ const Wizard = () => {
    * A client in Algeria pays the dinar price through SATIM; everyone else the
    * euro price through Mollie. The button used to always show euros, so an
    * Algerian client read "Payer 29,00 €" and was then sent to a page asking for
-   * 8 000 DA. The gateway rule itself stays the back end's — this only mirrors
+   * 3 500 DA. The gateway rule itself stays the back end's — this only mirrors
    * which of the two prices to display.
    */
   const showDzd =

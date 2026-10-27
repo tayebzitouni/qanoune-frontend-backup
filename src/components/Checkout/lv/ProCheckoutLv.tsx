@@ -394,7 +394,7 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
 
 /** The payment page of the design, for a cabinet that has filled in its form. */
 const ProCheckoutLv = (props: Props) => (
-  <LvRoot>
+  <LvRoot siteBackground>
     <CheckoutBody {...props} />
   </LvRoot>
 )

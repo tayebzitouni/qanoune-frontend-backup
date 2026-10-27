@@ -81,9 +81,25 @@ export const payOptions = (plan: Product, rail: PaymentRail): PayOption[] => {
     return options
   }
 
-  // Dinars: SATIM takes one payment and leaves nothing to renew with, so a month
-  // is shown but cannot be chosen. A year if the plan has one, otherwise the plan's
-  // own term.
+  // Dinars: SATIM takes one payment and leaves nothing to renew with, so there is
+  // no month here. The offer is the plan's own dinar term, paid once (Access Plus:
+  // six months for 30 000 DZD); a year is offered as well only if the plan carries
+  // an annual dinar price.
+  if (plan.priceDzd) {
+    const termDays = plan.termDaysDzd || plan.termDays || 365
+    options.push({
+      key: 'default',
+      title: termDays >= 360 ? 'Annuel' : termText(termDays),
+      amount: plan.priceDzd,
+      currency: 'DZD',
+      per: `/ ${termWord(termDays)}`,
+      termDays,
+      autoRenews: false,
+      other: plan.price
+        ? `${eur(plan.price)} / ${termWord(plan.termDays || 30)}`
+        : null,
+    })
+  }
   if (plan.annualPriceDzd) {
     options.push({
       key: 'annual',
@@ -95,35 +111,6 @@ export const payOptions = (plan: Product, rail: PaymentRail): PayOption[] => {
       termDays: 365,
       autoRenews: false,
       other: plan.annualPrice ? eur(plan.annualPrice) : null,
-    })
-  } else if (plan.priceDzd) {
-    const termDays = plan.termDaysDzd || plan.termDays || 365
-    options.push({
-      key: 'default',
-      title:
-        termDays >= 360 ? 'Annuel' : `Paiement unique · ${termWord(termDays)}`,
-      amount: plan.priceDzd,
-      currency: 'DZD',
-      per: `/ ${termWord(termDays)}`,
-      termDays,
-      autoRenews: false,
-      other: plan.price
-        ? `${eur(plan.price)} / ${termWord(plan.termDays || 30)}`
-        : null,
-    })
-  }
-  if (plan.price) {
-    options.push({
-      key: 'monthly',
-      period: 'monthly',
-      title: 'Mensuel',
-      amount: plan.price,
-      currency: 'EUR',
-      per: `/ ${termWord(plan.termDays || 30)}`,
-      termDays: plan.termDays || 30,
-      autoRenews: Boolean(plan.isRecurring),
-      other: null,
-      unavailable: 'Paiement mensuel en euros, hors Algérie',
     })
   }
   return options

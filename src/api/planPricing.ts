@@ -3,13 +3,13 @@ import { Product } from './models/product'
 /*
  * What a plan costs the professional reading the page.
  *
- * Access Plus is not one price. It is 60 000 DZD for a year in Algeria and 35 €
- * a month everywhere else, because the Algerian rail (SATIM) leaves no mandate
- * behind and so cannot renew a monthly charge — the API decides this in
- * features/payments/planTerm and this shows the same answer.
+ * Access Plus is not one price. It is 30 000 DZD for six months in Algeria and
+ * 35 € a month (or 420 € a year) everywhere else, because the Algerian rail
+ * (SATIM) leaves no mandate behind and so cannot renew a monthly charge — the API
+ * decides this in features/payments/planTerm and this shows the same answer.
  *
  * Showing the wrong half is worse than showing nothing: a professional in Alger
- * quoted "35 €" and then charged 60 000 DZD has been misled, and the euro figure
+ * quoted "35 €" and then charged 30 000 DZD has been misled, and the euro figure
  * rendered as dinars reads as a hundredfold discount.
  *
  * Kept pure, and away from the form, so the two rails can be pinned in a test.
@@ -153,19 +153,31 @@ export const planPriceDisplay = (
       )}`
     : null
 
-  // A plan that renews itself in euros but cannot in dinars (SATIM leaves no
-  // mandate) says so under the price: the dinar term is paid at once.
+  // Outside Algeria the plan is euros, by the month or — when it has one — by the
+  // year, shown under the monthly price.
+  const sub = plan.annualPrice
+    ? `ou ${groupThousands(plan.annualPrice)} € / an`
+    : null
+  // In Algeria it is the dinar term paid at once ("6 mois à 30 000 DZD"); a year in
+  // dinars is added only when the plan carries one.
+  const dinarTerm = termLabel(plan.termDaysDzd || plan.termDays || 365)
   const detail =
-    eur && dzd
-      ? plan.isRecurring
-        ? `ou ${dzd} en Algérie, avec renouvellement manuel et rappels`
-        : `ou ${dzd} en Algérie`
+    eur && plan.priceDzd
+      ? `En Algérie : ${dinarTerm} à ${groupThousands(plan.priceDzd)} DZD${
+          plan.annualPriceDzd
+            ? ` ou 1 an à ${groupThousands(plan.annualPriceDzd)} DZD`
+            : ''
+        }`
       : null
-  // The dinar price is written in the sentence under the description, not as a
-  // second line under the price.
-  if (eur) return { main: eur, sub: null, detail }
+  if (eur) return { main: eur, sub, detail }
   // Dinar-only: the dinar price is the main one, with nothing beneath it.
   return { main: dzd ?? 'Sur devis', sub: null, detail: null }
+}
+
+/** 183 → "6 mois", 30 → "1 mois", 365 → "1 an": a term at the start of a phrase. */
+const termLabel = (termDays: number): string => {
+  const word = termWord(termDays)
+  return word === 'an' || word === 'mois' ? `1 ${word}` : word
 }
 
 /** 365 -> "un an", 30 -> "un mois", 183 -> "183 jours": a term in running text. */

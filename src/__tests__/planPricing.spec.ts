@@ -187,13 +187,32 @@ describe('termWord', () => {
 })
 
 describe('planPriceDisplay', () => {
-  it('puts the euro price in the circle and the dinar price in the sentence', () => {
+  it('puts the monthly euro price in the circle and the six Algerian months in the sentence', () => {
     expect(planPriceDisplay(accessPlus)).toEqual({
       main: '35 € / mois',
       sub: null,
-      detail:
-        'ou 30 000 DZD / 6 mois en Algérie, avec renouvellement manuel et rappels',
+      detail: 'En Algérie : 6 mois à 30 000 DZD',
     })
+  })
+
+  it('shows the annual euro price under the monthly one when the plan has it', () => {
+    const display = planPriceDisplay({
+      ...accessPlus,
+      annualPrice: 420,
+    } as Product)
+    expect(display.main).toBe('35 € / mois')
+    expect(display.sub).toBe('ou 420 € / an')
+    expect(display.detail).toBe('En Algérie : 6 mois à 30 000 DZD')
+  })
+
+  it('adds a year in dinars to the Algerian sentence only when the plan has one', () => {
+    const display = planPriceDisplay({
+      ...accessPlus,
+      annualPriceDzd: 55000,
+    } as Product)
+    expect(display.detail).toBe(
+      'En Algérie : 6 mois à 30 000 DZD ou 1 an à 55 000 DZD',
+    )
   })
 
   it('follows the plan: an admin edit changes what is shown', () => {
@@ -218,7 +237,7 @@ describe('planPriceDisplay', () => {
     ).toEqual({
       main: '250 € / an',
       sub: null,
-      detail: 'ou 37 500 DZD / an en Algérie',
+      detail: 'En Algérie : 1 an à 37 500 DZD',
     })
   })
 

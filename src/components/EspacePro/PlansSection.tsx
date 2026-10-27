@@ -198,7 +198,7 @@ const PlanCard = ({
           </ul>
         )}
         {price.detail && (
-          <p className='text-xs text-[#6b6790]'>{price.detail}</p>
+          <p className='text-sm font-medium text-[#1b1178]'>{price.detail}</p>
         )}
         {copy?.outro}
         {plan.slug === 'plan-suits' && suits && (
