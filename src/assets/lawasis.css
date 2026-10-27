@@ -53,28 +53,36 @@
 .la_hero h1 {
   max-width: 768px;
   margin: 24px 0 0;
-  font-size: 30px;
-  line-height: 36px;
+  font-size: 32px;
+  line-height: 1.08;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: #fff;
 }
 
-/* Same band as .qa_highlight: under the text, on the line. */
+/* Same band as .qa_highlight (Lovable's Highlight). */
 .la_hl {
-  display: inline;
-  margin: 0 -0.15em;
-  padding: 0 0.15em;
+  position: relative;
+  display: inline-block;
   white-space: nowrap;
-  background-image: linear-gradient(
-    rgba(245, 166, 34, 0.85),
-    rgba(245, 166, 34, 0.85)
-  );
-  background-repeat: no-repeat;
-  background-size: 100% 0.3em;
-  background-position: 0 calc(100% - 0.02em);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  line-height: 1.08;
+}
+
+.la_hl::after {
+  content: '';
+  position: absolute;
+  left: -0.15em;
+  right: -0.15em;
+  bottom: 0.06em;
+  height: 0.3em;
+  border-radius: 2px;
+  background: rgba(255, 155, 0, 0.85);
+  z-index: 0;
+}
+
+.la_hl > span {
+  position: relative;
+  z-index: 1;
 }
 
 .la_lead {

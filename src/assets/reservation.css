@@ -96,10 +96,10 @@
 
 .resa_hero h1 {
   font-family: 'Poppins', sans-serif;
-  font-size: 30px; /* export text-3xl */
-  line-height: 36px;
+  font-size: 32px; /* Lovable h1-title: 2rem */
+  line-height: 1.08;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: #fff;
   margin: 0;
 }
@@ -115,6 +115,13 @@
 .resa_hero_price {
   color: var(--resa-gold);
   font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The dinar price beside it: grey, not the gold of the euro one. */
+.resa_hero_local {
+  color: rgba(255, 255, 255, 0.62);
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -1545,8 +1552,8 @@
   }
 
   .resa_hero h1 {
-    font-size: 36px; /* export md:text-4xl */
-    line-height: 40px;
+    font-size: 48px; /* Lovable h1-title: 3rem from md */
+    line-height: 1.08;
   }
 
   .resa_card.is_wizard {
@@ -1684,6 +1691,3 @@
 }
 
 /* The 2026-10 design underlines the hero keyword in gold, not magenta. */
-.resa_hero .qa_highlight {
-  --qa-hl: rgba(245, 166, 34, 0.85);
-}

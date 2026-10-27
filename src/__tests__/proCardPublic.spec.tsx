@@ -3,7 +3,7 @@ import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { Listing } from '@/api/models/listing'
-import ProCard from '@/components/Annuaire/ProCard'
+import ProCard, { relativeLastConnection } from '@/components/Annuaire/ProCard'
 import SocialLinksRow from '@/components/Annuaire/SocialLinksRow'
 
 /*
@@ -106,5 +106,56 @@ describe('SocialLinksRow', () => {
   it('renders nothing without a website or a link', () => {
     const { container } = render(<SocialLinksRow socialLinks={{}} />)
     expect(container.firstChild).toBeNull()
+  })
+})
+
+describe('ProCard layout, as the Lovable card', () => {
+  afterEach(cleanup)
+
+  it('prints the first name first, with the honorific of a lawyer', () => {
+    render(<ProCard listing={listing()} />)
+    expect(screen.getByText('Maître Nabil Sahoui')).toBeTruthy()
+  })
+
+  it('has no description paragraph, and keeps the divider block below the identity', () => {
+    const { container } = render(
+      <ProCard
+        listing={listing({ description: 'Un long texte de présentation.' })}
+      />,
+    )
+    expect(screen.queryByText('Un long texte de présentation.')).toBeNull()
+    expect(container.querySelector('.ann_pro > .ann_pro_bottom')).toBeTruthy()
+    // The competences sit in the column beside the avatar, not under the card.
+    expect(container.querySelector('.ann_pro_ident .ann_pro_tags')).toBeTruthy()
+  })
+
+  it('puts the buttons inside the bottom block', () => {
+    const { container } = render(<ProCard listing={listing()} />)
+    expect(
+      container.querySelector('.ann_pro_bottom .ann_pro_foot'),
+    ).toBeTruthy()
+  })
+})
+
+describe('relativeLastConnection', () => {
+  const now = new Date(2026, 9, 27, 18, 0, 0)
+
+  it('says today, yesterday, then the weekday, then the date', () => {
+    expect(
+      relativeLastConnection(new Date(2026, 9, 27, 8, 15).toISOString(), now),
+    ).toBe("aujourd'hui à 08:15")
+    expect(
+      relativeLastConnection(new Date(2026, 9, 26, 14, 45).toISOString(), now),
+    ).toBe('hier à 14:45')
+    expect(
+      relativeLastConnection(new Date(2026, 9, 22, 9, 5).toISOString(), now),
+    ).toBe('jeudi à 09:05')
+    expect(
+      relativeLastConnection(new Date(2026, 9, 12, 9, 5).toISOString(), now),
+    ).toMatch(/12 oct\. 2026/)
+  })
+
+  it('returns an unreadable value as it came', () => {
+    expect(relativeLastConnection('n/a', now)).toBe('n/a')
   })
 })

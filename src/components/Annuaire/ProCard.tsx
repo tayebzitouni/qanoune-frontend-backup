@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   LuBadgeCheck,
   LuBriefcase,
@@ -18,23 +18,18 @@ import ProAvatar from './ProAvatar'
 import SocialLinksRow from './SocialLinksRow'
 
 /*
- * Professional card for the annuaire.
+ * Professional card for the annuaire, laid out like the Lovable card
+ * (components/qanoune/pro-card.tsx): the avatar with its flag, then in one column
+ * the name, the profession, the place, the competences and the languages; under
+ * a divider the experience, the last connection, the phone, the links and the
+ * two buttons. There is no description paragraph on the card — it is on the
+ * professional's page.
  *
- * Ported from the Qanoune Connect export (components/qanoune/pro-card.tsx), but
- * built only on fields the API actually returns. The export's card was designed
- * around data the redesign wished existed — plan.md complains the old cards show
- * "pas de compétences visibles, pas de langues, pas de tarif, pas d'indication
- * « disponible en visio »" — and of those only the skills exist on `Listing`.
- *
- * The verified badge reads `listing.isConfirmed`, which DirectoryService
- * already returns on every row (it even orders the listing by it) — the
- * mapping from the raw API response had just been dropping the field.
- * Languages, years of experience, fee and the visio/bookable badges stay absent
- * from real listings: `Listing` has no field for them. The phone number, the
- * website and the social links come from the cabinet's "Présence digitale"; the
- * API only sends the phone and the website for the Plus and Suits plans, so the
- * card shows whatever it receives. The card shows at most three competences (six
- * on Suits) — the ones the cabinet put forward; the rest are on its page.
+ * It is built only on fields the API actually returns. The verified badge reads
+ * `listing.isConfirmed`; the phone and the website come from the cabinet's
+ * "Présence digitale" and the API only sends them for the Plus and Suits plans,
+ * so the card prints whatever it receives. It shows at most three competences
+ * (six on Suits) — the ones the cabinet put forward; the rest are on its page.
  */
 
 /** Only avocats carry an honorific, as ListItem did. */
@@ -44,6 +39,7 @@ const honorificFor = (speciality: Specialities): string =>
 const initialsOf = (first: string, last: string): string =>
   `${first?.[0] ?? ''}${last?.[0] ?? ''}`.toUpperCase() || '?'
 
+/** "12 oct. 2026": the same text on the server and in the browser. */
 const formatLastConnection = (value: string): string => {
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return value
@@ -54,6 +50,36 @@ const formatLastConnection = (value: string): string => {
     dateStyle: 'medium',
     timeZone: 'UTC',
   }).format(parsed)
+}
+
+const dayStart = (date: Date): number =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
+/**
+ * "aujourd'hui à 08:15", "hier à 14:45", "mardi à 14:45", then the date: how
+ * Lovable words it. It depends on the visitor's clock and zone, so it is only
+ * computed in the browser, after the first render.
+ */
+export const relativeLastConnection = (
+  value: string,
+  now: Date = new Date(),
+): string => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  const time = new Intl.DateTimeFormat('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date)
+  const days = Math.round((dayStart(now) - dayStart(date)) / 86400000)
+  if (days === 0) return `aujourd'hui à ${time}`
+  if (days === 1) return `hier à ${time}`
+  if (days > 1 && days < 7) {
+    const weekday = new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+    }).format(date)
+    return `${weekday} à ${time}`
+  }
+  return formatLastConnection(value)
 }
 
 type Props = {
@@ -67,7 +93,6 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
     firstName,
     lastName,
     speciality,
-    description,
     skills,
     addresses,
     avatar,
@@ -88,8 +113,16 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
   // The API already limits the list to what the plan allows (3, or 6 on Suits).
   const shown = skills ?? []
 
+  const [lastConnection, setLastConnection] = useState(() =>
+    lastLoginAt ? formatLastConnection(lastLoginAt) : '',
+  )
+  useEffect(() => {
+    if (lastLoginAt) setLastConnection(relativeLastConnection(lastLoginAt))
+  }, [lastLoginAt])
+
+  // First name first, as the Lovable card prints it ("Maître Nabil Sahoui").
   const fullName = capitalise(
-    `${honorificFor(speciality)}${lastName} ${firstName}`,
+    `${honorificFor(speciality)}${firstName} ${lastName}`,
   )
   const profileUrl = `/annuaire/${id}`
   const messageUrl = `/message/${id}`
@@ -131,76 +164,73 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
               <span>{place}</span>
             </p>
           )}
+
+          {(shown.length > 0 || acceptsLegalAid) && (
+            <div className='ann_pro_tags'>
+              {shown.map((skill) => (
+                <span className='ann_tag' key={skill.id ?? skill.displayName}>
+                  {skill.displayName}
+                </span>
+              ))}
+              {acceptsLegalAid && (
+                <span className='ann_tag is_legal'>Aide juridictionnelle</span>
+              )}
+            </div>
+          )}
+
+          {languages?.length > 0 && (
+            <div className='ann_pro_tags'>
+              {languages.map((language) => (
+                <span className='ann_tag is_lang' key={language}>
+                  {language}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {description && <p className='ann_pro_desc'>{description}</p>}
-
-      {(shown.length > 0 || acceptsLegalAid) && (
-        <div className='ann_pro_tags'>
-          {shown.map((skill) => (
-            <span className='ann_tag' key={skill.id ?? skill.displayName}>
-              {skill.displayName}
-            </span>
-          ))}
-          {acceptsLegalAid && (
-            <span className='ann_tag is_legal'>Aide juridictionnelle</span>
-          )}
-        </div>
-      )}
-
-      {languages?.length > 0 && (
-        <div className='ann_pro_tags'>
-          {languages.map((language) => (
-            <span className='ann_tag is_lang' key={language}>
-              {language}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {(typeof yearsExperience === 'number' || lastLoginAt) && (
-        <div className='ann_pro_meta'>
-          {typeof yearsExperience === 'number' && (
+      <div className='ann_pro_bottom'>
+        {typeof yearsExperience === 'number' && (
+          <div className='ann_pro_row'>
             <span className='ann_pro_exp'>
               <LuBriefcase /> {yearsExperience} ans d&apos;expérience
             </span>
-          )}
-          {lastLoginAt && (
-            <span>
-              <LuClock /> Dernière connexion :{' '}
-              {formatLastConnection(lastLoginAt)}
-            </span>
-          )}
-        </div>
-      )}
+          </div>
+        )}
 
-      {phoneNumber && (
-        <a
-          className='ann_pro_phone'
-          href={`tel:${phoneNumber.replace(/\s/g, '')}`}
-        >
-          <LuPhone /> {phoneNumber}
-        </a>
-      )}
+        {lastConnection && (
+          <p className='ann_pro_last'>
+            <LuClock /> Dernière connexion&nbsp;: {lastConnection}
+          </p>
+        )}
 
-      <SocialLinksRow website={website} socialLinks={socialLinks} />
-
-      {/*
-        Two actions, as in the export: the profile is the secondary move and
-        writing is the primary one. Both cards on /reservation already read
-        this way; before this the annuaire offered only the profile, so the
-        two pages disagreed about what a card is for.
-      */}
-      <div className='ann_pro_foot'>
-        <Link href={profileUrl}>
-          <a className='qa_btn is_outline is_grow'>Profil</a>
-        </Link>
-        <Link href={messageUrl}>
-          <a className='qa_btn is_primary is_grow'>
-            <LuMessageSquare /> Message
+        {phoneNumber && (
+          <a
+            className='ann_pro_phone'
+            href={`tel:${phoneNumber.replace(/\s/g, '')}`}
+          >
+            <LuPhone /> {phoneNumber}
           </a>
-        </Link>
+        )}
+
+        <SocialLinksRow website={website} socialLinks={socialLinks} />
+
+        {/*
+          Two actions, as in the export: the profile is the secondary move and
+          writing is the primary one. Both cards on /reservation already read
+          this way.
+        */}
+        <div className='ann_pro_foot'>
+          <Link href={profileUrl}>
+            <a className='qa_btn is_outline is_grow'>Profil</a>
+          </Link>
+          <Link href={messageUrl}>
+            <a className='qa_btn is_primary is_grow'>
+              <LuMessageSquare /> Message
+            </a>
+          </Link>
+        </div>
       </div>
     </article>
   )

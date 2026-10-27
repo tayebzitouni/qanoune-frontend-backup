@@ -86,12 +86,12 @@ const OfferChoice = ({
             </span>
             <span className='resa_offer_price'>
               {PERSO?.prix ?? '250 €'}
+              <span className='resa_offer_term'> / an</span>
               {PERSO?.prixLocal && (
                 <span className='resa_offer_price_local'>
                   {PERSO.prixLocal}
                 </span>
               )}
-              <span className='resa_offer_term'> / an</span>
             </span>
             <span className='resa_offer_saving'>
               Soit {perCredit} par consultation

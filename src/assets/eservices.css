@@ -119,10 +119,10 @@
   max-width: 768px; /* export max-w-3xl */
   margin: 24px 0 0;
   font-family: 'Poppins', sans-serif;
-  font-size: 30px; /* export text-3xl */
-  line-height: 36px;
+  font-size: 32px; /* Lovable h1-title: 2rem */
+  line-height: 1.08;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: #fff;
 }
 
@@ -882,8 +882,8 @@
   }
 
   .es_hero h1 {
-    font-size: 48px; /* export md:text-5xl */
-    line-height: 48px;
+    font-size: 48px; /* Lovable h1-title: 3rem from md */
+    line-height: 1.08;
   }
 
   .es_alacarte_head {
@@ -934,9 +934,6 @@
 /*=========== quick answer, journey and service cards (2026-10 design) ===========*/
 
 /* The 2026-10 design underlines the hero keyword in gold, not magenta. */
-.es_hero .qa_highlight {
-  --qa-hl: rgba(245, 166, 34, 0.85);
-}
 
 /* The three entry panels overlap the hero by 64px (export -mt-16). */
 .es_quick {

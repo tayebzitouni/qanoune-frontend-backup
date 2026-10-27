@@ -118,7 +118,7 @@ const COPY: Record<
 }
 
 const PILL =
-  'inline-flex h-[54px] w-full max-w-[250px] items-center justify-center rounded-full px-6 text-lg'
+  'inline-flex h-12 w-full max-w-[220px] items-center justify-center rounded-full px-6 text-base'
 const GRADIENT_PILL = `${PILL} bg-gradient-to-r from-[#e82499] to-[#2a0ac3] font-bold italic text-white hover:opacity-90`
 
 const PlanCard = ({
@@ -146,16 +146,16 @@ const PlanCard = ({
     (plan.features ?? []).map((feature) => ({ text: feature.displayName }))
 
   return (
-    <article className='relative flex min-h-[392px] flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)] md:flex-row'>
+    <article className='relative flex min-h-[240px] flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)] md:flex-row'>
       {/*
         The indigo panel: its right edge is half an ellipse as tall as the card
         (Figma: 270 x 392, curve starting 160 px along the top edge).
       */}
-      <div className='relative flex shrink-0 flex-col items-center justify-center gap-4 rounded-b-[2rem] bg-[#2a0ac3] px-4 py-8 text-center text-white md:w-[34.7%] md:rounded-b-none md:[border-bottom-right-radius:40%_50%] md:[border-top-right-radius:40%_50%]'>
-        <h3 className='text-[1.75rem] font-bold uppercase leading-tight'>
+      <div className='relative flex shrink-0 flex-col items-center justify-center gap-3 rounded-b-[2rem] bg-[#2a0ac3] px-4 py-6 text-center text-white md:w-[32%] md:rounded-b-none md:[border-bottom-right-radius:40%_50%] md:[border-top-right-radius:40%_50%]'>
+        <h3 className='text-[1.4rem] font-bold uppercase leading-tight'>
           {planName(plan.slug, plan.displayName)}
         </h3>
-        <div className='grid min-h-[84px] min-w-[84px] place-items-center rounded-full bg-[#e82499] px-4 py-3 text-center text-xl font-semibold leading-tight'>
+        <div className='grid min-h-[64px] min-w-[64px] place-items-center rounded-full bg-[#e82499] px-4 py-2.5 text-center text-base font-semibold leading-tight'>
           <span>
             <span className='block'>{price.main}</span>
             {price.sub && (
@@ -167,21 +167,21 @@ const PlanCard = ({
         </div>
       </div>
 
-      <div className='flex min-w-0 flex-1 flex-col justify-center gap-4 px-6 py-8 pr-20 md:pl-12'>
+      <div className='flex min-w-0 flex-1 flex-col justify-center gap-3 px-6 py-6 pr-20 md:pl-10'>
         {copy?.intro && (
-          <p className='text-[1.05rem] leading-snug text-[#0f0a3c]'>
+          <p className='text-[0.95rem] leading-snug text-[#0f0a3c]'>
             {copy.intro}
           </p>
         )}
         {items.length > 0 && (
-          <ul className='space-y-2'>
+          <ul className='space-y-1.5'>
             {items.map((item) => (
               <li
                 key={item.text}
-                className='flex items-start gap-3 text-[1rem] text-[#0f0a3c]'
+                className='flex items-start gap-2.5 text-[0.9rem] text-[#0f0a3c]'
               >
-                <span className='mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#2c1799] text-white'>
-                  <LuCheck className='size-3' />
+                <span className='mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-[#2c1799] text-white'>
+                  <LuCheck className='size-2.5' />
                 </span>
                 <span>
                   {item.text}
@@ -243,7 +243,7 @@ const PlanCard = ({
 
       <span
         aria-hidden='true'
-        className='absolute -right-14 bottom-8 w-52 rotate-[-45deg] bg-[#f29100] py-1.5 text-center text-lg font-bold text-white'
+        className='absolute -right-12 bottom-6 w-44 rotate-[-45deg] bg-[#f29100] py-1 text-center text-sm font-bold text-white'
       >
         {RIBBON[plan.slug] ?? ''}
       </span>
@@ -314,15 +314,15 @@ const PlansSection = ({
 
   return (
     <div>
-      <div className='mx-auto mb-10 max-w-2xl text-center'>
-        <h2 className='text-[2rem] leading-[1.15] text-[#0f0a3c] md:text-[2.5rem]'>
+      <div className='mx-auto mb-8 max-w-2xl text-center'>
+        <h2 className='text-[1.75rem] leading-[1.15] text-[#0f0a3c] md:text-[2.1rem]'>
           Trois plans d’adhésion pour
           <br />
           nos <strong className='font-bold'>cabinets partenaires</strong>
         </h2>
         <span
           aria-hidden='true'
-          className='mx-auto mt-5 block h-1.5 w-[124px] rounded-full bg-[#f29100]'
+          className='mx-auto mt-4 block h-1.5 w-[110px] rounded-full bg-[#f29100]'
         />
       </div>
 
@@ -338,7 +338,7 @@ const PlansSection = ({
         </p>
       )}
       {plans && (
-        <div className={cx('space-y-8')}>
+        <div className={cx('space-y-6')}>
           {plans.map((plan) => (
             <PlanCard
               key={plan.id}

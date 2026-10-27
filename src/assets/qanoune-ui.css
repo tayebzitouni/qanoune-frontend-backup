@@ -83,29 +83,39 @@
 
 /*=========== heading highlight ===========*/
 /*
- * The band of the Lovable heading highlight: a fine bar laid UNDER the text, on
- * the line. It is the element's own background, sized in em and anchored to the
- * bottom of its text box, so it sits just below the baseline whatever the line
- * height of the heading — the old absolutely positioned bar was measured from
- * the line box and rode up through the middle of the letters on taller lines.
- * Set --qa-hl to change the colour (the 2026-10 heroes use gold).
+ * The Lovable heading highlight (components/qanoune/highlight.tsx): a yellow-
+ * orange band, 0.3em thick, laid behind the lower part of the text — 0.06em above
+ * the bottom of the word's own box, 0.15em wider than the word on each side.
+ * Everything is in em, and the box has the Lovable h1 line height (1.08) whatever
+ * the heading around it uses, so the band always sits where Lovable draws it:
+ * under the baseline of the word, reaching up over the foot of the letters. The
+ * old bar was measured in pixels from a taller line box and rode up through the
+ * middle of the letters. --qa-hl changes the colour.
  */
 
 .qa_highlight {
-  --qa-hl: var(--main-color-pink);
-  display: inline;
-  margin: 0 -0.15em;
-  padding: 0 0.15em;
+  --qa-hl: rgba(255, 155, 0, 0.85);
+  position: relative;
+  display: inline-block;
   white-space: nowrap;
-  background-image: linear-gradient(var(--qa-hl), var(--qa-hl));
-  background-repeat: no-repeat;
-  background-size: 100% 0.3em;
-  background-position: 0 calc(100% - 0.02em);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  line-height: 1.08;
+}
+
+.qa_highlight::after {
+  content: '';
+  position: absolute;
+  left: -0.15em;
+  right: -0.15em;
+  bottom: 0.06em;
+  height: 0.3em;
+  border-radius: 2px;
+  background: var(--qa-hl);
+  z-index: 0;
 }
 
 .qa_highlight span {
+  position: relative;
+  z-index: 1;
   padding: 0;
 }
 

@@ -75,10 +75,19 @@ const Page = () => {
             </h1>
             <p className='resa_hero_lead'>
               Choisissez une consultation de 30 minutes à{' '}
-              <strong className='resa_hero_price'>{prices.eur}</strong> ou
-              l’abonnement Qanoune Perso à{' '}
-              <strong className='resa_hero_price'>{PERSO.prix} par an</strong>,
-              qui inclut 10 e-consultations.
+              <strong className='resa_hero_price'>{prices.eur}</strong>
+              {prices.dzd && (
+                <span className='resa_hero_local'> / {prices.dzd}</span>
+              )}{' '}
+              ou l’abonnement Qanoune Perso à{' '}
+              <strong className='resa_hero_price'>{PERSO.prix} par an</strong>
+              {PERSO.prixLocal && (
+                <span className='resa_hero_local'>
+                  {' '}
+                  / {PERSO.prixLocal} par an
+                </span>
+              )}
+              , qui inclut 10 e-consultations.
             </p>
           </div>
         </section>
