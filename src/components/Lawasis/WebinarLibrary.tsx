@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import {
   LuCalendarCheck,
-  LuClock,
   LuHeadphones,
   LuPlay,
   LuSearch,
@@ -22,6 +21,9 @@ import {
   sortLibrary,
 } from './library'
 
+// Always in UTC: the server renders the page in its own timezone and the browser
+// in the visitor's, and a label that differs between the two breaks hydration.
+// The times are announced in GMT, so this is also what the card says.
 const dateLabel = (iso: string, withTime: boolean): string => {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return 'Date à confirmer'
@@ -29,12 +31,14 @@ const dateLabel = (iso: string, withTime: boolean): string => {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
   })
   if (!withTime) return day
   return `${day} · ${date.toLocaleTimeString('fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
-  })}`
+    timeZone: 'UTC',
+  })} GMT`
 }
 
 const HEADERS = ['is_gold', 'is_blue', 'is_mix']
@@ -86,11 +90,6 @@ const Card = ({
             <LuCalendarCheck aria-hidden='true' />{' '}
             {dateLabel(item.startsAt, !item.past && !item.videoUrl)}
           </li>
-          {!item.past && !item.videoUrl ? (
-            <li>
-              <LuClock aria-hidden='true' /> Heure en GMT
-            </li>
-          ) : null}
           <li>
             <LuTag aria-hidden='true' />{' '}
             {item.price === 0 ? 'Gratuit' : `${item.price} €`}
@@ -160,12 +159,12 @@ const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
     <section id='videos' className='la_lib la_section'>
       <div className='la_lib_banner'>
         <div className='la_lib_inner'>
-          <h2 className='la_lib_title'>
-            Webinaires &amp; <strong>Podcasts</strong>
+          <h2 className='ac_h2 is_light'>
+            Webinaires &amp; <b>Podcasts</b>
           </h2>
           <p className='la_lib_lead'>
-            Nos lives, workshops et Juris Meet-up, ainsi que les vidéos et
-            podcasts sur l’actualité du droit et des affaires.
+            Nos lives, workshops et Juris Meet-up, ainsi qu’une sélection de
+            vidéos et podcasts publics sur l’actualité du droit et des affaires.
           </p>
           <label className='la_lib_search'>
             <span className='la_sr'>Rechercher un webinaire ou un podcast</span>
