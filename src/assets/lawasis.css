@@ -123,6 +123,16 @@
 /* The design's sections are 1280px wide including their padding (1232px of content). */
 .la_page .la_section.ac_wrap {
   box-sizing: border-box;
+  /* .ac_section's own padding would otherwise leave no room at the sides. */
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 768px) {
+  .la_page .la_section.ac_wrap {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
 }
 
 .la_section .ac_guide_tag svg {
