@@ -10,8 +10,9 @@ import { ORDER_URL } from './data'
  * "Forfaits particuliers et entreprises": the three plan cards on a soft band,
  * from the current Qanoune Connect design (#abonnements).
  *
- * Every card opens the real ordering funnel. The API catalogue remains the
- * authority on whether a plan can actually be purchased.
+ * Qanoune Perso opens the real ordering funnel; Start and Business are shown
+ * as « bientôt disponible ». The API catalogue remains the authority on whether
+ * a plan can actually be purchased.
  */
 const planSlug = {
   perso: 'abonnement-particulier',
@@ -69,11 +70,26 @@ const Subscriptions = () => {
               </ul>
 
               <div className='es_plan_foot'>
-                <Link href={`${ORDER_URL}?plan=${planSlug[f.slug]}`}>
-                  <a className='qa_btn is_gold is_full'>
-                    {f.cta} <LuArrowRight />
-                  </a>
-                </Link>
+                {f.available ? (
+                  <Link href={`${ORDER_URL}?plan=${planSlug[f.slug]}`}>
+                    <a className='qa_btn is_gold is_full'>
+                      {f.cta} <LuArrowRight />
+                    </a>
+                  </Link>
+                ) : (
+                  <>
+                    <button
+                      type='button'
+                      className='qa_btn is_gold is_full'
+                      disabled
+                    >
+                      Bientôt disponible
+                    </button>
+                    <p className='es_plan_soon'>
+                      Ce forfait ouvrira prochainement.
+                    </p>
+                  </>
+                )}
                 {f.mention && <p className='es_plan_mention'>{f.mention}</p>}
               </div>
 

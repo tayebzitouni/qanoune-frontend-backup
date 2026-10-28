@@ -5,6 +5,7 @@ import React from 'react'
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
+import { Partner } from '@/api/models/partner'
 import { Product } from '@/api/models/product'
 import AdhesionPage from '@/components/Adhesion/lv/AdhesionPage'
 import { PLAN_ORDER, planName, sortPlans } from '@/components/Adhesion/plans'
@@ -17,6 +18,7 @@ type Props = {
   countries: FlatCountry[]
   cities: FlatCity[]
   professions: FlatProfession[]
+  partners: Partner[]
   planInitial: string | null
 }
 
@@ -35,6 +37,7 @@ const Page = ({
   countries,
   cities,
   professions,
+  partners,
   planInitial,
 }: Props) => (
   <>
@@ -65,6 +68,7 @@ const Page = ({
         countries={countries}
         cities={cities}
         professions={professions}
+        partners={partners}
         planInitial={planInitial}
       />
     )}
@@ -87,10 +91,12 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
       : null
 
   try {
-    const [products, geography, jobs] = await Promise.all([
+    const [products, geography, jobs, partners] = await Promise.all([
       api.getProducts({ market: AccountType.PRO }),
       api.getCountries(),
       api.getProfessions(),
+      // The partners are decoration: a failure here must not take the page down.
+      api.getPartners().catch(() => [] as Partner[]),
     ])
     const plans = sortPlans(
       products.items.filter((item) =>
@@ -109,6 +115,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
           countries: geography.countries,
           cities: geography.cities,
           professions: jobs.professions,
+          partners,
           planInitial,
         }),
       ),
@@ -121,6 +128,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
         countries: [],
         cities: [],
         professions: [],
+        partners: [],
         planInitial,
       },
     }

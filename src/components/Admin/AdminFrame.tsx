@@ -16,6 +16,7 @@ import {
   LuMegaphone,
   LuPackage,
   LuFileText,
+  LuHeartHandshake,
   LuScale,
   LuSend,
   LuUsers,
@@ -65,7 +66,16 @@ const NAV: {
     title: 'Contenus',
     items: [
       { href: '/admin/guides', label: 'Guides', icon: LuBookOpen },
-      { href: '/admin/evenements', label: 'Événements', icon: LuMegaphone },
+      {
+        href: '/admin/evenements',
+        label: 'Webinaires & vidéos',
+        icon: LuMegaphone,
+      },
+      {
+        href: '/admin/partenaires',
+        label: 'Partenaires',
+        icon: LuHeartHandshake,
+      },
       {
         href: '/admin/pages-legales',
         label: 'Pages légales',

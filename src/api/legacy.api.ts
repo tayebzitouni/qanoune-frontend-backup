@@ -26,6 +26,7 @@ import {
   ListingSearch,
   SpecialitiesList,
 } from './models/listing'
+import { Partner } from './models/partner'
 import {
   CheckoutResponse,
   ProductRequest,
@@ -329,7 +330,11 @@ const LegacyAPI: IAPI = {
       if (error.response && error.response.status === 402) {
         return mapPaymentResponse(error.response.data)
       }
-      throw error
+      // "Request failed with status code 400" tells nobody that their e-mail
+      // is already registered or that their password is too weak.
+      throw new Error(
+        apiErrorMessage(error, 'Impossible de préparer votre commande.'),
+      )
     }
   },
 
@@ -515,6 +520,11 @@ const LegacyAPI: IAPI = {
       countries: data.countries.map((x) => ({ ...x, slug: x.name })),
       cities: data.cities.map((x) => ({ ...x, slug: x.name })),
     }
+  },
+
+  getPartners: async (): Promise<Partner[]> => {
+    const res = await client.get('/partners')
+    return Array.isArray(res.data) ? res.data : []
   },
 
   getProfessions: async (): Promise<SpecialitiesList> => {

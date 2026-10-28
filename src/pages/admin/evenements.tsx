@@ -23,11 +23,11 @@ const describe = (item: ContentItem) => {
 
 const Page = () => (
   <ContentAdmin
-    title='Événements'
-    heroTitle='Événements'
-    heroSubtitle='Meet-up, webinaires, workshops et podcasts.'
-    noun='Événement'
-    createLabel='Nouvel événement'
+    title='Webinaires & vidéos'
+    heroTitle='Webinaires, vidéos & podcasts'
+    heroSubtitle='Ajoutez ou modifiez les webinaires, vidéos et podcasts de la page LawAssis.'
+    noun='Contenu'
+    createLabel='Ajouter un webinaire ou une vidéo'
     endpoint='events'
     fields={[
       { name: 'title', label: 'Titre', required: true },
@@ -46,13 +46,21 @@ const Page = () => (
         type: 'number',
         required: true,
       },
-      { name: 'videoUrl', label: 'Lien de la vidéo', type: 'url' },
+      {
+        name: 'videoUrl',
+        label: 'Lien de la vidéo ou du podcast (YouTube…)',
+        type: 'url',
+      },
       { name: 'calendlyEvent', label: 'Lien d’inscription', type: 'url' },
-      { name: 'tags', label: 'Mots-clés', multiple: true },
+      {
+        name: 'tags',
+        label: 'Mots-clés (« podcast » classe le contenu dans Podcasts)',
+        multiple: true,
+      },
     ]}
     describe={describe}
     statusBody={(publish) => ({ status: publish ? 'PUBLISHED' : 'ARCHIVED' })}
-    hint='Un événement publié apparaît aussitôt sur le site.'
+    hint='Un contenu publié apparaît aussitôt dans LawAssis. Pour une vidéo ou un podcast, collez son lien : la date de début suffit (la fin est facultative).'
   />
 )
 

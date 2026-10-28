@@ -13,12 +13,13 @@ import {
   LuUser,
 } from 'react-icons/lu'
 
+import api from '@/api'
 import AccountAPI from '@/api/account.api'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { Listing } from '@/api/models/listing'
 import ProCard from '@/components/Annuaire/ProCard'
 import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
-import { useSession } from '@/components/session/SessionProvider'
+import { signInHref, useSession } from '@/components/session/SessionProvider'
 
 import { OrientationQuestion, orientationSummary } from './questionnaire'
 
@@ -36,6 +37,9 @@ type Props = {
   professionals?: Listing[]
   countries?: FlatCountry[]
   cities?: FlatCity[]
+  /** The E-Orientation product, so the pay button can open its checkout. */
+  productId?: string | null
+  productPrice?: number
 }
 
 const EMPTY_CONSENT: ConsentState = {
@@ -59,23 +63,44 @@ const fold = (value = '') =>
     .toLowerCase()
     .trim()
 
+// Words that are in nearly every legal skill: matching on them would credit a
+// profile with "Droit de la famille" because it lists "droit pénal".
+const GENERIC_WORDS = new Set(['droit', 'droits', 'cabinet'])
+
 const isOrientationPlan = (value?: string) =>
   fold(value).includes('orientation')
+
+// The same rule the API applies when it creates the account, so a weak
+// password is refused here instead of after the payer has filled the form.
+const passwordIssue = (password: string): string | null => {
+  if (password.length < 8) return 'au moins 8 caractères'
+  if (!/[a-zA-Z]/.test(password)) return 'au moins une lettre'
+  if (!/[0-9]/.test(password)) return 'au moins un chiffre'
+  return null
+}
 
 const OrientationQuestionnaire = ({
   questions,
   professionals = [],
   countries = [],
   cities = [],
+  productId = null,
+  productPrice = 0,
 }: Props) => {
-  const { session } = useSession()
+  const { session, loading: sessionLoading } = useSession()
   const { orientation } = useCatalogue()
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [consent, setConsent] = useState<ConsentState>(EMPTY_CONSENT)
   const [contact, setContact] = useState<ContactState>(EMPTY_CONTACT)
+  // Kept in memory only: a password never goes into the draft below.
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [formError, setFormError] = useState('')
   const [contactSubmitted, setContactSubmitted] = useState(false)
   const [paid, setPaid] = useState(false)
+  const [paying, setPaying] = useState(false)
+  const [payError, setPayError] = useState('')
 
   // The hosted checkout leaves this page. Keep only the answers needed to
   // rebuild the matching when the payer comes back; payment authority is never
@@ -87,26 +112,16 @@ const OrientationQuestionnaire = ({
       const draft = JSON.parse(raw) as {
         answers?: Record<string, string>
         contact?: ContactState
-        contactSubmitted?: boolean
       }
       if (draft.answers) {
         setAnswers(draft.answers)
         setIndex(questions.length)
       }
       if (draft.contact) setContact(draft.contact)
-      if (draft.contactSubmitted) setContactSubmitted(true)
     } catch {
       window.sessionStorage.removeItem(DRAFT_KEY)
     }
   }, [questions.length])
-
-  useEffect(() => {
-    if (!contactSubmitted) return
-    window.sessionStorage.setItem(
-      DRAFT_KEY,
-      JSON.stringify({ answers, contact, contactSubmitted: true }),
-    )
-  }, [answers, contact, contactSubmitted])
 
   useEffect(() => {
     if (!session) return
@@ -126,14 +141,48 @@ const OrientationQuestionnaire = ({
       .catch(() => setPaid(false))
   }, [session])
 
+  // Someone already signed in has given us everything the form would ask, so
+  // they go straight from the last question to their results.
+  const signedIn = Boolean(session)
+  const isClient = session?.accountType?.toUpperCase() === 'CLIENT'
   const questionsComplete = index >= questions.length
-  const complete = questionsComplete && contactSubmitted
+  const complete = questionsComplete && (signedIn || contactSubmitted)
+  const showContactForm =
+    questionsComplete && !sessionLoading && !signedIn && !contactSubmitted
   const question = questions[index]
   const consentValid = consent.politique && consent.cgu && consent.cgv
+  const totalSteps = questions.length + (signedIn ? 0 : 1)
   const progress =
-    ((Math.min(index, questions.length) + (contactSubmitted ? 1 : 0)) /
-      (questions.length + 1)) *
+    ((Math.min(index, questions.length) +
+      (contactSubmitted && !signedIn ? 1 : 0)) /
+      totalSteps) *
     100
+  const person = signedIn
+    ? {
+        name:
+          [session?.firstName, session?.lastName]
+            .filter(Boolean)
+            .join(' ')
+            .trim() ||
+          session?.email ||
+          '',
+        email: session?.email || '',
+      }
+    : { name: contact.name, email: contact.email }
+
+  // The answers are only kept once the conversation is over, which is also
+  // when the payer may be sent away to the hosted checkout.
+  useEffect(() => {
+    if (!complete) return
+    try {
+      window.sessionStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ answers, contact: signedIn ? undefined : contact }),
+      )
+    } catch {
+      // Private mode: the answers simply are not kept across the checkout.
+    }
+  }, [answers, complete, contact, signedIn])
 
   const answerLabel = (item: OrientationQuestion) =>
     (answers[item.id] || '')
@@ -148,22 +197,27 @@ const OrientationQuestionnaire = ({
     [answers, questions],
   )
 
-  const orderHref = useMemo(() => {
+  const orderSummary = useMemo(() => {
     const contactSummary = contactSubmitted
       ? `\nContact : ${contact.name}, ${contact.email}, ${contact.phone}, ${contact.city}, ${contact.country}`
       : ''
+    return `${summary}${contactSummary}`.slice(0, 1000)
+  }, [contact, contactSubmitted, summary])
+
+  // Only used when the catalogue does not give us the product to buy directly.
+  const orderHref = useMemo(() => {
     const params = new URLSearchParams({
       plan: 'e-orientation',
-      orientation: `${summary}${contactSummary}`.slice(0, 1000),
+      orientation: orderSummary,
     })
     return `/offre-de-service?${params.toString()}`
-  }, [contact, contactSubmitted, summary])
+  }, [orderSummary])
 
   const matches = useMemo(() => {
     if (!complete) return []
-    const chosen = questions.flatMap((item) =>
-      answerLabel(item).split(' · ').filter(Boolean),
-    )
+    const chosen = questions
+      .filter((item) => item.matched !== false)
+      .flatMap((item) => answerLabel(item).split(' · ').filter(Boolean))
     return professionals
       .map((professional, sourceIndex) => {
         const address = professional.addresses?.[0]
@@ -183,7 +237,7 @@ const OrientationQuestionnaire = ({
             (haystack.includes(normalized) ||
               normalized
                 .split(/\s+/)
-                .filter((word) => word.length > 4)
+                .filter((word) => word.length > 4 && !GENERIC_WORDS.has(word))
                 .some((word) => haystack.includes(word)))
           )
         })
@@ -220,7 +274,88 @@ const OrientationQuestionnaire = ({
     setAnswers({})
     setIndex(0)
     setContact(EMPTY_CONTACT)
+    setPassword('')
+    setConfirmPassword('')
+    setFormError('')
+    setPayError('')
     setContactSubmitted(false)
+    try {
+      window.sessionStorage.removeItem(DRAFT_KEY)
+    } catch {
+      // Nothing was kept, nothing to forget.
+    }
+  }
+
+  const submitContact = (event: React.FormEvent) => {
+    event.preventDefault()
+    const problem = passwordIssue(password)
+    if (problem) {
+      setFormError(`Le mot de passe doit contenir ${problem}.`)
+      return
+    }
+    if (password !== confirmPassword) {
+      setFormError('Les deux mots de passe ne correspondent pas.')
+      return
+    }
+    setFormError('')
+    setContactSubmitted(true)
+  }
+
+  // A signed-in client pays straight away on their own account. Someone new
+  // gets their client space created with the password they just chose and is
+  // then sent to the same hosted checkout.
+  const pay = async () => {
+    if (!productId || paying) return
+    setPaying(true)
+    setPayError('')
+    try {
+      if (signedIn) {
+        if (!isClient) {
+          throw new Error(
+            'L’E-Orientation s’achète avec un compte client. Connectez-vous avec votre compte client pour continuer.',
+          )
+        }
+        window.location.assign(await AccountAPI.changePlan(productId))
+        return
+      }
+      const [firstName, ...rest] = contact.name.trim().split(/\s+/)
+      const response = await api.submitRequest({
+        client: {
+          firstName,
+          lastName: rest.join(' ') || firstName,
+          email: contact.email.trim(),
+          phoneNumber: contact.phone,
+          country:
+            countries.find((country) => country.slug === contact.country)
+              ?.displayName || contact.country,
+          city: contact.city,
+          password,
+          confirmPassword,
+        },
+        job: {
+          productId,
+          message: orderSummary,
+          meta: { purchaseKind: 'e-orientation' },
+        },
+        payment: { amount: productPrice },
+        acceptTerms: consent.politique && consent.cgu,
+        acceptSales: consent.cgv,
+      })
+      if (response && 'checkoutUrl' in response) {
+        window.location.assign(response.checkoutUrl)
+        return
+      }
+      throw new Error(
+        'Le paiement sécurisé n’est pas disponible pour le moment.',
+      )
+    } catch (cause) {
+      setPayError(
+        cause instanceof Error
+          ? cause.message
+          : 'Impossible de préparer le paiement.',
+      )
+      setPaying(false)
+    }
   }
 
   const selected = question
@@ -284,8 +419,7 @@ const OrientationQuestionnaire = ({
 
           <div className='orientation_progress_header'>
             <span>
-              Étape {Math.min(index + 1, questions.length + 1)} sur{' '}
-              {questions.length + 1}
+              Étape {Math.min(index + 1, totalSteps)} sur {totalSteps}
             </span>
             <strong>{Math.round(progress)} %</strong>
           </div>
@@ -350,27 +484,26 @@ const OrientationQuestionnaire = ({
                     disabled={!consentValid || !selected.length}
                     onClick={() => setIndex((current) => current + 1)}
                   >
-                    Valider mes choix <LuArrowRight />
+                    {question.validateLabel || 'Valider mes choix'}{' '}
+                    <LuArrowRight />
                   </button>
                 )}
               </div>
             )}
 
-            {questionsComplete && !contactSubmitted && (
+            {showContactForm && (
               <div className='orientation_current'>
                 <Message role='bot'>
                   <strong>
                     Dernière étape : comment les professionnels retenus
                     peuvent-ils vous joindre ?
                   </strong>
+                  <small>
+                    Votre mot de passe crée votre espace client Qanoune, où vous
+                    retrouvez vos résultats.
+                  </small>
                 </Message>
-                <form
-                  className='orientation_contact'
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    setContactSubmitted(true)
-                  }}
-                >
+                <form className='orientation_contact' onSubmit={submitContact}>
                   <Field label='Nom complet' id='orientation-name'>
                     <input
                       id='orientation-name'
@@ -388,6 +521,32 @@ const OrientationQuestionnaire = ({
                       value={contact.email}
                       onChange={(event) =>
                         setContact({ ...contact, email: event.target.value })
+                      }
+                      required
+                    />
+                  </Field>
+                  <Field label='Mot de passe' id='orientation-password'>
+                    <input
+                      id='orientation-password'
+                      type='password'
+                      autoComplete='new-password'
+                      minLength={8}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field
+                    label='Confirmer le mot de passe'
+                    id='orientation-confirm-password'
+                  >
+                    <input
+                      id='orientation-confirm-password'
+                      type='password'
+                      autoComplete='new-password'
+                      value={confirmPassword}
+                      onChange={(event) =>
+                        setConfirmPassword(event.target.value)
                       }
                       required
                     />
@@ -451,6 +610,18 @@ const OrientationQuestionnaire = ({
                   >
                     Envoyer mon besoin <LuArrowRight />
                   </button>
+                  <p className='orientation_contact_note'>
+                    8 caractères minimum, avec une lettre et un chiffre. Déjà un
+                    compte ?{' '}
+                    <Link href={signInHref('/orientation')}>
+                      <a>Connectez-vous</a>
+                    </Link>
+                  </p>
+                  {formError && (
+                    <p className='orientation_form_error' role='alert'>
+                      {formError}
+                    </p>
+                  )}
                 </form>
               </div>
             )}
@@ -458,10 +629,11 @@ const OrientationQuestionnaire = ({
             {complete && (
               <>
                 <Message role='user'>
-                  {contact.name} · {contact.email} · {contact.phone}
+                  {person.name} · {person.email}
+                  {!signedIn && contact.phone ? ` · ${contact.phone}` : ''}
                 </Message>
                 <Message role='bot'>
-                  Merci {contact.name.split(' ')[0]} 🙌 Vos recommandations sont
+                  Merci {person.name.split(' ')[0]} 🙌 Vos recommandations sont
                   prêtes.
                 </Message>
               </>
@@ -511,12 +683,36 @@ const OrientationQuestionnaire = ({
             <LuShieldCheck /> Paiement sécurisé · accès lié à votre espace
             client.
           </p>
-          <Link href={orderHref}>
-            <a className='qa_btn is_gold is_lg'>
-              <LuCreditCard /> Payer {orientation.prix} ({orientation.prixLocal}
-              ) et voir mes résultats
-            </a>
-          </Link>
+          {productId ? (
+            <button
+              type='button'
+              className='qa_btn is_gold is_lg'
+              onClick={pay}
+              disabled={paying}
+            >
+              <LuCreditCard />{' '}
+              {paying
+                ? 'Préparation du paiement…'
+                : `Payer ${orientation.prix} (${orientation.prixLocal}) et voir mes résultats`}
+            </button>
+          ) : (
+            <Link href={orderHref}>
+              <a className='qa_btn is_gold is_lg'>
+                <LuCreditCard /> Payer {orientation.prix} (
+                {orientation.prixLocal}) et voir mes résultats
+              </a>
+            </Link>
+          )}
+          {payError && (
+            <p className='orientation_form_error' role='alert'>
+              {payError}{' '}
+              {!signedIn && (
+                <Link href={signInHref('/orientation')}>
+                  <a>Se connecter</a>
+                </Link>
+              )}
+            </p>
+          )}
         </div>
       )}
 

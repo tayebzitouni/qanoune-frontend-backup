@@ -11,6 +11,7 @@ describe('resolveTarget', () => {
     expect(resolveTarget(['space', 'payments'])?.base).toBe('private')
     expect(resolveTarget(['campaigns', 'segments'])?.base).toBe('private')
     expect(resolveTarget(['audit'])?.base).toBe('private')
+    expect(resolveTarget(['partners', 'abc'])?.base).toBe('private')
     expect(resolveTarget(['plans', 'commercial'])?.base).toBe('private')
     expect(resolveTarget(['professional-messages', 'admin'])?.base).toBe(
       'private',

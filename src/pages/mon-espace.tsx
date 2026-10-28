@@ -18,6 +18,7 @@ import {
 import api from '@/api'
 import AccountAPI from '@/api/account.api'
 import BookingAPI, { BookingError } from '@/api/booking.api'
+import { isComingSoonPlan } from '@/api/comingSoon'
 import { Product } from '@/api/models/product'
 import { groupThousands } from '@/api/planPricing'
 import SpaceAPI, { AccountSpace, SpaceAppointment } from '@/api/space.api'
@@ -601,14 +602,16 @@ const Page = ({ plans, orientation }: Props) => {
                   <Button
                     className='mt-4 w-full'
                     onClick={() => changePlan(plan.id)}
-                    disabled={Boolean(changing)}
+                    disabled={Boolean(changing) || isComingSoonPlan(plan.slug)}
                   >
                     <LuRefreshCw />{' '}
-                    {changing === plan.id
-                      ? 'Redirection…'
-                      : current
-                        ? 'Renouveler'
-                        : 'Choisir ce plan'}
+                    {isComingSoonPlan(plan.slug)
+                      ? 'Bientôt disponible'
+                      : changing === plan.id
+                        ? 'Redirection…'
+                        : current
+                          ? 'Renouveler'
+                          : 'Choisir ce plan'}
                   </Button>
                 </article>
               )

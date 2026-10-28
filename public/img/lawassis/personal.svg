@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 384" role="img" aria-label="Droits personnels">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2bf0"/>
+      <stop offset="1" stop-color="#7a6cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="576" height="384" fill="url(#g)"/>
+  <circle cx="84" cy="64" r="130" fill="#fff" opacity=".07"/>
+  <circle cx="500" cy="336" r="150" fill="#fff" opacity=".06"/>
+  <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 196L288 96l120 100"/>
+    <path d="M192 176v132h192V176"/>
+    <path d="M262 308v-72h52v72"/>
+  </g>
+  <circle cx="288" cy="182" r="22" fill="#f5a622"/>
+  <path d="M288 198v22M288 220h12" stroke="#1b1178" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>

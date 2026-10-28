@@ -253,6 +253,28 @@ const MockAPI: IAPI = {
     }
   },
   getCountries: async () => ({ countries: flatCountries, cities: flatCities }),
+  getPartners: async () => [
+    {
+      id: 'mock-partner-1',
+      name: 'JuridiLab',
+      kind: 'Legaltech',
+      description:
+        "Laboratoire d'innovation juridique : formations, ateliers pratiques et accompagnement des professionnels du droit vers les outils numériques.",
+      website: null,
+      logoUrl: '/img/partners/juridilab.svg',
+      logoMonochrome: false,
+    },
+    {
+      id: 'mock-partner-2',
+      name: 'AXA',
+      kind: 'Assurance',
+      description:
+        "Groupe international d'assurance et de gestion d'actifs : protection des personnes, des biens et des entreprises.",
+      website: null,
+      logoUrl: '/img/partners/axa.svg',
+      logoMonochrome: false,
+    },
+  ],
   getProfessions: async () => ({
     professions: flatProfessions,
     skills: flatSkills,

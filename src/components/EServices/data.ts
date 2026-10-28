@@ -130,6 +130,8 @@ export type Forfait = {
   engagement?: string
   /**
    * Whether the plan can be bought today through the real ordering funnel.
+   * Only Qanoune Perso can: the others are announced as « bientôt disponible »
+   * (the API refuses them too, see api/comingSoon).
    */
   available: boolean
 }
@@ -184,7 +186,7 @@ export const FORFAITS: Forfait[] = [
     ],
     cta: 'Choisir Qanoune Start',
     engagement: '12 mois',
-    available: true,
+    available: false,
   },
   {
     slug: 'business',
@@ -206,7 +208,7 @@ export const FORFAITS: Forfait[] = [
     ],
     cta: 'Choisir Qanoune Business',
     engagement: '12 mois',
-    available: true,
+    available: false,
   },
 ]
 

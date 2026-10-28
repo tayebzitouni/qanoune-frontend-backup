@@ -4,6 +4,7 @@ import React from 'react'
 import { useState } from 'react'
 import PhoneInput from 'react-phone-input-2'
 
+import { isComingSoonPlan } from '@/api/comingSoon'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
@@ -36,7 +37,7 @@ const ClientInfoStep = (props: Props) => {
   )
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
   const visiblePlans = plans
-    .filter((plan) => plan.live)
+    .filter((plan) => plan.live && !isComingSoonPlan(plan.slug))
     .sort((left, right) => {
       const leftIndex = OFFER_ORDER.indexOf(left.slug)
       const rightIndex = OFFER_ORDER.indexOf(right.slug)

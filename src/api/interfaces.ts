@@ -18,6 +18,7 @@ import {
   ListingSearch,
   SpecialitiesList,
 } from './models/listing'
+import { Partner } from './models/partner'
 import {
   CheckoutResponse,
   ProductRequest,
@@ -34,6 +35,8 @@ export interface IAPI {
   ) => Promise<ListResponse<Category>>
   getTags: (query: TagSearch & Pager) => Promise<ListResponse<Tag>>
   getProfessions: () => Promise<SpecialitiesList>
+  /** The partners listed on the adhesion page, in the team's order. */
+  getPartners: () => Promise<Partner[]>
   getCountries: () => Promise<CountriesList>
   submitRequest: (
     request: ProductRequest,

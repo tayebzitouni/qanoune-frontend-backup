@@ -20,6 +20,8 @@ type Props = {
   professionals: Listing[]
   countries: FlatCountry[]
   cities: FlatCity[]
+  productId: string | null
+  productPrice: number
 }
 
 const OrientationPage = ({
@@ -27,6 +29,8 @@ const OrientationPage = ({
   professionals,
   countries,
   cities,
+  productId,
+  productPrice,
 }: Props) => {
   const { orientation } = useCatalogue()
   return (
@@ -64,6 +68,8 @@ const OrientationPage = ({
             professionals={professionals}
             countries={countries}
             cities={cities}
+            productId={productId}
+            productPrice={productPrice}
           />
         </div>
       </main>
@@ -98,6 +104,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
     props: {
       questions,
       professionals,
+      productId: product?.id ?? null,
+      productPrice: product?.price ?? 0,
       ...locationData,
     },
   }

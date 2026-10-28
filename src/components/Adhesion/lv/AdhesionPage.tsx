@@ -9,6 +9,7 @@ import {
 } from 'react-icons/lu'
 
 import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
+import { Partner } from '@/api/models/partner'
 import { Product } from '@/api/models/product'
 import { planPriceDisplay } from '@/api/planPricing'
 import { PLAN_CONTENT, PLAN_ORDER } from '@/components/Adhesion/plans'
@@ -24,6 +25,8 @@ type Props = {
   countries: FlatCountry[]
   cities: FlatCity[]
   professions: FlatProfession[]
+  /** The partners the team lists for the page (none: the section is left out). */
+  partners: Partner[]
   /** The plan named in the address, if any (a catalogue slug). */
   planInitial: string | null
 }
@@ -51,6 +54,7 @@ const AdhesionBody = ({
   countries,
   cities,
   professions,
+  partners,
   planInitial,
 }: Props) => {
   const page = useRef<HTMLDivElement>(null)
@@ -297,7 +301,7 @@ const AdhesionBody = ({
 
       <ProDemo onStart={() => scrollInRoot(page.current, 'inscription')} />
 
-      <Partners />
+      <Partners partners={partners} />
     </div>
   )
 }

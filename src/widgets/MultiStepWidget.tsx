@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import api from '@/api'
 import AccountAPI from '@/api/account.api'
+import { isComingSoonPlan } from '@/api/comingSoon'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
@@ -36,7 +37,10 @@ const MultiStep = ({
   const [step, setStep] = useState(0)
   const [purchaseError, setPurchaseError] = useState('')
   const [purchasing, setPurchasing] = useState(false)
-  const defaultProduct = plans.find((x) => x.slug === defaultPlan)
+  // A forfait that is not on sale yet is not preselected from the link.
+  const defaultProduct = isComingSoonPlan(defaultPlan)
+    ? undefined
+    : plans.find((x) => x.slug === defaultPlan)
 
   const [requestValues, setRequestValues] = useState<ProductRequest>({
     client: {

@@ -374,6 +374,29 @@
   min-height: 46px;
   border: 0;
 }
+.orientation_contact_note,
+.orientation_form_error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+}
+.orientation_contact_note {
+  color: #6b6790;
+}
+.orientation_form_error {
+  color: #b42318;
+  font-weight: 600;
+}
+.orientation_contact_note a,
+.orientation_form_error a {
+  color: #1b1178;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.orientation_gate .orientation_form_error {
+  margin-top: 14px;
+  font-size: 14px;
+}
 
 .orientation_composer {
   display: flex;

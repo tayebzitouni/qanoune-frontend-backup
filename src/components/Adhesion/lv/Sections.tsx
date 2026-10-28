@@ -11,6 +11,7 @@ import {
   LuUser2,
 } from 'react-icons/lu'
 
+import { Partner } from '@/api/models/partner'
 import { cx } from '@/components/Lv/ui'
 
 import { Button, LinkButton } from './ui'
@@ -301,107 +302,72 @@ export const ProDemo = ({ onStart }: { onStart: () => void }) => {
 
 /* ------------------------------------------------------------------ partners */
 
-type Partner = {
-  nom: string
-  type: string
-  description?: string
-  logo?: string
-  logoMonochrome?: boolean
+/**
+ * "Legaltech et institutions partenaires": the partners the team lists in the
+ * back-office (Partenaires). The section disappears when there are none, rather
+ * than showing a heading over nothing.
+ */
+const PartnerCard = ({ partner }: { partner: Partner }) => {
+  const body = (
+    <>
+      <div className='flex h-28 w-full items-center justify-center rounded-lg bg-secondary p-4 text-primary'>
+        {partner.logoUrl ? (
+          <img
+            src={partner.logoUrl}
+            alt={`Logo ${partner.name}`}
+            width={192}
+            height={80}
+            loading='lazy'
+            className={cx(
+              'h-20 w-full max-w-48 object-contain',
+              partner.logoMonochrome && 'brightness-0',
+            )}
+          />
+        ) : (
+          <span className='text-lg font-bold'>{partner.name}</span>
+        )}
+      </div>
+      <p className='mt-4 text-sm text-muted-foreground'>
+        {partner.description || partner.kind}
+      </p>
+    </>
+  )
+  const card =
+    'flex flex-col items-center rounded-lg border border-border bg-card p-6 text-center shadow-card'
+
+  return partner.website ? (
+    <a
+      href={partner.website}
+      target='_blank'
+      rel='noopener noreferrer'
+      className={cx(card, 'transition-shadow hover:shadow-lift')}
+    >
+      {body}
+    </a>
+  ) : (
+    <div className={card}>{body}</div>
+  )
 }
 
-const PARTENAIRES: Partner[] = [
-  {
-    nom: 'AEMADA',
-    type: 'Association',
-    description: 'Association Euro-Maghreb des Avocats de Droit des Affaires',
-  },
-  {
-    nom: 'JuridiLab',
-    type: 'Legaltech',
-    description:
-      "Laboratoire d'innovation juridique : formations, ateliers pratiques et accompagnement des professionnels du droit vers les outils numériques.",
-    logo: '/img/partners/juridilab.svg',
-  },
-  {
-    nom: 'IMZA',
-    type: 'Confiance numérique',
-    description:
-      'Plateforme algérienne de confiance numérique : signature électronique, horodatage et sécurisation des échanges et des documents.',
-    logo: '/img/partners/imza.svg',
-  },
-  {
-    nom: 'Cybears',
-    type: 'Cybersécurité',
-    description:
-      'Spécialiste de la sécurité numérique : audit, protection des données et accompagnement des organisations face aux risques cyber.',
-    logo: '/img/partners/cybears.svg',
-    logoMonochrome: true,
-  },
-  {
-    nom: 'Juridoc',
-    type: 'Recherche juridique IA',
-    description:
-      "Plateforme tunisienne de recherche juridique augmentée par l'IA : législation consolidée, veille réglementaire et analyse de conformité contractuelle.",
-    logo: '/img/partners/juridoc.png',
-  },
-  {
-    nom: 'AXA',
-    type: 'Assurance',
-    description:
-      "Groupe international d'assurance et de gestion d'actifs : protection des personnes, des biens et des entreprises.",
-    logo: '/img/partners/axa.svg',
-  },
-  {
-    nom: 'Odoo',
-    type: 'Logiciel de gestion',
-    description:
-      'Suite de logiciels de gestion open source : comptabilité, facturation, CRM et outils de pilotage pour cabinets et entreprises.',
-    logo: '/img/partners/odoo.svg',
-  },
-]
+export const Partners = ({ partners }: { partners: Partner[] }) =>
+  partners.length ? (
+    <section className='mx-auto max-w-6xl px-4 py-14 md:px-6'>
+      <div className='text-center'>
+        <p className='text-sm font-medium text-primary'>
+          Je découvre l’Écosystème
+        </p>
+        <h2 className='h2-title mt-2'>Legaltech et institutions partenaires</h2>
+        <p className='mx-auto mt-3 max-w-2xl text-muted-foreground'>
+          Qanoune s&apos;appuie sur un réseau de partenaires technologiques et
+          institutionnels pour offrir aux cabinets les meilleurs outils et
+          opportunités.
+        </p>
+      </div>
 
-export const Partners = () => (
-  <section className='mx-auto max-w-6xl px-4 py-14 md:px-6'>
-    <div className='text-center'>
-      <p className='text-sm font-medium text-primary'>
-        Je découvre l’Écosystème
-      </p>
-      <h2 className='h2-title mt-2'>Legaltech et institutions partenaires</h2>
-      <p className='mx-auto mt-3 max-w-2xl text-muted-foreground'>
-        Qanoune s&apos;appuie sur un réseau de partenaires technologiques et
-        institutionnels pour offrir aux cabinets les meilleurs outils et
-        opportunités.
-      </p>
-    </div>
-
-    <div className='mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-      {PARTENAIRES.map((partner) => (
-        <div
-          key={partner.nom}
-          className='flex flex-col items-center rounded-lg border border-border bg-card p-6 text-center shadow-card'
-        >
-          <div className='flex h-28 w-full items-center justify-center rounded-lg bg-secondary p-4 text-primary'>
-            {partner.logo ? (
-              <img
-                src={partner.logo}
-                alt={`Logo ${partner.nom}`}
-                width={192}
-                height={80}
-                loading='lazy'
-                className={cx(
-                  'h-20 w-full max-w-48 object-contain',
-                  partner.logoMonochrome && 'brightness-0',
-                )}
-              />
-            ) : (
-              <span className='text-lg font-bold'>{partner.nom}</span>
-            )}
-          </div>
-          <p className='mt-4 text-sm text-muted-foreground'>
-            {partner.description ?? partner.type}
-          </p>
-        </div>
-      ))}
-    </div>
-  </section>
-)
+      <div className='mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+        {partners.map((partner) => (
+          <PartnerCard key={partner.id} partner={partner} />
+        ))}
+      </div>
+    </section>
+  ) : null

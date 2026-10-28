@@ -123,12 +123,15 @@ const Page = () => {
               />
             </div>
             <div id='contractek' className='es_cards_slot'>
-              <ServiceCard
-                service={CONTRACTEK}
-                icon={LuFileSignature}
-                cta='Ouvrir la Contratèque'
-                ctaHref='/contractek'
-              />
+              {/* Not open yet: announced, blurred and not clickable. */}
+              <ComingSoon>
+                <ServiceCard
+                  service={CONTRACTEK}
+                  icon={LuFileSignature}
+                  cta='Ouvrir la Contratèque'
+                  ctaHref='/contractek'
+                />
+              </ComingSoon>
             </div>
           </div>
 

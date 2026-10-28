@@ -114,6 +114,13 @@ export const AdminAPI = {
       }),
     ),
 
+  /** A multipart form, for a request that carries a file: the browser sets its own content type. */
+  form: async <T = void>(
+    path: string,
+    data: FormData,
+    method: 'POST' | 'PUT' = 'POST',
+  ): Promise<T> => json<T>(await send(path, { method, body: data })),
+
   del: async <T = void>(path: string): Promise<T> =>
     json<T>(await send(path, { method: 'DELETE' })),
 

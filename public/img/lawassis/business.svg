@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 384" role="img" aria-label="Création d'entreprise">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1178"/>
+      <stop offset="1" stop-color="#2a19e0"/>
+    </linearGradient>
+  </defs>
+  <rect width="576" height="384" fill="url(#g)"/>
+  <circle cx="500" cy="60" r="120" fill="#fff" opacity=".06"/>
+  <circle cx="60" cy="340" r="130" fill="#fff" opacity=".06"/>
+  <g fill="#fff">
+    <rect x="120" y="214" width="62" height="90" rx="6" opacity=".55"/>
+    <rect x="204" y="166" width="62" height="138" rx="6" opacity=".75"/>
+    <rect x="288" y="118" width="62" height="186" rx="6"/>
+    <rect x="372" y="78" width="62" height="226" rx="6" fill="#f5a622"/>
+  </g>
+  <path d="M96 304h360" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M130 188l84-44 82-32 96-50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 14"/>
+</svg>
