@@ -11,6 +11,7 @@ import {
   sortLibrary,
   toLibraryItem,
 } from '@/components/Lawasis/library'
+import { countryName } from '@/components/Qanoune/countryFlag'
 
 const NOW = Date.parse('2026-10-28T12:00:00Z')
 
@@ -243,6 +244,14 @@ describe('the LawAssis guides', () => {
     expect(titles('conformite')).toEqual(['rgpd'])
     expect(titles('LOCATION')).toEqual(['location'])
     expect(titles('zzz')).toEqual([])
+  })
+})
+
+describe('countryName', () => {
+  it('turns the API country codes into names and leaves names alone', () => {
+    expect(countryName('DZA')).toBe('Algérie')
+    expect(countryName('fra')).toBe('France')
+    expect(countryName('Maroc')).toBe('Maroc')
   })
 })
 

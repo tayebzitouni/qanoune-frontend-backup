@@ -34,6 +34,18 @@ const BY_NAME: Record<string, string> = {
   belgique: BY_CODE.BEL,
 }
 
+const NAME_BY_CODE: Record<string, string> = {
+  DZA: 'Algérie',
+  TUN: 'Tunisie',
+  MAR: 'Maroc',
+  FRA: 'France',
+  BEL: 'Belgique',
+}
+
+/** "DZA" -> "Algérie"; a value that is not a known code is returned as it is. */
+export const countryName = (country: string): string =>
+  NAME_BY_CODE[country.trim().toUpperCase()] ?? country
+
 export const FLAG_FALLBACK = '/img/flags/world.png'
 
 export const flagSrc = (country: string): string => {

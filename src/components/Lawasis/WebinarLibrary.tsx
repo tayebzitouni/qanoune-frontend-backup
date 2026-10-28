@@ -9,7 +9,7 @@ import {
   LuVideo,
 } from 'react-icons/lu'
 
-import { flagSrc } from '@/components/Qanoune/countryFlag'
+import { countryName, flagSrc } from '@/components/Qanoune/countryFlag'
 
 import {
   actionOf,
@@ -102,7 +102,7 @@ const Card = ({
                 alt=''
                 loading='lazy'
               />{' '}
-              {item.country}
+              {countryName(item.country)}
             </li>
           ) : null}
         </ul>
