@@ -247,6 +247,19 @@
   line-height: 20px;
 }
 
+/* The design's line heights for the badge and the two links under a guide. */
+.la_page .ac_guide_tag {
+  line-height: 16px;
+}
+
+.la_page .ac_guide_foot a {
+  line-height: 20px;
+}
+
+.la_page .ac_guide_foot a.la_guide_proof {
+  line-height: 16px;
+}
+
 .la_page .ac_guide p.la_guide_source {
   flex: 0 0 auto;
   margin-top: 16px;
