@@ -15,6 +15,9 @@ export interface Webinar extends Model {
   price?: number
   calendlyEvent?: string
   videoUrl?: string
+  /** Who presents it, and their title (shown on the LawAssis card). */
+  speakerName?: string | null
+  speakerRole?: string | null
   tags: Tag[]
   coverId?: UUID
   /** @deprecated */

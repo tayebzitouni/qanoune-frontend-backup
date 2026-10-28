@@ -1,5 +1,7 @@
 import { Webinar } from '@/api/models/webinar'
 
+import { fold, matchesText } from './text'
+
 /*
  * The webinar, video and podcast library of LawAssis.
  *
@@ -31,8 +33,8 @@ export type LibraryItem = {
   startsAt: string
   endsAt: string
   price: number
-  country: string | null
-  cover: string | null
+  speakerName: string | null
+  speakerRole: string | null
   videoUrl: string | null
   registerUrl: string | null
   isPodcast: boolean
@@ -54,9 +56,6 @@ export const safeUrl = (value?: string | null): string | null => {
   }
 }
 
-const fold = (value: string): string =>
-  value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
 export const toLibraryItem = (
   webinar: Webinar,
   now: number = Date.now(),
@@ -76,8 +75,8 @@ export const toLibraryItem = (
     startsAt: webinar.startsAt,
     endsAt: webinar.endsAt,
     price: Number(webinar.price) > 0 ? Number(webinar.price) : 0,
-    country: webinar.country || null,
-    cover: webinar.cover?.url || webinar.imageUrl || null,
+    speakerName: webinar.speakerName?.trim() || null,
+    speakerRole: webinar.speakerRole?.trim() || null,
     videoUrl: safeUrl(webinar.videoUrl),
     registerUrl: safeUrl(webinar.calendlyEvent),
     isPodcast: tags.some((tag) => fold(tag).includes('podcast')),
@@ -96,12 +95,11 @@ export const filterLibrary = (
   query: string,
   filters: LibraryFilter[],
 ): LibraryItem[] => {
-  const needle = fold(query.trim())
   return items.filter((item) => {
     if (
-      needle &&
-      !fold(`${item.title} ${item.subtitle} ${item.tags.join(' ')}`).includes(
-        needle,
+      !matchesText(
+        `${item.title} ${item.subtitle} ${item.tags.join(' ')}`,
+        query,
       )
     ) {
       return false
@@ -143,6 +141,16 @@ export const actionOf = (item: LibraryItem): LibraryAction => {
       : 'Inscriptions bientôt ouvertes',
   }
 }
+
+/** "Amel Benali" -> "AB": the letters in the speaker's circle. */
+export const initialsOf = (name: string): string =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
 
 /** The small label above a card's title. */
 export const kindOf = (item: LibraryItem): string => {

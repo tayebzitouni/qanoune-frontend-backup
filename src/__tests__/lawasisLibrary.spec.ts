@@ -6,6 +6,7 @@ import { LAWASIS_GUIDES, matchesGuide } from '@/components/Lawasis/guides'
 import {
   actionOf,
   filterLibrary,
+  initialsOf,
   kindOf,
   safeUrl,
   sortLibrary,
@@ -160,6 +161,26 @@ describe('filterLibrary', () => {
   })
 })
 
+describe('speaker', () => {
+  it('reads the speaker from the event and gives their initials', () => {
+    const item = toLibraryItem(
+      event({ speakerName: ' Amel Benali ', speakerRole: 'Avocate' }),
+      NOW,
+    )
+    expect(item.speakerName).toBe('Amel Benali')
+    expect(item.speakerRole).toBe('Avocate')
+    expect(initialsOf('Amel Benali')).toBe('AB')
+    expect(initialsOf('maya')).toBe('M')
+    expect(initialsOf('Jean Pierre Dupont')).toBe('JP')
+  })
+
+  it('has no speaker block when none is named', () => {
+    const item = toLibraryItem(event({ speakerName: '  ' }), NOW)
+    expect(item.speakerName).toBeNull()
+    expect(item.speakerRole).toBeNull()
+  })
+})
+
 describe('actionOf and kindOf', () => {
   it('opens the video when there is one, and listens to a podcast', () => {
     const video = toLibraryItem(
@@ -231,7 +252,7 @@ describe('the LawAssis guides', () => {
       expect(guide.url).toMatch(/^https:\/\//)
       expect(guide.proof).toMatch(/^https:\/\//)
       expect(guide.licence).not.toBe('')
-      expect(guide.image).toMatch(/^\/img\/lawassis\/.+\.svg$/)
+      expect(guide.image).toMatch(/^\/img\/lawassis\/.+\.jpg$/)
     })
   })
 

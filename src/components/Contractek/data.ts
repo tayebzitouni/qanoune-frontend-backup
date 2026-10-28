@@ -47,6 +47,19 @@ export const contractModelsFromProduct = (
   }))
 }
 
+/** The dinar price shown beside a model: 3 500 DZD for 29 €, else the euro price at 150. */
+export const contractDzdPrice = (price: number): number =>
+  price === 29 ? 3500 : Math.round((price * 150) / 10) * 10
+
+/** "Français" -> "FR", "Arabe" -> "AR". */
+export const contractLanguageCode = (language: string): string => {
+  const normalized = language.toLowerCase()
+  if (normalized.startsWith('fr')) return 'FR'
+  if (normalized.startsWith('ar')) return 'AR'
+  if (normalized.startsWith('en') || normalized.startsWith('ang')) return 'EN'
+  return language
+}
+
 export const CONTRACT_MODELS: ContractModel[] = [
   {
     slug: 'accord-confidentialite-nda',

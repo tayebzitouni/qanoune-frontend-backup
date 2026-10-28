@@ -445,6 +445,30 @@
   border-radius: 9999px;
 }
 
+/* A veiled plan still has to fill its grid cell, as the Contratèque card does. */
+.es_subs_slot {
+  display: flex;
+}
+
+.es_subs_slot > .es_plan,
+.es_subs_slot > .qa_soon {
+  flex: 1;
+}
+
+.es_subs_slot > .qa_soon {
+  display: flex;
+  flex-direction: column;
+}
+
+.es_subs_slot .qa_soon_veil {
+  display: flex;
+  flex: 1;
+}
+
+.es_subs_slot .qa_soon_veil > .es_plan {
+  flex: 1;
+}
+
 .es_subs_grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

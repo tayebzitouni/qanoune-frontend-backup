@@ -3,6 +3,7 @@ import React from 'react'
 import { LuArrowRight, LuCheck, LuUsers } from 'react-icons/lu'
 
 import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
+import ComingSoon from '@/components/Qanoune/ComingSoon'
 
 import { ORDER_URL } from './data'
 
@@ -10,8 +11,8 @@ import { ORDER_URL } from './data'
  * "Forfaits particuliers et entreprises": the three plan cards on a soft band,
  * from the current Qanoune Connect design (#abonnements).
  *
- * Qanoune Perso opens the real ordering funnel; Start and Business are shown
- * as « bientôt disponible ». The API catalogue remains the authority on whether
+ * Qanoune Perso opens the real ordering funnel; Start and Business are veiled as
+ * « bientôt disponible ». The API catalogue remains the authority on whether
  * a plan can actually be purchased.
  */
 const planSlug = {
@@ -36,70 +37,65 @@ const Subscriptions = () => {
         </p>
 
         <div className='es_subs_grid'>
-          {FORFAITS.map((f) => (
-            <article className='es_plan' id={f.slug} key={f.slug}>
-              <div className='es_plan_head'>
-                <p>{f.nom}</p>
-                <span>{f.cible}</span>
-              </div>
-
-              <div className='es_plan_badge_wrap'>
-                <div className='es_plan_badge'>
-                  <span>
-                    {f.from && (
-                      <span className='es_plan_from'>à partir de</span>
-                    )}
-                    <span className='es_plan_price'>{f.prix}</span>
-                    <span className='es_plan_local'>{f.prixLocal}</span>
-                    <span className='es_plan_note'>{f.periode}</span>
-                  </span>
+          {FORFAITS.map((f) => {
+            const card = (
+              <article className='es_plan' id={f.slug}>
+                <div className='es_plan_head'>
+                  <p>{f.nom}</p>
+                  <span>{f.cible}</span>
                 </div>
-              </div>
 
-              <p className='es_plan_hook'>
-                <span>{f.accroche}</span>
-              </p>
+                <div className='es_plan_badge_wrap'>
+                  <div className='es_plan_badge'>
+                    <span>
+                      {f.from && (
+                        <span className='es_plan_from'>à partir de</span>
+                      )}
+                      <span className='es_plan_price'>{f.prix}</span>
+                      <span className='es_plan_local'>{f.prixLocal}</span>
+                      <span className='es_plan_note'>{f.periode}</span>
+                    </span>
+                  </div>
+                </div>
 
-              <ul className='es_plan_list'>
-                {f.inclus.map((line) => (
-                  <li key={line}>
-                    <LuCheck />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
+                <p className='es_plan_hook'>
+                  <span>{f.accroche}</span>
+                </p>
 
-              <div className='es_plan_foot'>
-                {f.available ? (
+                <ul className='es_plan_list'>
+                  {f.inclus.map((line) => (
+                    <li key={line}>
+                      <LuCheck />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className='es_plan_foot'>
                   <Link href={`${ORDER_URL}?plan=${planSlug[f.slug]}`}>
                     <a className='qa_btn is_gold is_full'>
                       {f.cta} <LuArrowRight />
                     </a>
                   </Link>
-                ) : (
-                  <>
-                    <button
-                      type='button'
-                      className='qa_btn is_gold is_full'
-                      disabled
-                    >
-                      Bientôt disponible
-                    </button>
-                    <p className='es_plan_soon'>
-                      Ce forfait ouvrira prochainement.
-                    </p>
-                  </>
-                )}
-                {f.mention && <p className='es_plan_mention'>{f.mention}</p>}
-              </div>
+                  {f.mention && <p className='es_plan_mention'>{f.mention}</p>}
+                </div>
 
-              {f.engagement && (
-                <span className='es_plan_ribbon' aria-hidden='true'>
-                  <span>{f.engagement}</span>
-                </span>
-              )}
-            </article>
-          ))}
+                {f.engagement && (
+                  <span className='es_plan_ribbon' aria-hidden='true'>
+                    <span>{f.engagement}</span>
+                  </span>
+                )}
+              </article>
+            )
+
+            // A forfait that is not on sale is veiled like the Contratèque: blurred
+            // behind a label, and unreachable (see ComingSoon).
+            return (
+              <div className='es_subs_slot' key={f.slug}>
+                {f.available ? card : <ComingSoon>{card}</ComingSoon>}
+              </div>
+            )
+          })}
         </div>
       </div>
     </section>

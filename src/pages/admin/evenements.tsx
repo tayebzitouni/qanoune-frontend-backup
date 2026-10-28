@@ -52,6 +52,8 @@ const Page = () => (
         type: 'url',
       },
       { name: 'calendlyEvent', label: 'Lien d’inscription', type: 'url' },
+      { name: 'speakerName', label: 'Intervenant (nom)' },
+      { name: 'speakerRole', label: 'Intervenant (fonction)' },
       {
         name: 'tags',
         label: 'Mots-clés (« podcast » classe le contenu dans Podcasts)',

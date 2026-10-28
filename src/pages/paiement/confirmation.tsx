@@ -23,6 +23,8 @@ type State =
 /** The bank can confirm after the payer is already back. */
 const PENDING_RETRIES = 6
 const PENDING_DELAY_MS = 3000
+/** How long the E-Orientation buyer sees the receipt before the results open. */
+const AUTO_RETURN_MS = 4000
 
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => {
@@ -68,6 +70,19 @@ const Page = () => {
       setRetrying(false)
     }
   }
+
+  // Someone who has just paid for their E-Orientation is taken back to the three
+  // profiles on their own; the button stays for whoever does not want to wait.
+  useEffect(() => {
+    if (state.kind !== 'paid' || state.summary.kind !== 'orientation') {
+      return undefined
+    }
+    const timer = window.setTimeout(
+      () => router.push(state.summary.nextPath),
+      AUTO_RETURN_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [router, state])
 
   useEffect(() => {
     if (!router.isReady) return undefined
@@ -183,6 +198,12 @@ const Page = () => {
                     : 'Sans renouvellement automatique'}
                 </Detail>
               </dl>
+
+              {state.summary.kind === 'orientation' && (
+                <p className='bc_lead'>
+                  Vos trois profils s’ouvrent dans un instant…
+                </p>
+              )}
 
               <div className='bc_actions'>
                 <Link

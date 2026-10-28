@@ -13,6 +13,7 @@ import {
   LuSparkles,
   LuUser,
   LuVideo,
+  LuClock,
 } from 'react-icons/lu'
 
 import api from '@/api'
@@ -570,49 +571,69 @@ const Page = ({ plans, orientation }: Props) => {
           <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
             {plans.map((plan) => {
               const current = activePlanName === plan.slug
+              // Not on sale yet: shown veiled behind a label, like on the service page.
+              const soon = isComingSoonPlan(plan.slug)
               return (
                 <article
                   key={plan.id}
                   className={cx(
-                    'flex flex-col rounded-2xl border bg-card p-5 shadow-card',
+                    'relative flex flex-col rounded-2xl border bg-card p-5 shadow-card',
                     current
                       ? 'border-gold ring-1 ring-gold/50'
                       : 'border-border',
                   )}
                 >
-                  <div className='flex items-start justify-between gap-2'>
-                    <h3 className='text-base font-semibold text-primary-deep'>
-                      {plan.displayName}
-                    </h3>
-                    {current && <Badge tone='warn'>Votre plan</Badge>}
-                  </div>
-                  <p className='mt-2 flex-1 text-sm text-muted-foreground'>
-                    {plan.description || plan.subtitle}
-                  </p>
-                  <p className='mt-4 text-primary-deep'>
-                    <span className='block text-2xl font-semibold'>
-                      {plan.price} €
-                    </span>
-                    {plan.priceDzd ? (
-                      <span className='block text-sm font-medium text-muted-foreground'>
-                        {groupThousands(plan.priceDzd)} DZD
-                      </span>
-                    ) : null}
-                  </p>
-                  <Button
-                    className='mt-4 w-full'
-                    onClick={() => changePlan(plan.id)}
-                    disabled={Boolean(changing) || isComingSoonPlan(plan.slug)}
+                  <div
+                    className={cx(
+                      'flex flex-1 flex-col',
+                      soon &&
+                        'pointer-events-none select-none opacity-55 blur-[3px] saturate-75',
+                    )}
+                    aria-hidden={soon || undefined}
                   >
-                    <LuRefreshCw />{' '}
-                    {isComingSoonPlan(plan.slug)
-                      ? 'Bientôt disponible'
-                      : changing === plan.id
+                    <div className='flex items-start justify-between gap-2'>
+                      <h3 className='text-base font-semibold text-primary-deep'>
+                        {plan.displayName}
+                      </h3>
+                      {current && <Badge tone='warn'>Votre plan</Badge>}
+                    </div>
+                    <p className='mt-2 flex-1 text-sm text-muted-foreground'>
+                      {plan.description || plan.subtitle}
+                    </p>
+                    <p className='mt-4 text-primary-deep'>
+                      <span className='block text-2xl font-semibold'>
+                        {plan.price} €
+                      </span>
+                      {plan.priceDzd ? (
+                        <span className='block text-sm font-medium text-muted-foreground'>
+                          {groupThousands(plan.priceDzd)} DZD
+                        </span>
+                      ) : null}
+                    </p>
+                    <Button
+                      className='mt-4 w-full'
+                      onClick={() => changePlan(plan.id)}
+                      disabled={Boolean(changing) || soon}
+                      tabIndex={soon ? -1 : undefined}
+                    >
+                      <LuRefreshCw />{' '}
+                      {changing === plan.id
                         ? 'Redirection…'
                         : current
                           ? 'Renouveler'
                           : 'Choisir ce plan'}
-                  </Button>
+                    </Button>
+                  </div>
+                  {soon && (
+                    <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-4 text-center'>
+                      <span className='inline-flex items-center gap-2 rounded-full bg-primary-deep px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lift'>
+                        <LuClock /> Bientôt disponible
+                      </span>
+                      <p className='rounded-full bg-background/85 px-3 py-1.5 text-xs font-medium text-primary-deep'>
+                        Ce forfait sera ouvert prochainement.
+                      </p>
+                    </div>
+                  )}
                 </article>
               )
             })}

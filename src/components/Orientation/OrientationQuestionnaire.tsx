@@ -87,7 +87,7 @@ const OrientationQuestionnaire = ({
   productId = null,
   productPrice = 0,
 }: Props) => {
-  const { session, loading: sessionLoading } = useSession()
+  const { session, loading: sessionLoading, signIn } = useSession()
   const { orientation } = useCatalogue()
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -342,6 +342,14 @@ const OrientationQuestionnaire = ({
         acceptSales: consent.cgv,
       })
       if (response && 'checkoutUrl' in response) {
+        // The account exists now: sign the new client in before leaving for the
+        // payment, so that coming back they see their results unlocked instead
+        // of the form again. A failure here only costs them that convenience.
+        try {
+          await signIn(contact.email.trim(), password)
+        } catch {
+          // They can sign in from the confirmation page.
+        }
         window.location.assign(response.checkoutUrl)
         return
       }

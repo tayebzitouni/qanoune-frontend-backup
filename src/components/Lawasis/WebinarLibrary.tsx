@@ -9,11 +9,10 @@ import {
   LuVideo,
 } from 'react-icons/lu'
 
-import { countryName, flagSrc } from '@/components/Qanoune/countryFlag'
-
 import {
   actionOf,
   filterLibrary,
+  initialsOf,
   kindOf,
   LIBRARY_FILTERS,
   LibraryFilter,
@@ -74,9 +73,6 @@ const Card = ({
 
   return (
     <article className='la_card'>
-      {item.cover ? (
-        <img className='la_card_cover' src={item.cover} alt='' loading='lazy' />
-      ) : null}
       <div className={`la_card_head ${tone}`}>
         <p>
           {Icon ? <Icon aria-hidden='true' /> : null} {kindOf(item)}
@@ -85,27 +81,29 @@ const Card = ({
       </div>
       <div className='la_card_body'>
         {item.subtitle ? <p className='la_card_text'>{item.subtitle}</p> : null}
-        <ul className='la_card_facts'>
-          <li>
-            <LuCalendarCheck aria-hidden='true' />{' '}
-            {dateLabel(item.startsAt, !item.past && !item.videoUrl)}
-          </li>
-          <li>
-            <LuTag aria-hidden='true' />{' '}
-            {item.price === 0 ? 'Gratuit' : `${item.price} €`}
-          </li>
-          {item.country ? (
+        <div className='la_card_row'>
+          <ul className='la_card_facts'>
             <li>
-              <img
-                className='la_card_flag'
-                src={flagSrc(item.country)}
-                alt=''
-                loading='lazy'
-              />{' '}
-              {countryName(item.country)}
+              <LuCalendarCheck aria-hidden='true' />{' '}
+              {dateLabel(item.startsAt, !item.past && !item.videoUrl)}
             </li>
+            <li>
+              <LuTag aria-hidden='true' />{' '}
+              {item.price === 0 ? 'Gratuit' : `${item.price} €`}
+            </li>
+          </ul>
+          {item.speakerName ? (
+            <div className='la_card_speaker'>
+              <span className='la_card_avatar'>
+                {initialsOf(item.speakerName)}
+              </span>
+              <span className='la_card_speaker_name'>{item.speakerName}</span>
+              {item.speakerRole ? (
+                <span className='la_card_speaker_role'>{item.speakerRole}</span>
+              ) : null}
+            </div>
           ) : null}
-        </ul>
+        </div>
         <div className='la_card_foot'>
           {action.kind === 'link' ? (
             <a

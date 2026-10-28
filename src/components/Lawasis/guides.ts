@@ -9,6 +9,8 @@
  * availability alone is not permission.
  */
 
+import { matchesText } from './text'
+
 export type LawasisGuide = {
   slug: string
   title: string
@@ -27,10 +29,10 @@ const PUBLIC_LICENCE = 'https://www.service-public.fr/P10004'
 const CNIL = 'https://lincnil.github.io/Guide-RGPD-du-developpeur/'
 
 const IMAGES = {
-  law: '/img/lawassis/law.svg',
-  tech: '/img/lawassis/tech.svg',
-  business: '/img/lawassis/business.svg',
-  personal: '/img/lawassis/personal.svg',
+  law: '/img/lawassis/law.jpg',
+  tech: '/img/lawassis/tech.jpg',
+  business: '/img/lawassis/business.jpg',
+  personal: '/img/lawassis/personal.jpg',
 }
 
 export const LAWASIS_GUIDES: LawasisGuide[] = [
@@ -102,12 +104,5 @@ export const LAWASIS_GUIDES: LawasisGuide[] = [
 ]
 
 /** Whether a guide matches what was typed in the search box (accents and case ignored). */
-export const matchesGuide = (guide: LawasisGuide, query: string): boolean => {
-  const fold = (value: string) =>
-    value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  const needle = fold(query.trim())
-  if (!needle) return true
-  return fold(`${guide.title} ${guide.category} ${guide.summary}`).includes(
-    needle,
-  )
-}
+export const matchesGuide = (guide: LawasisGuide, query: string): boolean =>
+  matchesText(`${guide.title} ${guide.category} ${guide.summary}`, query)

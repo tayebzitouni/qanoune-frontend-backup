@@ -219,6 +219,19 @@
   margin-top: 0;
 }
 
+.la_page .ac_guide_cover {
+  height: auto;
+}
+
+.la_page .ac_guide h3 {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.la_page .ac_guide p {
+  line-height: 20px;
+}
+
 .la_page .ac_guide p.la_guide_source {
   flex: 0 0 auto;
   margin-top: 16px;
@@ -364,14 +377,6 @@
   box-shadow: var(--qa-shadow-card);
 }
 
-.la_card_cover {
-  display: block;
-  aspect-ratio: 16 / 7;
-  width: 100%;
-  object-fit: cover;
-  background: var(--qa-soft);
-}
-
 .la_card_head {
   padding: 24px 32px;
 }
@@ -420,7 +425,7 @@
 .la_card_head h3 {
   margin: 8px 0 0;
   font-size: 20px;
-  line-height: 1.3;
+  line-height: 28px;
   font-weight: 600;
   color: var(--qa-deep);
 }
@@ -433,20 +438,73 @@
 }
 
 .la_card_text {
+  display: -webkit-box;
   flex: 1;
   margin: 0;
-  line-height: 1.6;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 26px;
   color: rgba(15, 10, 60, 0.8);
+  /* A long description never makes one card taller than its neighbour. */
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.la_card_row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--qa-border);
 }
 
 .la_card_facts {
   display: grid;
+  align-content: start;
   gap: 12px;
-  margin: 24px 0 0;
-  padding: 24px 0 0;
-  border-top: 1px solid var(--qa-border);
+  margin: 0;
+  padding: 0;
   list-style: none;
+  font-size: 16px;
+  line-height: 24px;
   color: rgba(15, 10, 60, 0.8);
+}
+
+.la_card_speaker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 128px;
+  text-align: center;
+}
+
+.la_card_avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--qa-deep);
+  box-shadow: 0 0 0 4px rgba(245, 166, 34, 0.3);
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.la_card_speaker_name {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-transform: uppercase;
+  color: var(--qa-deep);
+}
+
+.la_card_speaker_role {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-gold);
 }
 
 .la_card_facts li {
@@ -462,14 +520,6 @@
   color: var(--qa-gold);
 }
 
-.la_card_flag {
-  flex-shrink: 0;
-  width: 20px;
-  height: 14px;
-  border-radius: 3px;
-  object-fit: cover;
-}
-
 .la_card_foot {
   display: flex;
   align-items: center;
@@ -483,7 +533,7 @@
   justify-content: center;
   gap: 8px;
   min-width: 160px;
-  height: 52px;
+  height: 56px;
   padding: 0 32px;
   border-radius: 9999px;
   background-image: linear-gradient(90deg, var(--qa-deep), var(--qa-primary));
@@ -507,7 +557,7 @@
 .la_card_note {
   display: inline-flex;
   align-items: center;
-  height: 52px;
+  height: 56px;
   padding: 0 20px;
   border-radius: 9999px;
   background: var(--qa-soft);
@@ -520,8 +570,8 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -540,6 +590,122 @@
   height: 20px;
 }
 
+/*=========== audio resources ===========*/
+
+.la_audio_lead {
+  max-width: 672px;
+  margin: 0;
+  color: var(--qa-muted-fg);
+}
+
+.la_audio_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.la_audio {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(42, 25, 224, 0.25);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--qa-shadow-card);
+}
+
+.la_audio_play {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qa-primary);
+  color: #fff;
+}
+
+.la_audio_play:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.la_audio_play svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.la_audio_body {
+  min-width: 0;
+}
+
+.la_page .la_audio_body p {
+  margin: 0;
+}
+
+.la_page .la_audio_series {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--qa-primary);
+}
+
+.la_audio_body h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.la_page .la_audio_summary {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.la_page .la_audio_meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+}
+
+/*=========== Contratèque: the catalogue behind the veil ===========*/
+
+.la_soon_wrap {
+  margin-top: 24px;
+}
+
+.la_catalogue .ct_filters {
+  margin-top: 28px;
+}
+
+.la_catalogue .ct_grid {
+  margin-top: 24px;
+}
+
+.la_catalogue .ct_card h3 {
+  margin: 16px 0 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
 /*=========== Contratèque, announced ===========*/
 
 .la_soon {
@@ -548,7 +714,7 @@
   align-items: center;
   gap: 14px;
   max-width: 760px;
-  margin: 0 auto;
+  margin: 40px auto 0;
   padding: 40px 24px;
   border: 1px dashed var(--qa-border);
   border-radius: 24px;
@@ -584,7 +750,8 @@
     padding: 0 24px;
   }
 
-  .la_lib_grid {
+  .la_lib_grid,
+  .la_audio_grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
