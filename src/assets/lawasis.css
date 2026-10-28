@@ -736,41 +736,71 @@
 
 /*=========== Contratèque, announced ===========*/
 
-.la_soon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  max-width: 760px;
-  margin: 40px auto 0;
-  padding: 40px 24px;
-  border: 1px dashed var(--qa-border);
-  border-radius: 24px;
-  background: var(--qa-soft);
-  text-align: center;
+/* "Des besoins plus réguliers ?": the band that closes the Contratèque section. */
+.la_regular {
+  padding-top: 0;
 }
 
-.la_soon_text {
-  max-width: 560px;
+.la_band {
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--qa-deep);
+  text-align: center;
+  color: #fff;
+}
+
+.la_band h2 {
   margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.la_band p {
+  max-width: 672px;
+  margin: 12px auto 0;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.la_band_cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  margin-top: 24px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  background: var(--qa-soft);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--qa-deep);
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.la_band_cta:hover {
+  background: #fff;
+  color: var(--qa-deep);
+}
+
+.la_band_cta svg {
+  width: 16px;
+  height: 16px;
+}
+
+.la_lib_legal {
+  margin: 24px 0 0;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--qa-muted-fg);
 }
 
-.la_soon_pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  border-radius: 9999px;
-  background: var(--qa-gold);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--qa-gold-fg);
-}
-
-.la_soon_pill svg {
-  width: 16px;
-  height: 16px;
+@media (min-width: 768px) {
+  .la_band {
+    padding: 40px;
+  }
 }
 
 @media (min-width: 768px) {

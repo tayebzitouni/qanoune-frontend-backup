@@ -150,7 +150,7 @@ export type BookingConfirmation = {
  * E-Orientation — built server-side, like the consultation summary.
  */
 export type PurchaseSummary = {
-  kind: 'professional-plan' | 'client-subscription' | 'orientation'
+  kind: 'professional-plan' | 'client-subscription' | 'orientation' | 'suits'
   headline: string
   planName: string
   /** The plan's stable name (plan-oustad…). */
@@ -174,7 +174,7 @@ export type PurchaseView = {
     planId: string
     planName: string
     planSlug: string
-    kind: 'professional-plan' | 'client-subscription' | 'orientation'
+    kind: 'professional-plan' | 'client-subscription' | 'orientation' | 'suits'
     /** Opened at the payment page: there is no account, so paying again starts there. */
     registration: boolean
   } | null

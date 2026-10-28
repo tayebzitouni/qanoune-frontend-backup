@@ -17,6 +17,8 @@ import {
   RegisterCabinet,
   StartedRegistration,
   StartRegistration,
+  SuitsSubmission,
+  SuitsSubmitted,
 } from './models/auth'
 import { Category, CategorySearch } from './models/category'
 import { ListResponse, Pager } from './models/filters'
@@ -411,6 +413,42 @@ const LegacyAPI: IAPI = {
    * sent by the server. What comes next (payment, a meeting, nothing) depends on
    * the plan the person chose.
    */
+  getSuitsSlots: async (): Promise<string[]> => {
+    const res = await client.get('/suits/slots')
+    return Array.isArray(res.data) ? res.data : []
+  },
+
+  submitSuitsRequest: async (
+    payload: SuitsSubmission,
+  ): Promise<SuitsSubmitted> => {
+    try {
+      const res = await client.post('/suits/requests', {
+        firstName: payload.firstName,
+        lastName: payload.lastName,
+        ...(payload.cabinetName ? { cabinetName: payload.cabinetName } : {}),
+        email: payload.email,
+        password: payload.password,
+        profession: payload.profession,
+        ...(payload.phoneNumber ? { phoneNumber: payload.phoneNumber } : {}),
+        country: payload.country,
+        city: payload.city,
+        acceptsLegalAid: payload.acceptsLegalAid,
+        consent: payload.consent,
+        meetingAt: payload.meetingAt,
+        answers: payload.answers,
+        skills: payload.skills,
+      })
+      return res.data
+    } catch (error) {
+      throw new Error(
+        apiErrorMessage(
+          error,
+          "Votre demande n'a pas pu être envoyée. Veuillez contacter Qanoune",
+        ),
+      )
+    }
+  },
+
   registerCabinet: async (payload: RegisterCabinet): Promise<void> => {
     try {
       await client.post('/registrations/cabinet', {

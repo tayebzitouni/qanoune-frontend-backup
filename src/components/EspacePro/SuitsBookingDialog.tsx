@@ -88,7 +88,10 @@ const SuitsBookingDialog = ({
             <Button variant='ghost' onClick={onClose}>
               Annuler
             </Button>
-            <Button disabled={saving || !rdvSuitsValide(value)} onClick={book}>
+            <Button
+              disabled={saving || !rdvSuitsValide(value, false)}
+              onClick={book}
+            >
               {saving ? 'Réservation…' : 'Confirmer le rendez-vous'}
             </Button>
           </>

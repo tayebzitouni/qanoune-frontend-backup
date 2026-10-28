@@ -11,7 +11,12 @@ import {
 
 import api from '@/api'
 import AccountAPI, { AccountError } from '@/api/account.api'
-import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
+import {
+  FlatCity,
+  FlatCountry,
+  FlatProfession,
+  FlatSkill,
+} from '@/api/models/common'
 import { Product } from '@/api/models/product'
 import { planPriceDisplay } from '@/api/planPricing'
 import SuitsAPI, { SuitsError } from '@/api/suits.api'
@@ -35,6 +40,8 @@ type Props = {
   countries: FlatCountry[]
   cities: FlatCity[]
   professions: FlatProfession[]
+  /** Every competence of every profession, for the Suits meeting form. */
+  skills?: FlatSkill[]
   /** The plan named in the address, if any (a catalogue slug). */
   planInitial?: string | null
   /** A plan chosen by a button elsewhere on the page. */
@@ -69,6 +76,7 @@ const OnboardingForm = ({
   countries,
   cities,
   professions,
+  skills = [],
   planInitial,
   requestedPlan,
   sectionClassName = 'w-full',
@@ -138,6 +146,9 @@ const OnboardingForm = ({
   const [error, setError] = useState('')
 
   const [rdv, setRdv] = useState<RdvSuitsState>(rdvSuitsVide)
+  // True once a Suits request went in from this form: the cabinet has no account
+  // to enter yet, so the end screen says what happens instead of linking to one.
+  const [applicant, setApplicant] = useState(false)
   const [slots, setSlots] = useState<string[]>([])
   const [slotsState, setSlotsState] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
@@ -171,16 +182,16 @@ const OnboardingForm = ({
     if (!avecRdv) return
     let cancelled = false
     setSlotsState('loading')
-    SuitsAPI.slots()
+    // A cabinet that is signed in asks as itself; a new one reads the public slots.
+    const read = session ? SuitsAPI.slots() : api.getSuitsSlots()
+    read
       .then((list) => {
         if (cancelled) return
         setSlots(list)
         setSlotsState('ready')
       })
       .catch(() => {
-        // Slots need a session: before the account exists they are simply not
-        // asked for yet.
-        if (!cancelled) setSlotsState(session ? 'failed' : 'loading')
+        if (!cancelled) setSlotsState('failed')
       })
     return () => {
       cancelled = true
@@ -310,6 +321,12 @@ const OnboardingForm = ({
 
   const createAccount = async () => {
     setError('')
+    // A new cabinet asking for Suits gets no account yet: the form goes on to the
+    // meeting and is sent as one request (see bookMeeting).
+    if (avecRdv) {
+      setStep('rdv')
+      return
+    }
     setSaving(true)
     try {
       await api.registerCabinet({
@@ -356,23 +373,49 @@ const OnboardingForm = ({
     setError('')
     setSaving(true)
     try {
-      await SuitsAPI.book({
-        meetingAt: rdv.meetingAt,
-        answers: rdvAnswers(rdv),
-      })
+      if (session) {
+        // An existing cabinet asking for Suits from its own account.
+        await SuitsAPI.book({
+          meetingAt: rdv.meetingAt,
+          answers: rdvAnswers(rdv),
+        })
+      } else {
+        await api.submitSuitsRequest({
+          firstName: compte.prenom.trim(),
+          lastName: compte.nom.trim(),
+          cabinetName: compte.cabinet.trim() || undefined,
+          email: compte.email.trim(),
+          password: compte.password,
+          profession: compte.profession,
+          phoneNumber: phoneForServer(compte.indicatif, compte.telephone),
+          country: compte.pays,
+          city: compte.ville.trim(),
+          acceptsLegalAid:
+            isFrance(compte.pays) &&
+            compte.profession === 'avocat' &&
+            compte.aideJuridictionnelle,
+          consent: consentValide(consent, true),
+          meetingAt: rdv.meetingAt,
+          answers: rdvAnswers(rdv),
+          skills: rdvAnswers(rdv).skills as string[],
+        })
+        setApplicant(true)
+      }
       setStep('done')
     } catch (caught) {
       setError(
-        caught instanceof SuitsError
+        caught instanceof Error
           ? caught.message
           : 'Le rendez-vous n’a pas pu être réservé.',
       )
       // A slot taken in the meantime: show the fresh list.
-      if (caught instanceof SuitsError && caught.status === 409) {
+      if (
+        (caught instanceof SuitsError && caught.status === 409) ||
+        (caught instanceof Error && /créneau/i.test(caught.message))
+      ) {
         setRdv((current) => ({ ...current, meetingAt: '' }))
-        SuitsAPI.slots()
-          .then(setSlots)
-          .catch(() => undefined)
+        const fresh = session ? SuitsAPI.slots() : api.getSuitsSlots()
+        fresh.then(setSlots).catch(() => undefined)
       }
     }
     setSaving(false)
@@ -381,11 +424,14 @@ const OnboardingForm = ({
   const goBack = () => {
     setError('')
     if (step === 'plan') setStep('code')
+    if (step === 'rdv') setStep('account')
   }
 
+  // A new cabinet can go back from the meeting to its details; one that is
+  // signed in has no earlier step.
   const backDisabled =
     step === 'account' ||
-    step === 'rdv' ||
+    (step === 'rdv' && Boolean(session)) ||
     step === 'done' ||
     (step === 'code' && !avecRdv)
 
@@ -403,9 +449,11 @@ const OnboardingForm = ({
 
   const primaryLabel =
     step === 'account'
-      ? 'Créer mon compte'
+      ? avecRdv
+        ? 'Continuer'
+        : 'Créer mon compte'
       : step === 'rdv'
-        ? 'Confirmer le rendez-vous'
+        ? 'Envoyer ma demande'
         : step === 'code'
           ? 'Continuer'
           : 'Continuer'
@@ -703,6 +751,11 @@ const OnboardingForm = ({
           {step === 'rdv' && (
             <RdvSuits
               profession={professionName}
+              catalogue={skills.filter(
+                (skill) =>
+                  (skill.speciality ?? '').toLowerCase() ===
+                  compte.profession.toLowerCase(),
+              )}
               slots={slots}
               slotsState={slotsState}
               value={rdv}
@@ -800,19 +853,50 @@ const OnboardingForm = ({
               <p className='mt-4 font-semibold text-primary-deep'>
                 Votre inscription est terminée
               </p>
-              <div className='mx-auto mt-4 max-w-lg rounded-2xl border border-gold/40 bg-gold/10 p-4 text-left text-sm text-primary-deep'>
-                Nous avons bien reçu votre demande pour le plan Suits, et votre
-                rendez-vous d&apos;étude est réservé.{' '}
-                <strong>Nous vous contacterons très bientôt.</strong> Un e-mail
-                de confirmation vous a été envoyé avec le détail de votre
-                rendez-vous. En attendant, votre profil reste actif au niveau
-                Access.
-              </div>
-              <Link href='/espace-pro'>
-                <a className='mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90'>
-                  Accéder à mon espace <LuArrowRight className='size-4' />
-                </a>
-              </Link>
+              {applicant ? (
+                <>
+                  <div className='mx-auto mt-4 max-w-lg rounded-2xl border border-gold/40 bg-gold/10 p-4 text-left text-sm text-primary-deep'>
+                    Nous avons bien reçu votre demande pour le plan Suits, et
+                    votre rendez-vous d&apos;étude est réservé. Un e-mail de
+                    confirmation vous a été envoyé avec le détail du rendez-vous
+                    et le lien de visioconférence ; un rappel vous sera envoyé
+                    avant l&apos;entretien.
+                  </div>
+                  <ol className='mx-auto mt-4 max-w-lg list-decimal space-y-1 pl-5 text-left text-sm text-muted-foreground'>
+                    <li>Vous échangez avec l&apos;équipe Qanoune en visio.</li>
+                    <li>
+                      Si votre demande est retenue, vous recevez par e-mail un
+                      lien pour régler votre abonnement (un an).
+                    </li>
+                    <li>
+                      L&apos;équipe ouvre alors votre accès : vous recevez un
+                      e-mail et pouvez vous connecter.
+                    </li>
+                  </ol>
+                  <Link href='/'>
+                    <a className='mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90'>
+                      Retour à l&apos;accueil{' '}
+                      <LuArrowRight className='size-4' />
+                    </a>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <div className='mx-auto mt-4 max-w-lg rounded-2xl border border-gold/40 bg-gold/10 p-4 text-left text-sm text-primary-deep'>
+                    Nous avons bien reçu votre demande pour le plan Suits, et
+                    votre rendez-vous d&apos;étude est réservé.{' '}
+                    <strong>Nous vous contacterons très bientôt.</strong> Un
+                    e-mail de confirmation vous a été envoyé avec le détail de
+                    votre rendez-vous. En attendant, votre profil reste actif au
+                    niveau Access.
+                  </div>
+                  <Link href='/espace-pro'>
+                    <a className='mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90'>
+                      Accéder à mon espace <LuArrowRight className='size-4' />
+                    </a>
+                  </Link>
+                </>
+              )}
             </div>
           )}
         </div>

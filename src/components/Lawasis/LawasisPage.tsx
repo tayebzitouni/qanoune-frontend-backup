@@ -3,7 +3,6 @@ import React, { useMemo, useState } from 'react'
 import {
   LuArrowRight,
   LuBookOpen,
-  LuClock,
   LuExternalLink,
   LuFileSignature,
   LuHeadphones,
@@ -211,16 +210,20 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
         <ComingSoon className='la_soon_wrap'>
           <ContractCatalogue />
         </ComingSoon>
-        <div className='la_soon'>
-          <h2 className='ac_h2'>La Contratèque arrive bientôt</h2>
-          <p className='la_soon_text'>
-            Notre bibliothèque de modèles de contrats personnalisables ouvrira
-            prochainement. Elle sera accessible ici, dans LawAssis, dès son
-            lancement.
+      </section>
+
+      <section className='ac_wrap la_section la_regular'>
+        <div className='la_band'>
+          <h2>Des besoins plus réguliers ?</h2>
+          <p>
+            Des forfaits sont disponibles pour gérer davantage de documents, de
+            relectures et de besoins juridiques avec un accompagnement régulier.
           </p>
-          <span className='la_soon_pill'>
-            <LuClock aria-hidden='true' /> Bientôt disponible
-          </span>
+          <Link href='/service#abonnements'>
+            <a className='la_band_cta'>
+              Découvrir nos forfaits <LuArrowRight aria-hidden='true' />
+            </a>
+          </Link>
         </div>
       </section>
 

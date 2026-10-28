@@ -212,6 +212,13 @@ const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
               : 'Les prochains webinaires, vidéos et podcasts seront publiés ici.'}
           </p>
         )}
+        {items.some((item) => item.videoUrl) ? (
+          <p className='la_lib_legal'>
+            Vidéos et podcasts externes : licence YouTube standard, lecture sur
+            YouTube uniquement. Ils restent la propriété de leurs éditeurs et ne
+            sont ni téléchargés ni réutilisés à des fins publicitaires.
+          </p>
+        ) : null}
       </div>
     </section>
   )

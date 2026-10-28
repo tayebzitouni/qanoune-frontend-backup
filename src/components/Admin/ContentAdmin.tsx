@@ -239,7 +239,10 @@ export const ContentManager = ({
   const [filter, setFilter] = useState('all')
   const [preview, setPreview] = useState(false)
   const isArticle = endpoint === 'articles'
-  const [formOpen, setFormOpen] = useState(!isArticle)
+  // Guides and events share the layout the team asked for: the list first, an
+  // « Ajouter » button, and the form only once it is opened.
+  const collapsible = isArticle || endpoint === 'events'
+  const [formOpen, setFormOpen] = useState(!collapsible)
 
   const optionsFor = (field: FieldSpec): string[] => {
     if (field.options) return field.options
@@ -259,7 +262,7 @@ export const ContentManager = ({
     setCoverUrl('')
     setEditing(null)
     setPreview(false)
-    if (isArticle) setFormOpen(false)
+    if (collapsible) setFormOpen(false)
   }
 
   const openCreate = () => {
@@ -478,33 +481,36 @@ export const ContentManager = ({
         </Notice>
       )}
 
-      {isArticle && !formOpen && layout === 'cards' && (
+      {collapsible && !formOpen && layout === 'cards' && (
         <div className='mb-6 flex justify-end'>
           <Button onClick={openCreate}>
-            <LuPlus /> Ajouter un {noun.toLowerCase()}
+            <LuPlus />{' '}
+            {isArticle ? `Ajouter un ${noun.toLowerCase()}` : createLabel}
           </Button>
         </div>
       )}
 
       <div
         className={
-          isArticle
+          collapsible
             ? 'grid grid-cols-1 gap-8'
             : 'grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[360px_minmax(0,1fr)]'
         }
       >
-        {(!isArticle || formOpen) && (
+        {(!collapsible || formOpen) && (
           <div
             id='content-form'
-            className={isArticle ? 'scroll-mt-24' : 'h-fit lg:sticky lg:top-20'}
+            className={
+              collapsible ? 'scroll-mt-24' : 'h-fit lg:sticky lg:top-20'
+            }
           >
             <Card
               title={editing ? `Modifier « ${editing.title} »` : createLabel}
               className='qanoune-form h-fit'
               action={
-                (isArticle || editing) && (
+                (collapsible || editing) && (
                   <Button size='sm' variant='ghost' onClick={reset}>
-                    <LuX /> {isArticle ? 'Fermer' : 'Annuler'}
+                    <LuX /> {collapsible ? 'Fermer' : 'Annuler'}
                   </Button>
                 )
               }
@@ -515,7 +521,7 @@ export const ContentManager = ({
               <form
                 onSubmit={submit}
                 className={
-                  isArticle ? 'grid gap-5 md:grid-cols-2' : 'grid gap-3'
+                  collapsible ? 'grid gap-5 md:grid-cols-2' : 'grid gap-3'
                 }
               >
                 {fields.map((field) => {
@@ -569,7 +575,7 @@ export const ContentManager = ({
                   )
                 })}
                 <div
-                  className={isArticle ? 'text-sm md:col-span-2' : 'text-sm'}
+                  className={collapsible ? 'text-sm md:col-span-2' : 'text-sm'}
                 >
                   <div className='flex items-center justify-between'>
                     <label htmlFor='article-content'>
@@ -672,7 +678,7 @@ export const ContentManager = ({
                 <Button
                   type='submit'
                   disabled={saving}
-                  className={isArticle ? 'mt-1 md:col-span-2' : 'mt-1'}
+                  className={collapsible ? 'mt-1 md:col-span-2' : 'mt-1'}
                 >
                   {editing ? <LuPencil /> : <LuPlus />}{' '}
                   {saving
@@ -811,7 +817,7 @@ export const ContentManager = ({
               </EmptyState>
             ) : (
               <EmptyState title={`Aucun ${noun.toLowerCase()} pour le moment`}>
-                {isArticle
+                {collapsible
                   ? 'Ajoutez le premier avec le bouton ci-dessus.'
                   : 'Créez le premier avec le formulaire.'}
               </EmptyState>

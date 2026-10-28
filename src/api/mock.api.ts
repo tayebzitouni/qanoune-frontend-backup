@@ -337,6 +337,12 @@ const MockAPI: IAPI = {
       throw new Error('Function not implemented.')
     }
   },
+  getSuitsSlots: async () => [],
+  submitSuitsRequest: async (payload) => ({
+    status: 'requested',
+    meetingAt: payload.meetingAt,
+    hasMeetingLink: false,
+  }),
   registerCabinet: async (payload: RegisterCabinet): Promise<void> => {
     if (!payload.email) throw new Error('Function not implemented.')
     await waitFor(1)

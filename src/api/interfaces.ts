@@ -9,6 +9,8 @@ import {
   RegisterCabinet,
   StartedRegistration,
   StartRegistration,
+  SuitsSubmission,
+  SuitsSubmitted,
 } from './models/auth'
 import { Category, CategorySearch } from './models/category'
 import { ListResponse, Pager } from './models/filters'
@@ -74,6 +76,10 @@ export interface IAPI {
   requestReset: (creds: Reset) => Promise<void>
   /** Chooses a new password from the six-digit code in the reset message. */
   resetPasswordWithCode: (payload: ResetWithCode) => Promise<void>
+  /** The meeting slots on offer for a Suits request, as instants. */
+  getSuitsSlots: () => Promise<string[]>
+  /** A cabinet asks for Suits: one request, no account to sign in to. */
+  submitSuitsRequest: (payload: SuitsSubmission) => Promise<SuitsSubmitted>
   /** A cabinet joins: the form first (see AccountService.registerCabinet). */
   registerCabinet: (payload: RegisterCabinet) => Promise<void>
   /** Opens the payment behind an e-mailed Suits payment link. */

@@ -65,6 +65,18 @@ export const SessionProvider = ({
     })
 
     if (!res.ok) {
+      // A closed account (a Suits applicant before the team opens it) is told why.
+      if (res.status === 403) {
+        try {
+          const body = await res.json()
+          const raw = typeof body === 'string' ? body : body?.message
+          const parsed = typeof raw === 'string' ? JSON.parse(raw) : null
+          throw new Error(parsed?.fr || parsed?.message || raw)
+        } catch (cause) {
+          if (cause instanceof Error && cause.message) throw cause
+          throw new Error('Ce compte n’est pas encore ouvert.')
+        }
+      }
       throw new Error(
         res.status === 401 || res.status === 400
           ? 'Email ou mot de passe incorrect'

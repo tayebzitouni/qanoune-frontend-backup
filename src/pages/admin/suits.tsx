@@ -1,5 +1,13 @@
 import React, { useState } from 'react'
-import { LuCrown, LuExternalLink, LuSearch, LuSend } from 'react-icons/lu'
+import {
+  LuCrown,
+  LuExternalLink,
+  LuKeyRound,
+  LuMessageSquare,
+  LuSearch,
+  LuSend,
+  LuVideo,
+} from 'react-icons/lu'
 
 import { AdminAPI } from '@/api/admin.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
@@ -58,7 +66,7 @@ const RequestPanel = ({
   const [notes, setNotes] = useState<string | null>(null)
   const [link, setLink] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
-  const [termDays, setTermDays] = useState('365')
+  const [reply, setReply] = useState('')
   const [working, setWorking] = useState('')
   const [message, setMessage] = useState<{
     tone: 'error' | 'success'
@@ -67,9 +75,12 @@ const RequestPanel = ({
 
   const request = data
   const currency = currencyFor(request?.cabinet?.country ?? null)
+  // The link can go out from any open request: no need to walk it through every status.
   const canSendLink =
     request &&
-    (request.status === 'accepted' || request.status === 'payment_sent')
+    ['requested', 'meeting_done', 'accepted', 'payment_sent'].includes(
+      request.status,
+    )
 
   const act = async (label: string, run: () => Promise<unknown>) => {
     setWorking(label)
@@ -106,7 +117,6 @@ const RequestPanel = ({
     act('link', () =>
       AdminAPI.post(`suits-applications/${id}/payment-link`, {
         amount: Number(amount || request?.amount || 0),
-        termDays: Number(termDays || request?.termDays || 365),
       }),
     ).then((ok) => {
       if (ok) {
@@ -116,6 +126,39 @@ const RequestPanel = ({
         })
       }
     })
+
+  const sendReply = () =>
+    act('reply', () =>
+      AdminAPI.post(`suits-applications/${id}/reply`, { message: reply }),
+    ).then((ok) => {
+      if (ok) {
+        setReply('')
+        setMessage({
+          tone: 'success',
+          text: 'Votre réponse a été envoyée par e-mail au cabinet.',
+        })
+      }
+    })
+
+  const grantAccess = () => {
+    if (
+      !window.confirm(
+        'Ouvrir le compte de ce cabinet ? Il pourra se connecter à son espace professionnel et recevra un e-mail.',
+      )
+    ) {
+      return Promise.resolve()
+    }
+    return act('access', () =>
+      AdminAPI.post(`suits-applications/${id}/grant-access`, {}),
+    ).then((ok) => {
+      if (ok) {
+        setMessage({
+          tone: 'success',
+          text: 'Le compte est ouvert : le cabinet a reçu un e-mail pour se connecter.',
+        })
+      }
+    })
+  }
 
   return (
     <SidePanel
@@ -190,6 +233,28 @@ const RequestPanel = ({
               Rendez-vous d’étude
             </h3>
             <p className='text-sm'>{meetingText(request.meetingAt)}</p>
+            {request.meetingLink ? (
+              <p className='mt-2 flex flex-wrap items-center gap-2 text-sm'>
+                <a
+                  href={request.meetingLink}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90'
+                >
+                  <LuVideo className='size-3.5' /> Rejoindre la visioconférence
+                </a>
+                <Badge tone={request.meetingLinkGenerated ? 'success' : 'info'}>
+                  {request.meetingLinkGenerated
+                    ? 'Lien Google Meet généré'
+                    : 'Lien ajouté par l’équipe'}
+                </Badge>
+              </p>
+            ) : (
+              <p className='mt-2 text-xs text-muted-foreground'>
+                Aucun lien pour l’instant (la génération automatique n’a pas
+                abouti ou n’est pas configurée) : ajoutez-en un ci-dessous.
+              </p>
+            )}
             <label className='qanoune-form mt-3 block text-sm'>
               <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
                 Lien de visioconférence
@@ -205,6 +270,34 @@ const RequestPanel = ({
                 rendez-vous.
               </span>
             </label>
+          </section>
+
+          <section className='rounded-xl border border-border bg-card p-4'>
+            <h3 className='mb-1 flex items-center gap-2 text-sm font-semibold text-primary-deep'>
+              <LuMessageSquare className='size-4' /> Répondre au cabinet
+            </h3>
+            <p className='mb-2 text-xs text-muted-foreground'>
+              Un e-mail part à{' '}
+              {request.cabinet?.email ?? 'l’adresse du cabinet'} avec votre
+              message et le lien de la visioconférence : il peut répondre
+              directement.
+            </p>
+            <textarea
+              className='qanoune-form min-h-24 w-full rounded-md border border-transparent bg-form-field p-3 text-sm focus-visible:outline-2 focus-visible:outline-ring'
+              placeholder='Bonjour, nous confirmons votre rendez-vous…'
+              maxLength={3000}
+              value={reply}
+              onChange={(event) => setReply(event.target.value)}
+            />
+            <div className='mt-3 flex justify-end'>
+              <Button
+                disabled={working === 'reply' || !reply.trim()}
+                onClick={sendReply}
+              >
+                <LuSend />{' '}
+                {working === 'reply' ? 'Envoi…' : 'Envoyer la réponse'}
+              </Button>
+            </div>
           </section>
 
           <section className='rounded-xl border border-border bg-card p-4'>
@@ -254,13 +347,39 @@ const RequestPanel = ({
               Décision
             </h3>
             {request.status === 'paid' ? (
-              <p className='text-sm'>
-                Payée : le plan Suits est actif.{' '}
-                {request.amount !== null &&
-                  `${money(request.amount, request.currency ?? 'EUR')} pour ${termWords(
-                    request.termDays,
-                  )}.`}
-              </p>
+              <div className='space-y-3'>
+                <p className='text-sm'>
+                  Payée.{' '}
+                  {request.amount !== null &&
+                    `${money(request.amount, request.currency ?? 'EUR')} pour ${termWords(
+                      request.termDays,
+                    )}.`}
+                </p>
+                {request.accessGranted ? (
+                  <Badge tone='success'>
+                    Accès ouvert : le cabinet peut se connecter
+                  </Badge>
+                ) : (
+                  <div className='rounded-lg border border-gold/40 bg-gold/10 p-3'>
+                    <p className='text-sm text-primary-deep'>
+                      Le cabinet a payé mais ne peut pas encore se connecter.
+                      Ouvrez son compte pour qu’il accède à son espace
+                      professionnel.
+                    </p>
+                    <Button
+                      className='mt-3'
+                      variant='gold'
+                      disabled={working === 'access'}
+                      onClick={grantAccess}
+                    >
+                      <LuKeyRound />{' '}
+                      {working === 'access'
+                        ? 'Ouverture…'
+                        : 'Donner l’accès au compte'}
+                    </Button>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className='flex flex-wrap gap-2'>
                 {TEAM_CHOICES.map(([value, label]) => (
@@ -319,19 +438,14 @@ const RequestPanel = ({
                     }
                   />
                 </label>
-                <label className='text-sm'>
+                <div className='text-sm'>
                   <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
-                    Durée (jours)
+                    Durée
                   </span>
-                  <input
-                    className={INPUT}
-                    inputMode='numeric'
-                    value={termDays}
-                    onChange={(event) =>
-                      setTermDays(event.target.value.replace(/\D/g, ''))
-                    }
-                  />
-                </label>
+                  <p className='flex h-10 items-center rounded-md bg-form-field px-3'>
+                    1 an (toujours)
+                  </p>
+                </div>
               </div>
               <div className='mt-3 flex items-center justify-between gap-3'>
                 <span className='text-xs text-primary-deep/80'>
@@ -443,6 +557,11 @@ const Page = () => {
                   <Badge tone={suitsStatusTone(row.status)}>
                     {suitsStatusLabel(row.status)}
                   </Badge>
+                  {row.status === 'paid' && !row.accessGranted && (
+                    <div className='mt-1'>
+                      <Badge tone='warn'>Accès à ouvrir</Badge>
+                    </div>
+                  )}
                 </Td>
                 <Td className='whitespace-nowrap'>
                   {frenchDateTime(row.createdAt)}

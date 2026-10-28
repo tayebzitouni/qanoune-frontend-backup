@@ -24,6 +24,12 @@ export type AdminSuitsRequest = {
   amount: number | null
   currency: string | null
   termDays: number | null
+  /** The meeting link was generated (Google Meet), not typed by the team. */
+  meetingLinkGenerated: boolean
+  /** The cabinet can sign in: the team has opened its account. */
+  accessGranted: boolean
+  /** Paid, so the account can be opened. */
+  canGrantAccess: boolean
   decidedAt: string | null
   paymentLinkSentAt: string | null
   createdAt: string

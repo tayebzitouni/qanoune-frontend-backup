@@ -92,6 +92,22 @@ export interface RegisterCabinet {
   consent: boolean
 }
 
+/** A cabinet asking for Suits from the registration form (no account to sign in to). */
+export interface SuitsSubmission extends RegisterCabinet {
+  /** The chosen meeting slot, as an instant. */
+  meetingAt: string
+  /** The meeting form's answers. */
+  answers: Record<string, unknown>
+  /** The competences chosen, by display name. */
+  skills: string[]
+}
+
+export interface SuitsSubmitted {
+  status: string
+  meetingAt: string | null
+  hasMeetingLink: boolean
+}
+
 /** The one form after the payment. */
 export interface CompleteRegistration {
   token: string

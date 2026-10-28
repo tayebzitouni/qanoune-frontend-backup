@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react'
 import { LuCalendarDays, LuClock, LuVideo } from 'react-icons/lu'
 
+import { FlatSkill } from '@/api/models/common'
+import SkillPicker from '@/components/EspacePro/SkillPicker'
 import { cx } from '@/components/Lv/ui'
 
 import { Input, Label, SELECT_CLASS } from './ui'
@@ -18,7 +20,10 @@ export type RdvSuitsState = {
   /** The chosen slot, as an instant. */
   meetingAt: string
   annees: string
+  /** Every competence chosen, by display name. */
   competences: string[]
+  /** The ones put forward on the card (six on the Suits plan). */
+  featured: string[]
   digitalise: '' | 'Oui' | 'Non'
   presence: string
   taille: string
@@ -29,21 +34,35 @@ export const rdvSuitsVide: RdvSuitsState = {
   meetingAt: '',
   annees: '',
   competences: [],
+  featured: [],
   digitalise: '',
   presence: '',
   taille: '',
 }
 
-export const rdvSuitsValide = (r: RdvSuitsState): boolean =>
+/** `needCompetences`: false where the cabinet already has its competences (its own space). */
+export const rdvSuitsValide = (
+  r: RdvSuitsState,
+  needCompetences = true,
+): boolean =>
   Boolean(
-    r.meetingAt && r.annees.trim() && r.digitalise && r.presence && r.taille,
+    r.meetingAt &&
+      r.annees.trim() &&
+      r.digitalise &&
+      r.presence &&
+      r.taille &&
+      (!needCompetences || r.competences.length > 0),
   )
 
 /** What the server stores, from what this step collected. */
 export const rdvAnswers = (r: RdvSuitsState): Record<string, unknown> => ({
   yearsExperience: r.annees.trim(),
   cabinetSize: r.taille,
-  skills: r.competences,
+  // The featured ones first: the account puts the first six forward on its card.
+  skills: [
+    ...r.featured.filter((name) => r.competences.includes(name)),
+    ...r.competences.filter((name) => !r.featured.includes(name)),
+  ],
   digitalised: r.digitalise,
   onlinePresence: r.presence,
 })
@@ -73,63 +92,6 @@ const timeLabel = (iso: string): string =>
     minute: '2-digit',
   }).format(new Date(iso))
 
-const COMPETENCES: Record<string, string[]> = {
-  Avocat: [
-    'Droit des affaires',
-    'Droit de la famille',
-    'Droit pénal',
-    'Droit social',
-    'Droit immobilier',
-    'Droit des étrangers',
-    'Contentieux',
-  ],
-  Notaire: [
-    'Ventes immobilières',
-    'Successions',
-    'Contrats de mariage',
-    'Donations',
-    'Actes de sociétés',
-    'Droit rural',
-  ],
-  'Expert-comptable': [
-    'Tenue comptable',
-    'Fiscalité',
-    'Social & paie',
-    "Création d'entreprise",
-    'Conseil de gestion',
-    'Comptabilité internationale',
-  ],
-  'Commissaire aux comptes': [
-    'Certification des comptes',
-    'Audit légal',
-    'Audit contractuel',
-    'Commissariat aux apports',
-    'Contrôle interne',
-  ],
-  'Huissier de justice': [
-    'Recouvrement',
-    'Constats',
-    'Significations',
-    'Exécution des décisions',
-    'Médiation',
-  ],
-}
-
-/**
- * The skills offered for a profession, whichever way the list names it
- * ("E-Comptable" for the design's "Expert-comptable", "Huissier" for "Huissier
- * de justice"); a lawyer's when it is not one of ours.
- */
-const competencesFor = (profession: string): string[] => {
-  const name = profession.toLowerCase()
-  if (name.includes('comptable')) return COMPETENCES['Expert-comptable']
-  if (name.includes('commissaire'))
-    return COMPETENCES['Commissaire aux comptes']
-  if (name.includes('huissier')) return COMPETENCES['Huissier de justice']
-  if (name.includes('notaire')) return COMPETENCES.Notaire
-  return COMPETENCES.Avocat
-}
-
 const PRESENCES = [
   'Site web et réseaux sociaux',
   'Site web uniquement',
@@ -152,12 +114,15 @@ const chip = (actif: boolean): string =>
 
 const RdvSuits = ({
   profession,
+  catalogue = [],
   slots,
   slotsState,
   value,
   onChange,
 }: {
   profession: string
+  /** The profession's competences, from the same catalogue as the cabinet space. */
+  catalogue?: FlatSkill[]
   slots: string[]
   /** 'loading' while the team's slots are being read, 'failed' if they could not be. */
   slotsState: 'loading' | 'ready' | 'failed'
@@ -182,7 +147,6 @@ const RdvSuits = ({
 
   const set = (patch: Partial<RdvSuitsState>) =>
     onChange({ ...value, ...patch })
-  const competences = competencesFor(profession)
 
   return (
     <div className='space-y-8'>
@@ -290,30 +254,27 @@ const RdvSuits = ({
             ))}
           </select>
         </div>
-        <div className='sm:col-span-2'>
-          <Label>Compétences principales</Label>
-          <div className='mt-2 flex flex-wrap gap-2'>
-            {competences.map((competence) => {
-              const actif = value.competences.includes(competence)
-              return (
-                <button
-                  type='button'
-                  key={competence}
-                  className={chip(actif)}
-                  onClick={() =>
-                    set({
-                      competences: actif
-                        ? value.competences.filter((x) => x !== competence)
-                        : [...value.competences, competence],
-                    })
-                  }
-                >
-                  {competence}
-                </button>
-              )
-            })}
+        {catalogue.length > 0 && (
+          <div className='sm:col-span-2'>
+            <Label>Vos compétences</Label>
+            <p className='mt-1 text-xs text-muted-foreground'>
+              Choisissez toutes celles qui vous concernent : elles apparaîtront
+              sur votre fiche. Les six étoilées sont mises en avant sur votre
+              carte de l’annuaire.
+            </p>
+            <div className='mt-3'>
+              <SkillPicker
+                catalogue={catalogue}
+                selected={value.competences}
+                featured={value.featured}
+                limit={6}
+                onChange={({ skills, featured }) =>
+                  set({ competences: skills, featured })
+                }
+              />
+            </div>
           </div>
-        </div>
+        )}
         <div>
           <Label>Cabinet digitalisé ?</Label>
           <div className='mt-2 flex gap-2'>

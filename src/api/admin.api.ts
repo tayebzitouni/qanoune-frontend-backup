@@ -81,6 +81,20 @@ const send = async (
   }
 
   if (!res.ok) {
+    // The session cookie lasts a day. A page left open past that still shows the
+    // shell, but every call now answers 401: send the person to sign in again
+    // instead of leaving them on an empty list and an unexplained error.
+    if (
+      res.status === 401 &&
+      typeof window !== 'undefined' &&
+      !window.location.pathname.startsWith('/admin/connexion')
+    ) {
+      window.location.assign(
+        `/admin/connexion?next=${encodeURIComponent(
+          window.location.pathname + window.location.search,
+        )}`,
+      )
+    }
     throw new AdminError(await readableMessage(res, fallback), res.status)
   }
   return res

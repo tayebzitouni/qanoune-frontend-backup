@@ -4,7 +4,12 @@ import React from 'react'
 
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
-import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
+import {
+  FlatCity,
+  FlatCountry,
+  FlatProfession,
+  FlatSkill,
+} from '@/api/models/common'
 import { Partner } from '@/api/models/partner'
 import { Product } from '@/api/models/product'
 import AdhesionPage from '@/components/Adhesion/lv/AdhesionPage'
@@ -18,6 +23,7 @@ type Props = {
   countries: FlatCountry[]
   cities: FlatCity[]
   professions: FlatProfession[]
+  skills: FlatSkill[]
   partners: Partner[]
   planInitial: string | null
 }
@@ -37,6 +43,7 @@ const Page = ({
   countries,
   cities,
   professions,
+  skills,
   partners,
   planInitial,
 }: Props) => (
@@ -68,6 +75,7 @@ const Page = ({
         countries={countries}
         cities={cities}
         professions={professions}
+        skills={skills}
         partners={partners}
         planInitial={planInitial}
       />
@@ -115,6 +123,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
           countries: geography.countries,
           cities: geography.cities,
           professions: jobs.professions,
+          skills: jobs.skills,
           partners,
           planInitial,
         }),
@@ -128,6 +137,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
         countries: [],
         cities: [],
         professions: [],
+        skills: [],
         partners: [],
         planInitial,
       },

@@ -8,7 +8,12 @@ import {
   LuUsers,
 } from 'react-icons/lu'
 
-import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
+import {
+  FlatCity,
+  FlatCountry,
+  FlatProfession,
+  FlatSkill,
+} from '@/api/models/common'
 import { Partner } from '@/api/models/partner'
 import { Product } from '@/api/models/product'
 import { planPriceDisplay } from '@/api/planPricing'
@@ -25,6 +30,8 @@ type Props = {
   countries: FlatCountry[]
   cities: FlatCity[]
   professions: FlatProfession[]
+  /** Every competence of every profession (the Suits meeting form picks from it). */
+  skills: FlatSkill[]
   /** The partners the team lists for the page (none: the section is left out). */
   partners: Partner[]
   /** The plan named in the address, if any (a catalogue slug). */
@@ -54,6 +61,7 @@ const AdhesionBody = ({
   countries,
   cities,
   professions,
+  skills,
   partners,
   planInitial,
 }: Props) => {
@@ -144,6 +152,7 @@ const AdhesionBody = ({
               countries={countries}
               cities={cities}
               professions={professions}
+              skills={skills}
               planInitial={planInitial}
               requestedPlan={requested}
             />
