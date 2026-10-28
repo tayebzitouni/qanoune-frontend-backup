@@ -120,6 +120,11 @@
   scroll-margin-top: var(--qa-hdr-clear);
 }
 
+/* The design's sections are 1280px wide including their padding (1232px of content). */
+.la_page .la_section.ac_wrap {
+  box-sizing: border-box;
+}
+
 .la_section .ac_guide_tag svg {
   width: 12px;
   height: 12px;
