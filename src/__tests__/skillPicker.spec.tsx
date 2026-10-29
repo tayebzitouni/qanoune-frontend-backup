@@ -57,8 +57,17 @@ const Harness = ({
   )
 }
 
-const chip = (name: string) =>
-  screen.getByRole('checkbox', { name }) as HTMLButtonElement
+const openPicker = () => {
+  const summary = screen.getByText(
+    /Choisir mes compétences|Modifier mes compétences/,
+  )
+  if (!summary.closest('details')?.open) fireEvent.click(summary)
+}
+
+const chip = (name: string) => {
+  openPicker()
+  return screen.getByRole('checkbox', { name }) as HTMLButtonElement
+}
 
 describe('SkillPicker', () => {
   afterEach(cleanup)
@@ -147,6 +156,7 @@ describe('SkillPicker', () => {
 
   it('filters the list while typing, ignoring accents and case', () => {
     render(<Harness />)
+    openPicker()
     fireEvent.change(screen.getByLabelText('Rechercher une compétence'), {
       target: { value: 'PENAL' },
     })
@@ -156,7 +166,35 @@ describe('SkillPicker', () => {
 
   it('groups the list under its headings', () => {
     render(<Harness />)
+    openPicker()
     expect(screen.getByText('Domaines principaux')).toBeTruthy()
     expect(screen.getByText('Types d’intervention')).toBeTruthy()
+  })
+
+  it('starts compact and closes with Escape without losing selected competences', () => {
+    render(<Harness />)
+    const summary = screen.getByText('Choisir mes compétences')
+    expect(summary.closest('details')?.open).toBe(false)
+    fireEvent.click(chip('Droit pénal'))
+    fireEvent.keyDown(screen.getByLabelText('Rechercher une compétence'), {
+      key: 'Escape',
+    })
+    expect(summary.closest('details')?.open).toBe(false)
+    expect(document.activeElement).toBe(summary.closest('summary'))
+    expect(latest.skills).toEqual(['Droit pénal'])
+    expect(
+      screen.getByRole('button', { name: 'Retirer « Droit pénal »' }),
+    ).toBeTruthy()
+  })
+
+  it('explains an empty search result', () => {
+    render(<Harness />)
+    openPicker()
+    fireEvent.change(screen.getByLabelText('Rechercher une compétence'), {
+      target: { value: 'zzzz' },
+    })
+    expect(screen.getByRole('status').textContent).toBe(
+      'Aucune compétence trouvée.',
+    )
   })
 })

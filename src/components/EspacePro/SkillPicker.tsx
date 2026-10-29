@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from 'react'
-import { LuCheck, LuPlus, LuSearch, LuStar, LuX } from 'react-icons/lu'
+import {
+  LuCheck,
+  LuChevronDown,
+  LuPlus,
+  LuSearch,
+  LuStar,
+  LuX,
+} from 'react-icons/lu'
 
 import { FlatSkill } from '@/api/models/common'
 import { INPUT, cx } from '@/components/Lv/ui'
@@ -47,7 +54,7 @@ const Chip = ({
     aria-checked={active}
     onClick={onClick}
     className={cx(
-      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-left text-xs font-medium transition-colors',
+      'flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors',
       active
         ? 'border-primary bg-primary text-primary-foreground'
         : 'border-border bg-background text-primary-deep hover:border-primary/60',
@@ -121,160 +128,193 @@ const SkillPicker = ({
   }
 
   return (
-    <div className='space-y-4'>
-      <div className='rounded-xl border border-border bg-primary-soft/60 p-4'>
-        <div className='flex flex-wrap items-center justify-between gap-2'>
-          <p className='text-sm font-semibold text-primary-deep'>
-            Mes compétences ({selected.length})
+    <div className='flex flex-col gap-3'>
+      {selected.length > 0 && (
+        <div className='order-2 rounded-xl border border-border bg-primary-soft/60 p-3'>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <p className='text-sm font-semibold text-primary-deep'>
+              Mes compétences ({selected.length})
+            </p>
+            <p
+              className={cx(
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
+                featured.length >= limit
+                  ? 'bg-gold/20 text-gold-foreground'
+                  : 'bg-background text-primary',
+              )}
+            >
+              <LuStar className='size-3.5' aria-hidden='true' />
+              Dans l’annuaire : {featured.length} / {limit}
+            </p>
+          </div>
+          <p className='mt-1.5 text-xs text-muted-foreground'>
+            Étoilez jusqu’à {limit} compétences à afficher dans l’annuaire.
           </p>
-          <p
-            className={cx(
-              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
-              featured.length >= limit
-                ? 'bg-gold/20 text-gold-foreground'
-                : 'bg-background text-primary',
-            )}
-          >
-            <LuStar className='size-3.5' aria-hidden='true' />
-            Dans l’annuaire : {featured.length} / {limit}
-          </p>
-        </div>
-        <p className='mt-1.5 text-xs text-muted-foreground'>
-          Cochez toutes vos compétences, puis étoilez celles que votre carte de
-          l’annuaire doit afficher ({limit} au maximum
-          {limit < 6 ? ' ; 6 avec le plan Suits' : ''}). Les autres restent
-          visibles sur votre page.
-        </p>
-        {full && (
-          <p role='alert' className='mt-2 text-xs font-medium text-destructive'>
-            Votre carte est complète : retirez une étoile pour en mettre une
-            autre.
-          </p>
-        )}
+          {full && (
+            <p
+              role='alert'
+              className='mt-2 text-xs font-medium text-destructive'
+            >
+              Votre carte est complète : retirez une étoile pour en mettre une
+              autre.
+            </p>
+          )}
 
-        {selected.length > 0 ? (
-          <ul className='mt-3 flex flex-wrap gap-2'>
-            {selected.map((name) => {
-              const on = featured.includes(name)
-              return (
-                <li
-                  key={name}
-                  className={cx(
-                    'inline-flex items-center gap-1 rounded-full border py-1 pl-3 pr-1 text-xs font-medium',
-                    on
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-background text-primary-deep',
-                  )}
-                >
-                  <span>{name}</span>
-                  <button
-                    type='button'
-                    onClick={() => star(name)}
-                    aria-pressed={on}
-                    aria-label={
-                      on
-                        ? `Retirer « ${name} » de l’annuaire`
-                        : `Mettre « ${name} » dans l’annuaire`
-                    }
-                    title={
-                      on
-                        ? 'Affichée sur la carte de l’annuaire'
-                        : 'Mettre sur la carte de l’annuaire'
-                    }
+          {selected.length > 0 ? (
+            <ul className='mt-3 flex flex-wrap gap-2'>
+              {selected.map((name) => {
+                const on = featured.includes(name)
+                return (
+                  <li
+                    key={name}
                     className={cx(
-                      'grid size-6 place-items-center rounded-full',
+                      'inline-flex max-w-full items-center gap-1 rounded-xl border py-1 pl-3 pr-1 text-xs font-medium',
                       on
-                        ? 'text-gold hover:bg-primary-foreground/15'
-                        : 'text-muted-foreground hover:bg-primary-soft',
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-background text-primary-deep',
                     )}
                   >
-                    <LuStar
-                      className={cx('size-3.5', on && 'fill-current')}
-                      aria-hidden='true'
-                    />
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => toggle(name)}
-                    aria-label={`Retirer « ${name} »`}
-                    className={cx(
-                      'grid size-6 place-items-center rounded-full',
-                      on
-                        ? 'hover:bg-primary-foreground/15'
-                        : 'hover:bg-primary-soft',
-                    )}
-                  >
-                    <LuX className='size-3.5' aria-hidden='true' />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <p className='mt-3 text-xs text-muted-foreground'>
-            Aucune compétence pour l’instant : choisissez-les dans la liste
-            ci-dessous.
-          </p>
-        )}
-      </div>
+                    <span className='min-w-0 break-words'>{name}</span>
+                    <button
+                      type='button'
+                      onClick={() => star(name)}
+                      aria-pressed={on}
+                      aria-label={
+                        on
+                          ? `Retirer « ${name} » de l’annuaire`
+                          : `Mettre « ${name} » dans l’annuaire`
+                      }
+                      title={
+                        on
+                          ? 'Affichée sur la carte de l’annuaire'
+                          : 'Mettre sur la carte de l’annuaire'
+                      }
+                      className={cx(
+                        'grid size-6 shrink-0 place-items-center rounded-full',
+                        on
+                          ? 'text-gold hover:bg-primary-foreground/15'
+                          : 'text-muted-foreground hover:bg-primary-soft',
+                      )}
+                    >
+                      <LuStar
+                        className={cx('size-3.5', on && 'fill-current')}
+                        aria-hidden='true'
+                      />
+                    </button>
+                    <button
+                      type='button'
+                      onClick={() => toggle(name)}
+                      aria-label={`Retirer « ${name} »`}
+                      className={cx(
+                        'grid size-6 shrink-0 place-items-center rounded-full',
+                        on
+                          ? 'hover:bg-primary-foreground/15'
+                          : 'hover:bg-primary-soft',
+                      )}
+                    >
+                      <LuX className='size-3.5' aria-hidden='true' />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className='mt-3 text-xs text-muted-foreground'>
+              Aucune compétence pour l’instant : choisissez-les dans la liste
+              ci-dessous.
+            </p>
+          )}
+        </div>
+      )}
 
       {catalogue.length > 0 ? (
-        <div className='space-y-3'>
-          <div className='relative'>
-            <LuSearch
-              className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground'
-              aria-hidden='true'
-            />
-            <input
-              className={INPUT}
-              // INPUT sets its own horizontal padding, which would beat a class.
-              style={{ paddingLeft: '2.25rem' }}
-              type='search'
-              placeholder='Rechercher une compétence…'
-              aria-label='Rechercher une compétence'
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
+        <details
+          className='order-1 rounded-xl border border-border bg-background'
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault()
+              event.currentTarget.open = false
+              event.currentTarget.querySelector('summary')?.focus()
+            }
+          }}
+          onToggle={(event) => {
+            if (!event.currentTarget.open) setQuery('')
+          }}
+        >
+          <summary className='flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-primary-deep'>
+            <span>
+              {selected.length
+                ? `Modifier mes compétences (${selected.length})`
+                : 'Choisir mes compétences'}
+            </span>
+            <LuChevronDown className='size-4 shrink-0' aria-hidden='true' />
+          </summary>
+          <div className='border-t border-border p-3'>
+            <div className='relative mb-3'>
+              <LuSearch
+                className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground'
+                aria-hidden='true'
+              />
+              <input
+                className={INPUT}
+                // INPUT sets its own horizontal padding, which would beat a class.
+                style={{ paddingLeft: '2.25rem' }}
+                type='search'
+                placeholder='Rechercher une compétence…'
+                aria-label='Rechercher une compétence'
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
 
-          {groups.map(([group, skills], index) => {
-            const shown = skills.filter(
-              (skill) => !term || fold(skill.displayName).includes(term),
-            )
-            if (shown.length === 0) return null
-            const picked = skills.filter((skill) =>
-              selected.includes(skill.displayName),
-            ).length
-            return (
-              <details
-                key={group}
-                open={Boolean(term) || index === 0}
-                className='rounded-xl border border-border bg-background'
-              >
-                <summary className='flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-primary-deep'>
-                  <span>{group}</span>
-                  <span className='text-xs font-medium text-muted-foreground'>
-                    {picked > 0
-                      ? `${picked} choisie${picked > 1 ? 's' : ''} · `
-                      : ''}
-                    {skills.length}
-                  </span>
-                </summary>
-                <div className='flex flex-wrap gap-2 border-t border-border p-4'>
-                  {shown.map((skill) => (
-                    <Chip
-                      key={skill.slug ?? skill.displayName}
-                      active={selected.includes(skill.displayName)}
-                      onClick={() => toggle(skill.displayName)}
-                    >
-                      {skill.displayName}
-                    </Chip>
-                  ))}
-                </div>
-              </details>
-            )
-          })}
-        </div>
+            <div className='max-h-64 space-y-3 overflow-y-auto overscroll-contain'>
+              {groups.map(([group, skills]) => {
+                const shown = skills.filter(
+                  (skill) => !term || fold(skill.displayName).includes(term),
+                )
+                if (shown.length === 0) return null
+                const picked = skills.filter((skill) =>
+                  selected.includes(skill.displayName),
+                ).length
+                return (
+                  <section key={group} aria-label={group}>
+                    <h4 className='flex items-center justify-between gap-2 px-1 py-2 text-xs font-semibold text-muted-foreground'>
+                      <span>{group}</span>
+                      <span className='text-xs font-medium text-muted-foreground'>
+                        {picked > 0
+                          ? `${picked} choisie${picked > 1 ? 's' : ''} · `
+                          : ''}
+                        {skills.length}
+                      </span>
+                    </h4>
+                    <div className='space-y-1'>
+                      {shown.map((skill) => (
+                        <Chip
+                          key={skill.slug ?? skill.displayName}
+                          active={selected.includes(skill.displayName)}
+                          onClick={() => toggle(skill.displayName)}
+                        >
+                          {skill.displayName}
+                        </Chip>
+                      ))}
+                    </div>
+                  </section>
+                )
+              })}
+              {term &&
+                !catalogue.some((skill) =>
+                  fold(skill.displayName).includes(term),
+                ) && (
+                  <p
+                    role='status'
+                    className='py-3 text-sm text-muted-foreground'
+                  >
+                    Aucune compétence trouvée.
+                  </p>
+                )}
+            </div>
+          </div>
+        </details>
       ) : (
         <p className='text-xs text-muted-foreground'>
           Aucune liste de compétences n’est encore proposée pour votre
