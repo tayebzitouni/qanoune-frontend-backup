@@ -26,6 +26,8 @@ export type AdminSuitsRequest = {
   termDays: number | null
   /** The meeting link was generated (Google Meet), not typed by the team. */
   meetingLinkGenerated: boolean
+  meetingSyncStatus?: string | null
+  meetingSyncError?: string | null
   /** The cabinet can sign in: the team has opened its account. */
   accessGranted: boolean
   /** Paid, so the account can be opened. */

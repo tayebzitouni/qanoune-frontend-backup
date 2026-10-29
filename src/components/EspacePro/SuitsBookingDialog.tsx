@@ -105,6 +105,21 @@ const SuitsBookingDialog = ({
           Nous avons bien reçu votre demande Suits : votre rendez-vous est
           réservé ({meetingText(done.meetingAt)}). Nous vous contacterons très
           bientôt. Un e-mail de confirmation vous a été envoyé.
+          {done.meetingLink ? (
+            <a
+              className='mt-3 block underline'
+              href={done.meetingLink}
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              Rejoindre la visioconférence
+            </a>
+          ) : (
+            <p className='mt-2'>
+              Le lien de visioconférence n’est pas encore disponible. L’équipe
+              vous le communiquera.
+            </p>
+          )}
         </Notice>
       )}
 

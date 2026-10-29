@@ -19,6 +19,7 @@ export type SuitsApplication = {
   /** The meeting, as an instant. */
   meetingAt: string | null
   meetingLink: string | null
+  meetingSyncStatus?: string | null
   answers: Record<string, unknown>
   /** Known once the team agreed a price: amount in major units. */
   amount: number | null

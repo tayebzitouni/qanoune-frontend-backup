@@ -10,6 +10,7 @@ import {
 } from 'react-icons/lu'
 
 import { AdminAPI } from '@/api/admin.api'
+import SuitsAPI from '@/api/suits.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
 import {
   AdminSuitsRequest,
@@ -67,6 +68,8 @@ const RequestPanel = ({
   const [link, setLink] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
   const [reply, setReply] = useState('')
+  const [newSlot, setNewSlot] = useState('')
+  const { data: meetingSlots } = useAsync(() => SuitsAPI.slots(), [id])
   const [working, setWorking] = useState('')
   const [message, setMessage] = useState<{
     tone: 'error' | 'success'
@@ -138,6 +141,16 @@ const RequestPanel = ({
           text: 'Votre réponse a été envoyée par e-mail au cabinet.',
         })
       }
+    })
+
+  const retryMeeting = () =>
+    act('meeting', () => AdminAPI.post(`suits-applications/${id}/meeting`, {}))
+
+  const moveMeeting = () =>
+    act('move', () =>
+      AdminAPI.post(`suits-applications/${id}/meeting`, { meetingAt: newSlot }),
+    ).then((ok) => {
+      if (ok) setNewSlot('')
     })
 
   const grantAccess = () => {
@@ -250,10 +263,63 @@ const RequestPanel = ({
                 </Badge>
               </p>
             ) : (
-              <p className='mt-2 text-xs text-muted-foreground'>
-                Aucun lien pour l’instant (la génération automatique n’a pas
-                abouti ou n’est pas configurée) : ajoutez-en un ci-dessous.
-              </p>
+              <div className='mt-2 space-y-2 text-sm'>
+                <Notice tone='warn'>
+                  {request.meetingSyncStatus === 'not_configured'
+                    ? 'Google Calendar n’est pas configuré : aucun lien Meet automatique n’a été généré.'
+                    : request.meetingSyncStatus === 'pending'
+                      ? 'L’événement existe, mais Google n’a pas encore fourni le lien Meet.'
+                      : request.meetingSyncStatus === 'cancelled'
+                        ? 'Le rendez-vous est annulé.'
+                        : 'Aucun lien Meet automatique disponible. Réessayez ou ajoutez un lien manuellement.'}
+                </Notice>
+                {request.meetingSyncError && (
+                  <p className='text-xs text-muted-foreground'>
+                    État technique : {request.meetingSyncError}
+                  </p>
+                )}
+                {request.meetingAt && request.status !== 'refused' && (
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    disabled={Boolean(working)}
+                    onClick={retryMeeting}
+                  >
+                    {working === 'meeting'
+                      ? 'Vérification…'
+                      : 'Réessayer Google Meet'}
+                  </Button>
+                )}
+              </div>
+            )}
+            {request.status === 'requested' && (
+              <div className='mt-3 flex flex-wrap items-end gap-2'>
+                <label className='qanoune-form min-w-0 flex-1 text-sm'>
+                  <span className='mb-1 block'>
+                    Déplacer le rendez-vous (heure d’Alger)
+                  </span>
+                  <select
+                    className={INPUT}
+                    value={newSlot}
+                    onChange={(event) => setNewSlot(event.target.value)}
+                  >
+                    <option value=''>Choisir un autre créneau</option>
+                    {(meetingSlots ?? []).map((slot) => (
+                      <option key={slot} value={slot}>
+                        {meetingText(slot)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Button
+                  size='sm'
+                  variant='outline'
+                  disabled={!newSlot || Boolean(working)}
+                  onClick={moveMeeting}
+                >
+                  {working === 'move' ? 'Déplacement…' : 'Déplacer'}
+                </Button>
+              </div>
             )}
             <label className='qanoune-form mt-3 block text-sm'>
               <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
