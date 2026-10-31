@@ -350,7 +350,7 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
                   external
                   href={SpaceAPI.invoiceUrl(view.payment.id)}
                 >
-                  <LuReceipt /> Voir la facture
+                  <LuReceipt /> Voir le reçu
                 </ButtonLink>
               )}
             </Block>

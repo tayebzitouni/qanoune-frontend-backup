@@ -195,7 +195,7 @@ const PaymentsSection = ({ space, onOpenConsultation }: Props) => {
                             external
                             href={SpaceAPI.invoiceUrl(payment.id)}
                           >
-                            <LuReceipt /> Facture
+                            <LuReceipt /> Reçu
                           </ButtonLink>
                         )}
                       </>

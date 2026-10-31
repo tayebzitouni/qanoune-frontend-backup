@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { LuCalendarClock, LuUserPlus } from 'react-icons/lu'
+import { LuCalendarClock, LuHistory, LuUserPlus } from 'react-icons/lu'
 
 import { AdminAPI } from '@/api/admin.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
@@ -8,6 +8,7 @@ import {
   TeamMemberView,
   TeamRole,
 } from '@/components/Admin/meetingsView'
+import MemberHistory from '@/components/Admin/MemberHistory'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Badge,
@@ -51,6 +52,7 @@ const Page = () => {
   } | null>(null)
   const [working, setWorking] = useState('')
   const [minutes, setMinutes] = useState('')
+  const [history, setHistory] = useState<TeamMemberView | null>(null)
 
   const add = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -112,10 +114,10 @@ const Page = () => {
     <AdminFrame title='Équipe'>
       <Hero
         title='Équipe Qanoune'
-        subtitle='Les personnes qui prennent les rendez-vous. Chaque membre a un compte Qanoune, ses horaires et un rôle : le moteur de réservation répartit les E-Consultations et les rendez-vous Suits entre eux, sans jamais donner deux rendez-vous en même temps à la même personne.'
+        subtitle='Les personnes qui prennent les rendez-vous. Chaque membre a un compte Qanoune et un rôle ; les horaires sont communs à toute l’équipe. Le moteur de réservation répartit les E-Consultations et les rendez-vous Suits entre eux, sans jamais donner deux rendez-vous en même temps à la même personne.'
         actions={
           <ButtonLink href='/admin/horaires' variant='hero'>
-            <LuCalendarClock /> Horaires
+            <LuCalendarClock /> Horaires de l’équipe
           </ButtonLink>
         }
       />
@@ -215,7 +217,9 @@ const Page = () => {
         <Skeletons count={4} />
       ) : rows.length ? (
         <TableWrap>
-          <THead columns={['Membre', 'Rôle', 'Actif', 'À venir', 'Horaires']} />
+          <THead
+            columns={['Membre', 'Rôle', 'Actif', 'À venir', 'Historique']}
+          />
           <TBody>
             {rows.map((member) => (
               <tr key={member.id} className='hover:bg-muted/40'>
@@ -260,13 +264,13 @@ const Page = () => {
                   )}
                 </Td>
                 <Td>
-                  <ButtonLink
-                    href={`/admin/horaires?member=${member.id}`}
+                  <Button
                     size='sm'
                     variant='outline'
+                    onClick={() => setHistory(member)}
                   >
-                    Modifier
-                  </ButtonLink>
+                    <LuHistory /> Voir
+                  </Button>
                 </Td>
               </tr>
             ))}
@@ -278,6 +282,9 @@ const Page = () => {
           l’ancien agenda commun. Ajoutez un premier membre : il démarre avec
           les horaires actuels de l’équipe.
         </EmptyState>
+      )}
+      {history && (
+        <MemberHistory member={history} onClose={() => setHistory(null)} />
       )}
     </AdminFrame>
   )

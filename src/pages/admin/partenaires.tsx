@@ -247,7 +247,16 @@ const Editor = ({
             aria-label='Choisir un logo'
             className='text-sm'
             onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null)
+              const chosen = event.target.files?.[0] ?? null
+              if (chosen && chosen.size > 5 * 1024 * 1024) {
+                setError(
+                  'Ce logo dépasse 5 Mo : choisissez un fichier plus léger.',
+                )
+                event.target.value = ''
+                return
+              }
+              setError('')
+              setFile(chosen)
               set('removeLogo', false)
             }}
           />

@@ -244,7 +244,7 @@ const Page = () => {
                 'Passerelle',
                 'Montant',
                 'Statut',
-                'Facture',
+                'Reçu',
               ]}
             />
             <TBody>

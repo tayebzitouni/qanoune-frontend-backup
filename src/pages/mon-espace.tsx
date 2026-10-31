@@ -311,7 +311,7 @@ const Page = ({ plans, orientation }: Props) => {
     payments: {
       title: 'Paiements',
       subtitle:
-        'Chaque règlement, ses factures, ses remboursements et vos périodes d’abonnement.',
+        'Chaque règlement, son reçu, ses remboursements et vos périodes d’abonnement.',
     },
     notifications: {
       title: 'Notifications',

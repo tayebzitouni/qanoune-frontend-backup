@@ -1,15 +1,17 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
   LuEye,
   LuImagePlus,
   LuPencil,
   LuPlus,
+  LuSparkles,
   LuTrash2,
   LuUploadCloud,
   LuX,
 } from 'react-icons/lu'
 
 import { AdminAPI, Listing } from '@/api/admin.api'
+import { generateCover } from '@/components/Blog/coverGenerator'
 import {
   coverDataUrl,
   listOf,
@@ -228,6 +230,19 @@ export const ContentManager = ({
   const [content, setContent] = useState('')
   const [cover, setCover] = useState<File | null>(null)
   const [coverUrl, setCoverUrl] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [generated, setGenerated] = useState(false)
+  const [variant, setVariant] = useState(0)
+  const coverPreview = useMemo(
+    () => (cover ? URL.createObjectURL(cover) : null),
+    [cover],
+  )
+  useEffect(
+    () => () => {
+      if (coverPreview) URL.revokeObjectURL(coverPreview)
+    },
+    [coverPreview],
+  )
   const [editing, setEditing] = useState<ContentItem | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{
@@ -259,6 +274,8 @@ export const ContentManager = ({
     setForm(blank())
     setContent('')
     setCover(null)
+    setGenerated(false)
+    setVariant(0)
     setCoverUrl('')
     setEditing(null)
     setPreview(false)
@@ -269,6 +286,8 @@ export const ContentManager = ({
     setForm(blank())
     setContent('')
     setCover(null)
+    setGenerated(false)
+    setVariant(0)
     setCoverUrl('')
     setEditing(null)
     setPreview(false)
@@ -289,6 +308,8 @@ export const ContentManager = ({
     setForm(valuesOf(item, fields))
     setContent(fromStored(item.content))
     setCover(null)
+    setGenerated(false)
+    setVariant(0)
     setCoverUrl(item.imageUrl ?? '')
     setNotice(null)
     setFormOpen(true)
@@ -338,6 +359,37 @@ export const ContentManager = ({
     }
     if (tab) tab.location.href = previewUrl(id)
     else window.location.assign(previewUrl(id))
+  }
+
+  const generate = async () => {
+    if (!(form.title ?? '').trim()) {
+      setNotice({
+        tone: 'error',
+        text: 'Saisissez d’abord le titre : l’image est créée à partir du sujet.',
+      })
+      return
+    }
+    setGenerating(true)
+    setNotice(null)
+    try {
+      const file = await generateCover(
+        {
+          title: form.title ?? '',
+          subtitle: form.subtitle ?? '',
+          categories: listOf(form.categories ?? ''),
+          tags: listOf(form.tags ?? ''),
+        },
+        variant,
+      )
+      setCover(file)
+      setGenerated(true)
+      setVariant((current) => current + 1)
+      setCoverUrl('')
+    } catch (e) {
+      setNotice({ tone: 'error', text: (e as Error).message })
+    } finally {
+      setGenerating(false)
+    }
   }
 
   const submit = async (event: React.FormEvent) => {
@@ -631,12 +683,22 @@ export const ContentManager = ({
                     type='file'
                     accept='image/*'
                     className='sr-only'
-                    onChange={(event) =>
-                      setCover(event.target.files?.[0] ?? null)
-                    }
+                    onChange={(event) => {
+                      const chosen = event.target.files?.[0] ?? null
+                      if (chosen && chosen.size > 5 * 1024 * 1024) {
+                        setNotice({
+                          tone: 'error',
+                          text: 'Cette image dépasse 5 Mo : choisissez un fichier plus léger.',
+                        })
+                        event.target.value = ''
+                        return
+                      }
+                      setCover(chosen)
+                      setGenerated(false)
+                    }}
                   />
                   <span className='mt-2 block text-sm text-muted-foreground'>
-                    {cover
+                    {cover && !generated
                       ? `Fichier choisi : ${cover.name}`
                       : 'Cliquez ici pour choisir un fichier JPG, PNG ou WebP'}
                   </span>
@@ -665,6 +727,52 @@ export const ContentManager = ({
                     )}
                   </label>
                 )}
+                <div
+                  className={`flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-6 text-sm ${
+                    collapsible ? 'md:col-span-2' : ''
+                  }`}
+                >
+                  <span className='flex items-center gap-2 font-semibold text-primary-deep'>
+                    <LuSparkles className='size-5 text-primary' />
+                    Ou générer automatiquement une image liée au sujet
+                  </span>
+                  <p className='text-xs text-muted-foreground'>
+                    L’image est dessinée à partir du titre, du sous-titre, des
+                    catégories et des mots-clés : un pictogramme adapté au sujet
+                    (famille, travail, immobilier, contrat…) aux couleurs de
+                    Qanoune. Vous pouvez la regénérer ou la remplacer par la
+                    vôtre.
+                  </p>
+                  <div className='flex flex-wrap items-center gap-4'>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      disabled={generating}
+                      onClick={generate}
+                    >
+                      <LuSparkles />{' '}
+                      {generating
+                        ? 'Création…'
+                        : generated
+                          ? 'Générer une autre image'
+                          : 'Générer l’image'}
+                    </Button>
+                    {coverPreview && (
+                      <figure className='m-0'>
+                        <img
+                          src={coverPreview}
+                          alt='Image de couverture choisie'
+                          className='h-24 w-auto rounded-lg border border-border object-cover'
+                        />
+                        <figcaption className='mt-1 text-xs text-muted-foreground'>
+                          {generated
+                            ? 'Image générée : elle sera enregistrée avec le guide.'
+                            : 'Image choisie.'}
+                        </figcaption>
+                      </figure>
+                    )}
+                  </div>
+                </div>
                 {isArticle && (
                   <Button
                     type='button'

@@ -118,7 +118,7 @@ const BillingSection = ({ space, trial, onOpenConsultation }: Props) => {
           external
           href={SpaceAPI.invoiceUrl(payment.id)}
         >
-          <LuReceipt /> Facture
+          <LuReceipt /> Reçu
         </ButtonLink>
       )}
     </>
@@ -277,7 +277,7 @@ const BillingSection = ({ space, trial, onOpenConsultation }: Props) => {
                             external
                             href={SpaceAPI.invoiceUrl(payment.id)}
                           >
-                            <LuReceipt /> Facture
+                            <LuReceipt /> Reçu
                           </ButtonLink>
                         )
                       }

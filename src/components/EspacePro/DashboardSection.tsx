@@ -92,7 +92,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   ],
   billing: [
     'Abonnement et paiements',
-    'Ce que vos clients ont réglé, les factures, les remboursements, et votre propre abonnement.',
+    'Ce que vos clients ont réglé, les reçus, les remboursements, et votre propre abonnement.',
   ],
   articles: [
     'Articles et publications',

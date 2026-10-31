@@ -59,8 +59,17 @@ const NAV: {
         label: 'Rendez-vous',
         icon: LuCalendarDays,
       },
-      { href: '/admin/equipe', label: 'Équipe', icon: LuUsers },
-      { href: '/admin/horaires', label: 'Horaires', icon: LuCalendarClock },
+    ],
+  },
+  {
+    title: 'Équipe',
+    items: [
+      { href: '/admin/equipe', label: 'Membres et historique', icon: LuUsers },
+      {
+        href: '/admin/horaires',
+        label: 'Horaires de l’équipe',
+        icon: LuCalendarClock,
+      },
     ],
   },
   {

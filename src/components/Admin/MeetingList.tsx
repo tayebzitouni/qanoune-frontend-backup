@@ -11,9 +11,12 @@ import {
   SidePanel,
   Skeletons,
 } from '@/components/Lv/ui'
+import { useSession } from '@/components/session/SessionProvider'
 
 import {
   AgendaItem,
+  dayKeyOf,
+  dayLabel,
   isClosed,
   KIND_LABEL,
   labelOf,
@@ -156,13 +159,19 @@ const MeetingList = ({
   members,
   onOpenConsultation,
   onChanged,
+  showDate = false,
 }: {
   items: AgendaItem[]
+  /** Show each meeting's day too (a result list spans many days). */
+  showDate?: boolean
   /** Present for an administrator: the team, to reassign from. */
   members?: TeamMemberView[]
   onOpenConsultation?: (id: string) => void
   onChanged: () => void
 }) => {
+  const { session } = useSession()
+  // "Moi": the administrator signed in, who owns the platform.
+  const me = session?.accountType === 'ADMIN' ? session.accountId : null
   const [expanded, setExpanded] = useState<string | null>(null)
   const [reporting, setReporting] = useState<AgendaItem | null>(null)
   const [working, setWorking] = useState('')
@@ -205,7 +214,12 @@ const MeetingList = ({
               }`}
             >
               <div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
-                <div className='w-24 shrink-0'>
+                <div className={showDate ? 'w-32 shrink-0' : 'w-24 shrink-0'}>
+                  {showDate && (
+                    <p className='text-xs font-medium capitalize text-primary-deep'>
+                      {dayLabel(dayKeyOf(Date.parse(item.startAt)), true)}
+                    </p>
+                  )}
                   <p className='text-lg font-semibold tabular-nums'>
                     {timeOf(item.startAt)}
                   </p>
@@ -235,7 +249,11 @@ const MeetingList = ({
                     <span>
                       Assigné à :{' '}
                       <span className='text-foreground'>
-                        {item.assignedTo?.name ?? 'non assigné'}
+                        {item.assignedTo
+                          ? `${item.assignedTo.name}${
+                              item.assignedMemberId === me ? ' (moi)' : ''
+                            }`
+                          : 'non assigné'}
                       </span>
                     </span>
                     {members && !closed && (
@@ -247,9 +265,14 @@ const MeetingList = ({
                         onChange={(event) => reassign(item, event.target.value)}
                       >
                         <option value=''>Réattribuer…</option>
+                        {me && !eligible.some((m) => m.accountId === me) && (
+                          <option value={me}>Moi (propriétaire)</option>
+                        )}
                         {eligible.map((member) => (
                           <option key={member.id} value={member.accountId}>
-                            {member.name}
+                            {member.accountId === me
+                              ? `Moi (${member.name})`
+                              : member.name}
                           </option>
                         ))}
                       </select>

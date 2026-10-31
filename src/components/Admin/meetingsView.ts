@@ -129,3 +129,46 @@ export const rangeFor = (first: string, count: number) => ({
   from: new Date(startOfDay(first)).toISOString(),
   to: new Date(startOfDay(addDays(first, count))).toISOString(),
 })
+
+export interface MonthStats {
+  /** Meetings still on the books that month (not cancelled or refused). */
+  total: number
+  econsultation: number
+  suits: number
+  cancelled: number
+  /** Meetings per member, most first; "Non assigné" for the ones nobody holds. */
+  byMember: { name: string; count: number }[]
+}
+
+/** What a month holds, counted from the agenda items of that month. */
+export const monthStats = (items: AgendaItem[], month: string): MonthStats => {
+  const inMonth = items.filter(
+    (item) =>
+      dayKeyOf(Date.parse(item.startAt)).slice(0, 7) === month.slice(0, 7),
+  )
+  const open = inMonth.filter((item) => !isClosed(item))
+  const perMember = new Map<string, number>()
+  open.forEach((item) => {
+    const name = item.assignedTo?.name ?? 'Non assigné'
+    perMember.set(name, (perMember.get(name) ?? 0) + 1)
+  })
+  return {
+    total: open.length,
+    econsultation: open.filter((item) => item.kind === 'econsultation').length,
+    suits: open.filter((item) => item.kind === 'suits').length,
+    cancelled: inMonth.length - open.length,
+    byMember: Array.from(perMember, ([name, count]) => ({ name, count })).sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+    ),
+  }
+}
+
+const plain = (text: string): string =>
+  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+/** Whether every word typed appears in the client's or cabinet's name (accents ignored). */
+export const matchesPerson = (item: AgendaItem, text: string): boolean => {
+  const words = plain(text).split(/\s+/).filter(Boolean)
+  const name = plain(item.person.name)
+  return words.every((word) => name.includes(word))
+}

@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { useRouter } from 'next/router'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 
 import { AdminAPI } from '@/api/admin.api'
 import { WeeklyHour, WeeklyHours } from '@/api/space.api'
@@ -10,34 +9,25 @@ import useAsync from '@/components/Admin/useAsync'
 import { ButtonLink, Card, Hero, Notice, Skeletons } from '@/components/Lv/ui'
 import WeekEditor from '@/components/Lv/WeekEditor'
 
+type TeamHours = WeeklyHours & { members: number }
+
+/**
+ * The team works to one schedule. Saving it gives exactly these hours to every
+ * member, and the booking (E-Consultation, Suits) offers a slot whenever at least
+ * one competent member is free inside them.
+ */
 const Page = () => {
-  const router = useRouter()
   const members = useAsync(
     () => AdminAPI.get<TeamMemberView[]>('team/members'),
     [],
   )
-  const [memberId, setMemberId] = useState('')
-
-  const list = members.data ?? []
-  const asked =
-    typeof router.query.member === 'string' ? router.query.member : ''
-
-  useEffect(() => {
-    if (!list.length) return
-    setMemberId((current) =>
-      list.some((entry) => entry.id === current)
-        ? current
-        : list.find((entry) => entry.id === asked)?.id ?? list[0].id,
-    )
-  }, [list, asked])
-
-  const selected = list.find((entry) => entry.id === memberId)
+  const count = members.data?.length ?? 0
 
   return (
     <AdminFrame title='Horaires'>
       <Hero
         title='Horaires de l’équipe'
-        subtitle='Une seule source : les horaires de chaque membre alimentent la réservation des E-Consultations, la réservation Suits des nouveaux cabinets et celle des cabinets qui passent à Suits. Un créneau est proposé tant qu’au moins un membre compétent est libre.'
+        subtitle='Un seul horaire pour toute l’équipe. Il alimente la réservation des E-Consultations et des rendez-vous Suits : un créneau est proposé tant qu’au moins un membre compétent est libre, sans jamais donner deux rendez-vous en même temps à la même personne.'
         actions={
           <ButtonLink href='/admin/equipe' variant='hero'>
             Gérer l’équipe
@@ -49,44 +39,20 @@ const Page = () => {
 
       {members.loading && !members.data ? (
         <Skeletons count={3} />
-      ) : list.length ? (
+      ) : count ? (
         <>
-          <div className='mb-4 flex flex-wrap items-center gap-3'>
-            <label className='flex items-center gap-2 text-sm font-medium'>
-              Membre
-              <select
-                className='h-10 rounded-md border border-input bg-background px-3 text-sm'
-                value={memberId}
-                onChange={(event) => setMemberId(event.target.value)}
-              >
-                {list.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.name} · {entry.roleLabel}
-                    {entry.isActive ? '' : ' (inactif)'}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {selected && !selected.isActive && (
-              <span className='text-sm text-muted-foreground'>
-                Ce membre est inactif : ses horaires ne sont pas proposés.
-              </span>
-            )}
-          </div>
-          {selected && (
-            <WeekEditor
-              key={selected.id}
-              load={() =>
-                AdminAPI.get<WeeklyHours>(`team/members/${selected.id}/hours`)
-              }
-              save={(hours: WeeklyHour[]) =>
-                AdminAPI.put<WeeklyHours>(`team/members/${selected.id}/hours`, {
-                  hours,
-                })
-              }
-              savedMessage='Horaires enregistrés : la réservation les utilise dès maintenant.'
-            />
-          )}
+          <Notice tone='info'>
+            Ces horaires s’appliquent à{' '}
+            {count === 1 ? 'l’unique membre' : `vos ${count} membres`} et aux
+            prochains membres ajoutés.
+          </Notice>
+          <WeekEditor
+            load={() => AdminAPI.get<TeamHours>('team/hours')}
+            save={(hours: WeeklyHour[]) =>
+              AdminAPI.put<TeamHours>('team/hours', { hours })
+            }
+            savedMessage='Horaires enregistrés pour toute l’équipe : la réservation les utilise dès maintenant.'
+          />
         </>
       ) : (
         <>
