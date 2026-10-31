@@ -27,6 +27,7 @@ const PRIVATE_ROOTS = new Set([
   'comments',
   'coordinates',
   'events',
+  'meetings-agenda',
   'legal-documents',
   'partners',
   'plans',
