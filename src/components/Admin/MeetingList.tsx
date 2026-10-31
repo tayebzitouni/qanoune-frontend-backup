@@ -1,0 +1,333 @@
+import React, { useEffect, useState } from 'react'
+import { LuFileText, LuLock, LuVideo } from 'react-icons/lu'
+
+import { AdminAPI } from '@/api/admin.api'
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  INPUT,
+  Notice,
+  SidePanel,
+  Skeletons,
+} from '@/components/Lv/ui'
+
+import {
+  AgendaItem,
+  isClosed,
+  KIND_LABEL,
+  labelOf,
+  roleHandles,
+  TeamMemberView,
+  timeOf,
+  toneOf,
+} from './meetingsView'
+
+interface Report {
+  report: string
+  updatedAt: string | null
+  updatedBy: string | null
+}
+
+/**
+ * The internal compte rendu of one meeting.
+ *
+ * Only an administrator and the member the meeting is assigned to ever reach it;
+ * it is never sent to the client or the cabinet. The panel says so, because the
+ * person writing should not wonder.
+ */
+export const ReportPanel = ({
+  item,
+  onClose,
+  onSaved,
+}: {
+  item: AgendaItem
+  onClose: () => void
+  onSaved: () => void
+}) => {
+  const [text, setText] = useState('')
+  const [meta, setMeta] = useState<Report | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    AdminAPI.get<Report>(`team/report/${item.kind}/${item.id}`)
+      .then((report) => {
+        if (!alive) return
+        setMeta(report)
+        setText(report.report)
+      })
+      .catch((e) => alive && setError((e as Error).message))
+      .finally(() => alive && setLoading(false))
+    return () => {
+      alive = false
+    }
+  }, [item.kind, item.id])
+
+  const save = async () => {
+    setSaving(true)
+    setError('')
+    setSaved(false)
+    try {
+      const report = await AdminAPI.put<Report>(
+        `team/report/${item.kind}/${item.id}`,
+        { report: text },
+      )
+      setMeta(report)
+      setSaved(true)
+      onSaved()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <SidePanel
+      title='Compte rendu interne'
+      subtitle={`${item.person.name} · ${timeOf(item.startAt)}`}
+      onClose={onClose}
+    >
+      <p className='flex items-start gap-2 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground'>
+        <LuLock className='mt-0.5 size-4 shrink-0 text-primary' />
+        <span>
+          Visible uniquement par les administrateurs et le membre assigné. Il
+          n’est jamais montré au client ni au cabinet.
+        </span>
+      </p>
+      {error && <Notice tone='error'>{error}</Notice>}
+      {loading ? (
+        <Skeletons count={3} />
+      ) : (
+        <>
+          <label className='block'>
+            <span className='mb-1 block text-sm font-medium'>
+              Notes de la réunion
+            </span>
+            <textarea
+              className={`${INPUT} min-h-[16rem] resize-y`}
+              value={text}
+              maxLength={20000}
+              onChange={(event) => {
+                setText(event.target.value)
+                setSaved(false)
+              }}
+              placeholder='Points abordés, décisions, suites à donner…'
+            />
+          </label>
+          <div className='flex flex-wrap items-center gap-3'>
+            <Button disabled={saving} onClick={save}>
+              {saving ? 'Enregistrement…' : 'Enregistrer'}
+            </Button>
+            {saved && (
+              <span className='text-sm text-success'>
+                Compte rendu enregistré.
+              </span>
+            )}
+            {meta?.updatedAt && (
+              <span className='text-xs text-muted-foreground'>
+                Dernière modification
+                {meta.updatedBy ? ` par ${meta.updatedBy}` : ''},{' '}
+                {new Date(meta.updatedAt).toLocaleString('fr-FR')}
+              </span>
+            )}
+          </div>
+        </>
+      )}
+    </SidePanel>
+  )
+}
+
+/**
+ * A list of meetings, each with its time, type, person, assigned member, status,
+ * Meet link and what was filled in at booking.
+ *
+ * An administrator also gets the reassignment menu and the Détails button of the
+ * E-Consultation panel; a team member gets the meeting and its internal report
+ * only. Reassigning is checked by the back end (role, active, no overlap) and its
+ * refusal is shown as it is.
+ */
+const MeetingList = ({
+  items,
+  members,
+  onOpenConsultation,
+  onChanged,
+}: {
+  items: AgendaItem[]
+  /** Present for an administrator: the team, to reassign from. */
+  members?: TeamMemberView[]
+  onOpenConsultation?: (id: string) => void
+  onChanged: () => void
+}) => {
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const [reporting, setReporting] = useState<AgendaItem | null>(null)
+  const [working, setWorking] = useState('')
+  const [error, setError] = useState('')
+
+  const reassign = async (item: AgendaItem, memberAccountId: string) => {
+    if (!memberAccountId || memberAccountId === item.assignedMemberId) return
+    setWorking(item.id)
+    setError('')
+    try {
+      await AdminAPI.put('team/assign', {
+        kind: item.kind,
+        id: item.id,
+        memberAccountId,
+      })
+      onChanged()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setWorking('')
+    }
+  }
+
+  return (
+    <>
+      {error && <Notice tone='error'>{error}</Notice>}
+      <ul className='space-y-3'>
+        {items.map((item) => {
+          const key = `${item.kind}:${item.id}`
+          const open = expanded === key
+          const closed = isClosed(item)
+          const eligible = (members ?? []).filter(
+            (member) => member.isActive && roleHandles(member.role, item.kind),
+          )
+          return (
+            <li
+              key={key}
+              className={`rounded-2xl border border-border bg-card p-4 shadow-card ${
+                closed ? 'opacity-60' : ''
+              }`}
+            >
+              <div className='flex flex-wrap items-start gap-x-4 gap-y-3'>
+                <div className='w-24 shrink-0'>
+                  <p className='text-lg font-semibold tabular-nums'>
+                    {timeOf(item.startAt)}
+                  </p>
+                  {item.endAt && (
+                    <p className='text-xs text-muted-foreground'>
+                      jusqu’à {timeOf(item.endAt)}
+                    </p>
+                  )}
+                </div>
+
+                <div className='min-w-0 flex-1'>
+                  <div className='mb-1 flex flex-wrap items-center gap-2'>
+                    <Badge tone={item.kind === 'suits' ? 'warn' : 'info'}>
+                      {KIND_LABEL[item.kind]}
+                    </Badge>
+                    <Badge tone={toneOf(item)}>{labelOf(item)}</Badge>
+                    {item.hasReport && (
+                      <Badge tone='success'>Compte rendu</Badge>
+                    )}
+                  </div>
+                  <p className='font-medium'>{item.person.name}</p>
+                  <p className='text-sm text-muted-foreground'>
+                    {item.title}
+                    {item.person.subtitle ? ` · ${item.person.subtitle}` : ''}
+                  </p>
+                  <div className='mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+                    <span>
+                      Assigné à :{' '}
+                      <span className='text-foreground'>
+                        {item.assignedTo?.name ?? 'non assigné'}
+                      </span>
+                    </span>
+                    {members && !closed && (
+                      <select
+                        aria-label='Réattribuer ce rendez-vous'
+                        className='h-8 rounded-full border border-input bg-background px-2 text-xs'
+                        disabled={working === item.id}
+                        value={item.assignedMemberId ?? ''}
+                        onChange={(event) => reassign(item, event.target.value)}
+                      >
+                        <option value=''>Réattribuer…</option>
+                        {eligible.map((member) => (
+                          <option key={member.id} value={member.accountId}>
+                            {member.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+
+                <div className='flex flex-wrap items-center gap-1.5'>
+                  {item.meetLink ? (
+                    <ButtonLink href={item.meetLink} external size='sm'>
+                      <LuVideo /> Rejoindre
+                    </ButtonLink>
+                  ) : (
+                    <span className='text-xs text-muted-foreground'>
+                      Lien Meet non disponible
+                    </span>
+                  )}
+                  {item.details.length > 0 && (
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      aria-expanded={open}
+                      onClick={() => setExpanded(open ? null : key)}
+                    >
+                      {open ? 'Masquer' : 'Réservation'}
+                    </Button>
+                  )}
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    onClick={() => setReporting(item)}
+                  >
+                    <LuFileText /> Compte rendu
+                  </Button>
+                  {members &&
+                    (item.kind === 'econsultation' ? (
+                      onOpenConsultation && (
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          onClick={() => onOpenConsultation(item.id)}
+                        >
+                          Détails
+                        </Button>
+                      )
+                    ) : (
+                      <ButtonLink href={item.link} size='sm' variant='outline'>
+                        Ouvrir la demande
+                      </ButtonLink>
+                    ))}
+                </div>
+              </div>
+
+              {open && (
+                <dl className='mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2'>
+                  {item.details.map((detail) => (
+                    <div key={detail.label}>
+                      <dt className='text-xs text-muted-foreground'>
+                        {detail.label}
+                      </dt>
+                      <dd className='whitespace-pre-line'>{detail.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {reporting && (
+        <ReportPanel
+          item={reporting}
+          onClose={() => setReporting(null)}
+          onSaved={onChanged}
+        />
+      )}
+    </>
+  )
+}
+
+export default MeetingList

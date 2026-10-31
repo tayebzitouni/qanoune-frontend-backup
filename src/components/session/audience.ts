@@ -29,6 +29,8 @@ export const spaceOf = (accountType?: string | null): string => {
       return '/espace-pro'
     case 'ADMIN':
       return '/admin'
+    case 'TEAM':
+      return '/equipe'
     default:
       return '/mon-espace'
   }

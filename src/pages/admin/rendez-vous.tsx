@@ -11,6 +11,7 @@ import AdminFrame from '@/components/Admin/AdminFrame'
 import { fetchAllPages } from '@/components/Admin/exportAll'
 import { statusLabel, statusTone } from '@/components/Admin/labels'
 import MeetingsAgenda from '@/components/Admin/MeetingsAgenda'
+import { TeamMemberView } from '@/components/Admin/meetingsView'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Badge,
@@ -51,6 +52,10 @@ const Page = () => {
   const [actionError, setActionError] = useState('')
   const [opened, setOpened] = useState<string | null>(null)
   const [view, setView] = useState<'agenda' | 'liste'>('agenda')
+  const team = useAsync(
+    () => AdminAPI.get<TeamMemberView[]>('team/members'),
+    [],
+  )
 
   const [exporting, setExporting] = useState(false)
 
@@ -139,7 +144,7 @@ const Page = () => {
       <div role='tablist' aria-label='Affichage' className='mb-5 flex gap-2'>
         {(
           [
-            ['agenda', 'Agenda'],
+            ['agenda', 'Calendrier'],
             ['liste', 'Liste des E-Consultations'],
           ] as const
         ).map(([value, label]) => (
@@ -156,7 +161,13 @@ const Page = () => {
         ))}
       </div>
 
-      {view === 'agenda' && <MeetingsAgenda onOpenConsultation={setOpened} />}
+      {view === 'agenda' && (
+        <MeetingsAgenda
+          endpoint='meetings-agenda'
+          members={team.data ?? []}
+          onOpenConsultation={setOpened}
+        />
+      )}
 
       {view === 'liste' && (
         <>

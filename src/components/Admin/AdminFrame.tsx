@@ -59,6 +59,7 @@ const NAV: {
         label: 'Rendez-vous',
         icon: LuCalendarDays,
       },
+      { href: '/admin/equipe', label: 'Équipe', icon: LuUsers },
       { href: '/admin/horaires', label: 'Horaires', icon: LuCalendarClock },
     ],
   },
@@ -152,7 +153,12 @@ const AdminFrame = ({
           <div className='mt-4 flex flex-wrap gap-2'>
             <ButtonLink
               href={
-                session?.accountType === 'PRO' ? '/espace-pro' : '/mon-espace'
+                // eslint-disable-next-line no-nested-ternary
+                session?.accountType === 'PRO'
+                  ? '/espace-pro'
+                  : session?.accountType === 'TEAM'
+                    ? '/equipe'
+                    : '/mon-espace'
               }
             >
               Aller à mon espace

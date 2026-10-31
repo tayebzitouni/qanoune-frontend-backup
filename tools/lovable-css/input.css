@@ -22,6 +22,7 @@
 @source '../../src/pages/admin';
 @source '../../src/pages/espace-pro';
 @source '../../src/pages/mon-espace.tsx';
+@source '../../src/pages/equipe.tsx';
 @source '../../src/pages/paiement';
 @source '../../src/pages/adhesion.tsx';
 @source '../../src/components/Adhesion/lv';
