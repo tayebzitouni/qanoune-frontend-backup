@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   LuEye,
   LuImagePlus,
@@ -258,6 +258,7 @@ export const ContentManager = ({
   // « Ajouter » button, and the form only once it is opened.
   const collapsible = isArticle || endpoint === 'events'
   const [formOpen, setFormOpen] = useState(!collapsible)
+  const formBox = useRef<HTMLDivElement>(null)
 
   const optionsFor = (field: FieldSpec): string[] => {
     if (field.options) return field.options
@@ -295,7 +296,7 @@ export const ContentManager = ({
     setFormOpen(true)
     window.setTimeout(
       () =>
-        document.getElementById('content-form')?.scrollIntoView?.({
+        formBox.current?.scrollIntoView?.({
           behavior: 'smooth',
           block: 'start',
         }),
@@ -553,6 +554,7 @@ export const ContentManager = ({
         {(!collapsible || formOpen) && (
           <div
             id='content-form'
+            ref={formBox}
             className={
               collapsible ? 'scroll-mt-24' : 'h-fit lg:sticky lg:top-20'
             }

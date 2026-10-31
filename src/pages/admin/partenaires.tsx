@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   LuArrowDown,
   LuArrowUp,
@@ -108,6 +108,9 @@ const Editor = ({
   onSaved: (text: string) => void
 }) => {
   const [form, setForm] = useState<Form>(partner ? formOf(partner) : EMPTY)
+  // The editor lives in the admin's shadow root, where document.getElementById
+  // cannot see the form.
+  const formRef = useRef<HTMLFormElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -175,13 +178,7 @@ const Editor = ({
           </Button>
           <Button
             variant='gold'
-            onClick={() =>
-              (
-                document.getElementById(
-                  'partner-form',
-                ) as HTMLFormElement | null
-              )?.requestSubmit()
-            }
+            onClick={() => formRef.current?.requestSubmit()}
             disabled={saving}
           >
             {saving ? 'Enregistrement…' : 'Enregistrer'}
@@ -189,7 +186,12 @@ const Editor = ({
         </>
       }
     >
-      <form id='partner-form' onSubmit={submit} className='grid gap-4'>
+      <form
+        ref={formRef}
+        id='partner-form'
+        onSubmit={submit}
+        className='grid gap-4'
+      >
         {error && <Notice tone='error'>{error}</Notice>}
 
         <label className='grid gap-1.5 text-sm font-medium text-primary-deep'>
