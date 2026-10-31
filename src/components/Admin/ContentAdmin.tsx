@@ -763,7 +763,7 @@ export const ContentManager = ({
                         <img
                           src={coverPreview}
                           alt='Image de couverture choisie'
-                          className='h-24 w-auto rounded-lg border border-border object-cover'
+                          className='h-44 w-auto rounded-lg border border-border object-cover'
                         />
                         <figcaption className='mt-1 text-xs text-muted-foreground'>
                           {generated

@@ -379,7 +379,7 @@ export const generateCover = async (
 
   c.fillStyle = '#ffffff'
   c.font = font(700, 62)
-  const titleLines = wrap(c, subject.title.trim(), 640, 4)
+  const titleLines = wrap(c, subject.title.trim(), 640, 3)
   titleLines.forEach((text, index) => c.fillText(text, 70, 260 + index * 76))
 
   if (subject.subtitle?.trim()) {
@@ -391,13 +391,13 @@ export const generateCover = async (
     )
   }
 
-  // The mark, bottom left.
+  // The mark, top left.
   const logo = await loadImage('/img/logo_qa_white.svg')
-  if (logo) c.drawImage(logo, 70, HEIGHT - 100, 110, 49)
+  if (logo) c.drawImage(logo, 70, 44, 110, 49)
   else {
     c.fillStyle = '#ffffff'
     c.font = font(700, 30)
-    c.fillText('Qanoune.', 70, HEIGHT - 60)
+    c.fillText('Qanoune.', 70, 80)
   }
 
   const blob: Blob | null = await new Promise((resolve) => {

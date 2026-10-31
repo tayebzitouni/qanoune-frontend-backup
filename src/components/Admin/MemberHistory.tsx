@@ -70,9 +70,9 @@ const MemberHistory = ({
       ) : data ? (
         <>
           <div className='grid grid-cols-3 gap-2 sm:grid-cols-5'>
-            <Total label='Rendez-vous' value={data.totals.total} />
+            <Total label='Total' value={data.totals.total} />
             <Total label='À venir' value={data.totals.upcoming} />
-            <Total label='E-Consultations' value={data.totals.econsultation} />
+            <Total label='E-Consult.' value={data.totals.econsultation} />
             <Total label='Suits' value={data.totals.suits} />
             <Total label='Annulés' value={data.totals.cancelled} />
           </div>
