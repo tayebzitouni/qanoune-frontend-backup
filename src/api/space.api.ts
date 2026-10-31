@@ -231,7 +231,8 @@ const postFile = async (
   try {
     const body = await res.json()
     const raw = typeof body === 'string' ? body : body?.message
-    if (typeof raw === 'string') {
+    if (typeof body?.fr === 'string' && body.fr) message = body.fr
+    else if (typeof raw === 'string') {
       try {
         const parsed = JSON.parse(raw)
         message = parsed.fr || parsed.en || message

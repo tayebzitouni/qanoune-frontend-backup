@@ -20,10 +20,11 @@ export class AdminError extends Error {
   }
 }
 
-/** The back end answers {message: '{"fr":…}'} or a plain string. */
+/** The back end answers {message: '{"fr":…}'}, {"fr":…} or a plain string. */
 const readableMessage = async (res: Response, fallback: string) => {
   try {
     const body = await res.json()
+    if (typeof body?.fr === 'string' && body.fr) return body.fr
     const raw = typeof body === 'string' ? body : body?.message
     if (typeof raw === 'string') {
       try {

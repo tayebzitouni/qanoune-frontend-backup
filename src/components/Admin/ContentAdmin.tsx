@@ -443,7 +443,8 @@ export const ContentManager = ({
         try {
           const body = await res.json()
           const raw = typeof body === 'string' ? body : body?.message
-          if (typeof raw === 'string') {
+          if (typeof body?.fr === 'string' && body.fr) message = body.fr
+          else if (typeof raw === 'string') {
             try {
               message = JSON.parse(raw).fr || message
             } catch {
