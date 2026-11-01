@@ -25,6 +25,7 @@ import {
   Hero,
   INPUT,
   Notice,
+  Pills,
   Skeletons,
   TableWrap,
   TBody,
@@ -43,9 +44,9 @@ const STATUSES: [string, string][] = [
 ]
 
 const GATEWAY_OPTIONS: [string, string][] = [
-  ['satim', 'SATIM (DZD)'],
-  ['mollie', 'Mollie'],
-  ['stripe', 'Stripe'],
+  ['satim', 'SATIM (dinars)'],
+  ['mollie', 'Mollie (euros)'],
+  ['stripe', 'Stripe (ancien)'],
 ]
 
 // French Excel needs the byte-order mark to read the accents.
@@ -88,6 +89,8 @@ const toCsv = (rows: AdminPayment[]): string => {
 const Page = () => {
   const [status, setStatus] = useState('')
   const [gateway, setGateway] = useState('')
+  const [market, setMarket] = useState('')
+  const [service, setService] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [exporting, setExporting] = useState(false)
@@ -96,6 +99,8 @@ const Page = () => {
   const filters = {
     status: status || undefined,
     gateway: gateway || undefined,
+    currency: market || undefined,
+    service: service || undefined,
     search: search.trim(),
   }
 
@@ -106,7 +111,7 @@ const Page = () => {
         page,
         ...filters,
       }),
-    [status, gateway, search, page],
+    [status, gateway, market, service, search, page],
   )
 
   const exportCsv = async () => {
@@ -159,26 +164,52 @@ const Page = () => {
         <Notice tone='error'>{error || exportError}</Notice>
       )}
 
-      <div className='mb-6 grid gap-4 sm:grid-cols-2'>
-        <section className='rounded-2xl border border-border bg-card p-5 shadow-card'>
-          <p className='text-sm text-muted-foreground'>
-            Total encaissé en euros
-          </p>
-          <p className='mt-1 text-2xl font-semibold text-primary-deep'>
-            {money(paid.EUR ?? 0, 'EUR')}
-          </p>
-        </section>
-        <section className='rounded-2xl border border-border bg-card p-5 shadow-card'>
-          <p className='text-sm text-muted-foreground'>
-            Total encaissé en dinars
-          </p>
-          <p className='mt-1 text-2xl font-semibold text-primary-deep'>
-            {money(paid.DZD ?? 0, 'DZD')}
-          </p>
-        </section>
+      <div className='mb-4'>
+        <Pills
+          label='Marché'
+          value={market}
+          onChange={(next) => {
+            setMarket(next)
+            setPage(0)
+          }}
+          options={[
+            { value: '', label: 'Tous les paiements' },
+            { value: 'DZD', label: 'Algérie · dinars (SATIM)' },
+            { value: 'EUR', label: 'International · euros (Mollie)' },
+          ]}
+        />
       </div>
 
-      <FilterBar className='sm:grid-cols-3'>
+      <div className={`mb-6 grid gap-4 ${market ? '' : 'sm:grid-cols-2'}`}>
+        {market !== 'DZD' && (
+          <section className='rounded-2xl border border-border bg-card p-5 shadow-card'>
+            <p className='text-sm text-muted-foreground'>
+              Total encaissé en euros
+            </p>
+            <p className='mt-1 text-2xl font-semibold text-primary-deep'>
+              {money(paid.EUR ?? 0, 'EUR')}
+            </p>
+            <p className='mt-1 text-xs text-muted-foreground'>
+              Hors d’Algérie · Mollie
+            </p>
+          </section>
+        )}
+        {market !== 'EUR' && (
+          <section className='rounded-2xl border border-border bg-card p-5 shadow-card'>
+            <p className='text-sm text-muted-foreground'>
+              Total encaissé en dinars
+            </p>
+            <p className='mt-1 text-2xl font-semibold text-primary-deep'>
+              {money(paid.DZD ?? 0, 'DZD')}
+            </p>
+            <p className='mt-1 text-xs text-muted-foreground'>
+              Algérie · SATIM
+            </p>
+          </section>
+        )}
+      </div>
+
+      <FilterBar className='sm:grid-cols-2 xl:grid-cols-4'>
         <label className='relative'>
           <span className='sr-only'>Rechercher</span>
           <LuSearch className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
@@ -191,6 +222,24 @@ const Page = () => {
               setPage(0)
             }}
           />
+        </label>
+        <label>
+          <span className='sr-only'>Service</span>
+          <select
+            className={INPUT}
+            value={service}
+            onChange={(event) => {
+              setService(event.target.value)
+              setPage(0)
+            }}
+          >
+            <option value=''>Tous les services</option>
+            {(data?.services ?? []).map((entry) => (
+              <option key={entry.value} value={entry.value}>
+                {entry.label}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           <span className='sr-only'>Statut</span>

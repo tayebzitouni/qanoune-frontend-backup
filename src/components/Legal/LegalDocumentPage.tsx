@@ -37,7 +37,13 @@ const formatDate = (iso: string): string => {
  * "Gérer les cookies" anchor opens the cookie panel. A signed-in person who
  * still has to approve this document sees the approval box above it.
  */
-const LegalDocumentPage = ({ doc }: { doc: LegalDocument | null }) => {
+const LegalDocumentPage = ({
+  doc,
+  others = [],
+}: {
+  doc: LegalDocument | null
+  others?: { href: string; label: string }[]
+}) => {
   const router = useRouter()
   const { session } = useSession()
   const [needsApproval, setNeedsApproval] = useState(false)
@@ -163,7 +169,7 @@ const LegalDocumentPage = ({ doc }: { doc: LegalDocument | null }) => {
           )}
 
           <nav className='lg_related' aria-label='Documents légaux'>
-            {LEGAL_RELATED.map((item) => (
+            {[...LEGAL_RELATED, ...others].map((item) => (
               <Link key={item.href} href={item.href}>
                 <a>{item.label}</a>
               </Link>

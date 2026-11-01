@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
-import { LuSave, LuUsers } from 'react-icons/lu'
+import { LuSave, LuSend, LuUsers } from 'react-icons/lu'
 
 import CampaignsAPI, {
   AudiencePreview,
@@ -77,6 +77,61 @@ const CampaignForm = ({ id, initial = BLANK }: Props) => {
   const [audience, setAudience] = useState<AudiencePreview | null>(null)
 
   const segments = useAsync(() => CampaignsAPI.segments(), [])
+  const templates = useAsync(() => CampaignsAPI.templates(), [])
+  const [testTo, setTestTo] = useState('')
+  const [info, setInfo] = useState('')
+
+  const fromTemplate = (templateId: string) => {
+    const template = templates.data?.find((item) => item.id === templateId)
+    if (!template) return
+    setForm((current) => ({
+      ...current,
+      name: current.name || template.name,
+      subject: template.subject,
+      heading: template.heading,
+      body: template.body,
+      ctaLabel: template.ctaLabel ?? '',
+      ctaUrl: template.ctaUrl ?? '',
+    }))
+    setInfo(`Modèle « ${template.name} » appliqué.`)
+  }
+
+  const messageOf = () => ({
+    name: form.name || 'Message',
+    subject: form.subject,
+    heading: form.heading,
+    body: form.body,
+    ctaLabel: form.ctaLabel,
+    ctaUrl: form.ctaUrl,
+  })
+
+  const saveAsTemplate = async () => {
+    setError('')
+    setInfo('')
+    try {
+      await CampaignsAPI.createTemplate({
+        ...messageOf(),
+        name: form.name || form.subject,
+      })
+      templates.reload()
+      setInfo('Enregistré comme modèle.')
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Modèle non enregistré.',
+      )
+    }
+  }
+
+  const sendTest = async () => {
+    setError('')
+    setInfo('')
+    try {
+      const result = await CampaignsAPI.sendTest(messageOf(), testTo.trim())
+      setInfo(`Test envoyé à ${result.to}.`)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Test non envoyé.')
+    }
+  }
   const extraList = extraText
     .split(/[\s,;]+/)
     .map((value) => value.trim())
@@ -179,9 +234,29 @@ const CampaignForm = ({ id, initial = BLANK }: Props) => {
     >
       <div className='space-y-6'>
         {error && <Notice tone='error'>{error}</Notice>}
+        {info && <Notice tone='success'>{info}</Notice>}
 
         <Card title='1 · Le message'>
           <div className='space-y-4'>
+            {(templates.data?.length ?? 0) > 0 && (
+              <Field
+                label='Partir d’un modèle'
+                hint='Remplit l’objet, le titre, le texte et le bouton. Vous pouvez ensuite tout modifier.'
+              >
+                <select
+                  className={INPUT}
+                  defaultValue=''
+                  onChange={(event) => fromTemplate(event.target.value)}
+                >
+                  <option value=''>Choisir un modèle…</option>
+                  {(templates.data ?? []).map((template) => (
+                    <option key={template.id} value={template.id}>
+                      {template.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
             <Field label='Nom interne' hint='Visible seulement par l’équipe.'>
               <input
                 required
@@ -239,6 +314,43 @@ const CampaignForm = ({ id, initial = BLANK }: Props) => {
               </Field>
             </div>
           </div>
+        </Card>
+
+        <Card title='Envoyer un test'>
+          <div className='flex flex-wrap items-end gap-3'>
+            <label className='block min-w-[16rem] flex-1 text-sm'>
+              <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+                Votre adresse e-mail
+              </span>
+              <input
+                type='email'
+                className={INPUT}
+                value={testTo}
+                onChange={(event) => setTestTo(event.target.value)}
+                placeholder='equipe@qanoune.com'
+              />
+            </label>
+            <Button
+              variant='outline'
+              onClick={sendTest}
+              disabled={
+                !testTo.trim() || !form.subject || !form.heading || !form.body
+              }
+            >
+              <LuSend /> Envoyer un test
+            </Button>
+            <Button
+              variant='ghost'
+              onClick={saveAsTemplate}
+              disabled={!form.subject || !form.heading || !form.body}
+            >
+              <LuSave /> Enregistrer comme modèle
+            </Button>
+          </div>
+          <p className='mt-2 text-xs text-muted-foreground'>
+            Le test est un seul message, marqué [TEST], envoyé à cette adresse :
+            aucune campagne n’est lancée.
+          </p>
         </Card>
 
         <Card title='2 · Les destinataires'>

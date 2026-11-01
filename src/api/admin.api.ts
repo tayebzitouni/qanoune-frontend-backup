@@ -220,6 +220,8 @@ export type PaymentsLedger = Listing<AdminPayment> & {
     refunded: Record<string, number>
     byStatus: Record<string, number>
   }
+  /** What can be filtered on: the consultation, then every plan that was paid for. */
+  services?: { value: string; label: string }[]
 }
 
 export type PlatformSummary = {
@@ -228,7 +230,15 @@ export type PlatformSummary = {
   revenue: Record<string, number>
   activeSubscriptions: number
   revenueByMonth: Record<string, Record<string, number>>
-  subscriptionsByPlan: { planName: string; name: string; count: number }[]
+  subscriptionsByPlan: {
+    planName: string
+    name: string
+    count: number
+    /** Subscribers per currency: dinars (Algeria) and euros (elsewhere). */
+    byCurrency?: Record<string, number>
+  }[]
+  refunds?: { open: number; refunded: Record<string, number> }
+  documentsToReview?: number
 }
 
 export type AdminMessage = {

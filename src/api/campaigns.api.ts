@@ -62,6 +62,22 @@ export type CampaignInput = {
   extraRecipients: string[]
 }
 
+export type EmailTemplate = {
+  id: string
+  name: string
+  subject: string
+  heading: string
+  body: string
+  ctaLabel: string | null
+  ctaUrl: string | null
+  updatedAt: string
+}
+
+export type TemplateInput = Pick<
+  CampaignInput,
+  'name' | 'subject' | 'heading' | 'body' | 'ctaLabel' | 'ctaUrl'
+>
+
 export type CampaignDetail = {
   campaign: CampaignRecord
   byStatus: Record<string, number>
@@ -132,6 +148,16 @@ const CampaignsAPI = {
       'campaigns/preview',
       input,
     ),
+  templates: () => AdminAPI.get<EmailTemplate[]>('campaigns/templates'),
+  createTemplate: (input: TemplateInput) =>
+    AdminAPI.post<EmailTemplate>('campaigns/templates', input),
+  updateTemplate: (id: string, input: TemplateInput) =>
+    AdminAPI.put<EmailTemplate>(`campaigns/templates/${id}`, input),
+  duplicateTemplate: (id: string) =>
+    AdminAPI.post<EmailTemplate>(`campaigns/templates/${id}/duplicate`),
+  removeTemplate: (id: string) => AdminAPI.del(`campaigns/templates/${id}`),
+  sendTest: (campaign: TemplateInput, to: string) =>
+    AdminAPI.post<{ to: string }>('campaigns/test', { campaign, to }),
   optouts: (search?: string) =>
     AdminAPI.get<Listing<Optout>>('campaigns/optouts', { search }),
   addOptout: (email: string, reason?: string) =>

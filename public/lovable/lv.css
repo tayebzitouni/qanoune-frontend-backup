@@ -1060,6 +1060,9 @@
   .min-w-\[14rem\] {
     min-width: 14rem;
   }
+  .min-w-\[16rem\] {
+    min-width: 16rem;
+  }
   .min-w-\[64px\] {
     min-width: 64px;
   }
@@ -3344,9 +3347,6 @@
     }
     .xl\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .xl\:grid-cols-5 {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
     .xl\:grid-cols-\[minmax\(0\,1fr\)_24rem\] {
       grid-template-columns: minmax(0, 1fr) 24rem;

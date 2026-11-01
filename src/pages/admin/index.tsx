@@ -2,7 +2,9 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import {
   LuCalendarDays,
+  LuCreditCard,
   LuFileCheck,
+  LuRotateCcw,
   LuScale,
   LuUsers,
   LuWallet,
@@ -81,9 +83,14 @@ const monthKeyNow = (): string => {
 
 const Page = () => {
   const { data, loading, error } = useAsync(load, [])
-  const [currency, setCurrency] = useState<'EUR' | 'DZD'>('EUR')
+  const [picked, setPicked] = useState<'EUR' | 'DZD' | null>(null)
 
   const summary = data?.summary
+  // The chart opens on the market that has revenue, unless one was picked.
+  const hasRevenue = (code: 'EUR' | 'DZD'): boolean =>
+    Object.values(summary?.revenueByMonth?.[code] ?? {}).some(Boolean)
+  const currency: 'EUR' | 'DZD' =
+    picked ?? (!hasRevenue('EUR') && hasRevenue('DZD') ? 'DZD' : 'EUR')
   const months = lastMonths(6)
   const byMonth = summary?.revenueByMonth?.[currency] ?? {}
   const values = months.map((month) => byMonth[month.key] ?? 0)
@@ -108,12 +115,18 @@ const Page = () => {
 
       {error && <Notice tone='error'>{error}</Notice>}
 
-      <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-5'>
+      <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+        <StatCard
+          icon={<LuWallet />}
+          value={loading ? '—' : money(monthDzd, 'DZD')}
+          label='Revenu du mois · Algérie (SATIM)'
+          hint='Dinars, jamais additionnés aux euros'
+        />
         <StatCard
           icon={<LuWallet />}
           value={loading ? '—' : money(monthEur, 'EUR')}
-          label='Revenu du mois'
-          hint={monthDzd ? `+ ${money(monthDzd, 'DZD')}` : undefined}
+          label='Revenu du mois · International (Mollie)'
+          hint='Euros, hors d’Algérie'
         />
         <StatCard
           icon={<LuScale />}
@@ -126,6 +139,13 @@ const Page = () => {
           label='Clients'
         />
         <StatCard
+          icon={<LuCreditCard />}
+          value={
+            loading ? '—' : offers.reduce((sum, offer) => sum + offer.count, 0)
+          }
+          label='Abonnements actifs'
+        />
+        <StatCard
           icon={<LuCalendarDays />}
           value={loading ? '—' : upcoming}
           label='Rendez-vous confirmés'
@@ -134,12 +154,31 @@ const Page = () => {
           icon={<LuFileCheck />}
           value={loading ? '—' : pendingCount}
           label='Dossiers à valider'
+          hint={
+            data?.summary?.documentsToReview
+              ? `+ ${data.summary.documentsToReview} document(s) à vérifier`
+              : undefined
+          }
+        />
+        <StatCard
+          icon={<LuRotateCcw />}
+          value={loading ? '—' : data?.summary?.refunds?.open ?? 0}
+          label='Remboursements à traiter'
+          hint={
+            Object.entries(data?.summary?.refunds?.refunded ?? {})
+              .map(([code, amount]) => `${money(amount, code)} remboursés`)
+              .join(' · ') || undefined
+          }
         />
       </div>
 
       <div className='mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[2fr_1fr]'>
         <Card
-          title={`Revenus sur 6 mois (${currency})`}
+          title={`Revenus sur 6 mois · ${
+            currency === 'DZD'
+              ? 'Algérie (DZD · SATIM)'
+              : 'International (EUR · Mollie)'
+          }`}
           action={
             <div
               role='tablist'
@@ -151,7 +190,7 @@ const Page = () => {
                   type='button'
                   role='tab'
                   aria-selected={currency === code}
-                  onClick={() => setCurrency(code)}
+                  onClick={() => setPicked(code)}
                   className={
                     currency === code
                       ? 'rounded-full bg-card px-3 py-1 text-primary-deep shadow-sm'
@@ -214,6 +253,12 @@ const Page = () => {
                     <span className='text-primary-deep'>{offer.name}</span>
                     <span className='font-medium'>{offer.count}</span>
                   </div>
+                  {offer.byCurrency && (
+                    <p className='mt-0.5 text-xs text-muted-foreground'>
+                      Algérie (DZD) : {offer.byCurrency.DZD ?? 0} ·
+                      International (EUR) : {offer.byCurrency.EUR ?? 0}
+                    </p>
+                  )}
                   <div className='mt-1.5 h-2 rounded-full bg-muted'>
                     <div
                       className='h-2 rounded-full bg-primary'

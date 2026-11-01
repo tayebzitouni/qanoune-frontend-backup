@@ -21,6 +21,14 @@ export type LegalDocument = {
   audience: 'ALL' | 'PRO'
 }
 
+export type LegalListing = {
+  slug: string
+  title: string
+  version: number
+  publishedAt: string
+  requiresAcceptance: boolean
+}
+
 export type PendingLegal = {
   slug: string
   title: string
@@ -35,6 +43,11 @@ export const LEGAL_ACCEPTED_EVENT = 'qanoune:legal-accepted'
 const LegalAPI = {
   get: async (slug: string): Promise<LegalDocument> => {
     const res = await client.get(`/legal/${encodeURIComponent(slug)}`)
+    return res.data
+  },
+
+  list: async (): Promise<LegalListing[]> => {
+    const res = await client.get('/legal')
     return res.data
   },
 

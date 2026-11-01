@@ -14,7 +14,20 @@ export type LegalSlug =
   | 'charte-pro'
   | 'mentions-legales'
 
-export const legalHref = (slug: LegalSlug): string => `/${slug}`
+const CORE: string[] = [
+  'cgu',
+  'cgv',
+  'confidentialite',
+  'cookies',
+  'charte-pro',
+  'mentions-legales',
+]
+
+export const isCoreLegal = (slug: string): boolean => CORE.includes(slug)
+
+/** The six core documents live at the root; the ones the team adds under /legal. */
+export const legalHref = (slug: string): string =>
+  isCoreLegal(slug) ? `/${slug}` : `/legal/${slug}`
 
 export const LEGAL_LABELS: Record<LegalSlug, string> = {
   cgu: 'CGU',

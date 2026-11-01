@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
 import React, { useState } from 'react'
-import { LuMegaphone, LuPlus } from 'react-icons/lu'
+import { LuFileText, LuMegaphone, LuPlus } from 'react-icons/lu'
 
 import CampaignsAPI, { CampaignRecord } from '@/api/campaigns.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
@@ -43,12 +43,20 @@ const Page = () => {
         title='Campagnes e-mail'
         subtitle='Écrivez un message, choisissez qui le reçoit, vérifiez l’aperçu, puis lancez. Chaque envoi laisse une trace : qui, quand, avec quel résultat.'
         actions={
-          <Button
-            variant='gold'
-            onClick={() => router.push('/admin/campagnes/nouvelle')}
-          >
-            <LuPlus /> Nouvelle campagne
-          </Button>
+          <div className='flex flex-wrap gap-2'>
+            <Button
+              variant='outline'
+              onClick={() => router.push('/admin/campagnes/modeles')}
+            >
+              <LuFileText /> Modèles
+            </Button>
+            <Button
+              variant='gold'
+              onClick={() => router.push('/admin/campagnes/nouvelle')}
+            >
+              <LuPlus /> Nouvelle campagne
+            </Button>
+          </div>
         }
       />
 
