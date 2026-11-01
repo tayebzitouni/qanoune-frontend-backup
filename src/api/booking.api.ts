@@ -324,6 +324,7 @@ const BookingAPI = {
    * straight to the back end.
    */
   request: async (params: {
+    idempotencyKey?: string
     /** Omit for the E-Consultation with the Qanoune team. */
     professionalId?: UUID
     consultationTypeId: UUID
@@ -361,6 +362,8 @@ const BookingAPI = {
    * pays for it, so no payment is asked.
    */
   requestMine: async (params: {
+    idempotencyKey?: string
+    useIncludedCredit?: boolean
     consultationTypeId: UUID
     timezone: string
     country?: string

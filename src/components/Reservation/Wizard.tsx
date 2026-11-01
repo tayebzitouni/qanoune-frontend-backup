@@ -4,6 +4,7 @@ import React, {
   PropsWithChildren,
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from 'react'
 import {
@@ -103,6 +104,11 @@ const Row = (props: { label: string; value: string }) => (
  * the client's country, which only this component tracks, and is shown on the
  * total.
  */
+const newAttemptKey = (): string =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
+
 const Wizard = () => {
   const router = useRouter()
   const { session } = useSession()
@@ -194,6 +200,8 @@ const Wizard = () => {
   ]
 
   const [submitting, setSubmitting] = useState(false)
+  // One key per booking attempt: a double click or a retry cannot book twice.
+  const attemptKey = useRef(newAttemptKey())
   // Paying is accepting the terms: an explicit, unticked box, as the CGV say.
   const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -372,6 +380,8 @@ const Wizard = () => {
     try {
       const held = member
         ? await BookingAPI.requestMine({
+            idempotencyKey: attemptKey.current,
+            useIncludedCredit: covered,
             consultationTypeId: offering.id,
             timezone: PRACTICE_ZONE,
             country: guest.country.trim(),
@@ -379,6 +389,7 @@ const Wizard = () => {
             failUrl: `${origin}/rendez-vous/echec`,
           })
         : await BookingAPI.request({
+            idempotencyKey: attemptKey.current,
             consultationTypeId: offering.id,
             timezone: PRACTICE_ZONE,
             firstName: guest.firstName.trim(),
@@ -408,6 +419,9 @@ const Wizard = () => {
       )
     } catch (e) {
       const failure = e as BookingError
+      // The server answered: a new click is a new attempt. A network failure keeps
+      // the key, so the retry cannot book twice.
+      if (failure.status) attemptKey.current = newAttemptKey()
       // The server also refuses an address that already has a space.
       if (failure.status === 409 && /espace Qanoune/.test(failure.message)) {
         setEmailTaken(true)
