@@ -6,6 +6,8 @@ import {
   minorMoney,
   OPEN_REFUND_STATUSES,
   REFUND_STATUS_TONES,
+  REFUND_WINDOW_DAYS,
+  refundDeadline,
   RefundAPI,
   RefundView,
 } from '@/api/refund.api'
@@ -70,6 +72,8 @@ const RefundAction = ({
   const { ask, dialog } = useConfirm()
 
   const open = request ? OPEN_REFUND_STATUSES.includes(request.status) : false
+  const deadline = refundDeadline(payment.paidAt)
+  const tooLate = !deadline || Date.now() > deadline.getTime()
   const asked = {
     id: payment.id,
     label: payment.label,
@@ -107,16 +111,26 @@ const RefundAction = ({
           {open ? 'Voir / compléter' : 'Détails'}
         </Button>
       ) : (
-        payment.status === 'paid' && (
+        payment.status === 'paid' &&
+        (tooLate ? (
+          <span
+            className='max-w-[16rem] text-xs text-muted-foreground'
+            title={`Un remboursement se demande dans les ${REFUND_WINDOW_DAYS} jours qui suivent le paiement.`}
+          >
+            Remboursement impossible : le délai de {REFUND_WINDOW_DAYS} jours
+            après le paiement est dépassé.
+          </span>
+        ) : (
           <Button size='sm' variant='outline' onClick={() => setForm(true)}>
             <LuRotateCcw /> Demander un remboursement
           </Button>
-        )
+        ))
       )}
 
       {form && (
         <RefundRequestModal
           payment={asked}
+          deadline={deadline}
           existing={open ? request : null}
           onClose={() => setForm(false)}
           onSaved={() => {

@@ -484,7 +484,7 @@ const Page = () => {
         />
         <StatCard
           icon={<LuCheckCircle2 />}
-          value={s?.byStatus.refunded ?? '…'}
+          value={s ? s.byStatus.refunded ?? 0 : '…'}
           label='Remboursées'
           hint={
             s?.amounts
@@ -495,7 +495,7 @@ const Page = () => {
         />
         <StatCard
           icon={<LuXCircle />}
-          value={s?.byStatus.refused ?? '…'}
+          value={s ? s.byStatus.refused ?? 0 : '…'}
           label='Refusées'
           hint={
             s

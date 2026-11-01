@@ -355,6 +355,38 @@ const BookingAPI = {
     }
   },
 
+  /**
+   * The same booking, as the signed-in client or cabinet: it is tied to their own
+   * space (no identity to type) and a subscription that still covers consultations
+   * pays for it, so no payment is asked.
+   */
+  requestMine: async (params: {
+    consultationTypeId: UUID
+    timezone: string
+    country?: string
+    subject?: string
+    clientNote?: string
+    returnUrl: string
+    failUrl: string
+  }): Promise<HeldSlot> =>
+    (await proxied('appointments/request-mine', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    })) as HeldSlot,
+
+  /** Whether an address already has a space (sign in, or use another one). Public. */
+  emailHasAccount: async (email: string): Promise<boolean> => {
+    try {
+      const { data } = await client.get('/appointments/email-status', {
+        params: { email },
+      })
+      return Boolean(data?.hasAccount)
+    } catch {
+      // Not knowing is not a reason to stop: the booking itself answers again.
+      return false
+    }
+  },
+
   /** What the slot picker needs, from the personal link. No account needed. */
   getScheduleInfo: async (token: string): Promise<ScheduleInfo> => {
     try {

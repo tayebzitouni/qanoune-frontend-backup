@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
-import { LuDownload, LuSearch, LuUsers } from 'react-icons/lu'
+import { LuDownload, LuEye, LuSearch, LuUsers } from 'react-icons/lu'
 
 import { AdminAccount, AdminAPI, accountName, Listing } from '@/api/admin.api'
 import { currentSubscription } from '@/components/Admin/accountView'
@@ -38,7 +38,6 @@ const COUNTRIES = [
 const Page = () => {
   const [search, setSearch] = useState('')
   const [country, setCountry] = useState('')
-  const [subscribed, setSubscribed] = useState('')
   const [page, setPage] = useState(0)
 
   const [exporting, setExporting] = useState(false)
@@ -90,12 +89,7 @@ const Page = () => {
     [search, country, page],
   )
 
-  const rows = (data?.list ?? []).filter((account) => {
-    const active = currentSubscription(account)?.status === 'succeed'
-    if (subscribed === 'yes') return active
-    if (subscribed === 'no') return !active
-    return true
-  })
+  const rows = data?.list ?? []
   const pages = Math.max(Math.ceil((data?.count ?? 0) / PAGE_SIZE), 1)
 
   return (
@@ -110,7 +104,7 @@ const Page = () => {
         }
       />
 
-      <FilterBar className='sm:grid-cols-3'>
+      <FilterBar className='sm:grid-cols-2'>
         <label className='relative'>
           <span className='sr-only'>Rechercher</span>
           <LuSearch className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
@@ -140,18 +134,6 @@ const Page = () => {
             ))}
           </select>
         </label>
-        <label>
-          <span className='sr-only'>Abonnement</span>
-          <select
-            className={INPUT}
-            value={subscribed}
-            onChange={(event) => setSubscribed(event.target.value)}
-          >
-            <option value=''>Abonnement : tous</option>
-            <option value='yes'>Abonnés</option>
-            <option value='no'>Sans abonnement</option>
-          </select>
-        </label>
       </FilterBar>
 
       {error && <Notice tone='error'>{error}</Notice>}
@@ -162,7 +144,14 @@ const Page = () => {
         <>
           <TableWrap>
             <THead
-              columns={['Client', 'Pays', 'Abonnement', 'Échéance', 'Statut']}
+              columns={[
+                'Client',
+                'Pays',
+                'Abonnement',
+                'Échéance',
+                'Statut',
+                '',
+              ]}
             />
             <TBody>
               {rows.map((account) => {
@@ -188,6 +177,16 @@ const Page = () => {
                       <Badge tone={account.isActivated ? 'success' : 'danger'}>
                         {account.isActivated ? 'Actif' : 'Suspendu'}
                       </Badge>
+                    </Td>
+                    <Td>
+                      <Link href={`/admin/clients/${account.id}`}>
+                        <a
+                          className='inline-flex h-8 items-center gap-2 rounded-full border border-input bg-background px-3 text-xs font-medium shadow-sm hover:bg-accent'
+                          title='Historique, paiements et documents'
+                        >
+                          <LuEye className='size-4' /> Voir
+                        </a>
+                      </Link>
                     </Td>
                   </tr>
                 )

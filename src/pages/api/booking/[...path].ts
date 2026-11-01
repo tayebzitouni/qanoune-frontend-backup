@@ -55,6 +55,8 @@ const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^legal\/pending$/ },
   { method: 'POST', pattern: /^legal\/accept$/ },
   { method: 'POST', pattern: /^appointments\/hold$/ },
+  // Booking an E-Consultation as the signed-in client or cabinet.
+  { method: 'POST', pattern: /^appointments\/request-mine$/ },
   // A cabinet's own Suits request: the team's meeting slots, booking one, and
   // completing what it says about itself. The account comes from the token.
   { method: 'GET', pattern: /^suits\/slots$/ },

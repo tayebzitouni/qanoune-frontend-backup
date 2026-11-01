@@ -24,6 +24,7 @@ import {
   Slot,
 } from '@/api/models/booking'
 import { FlatCountry } from '@/api/models/common'
+import SpaceAPI, { AccountSpace } from '@/api/space.api'
 import { flatCities, flatCountries } from '@/api/utils'
 import {
   BOOKING_HORIZON_DAYS,
@@ -39,6 +40,7 @@ import {
   validateGuest,
 } from '@/components/Booking/GuestDetailsForm'
 import NoteBubble from '@/components/Qanoune/NoteBubble'
+import { useSession } from '@/components/session/SessionProvider'
 
 import {
   PaysField,
@@ -103,7 +105,18 @@ const Row = (props: { label: string; value: string }) => (
  */
 const Wizard = () => {
   const router = useRouter()
+  const { session } = useSession()
   const [etape, setEtape] = useState(0)
+
+  /*
+   * Signed in as a client or a cabinet: the booking is tied to that space, so
+   * the identity is never asked again, and a subscription that still covers
+   * consultations pays for it. Anyone else books as a guest.
+   */
+  const member =
+    session && ['CLIENT', 'PRO'].includes(session.accountType) ? session : null
+  const [mine, setMine] = useState<AccountSpace | null>(null)
+  const [emailTaken, setEmailTaken] = useState(false)
 
   const [offering, setOffering] = useState<ApiConsultationType | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -184,6 +197,44 @@ const Wizard = () => {
   // Paying is accepting the terms: an explicit, unticked box, as the CGV say.
   const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!member) {
+      setMine(null)
+      return undefined
+    }
+    let alive = true
+    SpaceAPI.mine()
+      .then((space) => {
+        if (!alive) return
+        setMine(space)
+        const country = space.account.country?.trim()
+        setGuest((current) => ({
+          ...current,
+          firstName: space.account.firstName,
+          lastName: space.account.lastName,
+          email: space.account.email ?? current.email,
+          country: country || current.country,
+        }))
+        if (country) setIndicatif(indicatifDe(country))
+      })
+      .catch(() => alive && setMine(null))
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [member?.accountId])
+
+  const hasCountry = Boolean(mine?.account.country?.trim())
+  const covered = Boolean(member) && (mine?.allowance?.remaining ?? 0) > 0
+
+  const checkEmail = async () => {
+    if (member || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(guest.email.trim())) {
+      setEmailTaken(false)
+      return
+    }
+    setEmailTaken(await BookingAPI.emailHasAccount(guest.email.trim()))
+  }
 
   const formatLabel = TYPES.find((t) => t.id === format)?.titre ?? ''
   const payable = isPaymentAvailableFor(guest.country)
@@ -268,6 +319,9 @@ const Wizard = () => {
 
   /** What must be true before leaving each step. */
   const problemsFor = (index: number): Record<string, string> => {
+    if (index === 1 && member) {
+      return guest.country.trim() ? {} : { country: 'Choisissez votre pays' }
+    }
     if (index === 1) return validateGuest(guest)
     return {}
   }
@@ -294,12 +348,13 @@ const Wizard = () => {
    * the juriste still opens with them.
    */
   const confirmer = async () => {
-    const found = validateGuest(guest)
+    const found = problemsFor(1)
     setErrors(found)
     if (Object.keys(found).length) {
       setEtape(1)
       return
     }
+    if (emailTaken) return
     if (!offering) return
     if (!acceptedLegal) {
       setErrors({
@@ -315,19 +370,27 @@ const Wizard = () => {
     const origin = window.location.origin
     const after = new URLSearchParams({ format, ville: ville.trim() })
     try {
-      const held = await BookingAPI.request({
-        consultationTypeId: offering.id,
-        timezone: PRACTICE_ZONE,
-        firstName: guest.firstName.trim(),
-        lastName: guest.lastName.trim(),
-        email: guest.email.trim(),
-        phone: guest.phone.trim()
-          ? `${indicatif} ${guest.phone.trim()}`
-          : undefined,
-        country: guest.country.trim(),
-        returnUrl: `${origin}/rendez-vous/confirmation?${after.toString()}`,
-        failUrl: `${origin}/rendez-vous/echec`,
-      })
+      const held = member
+        ? await BookingAPI.requestMine({
+            consultationTypeId: offering.id,
+            timezone: PRACTICE_ZONE,
+            country: guest.country.trim(),
+            returnUrl: `${origin}/rendez-vous/confirmation?${after.toString()}`,
+            failUrl: `${origin}/rendez-vous/echec`,
+          })
+        : await BookingAPI.request({
+            consultationTypeId: offering.id,
+            timezone: PRACTICE_ZONE,
+            firstName: guest.firstName.trim(),
+            lastName: guest.lastName.trim(),
+            email: guest.email.trim(),
+            phone: guest.phone.trim()
+              ? `${indicatif} ${guest.phone.trim()}`
+              : undefined,
+            country: guest.country.trim(),
+            returnUrl: `${origin}/rendez-vous/confirmation?${after.toString()}`,
+            failUrl: `${origin}/rendez-vous/echec`,
+          })
 
       // Paid: the gateway's hosted page. Free: already confirmed, nothing to pay.
       if (held.redirectUrl) {
@@ -344,7 +407,13 @@ const Wizard = () => {
           : '/rendez-vous/confirmation',
       )
     } catch (e) {
-      setSubmitError((e as BookingError).message)
+      const failure = e as BookingError
+      // The server also refuses an address that already has a space.
+      if (failure.status === 409 && /espace Qanoune/.test(failure.message)) {
+        setEmailTaken(true)
+      } else {
+        setSubmitError(failure.message)
+      }
       setSubmitting(false)
     }
   }
@@ -420,41 +489,71 @@ const Wizard = () => {
 
       {etape === 1 && (
         <Step titre='Vos coordonnées et le paiement'>
+          {member && (
+            <p className='resa_alert is_info'>
+              <LuVideo />
+              <span>
+                Réservation avec votre compte :{' '}
+                <strong>
+                  {[member.firstName, member.lastName]
+                    .filter(Boolean)
+                    .join(' ')}
+                </strong>
+                {member.email ? ` (${member.email})` : ''}. Vos informations
+                sont déjà enregistrées : rien à ressaisir.
+              </span>
+            </p>
+          )}
+          {covered && mine && (
+            <p className='resa_alert is_info'>
+              <LuCreditCard />
+              <span>
+                <strong>Incluse dans votre abonnement.</strong> Il vous reste{' '}
+                {mine.allowance.remaining} consultation
+                {mine.allowance.remaining > 1 ? 's' : ''} sur{' '}
+                {mine.allowance.total} : vous ne payez rien.
+              </span>
+            </p>
+          )}
           <div className='resa_grid_2'>
-            <div className='resa_field'>
-              <label className='resa_label' htmlFor='prenom'>
-                Prénom
-              </label>
-              <input
-                id='prenom'
-                className='resa_input'
-                value={guest.firstName}
-                onChange={(e) =>
-                  setGuest({ ...guest, firstName: e.target.value })
-                }
-                placeholder='Amine'
-              />
-              {errors.firstName && (
-                <p className='resa_error'>{errors.firstName}</p>
-              )}
-            </div>
-            <div className='resa_field'>
-              <label className='resa_label' htmlFor='nom'>
-                Nom
-              </label>
-              <input
-                id='nom'
-                className='resa_input'
-                value={guest.lastName}
-                onChange={(e) =>
-                  setGuest({ ...guest, lastName: e.target.value })
-                }
-                placeholder='Belkhir'
-              />
-              {errors.lastName && (
-                <p className='resa_error'>{errors.lastName}</p>
-              )}
-            </div>
+            {!member && (
+              <>
+                <div className='resa_field'>
+                  <label className='resa_label' htmlFor='prenom'>
+                    Prénom
+                  </label>
+                  <input
+                    id='prenom'
+                    className='resa_input'
+                    value={guest.firstName}
+                    onChange={(e) =>
+                      setGuest({ ...guest, firstName: e.target.value })
+                    }
+                    placeholder='Amine'
+                  />
+                  {errors.firstName && (
+                    <p className='resa_error'>{errors.firstName}</p>
+                  )}
+                </div>
+                <div className='resa_field'>
+                  <label className='resa_label' htmlFor='nom'>
+                    Nom
+                  </label>
+                  <input
+                    id='nom'
+                    className='resa_input'
+                    value={guest.lastName}
+                    onChange={(e) =>
+                      setGuest({ ...guest, lastName: e.target.value })
+                    }
+                    placeholder='Belkhir'
+                  />
+                  {errors.lastName && (
+                    <p className='resa_error'>{errors.lastName}</p>
+                  )}
+                </div>
+              </>
+            )}
             {/*
               E-mail and Téléphone take the whole row, as in the export
               (sm:col-span-2). Without it the six fields paired up as
@@ -462,53 +561,79 @@ const Wizard = () => {
               squeezed into half a row beside a country selector, and Pays and
               Ville — which belong together — sat on different rows.
             */}
-            <div className='resa_grid_wide'>
-              <div className='resa_field'>
-                <label className='resa_label' htmlFor='email'>
-                  E-mail
-                </label>
-                <input
-                  id='email'
-                  className='resa_input'
-                  type='email'
-                  value={guest.email}
-                  onChange={(e) =>
-                    setGuest({ ...guest, email: e.target.value })
-                  }
-                  placeholder='amine@exemple.com'
-                />
-                {errors.email && <p className='resa_error'>{errors.email}</p>}
+            {!member && (
+              <div className='resa_grid_wide'>
+                <div className='resa_field'>
+                  <label className='resa_label' htmlFor='email'>
+                    E-mail
+                  </label>
+                  <input
+                    id='email'
+                    className='resa_input'
+                    type='email'
+                    value={guest.email}
+                    onChange={(e) => {
+                      setGuest({ ...guest, email: e.target.value })
+                      setEmailTaken(false)
+                    }}
+                    onBlur={checkEmail}
+                    placeholder='amine@exemple.com'
+                  />
+                  {errors.email && <p className='resa_error'>{errors.email}</p>}
+                  {emailTaken && (
+                    <p className='resa_alert' role='alert'>
+                      <LuAlertTriangle />
+                      <span>
+                        <strong>
+                          Cette adresse e-mail a déjà un espace Qanoune.
+                        </strong>{' '}
+                        <Link
+                          href={`/login?next=${encodeURIComponent('/reservation')}`}
+                        >
+                          <a>Connectez-vous</a>
+                        </Link>{' '}
+                        pour réserver avec votre compte, ou utilisez une autre
+                        adresse e-mail : un nouvel espace personnel sera alors
+                        créé pour vous.
+                      </span>
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
-            <PaysField
-              value={guest.country}
-              options={countryOptions}
-              onChange={(v) => {
-                setGuest({ ...guest, country: v })
-                setIndicatif(indicatifDe(v))
-                // A city from the previous country would not exist in the
-                // new one's list, so it cannot be carried over.
-                setVille('')
-              }}
-            />
+            {(!member || !hasCountry) && (
+              <PaysField
+                value={guest.country}
+                options={countryOptions}
+                onChange={(v) => {
+                  setGuest({ ...guest, country: v })
+                  setIndicatif(indicatifDe(v))
+                  // A city from the previous country would not exist in the
+                  // new one's list, so it cannot be carried over.
+                  setVille('')
+                }}
+              />
+            )}
             <VilleField
               value={ville}
               onChange={setVille}
               country={guest.country}
               cities={cities}
             />
-            <div className='resa_grid_wide'>
-              <TelephoneField
-                indicatif={indicatif}
-                onIndicatifChange={setIndicatif}
-                value={guest.phone}
-                onChange={(v) => setGuest({ ...guest, phone: v })}
-              />
-            </div>
+            {!member && (
+              <div className='resa_grid_wide'>
+                <TelephoneField
+                  indicatif={indicatif}
+                  onIndicatifChange={setIndicatif}
+                  value={guest.phone}
+                  onChange={(v) => setGuest({ ...guest, phone: v })}
+                />
+              </div>
+            )}
           </div>
 
-          {!payable && (
+          {!payable && !covered && (
             <p className='resa_alert'>
               <LuAlertTriangle /> Le paiement depuis l’Algérie n’est pas encore
               disponible pour ce service. Choisissez un autre pays de
@@ -534,9 +659,11 @@ const Wizard = () => {
             <hr className='resa_sep is_sm' />
             <div className='resa_total'>
               <span className='resa_total_label'>Total</span>
-              <span className='resa_price'>{priceLabel}</span>
+              <span className='resa_price'>
+                {covered ? 'Incluse dans votre abonnement' : priceLabel}
+              </span>
             </div>
-            {altLabel && (
+            {!covered && altLabel && (
               <p className='resa_total_alt'>
                 {showDzd ? 'Tarif international' : 'Tarif en dinars'} :{' '}
                 {altLabel}
@@ -544,30 +671,32 @@ const Wizard = () => {
             )}
           </div>
 
-          <div className='resa_paybox'>
-            <p className='resa_paybox_title'>
-              <LuCreditCard /> Paiement sécurisé par {gatewayName}
-            </p>
-            <p className='resa_paybox_note'>
-              {showDzd
-                ? 'Vous serez redirigé vers la page de paiement SATIM, où vous payez par carte CIB ou Edahabia.'
-                : 'Vous serez redirigé vers la page de paiement Mollie.'}{' '}
-              Une fois le paiement confirmé, vous décrirez votre besoin puis
-              choisirez le jour et l’heure de votre consultation : le lien
-              Google Meet vous est alors envoyé par e-mail et ajouté à votre
-              espace client, avec des rappels avant le rendez-vous.
-            </p>
-            {nextOpening && (
-              <p className='resa_paybox_note'>
-                Prochain créneau disponible :{' '}
-                <strong>
-                  {formatDay(nextOpening.start)} à{' '}
-                  {formatTime(nextOpening.start)}
-                </strong>
-                .
+          {!covered && (
+            <div className='resa_paybox'>
+              <p className='resa_paybox_title'>
+                <LuCreditCard /> Paiement sécurisé par {gatewayName}
               </p>
-            )}
-          </div>
+              <p className='resa_paybox_note'>
+                {showDzd
+                  ? 'Vous serez redirigé vers la page de paiement SATIM, où vous payez par carte CIB ou Edahabia.'
+                  : 'Vous serez redirigé vers la page de paiement Mollie.'}{' '}
+                Une fois le paiement confirmé, vous décrirez votre besoin puis
+                choisirez le jour et l’heure de votre consultation : le lien
+                Google Meet vous est alors envoyé par e-mail et ajouté à votre
+                espace client, avec des rappels avant le rendez-vous.
+              </p>
+              {nextOpening && (
+                <p className='resa_paybox_note'>
+                  Prochain créneau disponible :{' '}
+                  <strong>
+                    {formatDay(nextOpening.start)} à{' '}
+                    {formatTime(nextOpening.start)}
+                  </strong>
+                  .
+                </p>
+              )}
+            </div>
+          )}
 
           <div className='resa_consent'>
             <label className='resa_consent_check'>
@@ -640,9 +769,19 @@ const Wizard = () => {
             type='button'
             className='qa_btn is_primary'
             onClick={confirmer}
-            disabled={submitting || !payable || noSlots || slotsLoading}
+            disabled={
+              submitting ||
+              (!payable && !covered) ||
+              noSlots ||
+              slotsLoading ||
+              emailTaken
+            }
           >
-            {submitting ? 'Réservation…' : `Payer ${priceLabel}`}
+            {submitting
+              ? 'Réservation…'
+              : covered
+                ? 'Réserver ma consultation'
+                : `Payer ${priceLabel}`}
           </button>
         )}
       </div>

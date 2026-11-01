@@ -99,6 +99,13 @@ export type RefundStats = {
   thisMonth: { requested: number; refunded: number }
 }
 
+/** A refund may be asked for within this many days of paying. */
+export const REFUND_WINDOW_DAYS = 14
+
+/** The last day a refund can still be asked for, or null when the payment has no date. */
+export const refundDeadline = (paidAt: string | null): Date | null =>
+  paidAt ? new Date(Date.parse(paidAt) + REFUND_WINDOW_DAYS * 86_400_000) : null
+
 /** "12 345 DZD" from minor units. */
 export const minorMoney = (minor: number, currency: string): string =>
   `${(minor / 100).toLocaleString('fr-FR', {

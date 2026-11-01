@@ -33,6 +33,21 @@ const Page = () => {
     !!id,
   )
 
+  const documents = useAsync(
+    () =>
+      AdminAPI.get<{
+        list: {
+          key: string
+          fileName: string
+          sourceLabel: string
+          context: { label: string }
+          href: string
+        }[]
+      }>('documents', { accountId: id, limit: 30 }),
+    [id],
+    !!id,
+  )
+
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{
     tone: 'success' | 'error'
@@ -182,6 +197,49 @@ const Page = () => {
               )}
             </Card>
           </div>
+
+          <Card
+            title='Documents'
+            className='mt-6'
+            action={
+              <ButtonLink
+                size='sm'
+                variant='outline'
+                href={`/admin/documents?person=${id}`}
+              >
+                Tout voir
+              </ButtonLink>
+            }
+          >
+            {documents.data?.list.length ? (
+              <ul className='space-y-1.5'>
+                {documents.data.list.map((doc) => (
+                  <li
+                    key={doc.key}
+                    className='flex items-center justify-between gap-3 rounded-lg bg-primary-soft px-3 py-2 text-sm'
+                  >
+                    <span className='min-w-0 truncate'>
+                      <span className='font-medium'>{doc.fileName}</span>
+                      <span className='text-muted-foreground'>
+                        {' '}
+                        · {doc.sourceLabel} · {doc.context.label}
+                      </span>
+                    </span>
+                    <a
+                      href={`/api/admin-proxy/${doc.href}`}
+                      className='shrink-0 text-xs font-medium text-primary hover:underline'
+                    >
+                      Ouvrir
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className='text-sm text-muted-foreground'>
+                Aucun document envoyé par ce client.
+              </p>
+            )}
+          </Card>
 
           <Card title='Paiements' className='mt-6'>
             {space.payments.length ? (

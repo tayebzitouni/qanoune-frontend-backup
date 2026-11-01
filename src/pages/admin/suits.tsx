@@ -11,6 +11,7 @@ import {
 
 import { AdminAPI } from '@/api/admin.api'
 import SuitsAPI from '@/api/suits.api'
+import AccountDocuments from '@/components/Admin/AccountDocuments'
 import AdminFrame from '@/components/Admin/AdminFrame'
 import InternalReport from '@/components/Admin/InternalReport'
 import {
@@ -216,34 +217,6 @@ const RequestPanel = ({
                 )}
               </Fact>
               <Fact label='Téléphone'>{request.cabinet?.phone ?? '—'}</Fact>
-              <Fact label='Pièces envoyées'>
-                {request.cabinet &&
-                (request.cabinet.hasIdentityCard ||
-                  request.cabinet.hasProfessionalCard) ? (
-                  <span className='flex flex-wrap gap-x-4 gap-y-1'>
-                    {request.cabinet.hasIdentityCard && (
-                      <a
-                        className='text-primary hover:underline'
-                        href={`/api/admin-proxy/accounts/${request.cabinet.id}/document/identity`}
-                      >
-                        Carte d’identité
-                      </a>
-                    )}
-                    {request.cabinet.hasProfessionalCard && (
-                      <a
-                        className='text-primary hover:underline'
-                        href={`/api/admin-proxy/accounts/${request.cabinet.id}/document/professional`}
-                      >
-                        Carte professionnelle
-                      </a>
-                    )}
-                  </span>
-                ) : request.cabinet ? (
-                  'aucune'
-                ) : (
-                  '—'
-                )}
-              </Fact>
               <Fact label='Fiche cabinet'>
                 {request.cabinet ? (
                   <a
@@ -402,6 +375,19 @@ const RequestPanel = ({
               </p>
             )}
           </section>
+
+          {request.cabinet && (
+            <section className='rounded-xl border border-border bg-card p-4'>
+              <h3 className='mb-1 text-sm font-semibold text-primary-deep'>
+                Documents du cabinet
+              </h3>
+              <p className='mb-3 text-xs text-muted-foreground'>
+                Ouvrez chaque pièce puis validez-la ou refusez-la : le cabinet
+                est prévenu dans les deux cas.
+              </p>
+              <AccountDocuments accountId={request.cabinet.id} />
+            </section>
+          )}
 
           {request.meetingAt && (
             <section className='rounded-xl border border-border bg-card p-4'>

@@ -86,8 +86,12 @@ const Nav = ({
 const Brand = ({ spaceLabel }: { spaceLabel: string }) => (
   <div className='px-3'>
     <Link href='/'>
-      <a className='text-lg font-semibold text-primary-foreground'>
-        Qanoune<span className='text-gold'>.</span>
+      <a className='block' aria-label='Qanoune, retour au site'>
+        <img
+          src='/img/logo_qa_white.svg'
+          alt='Qanoune'
+          className='block h-11 w-auto'
+        />
       </a>
     </Link>
     <p className='text-xs text-primary-foreground/70'>{spaceLabel}</p>

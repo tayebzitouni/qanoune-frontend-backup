@@ -5,6 +5,7 @@ import {
   BANK_TYPE_LABELS,
   minorMoney,
   needsBankDetails,
+  REFUND_WINDOW_DAYS,
   RefundAPI,
   RefundView,
 } from '@/api/refund.api'
@@ -43,10 +44,13 @@ const BANK_HINTS: Record<string, string> = {
 const RefundRequestModal = ({
   payment,
   existing,
+  deadline,
   onClose,
   onSaved,
 }: {
   payment: RefundablePayment
+  /** The last day a refund can be asked for (14 days after paying). */
+  deadline?: Date | null
   existing?: RefundView | null
   onClose: () => void
   onSaved: (view: RefundView) => void
@@ -143,6 +147,20 @@ const RefundRequestModal = ({
     >
       <div className='space-y-4 text-sm'>
         {error && <Notice tone='error'>{error}</Notice>}
+        {deadline && !existing && (
+          <Notice tone='warn'>
+            Un remboursement se demande dans les {REFUND_WINDOW_DAYS} jours qui
+            suivent le paiement : vous avez jusqu’au{' '}
+            <strong>
+              {deadline.toLocaleDateString('fr-FR', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </strong>
+            .
+          </Notice>
+        )}
         <Notice tone='info'>
           {bank
             ? 'Le paiement par carte CIB / Edahabia (SATIM) ne peut pas être remboursé automatiquement : l’équipe Qanoune vous rembourse par virement sur le compte indiqué ci-dessous, après examen de votre demande.'
