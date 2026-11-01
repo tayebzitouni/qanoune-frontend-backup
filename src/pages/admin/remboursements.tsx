@@ -137,6 +137,36 @@ const Detail = ({
       },
     })
 
+  const enterBank = (view: RefundView) =>
+    ask({
+      title: 'Saisir les coordonnées reçues',
+      message: `Notez le compte que ${view.requester.name} vous a communiqué (par e-mail ou par téléphone) : il sera enregistré sur la demande.`,
+      confirmLabel: 'Enregistrer les coordonnées',
+      inputs: [
+        { key: 'bankHolderName', label: 'Titulaire du compte', required: true },
+        {
+          key: 'bankType',
+          label: 'Type de compte',
+          options: Object.entries(BANK_TYPE_LABELS).map(([value, label]) => ({
+            value,
+            label,
+          })),
+        },
+        {
+          key: 'bankNumber',
+          label: 'Numéro',
+          required: true,
+          hint: 'CCP : 10 à 12 chiffres. RIP ou RIB : 20 chiffres.',
+        },
+      ],
+      run: async (values) => {
+        await AdminAPI.put(`refunds/admin/${id}/details`, values)
+        await detail.reload()
+        setNotice('Coordonnées enregistrées.')
+        onChanged()
+      },
+    })
+
   const viaMollie = (view: RefundView) =>
     ask({
       title: 'Rembourser automatiquement sur la carte ?',
@@ -233,8 +263,24 @@ const Detail = ({
                   {request.requester.email
                     ? ` (${request.requester.email})`
                     : ''}{' '}
-                  : il peut les saisir depuis son espace, rubrique Paiements.
+                  : s’il a un espace, il peut les saisir depuis la rubrique
+                  Paiements ; sinon, notez-les ici dès qu’il vous les a
+                  envoyées.
                 </Notice>
+              )}
+              {['pending', 'in_review', 'accepted'].includes(
+                request.status,
+              ) && (
+                <Button
+                  className='mt-3'
+                  size='sm'
+                  variant='outline'
+                  onClick={() => enterBank(request)}
+                >
+                  {request.bankNumber
+                    ? 'Corriger les coordonnées'
+                    : 'Saisir les coordonnées reçues'}
+                </Button>
               )}
             </Card>
           )}

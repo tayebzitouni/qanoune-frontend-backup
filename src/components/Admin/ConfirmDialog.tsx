@@ -10,6 +10,8 @@ export interface ConfirmInput {
   /** The action cannot be confirmed while a required field is empty. */
   required?: boolean
   multiline?: boolean
+  /** A choice among a few values instead of free text. */
+  options?: { value: string; label: string }[]
   hint?: string
 }
 
@@ -49,9 +51,17 @@ const ConfirmDialog = ({
     setBusy(true)
     setError('')
     try {
+      const defaults = Object.fromEntries(
+        (request.inputs ?? [])
+          .filter((input) => input.options)
+          .map((input) => [input.key, input.options?.[0]?.value ?? '']),
+      )
       await request.run(
         Object.fromEntries(
-          Object.entries(values).map(([key, value]) => [key, value.trim()]),
+          Object.entries({ ...defaults, ...values }).map(([key, value]) => [
+            key,
+            value.trim(),
+          ]),
         ),
       )
       onClose()
@@ -89,7 +99,22 @@ const ConfirmDialog = ({
               {input.label}
               {input.required ? ' *' : ''}
             </span>
-            {input.multiline ? (
+            {input.options ? (
+              <select
+                className={INPUT}
+                disabled={busy}
+                value={values[input.key] ?? input.options[0]?.value ?? ''}
+                onChange={(event) =>
+                  setValues({ ...values, [input.key]: event.target.value })
+                }
+              >
+                {input.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ) : input.multiline ? (
               <textarea
                 rows={3}
                 className={INPUT}
