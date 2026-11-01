@@ -45,7 +45,7 @@ const Page = () => {
         actions={
           <div className='flex flex-wrap gap-2'>
             <Button
-              variant='outline'
+              variant='hero'
               onClick={() => router.push('/admin/campagnes/modeles')}
             >
               <LuFileText /> Modèles

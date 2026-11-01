@@ -92,7 +92,7 @@ const Page = () => {
   const approve = () =>
     act(
       () => AdminAPI.post(`users/confirm/account/${id}`),
-      'Cabinet approuvé : sa fiche est maintenant visible dans l’annuaire.',
+      'Cabinet validé : le badge « Vérifié » apparaît sur sa fiche.',
     )
 
   const toggleActivation = (activate: boolean) => {
@@ -143,7 +143,7 @@ const Page = () => {
                 </Button>
                 {!account.isConfirmed && account.isActivated && (
                   <Button variant='gold' disabled={busy} onClick={approve}>
-                    <LuCheck /> Approuver et publier
+                    <LuCheck /> Valider et attribuer le badge
                   </Button>
                 )}
                 {account.isActivated ? (
@@ -191,9 +191,11 @@ const Page = () => {
                   {accountContact(account, 'phone_number') ?? '—'}
                 </Row>
                 <Row label='Annuaire'>
-                  {account.isConfirmed && account.isActivated
-                    ? 'Publié'
-                    : 'Non publié'}
+                  {!account.isActivated
+                    ? 'Non publié'
+                    : account.isConfirmed
+                      ? 'Publié · badge « Vérifié »'
+                      : 'Publié · sans badge « Vérifié »'}
                 </Row>
                 <Row label='Membre depuis'>{frenchDate(account.createdAt)}</Row>
                 <Row label='Compétences'>
