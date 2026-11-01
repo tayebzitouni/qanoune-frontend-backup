@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import {
+  LuCalendarClock,
   LuCheckCircle,
+  LuDownload,
   LuFileText,
   LuLock,
   LuMail,
@@ -12,7 +14,10 @@ import {
 
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import SpaceAPI, { ConsultationView } from '@/api/space.api'
+import { useConfirm } from '@/components/Admin/ConfirmDialog'
+import InternalReport from '@/components/Admin/InternalReport'
 import { statusTone } from '@/components/Admin/labels'
+import ReschedulePanel from '@/components/Admin/ReschedulePanel'
 import {
   Badge,
   Button,
@@ -91,6 +96,8 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
   const [summary, setSummary] = useState('')
   const [notes, setNotes] = useState('')
   const [busy, setBusy] = useState('')
+  const [moving, setMoving] = useState(false)
+  const { ask, dialog } = useConfirm()
 
   const adopt = useCallback((next: ConsultationView) => {
     setView(next)
@@ -147,20 +154,18 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
   }
 
   const cancel = () => {
-    if (
-      !view ||
-      !window.confirm(
-        'Annuler ce rendez-vous ? ' +
-          (view.refund?.state === 'eligible'
-            ? 'Vous serez remboursé.'
-            : 'Selon le délai, un remboursement peut ne pas être dû.'),
-      )
-    ) {
-      return
-    }
-    run(
-      'cancel',
-      async () => {
+    if (!view) return
+    ask({
+      title: 'Annuler ce rendez-vous ?',
+      tone: 'danger',
+      confirmLabel: 'Oui, annuler le rendez-vous',
+      message:
+        view.viewer === 'admin'
+          ? 'Le créneau sera libéré et le client prévenu. Le paiement n’est pas remboursé automatiquement : utilisez ensuite « Marquer remboursé » (page Rendez-vous) ou une demande de remboursement.'
+          : view.refund?.state === 'eligible'
+            ? 'Le créneau sera libéré. Une demande de remboursement sera ouverte pour vous.'
+            : 'Le créneau sera libéré. Selon le délai, un remboursement peut ne pas être dû.',
+      run: async () => {
         let result
         try {
           result = await BookingAPI.cancel(view.id)
@@ -169,15 +174,30 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
             ? cause
             : new Error('L’annulation n’a pas abouti')
         }
-        return {
-          view: await SpaceAPI.consultation(view.id),
-          message: result.refundDue
-            ? 'Rendez-vous annulé. Un remboursement va être traité par l’équipe Qanoune.'
+        adopt(await SpaceAPI.consultation(view.id))
+        setNotice(
+          result.refundDue
+            ? 'Rendez-vous annulé. Une demande de remboursement est ouverte : l’équipe Qanoune la traite.'
             : 'Rendez-vous annulé.',
-        }
+        )
+        onChanged?.()
       },
-      'Rendez-vous annulé.',
-    )
+    })
+  }
+
+  const complete = () => {
+    if (!view) return
+    ask({
+      title: 'Marquer la consultation comme terminée ?',
+      confirmLabel: 'Oui, terminer',
+      message:
+        'La consultation passe à « Terminée » : le compte rendu peut alors être partagé et le client en est informé.',
+      run: async () => {
+        adopt(await SpaceAPI.complete(view.id))
+        setNotice('Consultation marquée comme terminée.')
+        onChanged?.()
+      },
+    })
   }
 
   const own = view?.viewer === 'professional' || view?.viewer === 'admin'
@@ -274,7 +294,14 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
             view.clientNote ||
             view.attachments.length > 0 ||
             view.meetLink) && (
-            <Block title='Objet de la consultation' icon={<LuFileText />}>
+            <Block
+              title={
+                view.viewer === 'client'
+                  ? 'Votre demande'
+                  : 'Ce que le client a renseigné'
+              }
+              icon={<LuFileText />}
+            >
               {view.subject && (
                 <p className='text-sm font-medium'>{view.subject}</p>
               )}
@@ -293,8 +320,17 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
                       <span className='min-w-0 truncate'>
                         {file.originalName}
                       </span>
-                      <span className='shrink-0 text-xs text-muted-foreground'>
-                        {size(file.sizeBytes)}
+                      <span className='flex shrink-0 items-center gap-3'>
+                        <span className='text-xs text-muted-foreground'>
+                          {size(file.sizeBytes)}
+                        </span>
+                        <a
+                          href={`/api/admin-proxy/documents/consultation/${view.id}/${file.id}`}
+                          className='inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline'
+                          aria-label={`Télécharger ${file.originalName}`}
+                        >
+                          <LuDownload className='size-3.5' /> Ouvrir
+                        </a>
                       </span>
                     </li>
                   ))}
@@ -356,7 +392,20 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
             </Block>
           )}
 
-          <Block title='Compte rendu partagé' icon={<LuShare2 />}>
+          {view.viewer === 'admin' && (
+            <Block title='Compte rendu interne (équipe)' icon={<LuLock />}>
+              <InternalReport
+                kind='econsultation'
+                id={view.id}
+                onSaved={onChanged}
+              />
+            </Block>
+          )}
+
+          <Block
+            title='Compte rendu partagé (client et cabinet)'
+            icon={<LuShare2 />}
+          >
             <p className='mb-2 text-xs text-muted-foreground'>
               Ce texte est lu par le cabinet et par le client.
             </p>
@@ -459,19 +508,14 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
 
           {(view.can.complete || view.can.cancel) && (
             <div className='flex flex-wrap gap-2'>
+              {view.viewer === 'admin' && view.status === 'confirmed' && (
+                <Button variant='outline' onClick={() => setMoving(true)}>
+                  <LuCalendarClock /> Changer le créneau
+                </Button>
+              )}
               {view.can.complete && (
-                <Button
-                  disabled={busy === 'complete'}
-                  onClick={() =>
-                    run(
-                      'complete',
-                      () => SpaceAPI.complete(view.id),
-                      'Consultation marquée comme terminée.',
-                    )
-                  }
-                >
-                  <LuCheckCircle />{' '}
-                  {busy === 'complete' ? 'Envoi…' : 'Marquer comme terminée'}
+                <Button disabled={busy === 'complete'} onClick={complete}>
+                  <LuCheckCircle /> Marquer comme terminée
                 </Button>
               )}
               {view.can.cancel && (
@@ -486,6 +530,24 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
             </div>
           )}
         </>
+      )}
+      {dialog}
+      {moving && view && (
+        <ReschedulePanel
+          kind='econsultation'
+          id={view.id}
+          consultationTypeId={view.consultation.id}
+          professionalId={view.professionalAccountId}
+          current={view.startAt}
+          who={view.client.name}
+          onClose={() => setMoving(false)}
+          onDone={async (message) => {
+            setMoving(false)
+            adopt(await SpaceAPI.consultation(view.id))
+            setNotice(message)
+            onChanged?.()
+          }}
+        />
       )}
     </SidePanel>
   )

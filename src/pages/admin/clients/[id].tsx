@@ -8,6 +8,7 @@ import { statusLabel, statusTone } from '@/components/Admin/labels'
 import useAsync from '@/components/Admin/useAsync'
 import {
   BackLink,
+  ButtonLink,
   Badge,
   Button,
   Card,
@@ -89,23 +90,31 @@ const Page = () => {
               .filter(Boolean)
               .join(' · ')}
             actions={
-              account.isActivated ? (
-                <Button
+              <>
+                <ButtonLink
                   variant='hero'
-                  disabled={busy}
-                  onClick={() => toggleActivation(false)}
+                  href={`/admin/documents?person=${id}`}
                 >
-                  Suspendre
-                </Button>
-              ) : (
-                <Button
-                  variant='gold'
-                  disabled={busy}
-                  onClick={() => toggleActivation(true)}
-                >
-                  Réactiver
-                </Button>
-              )
+                  Documents
+                </ButtonLink>
+                {account.isActivated ? (
+                  <Button
+                    variant='hero'
+                    disabled={busy}
+                    onClick={() => toggleActivation(false)}
+                  >
+                    Suspendre
+                  </Button>
+                ) : (
+                  <Button
+                    variant='gold'
+                    disabled={busy}
+                    onClick={() => toggleActivation(true)}
+                  >
+                    Réactiver
+                  </Button>
+                )}
+              </>
             }
           />
 

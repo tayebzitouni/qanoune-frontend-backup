@@ -8,6 +8,7 @@ import {
   Listing,
 } from '@/api/admin.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
+import { useConfirm } from '@/components/Admin/ConfirmDialog'
 import { fetchAllPages } from '@/components/Admin/exportAll'
 import { statusLabel, statusTone } from '@/components/Admin/labels'
 import MeetingsAgenda from '@/components/Admin/MeetingsAgenda'
@@ -48,8 +49,7 @@ const Page = () => {
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
-  const [working, setWorking] = useState('')
-  const [actionError, setActionError] = useState('')
+  const { ask, dialog } = useConfirm()
   const [opened, setOpened] = useState<string | null>(null)
   const [view, setView] = useState<'agenda' | 'liste'>('agenda')
   const team = useAsync(
@@ -109,19 +109,61 @@ const Page = () => {
     [status, search, page],
   )
 
-  const changeStatus = async (appointment: AdminAppointment, next: string) => {
-    setWorking(appointment.id)
-    setActionError('')
-    try {
-      await AdminAPI.put(`appointments/admin/${appointment.id}/status`, {
-        status: next,
-      })
-      await reload()
-    } catch (e) {
-      setActionError((e as Error).message)
-    } finally {
-      setWorking('')
-    }
+  const confirmStatus = (
+    appointment: AdminAppointment,
+    next: 'completed' | 'cancelled' | 'refunded',
+  ) => {
+    const who = accountName(appointment.clientAccount, 'le client')
+    const when = appointment.startAt
+      ? frenchDateTime(appointment.startAt)
+      : 'créneau non choisi'
+    const copy = {
+      completed: {
+        title: 'Terminer cette consultation ?',
+        message: `La consultation de ${who} (${when}) sera marquée comme terminée.`,
+        label: 'Oui, terminer',
+        tone: 'primary' as const,
+      },
+      cancelled: {
+        title: 'Annuler ce rendez-vous ?',
+        message: (
+          <>
+            Le rendez-vous de {who} ({when}) sera annulé, son créneau libéré et
+            le client prévenu.{' '}
+            <strong>Le paiement n’est pas remboursé automatiquement</strong> :
+            utilisez « Marquer remboursé » ensuite si le client doit être
+            remboursé.
+          </>
+        ),
+        label: 'Oui, annuler le rendez-vous',
+        tone: 'danger' as const,
+      },
+      refunded: {
+        title: 'Marquer ce rendez-vous comme remboursé ?',
+        message: (
+          <>
+            Le paiement de {who} sera marqué « remboursé » et une demande de
+            remboursement sera enregistrée dans « Remboursements ». Cela
+            n’envoie pas d’argent : le virement SATIM ou le remboursement Mollie
+            se fait de votre côté.
+          </>
+        ),
+        label: 'Oui, marquer remboursé',
+        tone: 'danger' as const,
+      },
+    }[next]
+    ask({
+      title: copy.title,
+      message: copy.message,
+      confirmLabel: copy.label,
+      tone: copy.tone,
+      run: async () => {
+        await AdminAPI.put(`appointments/admin/${appointment.id}/status`, {
+          status: next,
+        })
+        await reload()
+      },
+    })
   }
 
   const rows = data?.list ?? []
@@ -205,9 +247,7 @@ const Page = () => {
             </label>
           </FilterBar>
 
-          {(error || actionError) && (
-            <Notice tone='error'>{error || actionError}</Notice>
-          )}
+          {error && <Notice tone='error'>{error}</Notice>}
 
           {loading && !data ? (
             <Skeletons count={6} />
@@ -284,9 +324,8 @@ const Page = () => {
                           {appointment.status === 'confirmed' && (
                             <Button
                               size='sm'
-                              disabled={working === appointment.id}
                               onClick={() =>
-                                changeStatus(appointment, 'completed')
+                                confirmStatus(appointment, 'completed')
                               }
                             >
                               Terminer
@@ -300,9 +339,8 @@ const Page = () => {
                             <Button
                               size='sm'
                               variant='outline'
-                              disabled={working === appointment.id}
                               onClick={() =>
-                                changeStatus(appointment, 'cancelled')
+                                confirmStatus(appointment, 'cancelled')
                               }
                             >
                               Annuler
@@ -314,9 +352,8 @@ const Page = () => {
                             <Button
                               size='sm'
                               variant='ghost'
-                              disabled={working === appointment.id}
                               onClick={() =>
-                                changeStatus(appointment, 'refunded')
+                                confirmStatus(appointment, 'refunded')
                               }
                             >
                               Marquer remboursé
@@ -363,6 +400,7 @@ const Page = () => {
         </>
       )}
 
+      {dialog}
       {opened && (
         <ConsultationPanel
           appointmentId={opened}

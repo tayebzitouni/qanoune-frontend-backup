@@ -28,6 +28,7 @@ import {
   statusLabel,
 } from '@/components/Space/format'
 import { LedgerRow } from '@/components/Space/parts'
+import RefundAction, { useRefunds } from '@/components/Space/RefundAction'
 
 type Tab = 'payments' | 'subscriptions'
 
@@ -45,6 +46,7 @@ type Props = {
  */
 const PaymentsSection = ({ space, onOpenConsultation }: Props) => {
   const [tab, setTab] = useState<Tab>('payments')
+  const { byPayment, reload: reloadRefunds } = useRefunds()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
 
@@ -198,6 +200,11 @@ const PaymentsSection = ({ space, onOpenConsultation }: Props) => {
                             <LuReceipt /> Reçu
                           </ButtonLink>
                         )}
+                        <RefundAction
+                          payment={payment}
+                          request={byPayment.get(payment.id)}
+                          onChanged={reloadRefunds}
+                        />
                       </>
                     }
                   />
@@ -213,9 +220,11 @@ const PaymentsSection = ({ space, onOpenConsultation }: Props) => {
           </Card>
 
           <p className='mt-4 text-sm text-muted-foreground'>
-            Un rendez-vous annulé au moins 24 h à l’avance est remboursé par
-            l’équipe Qanoune. Le statut du paiement passe à « Remboursé » dès
-            que c’est fait.
+            Un rendez-vous annulé au moins 24 h à l’avance ouvre une demande de
+            remboursement que l’équipe Qanoune traite. Pour tout autre paiement
+            réglé, vous pouvez demander un remboursement : l’équipe examine
+            votre demande et vous répond. Le statut du paiement passe à «
+            Remboursé » dès que c’est fait.
           </p>
         </>
       )}

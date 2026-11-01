@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { LuFileText, LuLock, LuVideo } from 'react-icons/lu'
+import {
+  LuCalendarClock,
+  LuDownload,
+  LuFileText,
+  LuLock,
+  LuVideo,
+} from 'react-icons/lu'
 
 import { AdminAPI } from '@/api/admin.api'
 import {
@@ -25,6 +31,7 @@ import {
   timeOf,
   toneOf,
 } from './meetingsView'
+import ReschedulePanel from './ReschedulePanel'
 
 interface Report {
   report: string
@@ -174,6 +181,8 @@ const MeetingList = ({
   const me = session?.accountType === 'ADMIN' ? session.accountId : null
   const [expanded, setExpanded] = useState<string | null>(null)
   const [reporting, setReporting] = useState<AgendaItem | null>(null)
+  const [moving, setMoving] = useState<AgendaItem | null>(null)
+  const [moved, setMoved] = useState('')
   const [working, setWorking] = useState('')
   const [error, setError] = useState('')
 
@@ -198,6 +207,7 @@ const MeetingList = ({
   return (
     <>
       {error && <Notice tone='error'>{error}</Notice>}
+      {moved && <Notice tone='success'>{moved}</Notice>}
       <ul className='space-y-3'>
         {items.map((item) => {
           const key = `${item.kind}:${item.id}`
@@ -290,16 +300,27 @@ const MeetingList = ({
                       Lien Meet non disponible
                     </span>
                   )}
-                  {item.details.length > 0 && (
+                  {(item.details.length > 0 || item.documents.length > 0) && (
                     <Button
                       size='sm'
                       variant='outline'
                       aria-expanded={open}
                       onClick={() => setExpanded(open ? null : key)}
                     >
-                      {open ? 'Masquer' : 'Réservation'}
+                      {open ? 'Masquer' : 'Ce qu’il a renseigné'}
                     </Button>
                   )}
+                  {members &&
+                    !closed &&
+                    (item.kind === 'suits' || item.status === 'confirmed') && (
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => setMoving(item)}
+                      >
+                        <LuCalendarClock /> Changer le créneau
+                      </Button>
+                    )}
                   <Button
                     size='sm'
                     variant='outline'
@@ -327,21 +348,72 @@ const MeetingList = ({
               </div>
 
               {open && (
-                <dl className='mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2'>
-                  {item.details.map((detail) => (
-                    <div key={detail.label}>
-                      <dt className='text-xs text-muted-foreground'>
-                        {detail.label}
-                      </dt>
-                      <dd className='whitespace-pre-line'>{detail.value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <div className='mt-4 space-y-3 border-t border-border pt-4 text-sm'>
+                  {item.details.length > 0 && (
+                    <dl className='grid gap-3 sm:grid-cols-2'>
+                      {item.details.map((detail) => (
+                        <div key={detail.label}>
+                          <dt className='text-xs text-muted-foreground'>
+                            {detail.label}
+                          </dt>
+                          <dd className='whitespace-pre-line'>
+                            {detail.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  <div>
+                    <p className='mb-1 text-xs text-muted-foreground'>
+                      Documents
+                    </p>
+                    {item.documents.length ? (
+                      <ul className='space-y-1.5'>
+                        {item.documents.map((doc) => (
+                          <li
+                            key={doc.href}
+                            className='flex items-center justify-between gap-3 rounded-lg bg-primary-soft px-3 py-2'
+                          >
+                            <span className='min-w-0 truncate'>
+                              {doc.label}
+                            </span>
+                            <a
+                              href={`/api/admin-proxy/${doc.href}`}
+                              className='inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline'
+                            >
+                              <LuDownload className='size-3.5' /> Ouvrir
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className='text-muted-foreground'>
+                        Aucun document joint.
+                      </p>
+                    )}
+                  </div>
+                </div>
               )}
             </li>
           )
         })}
       </ul>
+      {moving && (
+        <ReschedulePanel
+          kind={moving.kind}
+          id={moving.id}
+          consultationTypeId={moving.consultationTypeId}
+          professionalId={moving.professionalAccountId}
+          current={moving.startAt}
+          who={moving.person.name}
+          onClose={() => setMoving(null)}
+          onDone={(message) => {
+            setMoving(null)
+            setMoved(message)
+            onChanged()
+          }}
+        />
+      )}
       {reporting && (
         <ReportPanel
           item={reporting}

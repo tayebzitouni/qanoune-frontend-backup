@@ -12,6 +12,7 @@ import {
 import { AdminAPI } from '@/api/admin.api'
 import SuitsAPI from '@/api/suits.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
+import InternalReport from '@/components/Admin/InternalReport'
 import {
   AdminSuitsRequest,
   answerRows,
@@ -216,15 +217,32 @@ const RequestPanel = ({
               </Fact>
               <Fact label='Téléphone'>{request.cabinet?.phone ?? '—'}</Fact>
               <Fact label='Pièces envoyées'>
-                {request.cabinet
-                  ? [
-                      request.cabinet.hasIdentityCard && 'carte d’identité',
-                      request.cabinet.hasProfessionalCard &&
-                        'carte professionnelle',
-                    ]
-                      .filter(Boolean)
-                      .join(', ') || 'aucune'
-                  : '—'}
+                {request.cabinet &&
+                (request.cabinet.hasIdentityCard ||
+                  request.cabinet.hasProfessionalCard) ? (
+                  <span className='flex flex-wrap gap-x-4 gap-y-1'>
+                    {request.cabinet.hasIdentityCard && (
+                      <a
+                        className='text-primary hover:underline'
+                        href={`/api/admin-proxy/accounts/${request.cabinet.id}/document/identity`}
+                      >
+                        Carte d’identité
+                      </a>
+                    )}
+                    {request.cabinet.hasProfessionalCard && (
+                      <a
+                        className='text-primary hover:underline'
+                        href={`/api/admin-proxy/accounts/${request.cabinet.id}/document/professional`}
+                      >
+                        Carte professionnelle
+                      </a>
+                    )}
+                  </span>
+                ) : request.cabinet ? (
+                  'aucune'
+                ) : (
+                  '—'
+                )}
               </Fact>
               <Fact label='Fiche cabinet'>
                 {request.cabinet ? (
@@ -384,6 +402,15 @@ const RequestPanel = ({
               </p>
             )}
           </section>
+
+          {request.meetingAt && (
+            <section className='rounded-xl border border-border bg-card p-4'>
+              <h3 className='mb-3 text-sm font-semibold text-primary-deep'>
+                Compte rendu interne du rendez-vous
+              </h3>
+              <InternalReport kind='suits' id={request.id} />
+            </section>
+          )}
 
           <section className='rounded-xl border border-border bg-card p-4'>
             <h3 className='mb-3 text-sm font-semibold text-primary-deep'>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { itemFor, mayOpen, navFor } from '@/components/Admin/adminNav'
 import {
   addDays,
   addMonths,
@@ -69,6 +70,14 @@ describe('the team calendar helpers', () => {
     expect(resolveTarget(['team', 'members', 'abc', 'history'])).not.toBeNull()
     expect(resolveTarget(['meetings-agenda', 'search'])).not.toBeNull()
   })
+
+  it('reaches the refund and document routes through the proxy', () => {
+    expect(resolveTarget(['refunds', 'my'])).not.toBeNull()
+    expect(resolveTarget(['refunds', 'admin', 'stats'])).not.toBeNull()
+    expect(
+      resolveTarget(['documents', 'consultation', 'a', 'b']),
+    ).not.toBeNull()
+  })
 })
 
 const item = (over: Partial<AgendaItem>): AgendaItem => ({
@@ -84,6 +93,9 @@ const item = (over: Partial<AgendaItem>): AgendaItem => ({
   assignedTo: null,
   hasReport: false,
   details: [],
+  documents: [],
+  consultationTypeId: null,
+  professionalAccountId: null,
   link: '',
   ...over,
 })
@@ -130,5 +142,44 @@ describe('the monthly figures', () => {
     expect(matchesPerson(client, 'ben ali')).toBe(true)
     expect(matchesPerson(client, 'ali hélène')).toBe(true)
     expect(matchesPerson(client, 'karim')).toBe(false)
+  })
+})
+
+describe('which pages a team member may open', () => {
+  it('shows an administrator every page, the team pages included', () => {
+    const hrefs = navFor('all', '/admin').flatMap((group) =>
+      group.items.map((entry) => entry.href),
+    )
+    expect(hrefs).toContain('/admin/equipe')
+    expect(hrefs).toContain('/admin/remboursements')
+    expect(hrefs).toContain('/admin/documents')
+  })
+
+  it('shows a member only the pages they were given, plus their notifications', () => {
+    const hrefs = navFor(['rendez-vous', 'documents'], '/admin').flatMap(
+      (group) => group.items.map((entry) => entry.href),
+    )
+    expect(hrefs.sort()).toEqual(
+      ['/admin/documents', '/admin/notifications', '/admin/rendez-vous'].sort(),
+    )
+  })
+
+  it('never opens the team pages to a member, whatever they were given', () => {
+    const all = ['rendez-vous', 'personnes', 'paiements', 'remboursements']
+    expect(mayOpen(all, '/admin/equipe')).toBe(false)
+    expect(mayOpen(all, '/admin/horaires')).toBe(false)
+  })
+
+  it('refuses a page that was not given, even typed in the address bar', () => {
+    expect(mayOpen(['rendez-vous'], '/admin/rendez-vous')).toBe(true)
+    expect(mayOpen(['rendez-vous'], '/admin/paiements')).toBe(false)
+    expect(mayOpen([], '/admin/cabinets/abc')).toBe(false)
+    expect(mayOpen(['personnes'], '/admin/cabinets/abc')).toBe(true)
+    expect(mayOpen(['personnes'], '/admin/clients/abc')).toBe(true)
+  })
+
+  it('finds a page by its longest matching address', () => {
+    expect(itemFor('/admin/remboursements')?.module).toBe('remboursements')
+    expect(itemFor('/admin')?.module).toBe('apercu')
   })
 })

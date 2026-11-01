@@ -1,120 +1,28 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import React, { useEffect } from 'react'
-import {
-  LuBadgeCheck,
-  LuBell,
-  LuHistory,
-  LuMailX,
-  LuBookOpen,
-  LuCalendarClock,
-  LuCalendarDays,
-  LuCreditCard,
-  LuCrown,
-  LuLayoutDashboard,
-  LuMail,
-  LuMegaphone,
-  LuPackage,
-  LuFileText,
-  LuHeartHandshake,
-  LuScale,
-  LuSend,
-  LuUsers,
-} from 'react-icons/lu'
+import { LuCalendarDays } from 'react-icons/lu'
 
+import { AdminAPI } from '@/api/admin.api'
 import LvRoot from '@/components/Lv/LvRoot'
 import SpaceShell, { NavGroup } from '@/components/Lv/SpaceShell'
 import { Button, ButtonLink, Card, Skeletons } from '@/components/Lv/ui'
 import { useSession } from '@/components/session/SessionProvider'
 import { NotificationBell } from '@/components/Space/Notifications'
 
-const NAV: {
-  title: string
-  items: Omit<NavGroup['items'][number], 'active'>[]
-}[] = [
-  {
-    title: 'Pilotage',
-    items: [
-      { href: '/admin', label: 'Vue d’ensemble', icon: LuLayoutDashboard },
-      { href: '/admin/paiements', label: 'Paiements', icon: LuCreditCard },
-      { href: '/admin/notifications', label: 'Notifications', icon: LuBell },
-      { href: '/admin/journal', label: 'Journal d’activité', icon: LuHistory },
-    ],
-  },
-  {
-    title: 'Personnes',
-    items: [
-      { href: '/admin/cabinets', label: 'Cabinets', icon: LuScale },
-      { href: '/admin/suits', label: 'Demandes Suits', icon: LuCrown },
-      { href: '/admin/clients', label: 'Clients', icon: LuUsers },
-    ],
-  },
-  {
-    title: 'Catalogue et agenda',
-    items: [
-      { href: '/admin/offres', label: 'Offres', icon: LuPackage },
-      { href: '/admin/abonnements', label: 'Abonnements', icon: LuBadgeCheck },
-      {
-        href: '/admin/rendez-vous',
-        label: 'Rendez-vous',
-        icon: LuCalendarDays,
-      },
-    ],
-  },
-  {
-    title: 'Équipe',
-    items: [
-      { href: '/admin/equipe', label: 'Membres et historique', icon: LuUsers },
-      {
-        href: '/admin/horaires',
-        label: 'Horaires de l’équipe',
-        icon: LuCalendarClock,
-      },
-    ],
-  },
-  {
-    title: 'Contenus',
-    items: [
-      { href: '/admin/guides', label: 'Guides', icon: LuBookOpen },
-      {
-        href: '/admin/evenements',
-        label: 'Webinaires & vidéos',
-        icon: LuMegaphone,
-      },
-      {
-        href: '/admin/partenaires',
-        label: 'Partenaires',
-        icon: LuHeartHandshake,
-      },
-      {
-        href: '/admin/pages-legales',
-        label: 'Pages légales',
-        icon: LuFileText,
-      },
-    ],
-  },
-  {
-    title: 'Communication',
-    items: [
-      { href: '/admin/campagnes', label: 'Campagnes e-mail', icon: LuSend },
-      { href: '/admin/desabonnements', label: 'Désabonnements', icon: LuMailX },
-    ],
-  },
-  {
-    title: 'Support',
-    items: [{ href: '/admin/messages', label: 'Messages', icon: LuMail }],
-  },
-]
-
-const isActive = (href: string, pathname: string): boolean =>
-  href === '/admin' ? pathname === '/admin' : pathname.startsWith(href)
+import { mayOpen, navFor } from './adminNav'
+import useAsync from './useAsync'
 
 /**
- * The frame of every /admin page: admins only, in the shared space shell.
+ * The frame of every /admin page.
+ *
+ * Administrators see every page. A team member is let in too, but only with the
+ * pages the administrator gave them: the others are not in their menu and, if
+ * typed in the address bar, are refused here (and by the API, which checks every
+ * request). Anyone else is told this is not their space.
  *
  * The session is the site's own (an httpOnly cookie), so signing in here and on
- * the site is the same act. Anyone who is not an administrator is told so
- * rather than shown a page whose every call would be refused.
+ * the site is the same act.
  */
 const AdminFrame = ({
   title,
@@ -135,23 +43,48 @@ const AdminFrame = ({
     }
   }, [signedOut, router])
 
-  const groups: NavGroup[] = NAV.map((group) => ({
-    title: group.title,
-    items: group.items.map((item) => ({
-      ...item,
-      active: isActive(item.href, router.pathname),
-    })),
-  }))
+  const isTeam = session?.accountType === 'TEAM'
+  const isAdmin = session?.accountType === 'ADMIN'
+  const mine = useAsync(
+    () =>
+      AdminAPI.get<{
+        member: { permissions: string[]; isActive: boolean } | null
+      }>('team/mine'),
+    [isTeam],
+    isTeam,
+  )
+  const granted: string[] =
+    mine.data?.member && mine.data.member.isActive
+      ? mine.data.member.permissions
+      : []
+
+  const permissions: string[] | 'all' = isAdmin ? 'all' : granted
+  const groups: NavGroup[] = isTeam
+    ? [
+        {
+          title: 'Mon travail',
+          items: [
+            {
+              href: '/equipe',
+              label: 'Mes rendez-vous',
+              icon: LuCalendarDays,
+              active: false,
+            },
+          ],
+        },
+        ...navFor(permissions, router.pathname),
+      ]
+    : navFor(permissions, router.pathname)
 
   let body: React.ReactNode
 
-  if (loading || signedOut) {
+  if (loading || signedOut || (isTeam && mine.loading && !mine.data)) {
     body = (
       <div className='mx-auto max-w-xl px-4 py-16'>
         <Skeletons count={3} />
       </div>
     )
-  } else if (session?.accountType !== 'ADMIN') {
+  } else if (!isAdmin && !isTeam) {
     body = (
       <div className='mx-auto max-w-lg px-4 py-16'>
         <Card title='Espace réservé à l’équipe Qanoune'>
@@ -162,12 +95,7 @@ const AdminFrame = ({
           <div className='mt-4 flex flex-wrap gap-2'>
             <ButtonLink
               href={
-                // eslint-disable-next-line no-nested-ternary
-                session?.accountType === 'PRO'
-                  ? '/espace-pro'
-                  : session?.accountType === 'TEAM'
-                    ? '/equipe'
-                    : '/mon-espace'
+                session?.accountType === 'PRO' ? '/espace-pro' : '/mon-espace'
               }
             >
               Aller à mon espace
@@ -186,15 +114,16 @@ const AdminFrame = ({
       </div>
     )
   } else {
+    const allowed = mayOpen(permissions, router.pathname)
     body = (
       <SpaceShell
-        spaceLabel='Espace admin'
+        spaceLabel={isAdmin ? 'Espace admin' : 'Espace équipe'}
         groups={groups}
         user={{
           name:
-            [session.firstName, session.lastName].filter(Boolean).join(' ') ||
+            [session?.firstName, session?.lastName].filter(Boolean).join(' ') ||
             'Équipe Qanoune',
-          role: 'Administrateur',
+          role: isAdmin ? 'Administrateur' : 'Équipe',
         }}
         headerExtra={<NotificationBell allHref='/admin/notifications' />}
         onLogout={async () => {
@@ -202,7 +131,19 @@ const AdminFrame = ({
           router.push('/admin/connexion')
         }}
       >
-        {children}
+        {allowed ? (
+          children
+        ) : (
+          <Card title='Page non autorisée'>
+            <p className='text-sm text-muted-foreground'>
+              Votre compte n’a pas accès à cette page. Demandez à un
+              administrateur de vous l’ouvrir depuis « Équipe ».
+            </p>
+            <div className='mt-4'>
+              <ButtonLink href='/equipe'>Retour à mon espace</ButtonLink>
+            </div>
+          </Card>
+        )}
       </SpaceShell>
     )
   }

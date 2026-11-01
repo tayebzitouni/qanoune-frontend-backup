@@ -108,7 +108,13 @@ export type ConsultationView = {
   timezone: string
   subject: string | null
   clientNote: string | null
-  consultation: { name: string; durationMinutes: number | null }
+  consultation: {
+    id: string | null
+    name: string
+    durationMinutes: number | null
+  }
+  /** The cabinet's account; null for a consultation with the platform's team. */
+  professionalAccountId: string | null
   price: { amount: number; currency: string }
   meetLink: string | null
   /** The compte rendu both sides read. */

@@ -22,6 +22,7 @@ import useAsync from '@/components/Admin/useAsync'
 import {
   Avatar,
   BackLink,
+  ButtonLink,
   Badge,
   Button,
   Card,
@@ -164,6 +165,12 @@ const Page = () => {
               .join(' · ')}
             actions={
               <>
+                <ButtonLink
+                  variant='hero'
+                  href={`/admin/documents?person=${id}`}
+                >
+                  Documents
+                </ButtonLink>
                 <Button variant='hero' onClick={() => setEditing(true)}>
                   <LuPencil /> Modifier le profil
                 </Button>

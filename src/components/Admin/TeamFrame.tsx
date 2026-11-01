@@ -3,6 +3,9 @@ import { useRouter } from 'next/router'
 import React, { useEffect } from 'react'
 import { LuCalendarDays } from 'react-icons/lu'
 
+import { AdminAPI } from '@/api/admin.api'
+import { navFor } from '@/components/Admin/adminNav'
+import useAsync from '@/components/Admin/useAsync'
 import LvRoot from '@/components/Lv/LvRoot'
 import SpaceShell from '@/components/Lv/SpaceShell'
 import { Button, ButtonLink, Card, Skeletons } from '@/components/Lv/ui'
@@ -34,6 +37,19 @@ const TeamFrame = ({
 
   const allowed =
     session?.accountType === 'TEAM' || session?.accountType === 'ADMIN'
+  const isTeam = session?.accountType === 'TEAM'
+  const mine = useAsync(
+    () =>
+      AdminAPI.get<{
+        member: { permissions: string[]; isActive: boolean } | null
+      }>('team/mine'),
+    [isTeam],
+    isTeam,
+  )
+  // The pages the administrator gave this member (an administrator sees them all
+  // in their own admin menu, so none are repeated here).
+  const granted =
+    isTeam && mine.data?.member?.isActive ? mine.data.member.permissions : []
 
   let body: React.ReactNode
   if (loading || signedOut) {
@@ -86,6 +102,9 @@ const TeamFrame = ({
               },
             ],
           },
+          ...navFor(granted, '/equipe').filter(
+            (group) => group.title !== 'Support' || group.items.length > 0,
+          ),
         ]}
         user={{
           name:

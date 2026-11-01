@@ -30,6 +30,7 @@ import {
   statusLabel,
 } from '@/components/Space/format'
 import { LedgerRow } from '@/components/Space/parts'
+import RefundAction, { useRefunds } from '@/components/Space/RefundAction'
 
 type Tab = 'received' | 'subscription'
 
@@ -55,6 +56,7 @@ const refundTone = (status: string) =>
  */
 const BillingSection = ({ space, trial, onOpenConsultation }: Props) => {
   const [tab, setTab] = useState<Tab>('received')
+  const { byPayment, reload: reloadRefunds } = useRefunds()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
 
@@ -270,16 +272,23 @@ const BillingSection = ({ space, trial, onOpenConsultation }: Props) => {
                       status={payment.status}
                       amount={money(payment.amount, payment.currency)}
                       actions={
-                        ['paid', 'refunded'].includes(payment.status) && (
-                          <ButtonLink
-                            size='sm'
-                            variant='outline'
-                            external
-                            href={SpaceAPI.invoiceUrl(payment.id)}
-                          >
-                            <LuReceipt /> Reçu
-                          </ButtonLink>
-                        )
+                        <>
+                          {['paid', 'refunded'].includes(payment.status) && (
+                            <ButtonLink
+                              size='sm'
+                              variant='outline'
+                              external
+                              href={SpaceAPI.invoiceUrl(payment.id)}
+                            >
+                              <LuReceipt /> Reçu
+                            </ButtonLink>
+                          )}
+                          <RefundAction
+                            payment={payment}
+                            request={byPayment.get(payment.id)}
+                            onChanged={reloadRefunds}
+                          />
+                        </>
                       }
                     />
                   ))}

@@ -17,6 +17,10 @@ export interface AgendaItem {
   assignedTo: { id: string; name: string } | null
   hasReport: boolean
   details: { label: string; value: string }[]
+  /** What was sent with it: attachments, a cabinet's papers (admin-proxy paths). */
+  documents: { label: string; href: string }[]
+  consultationTypeId: string | null
+  professionalAccountId: string | null
   link: string
 }
 
