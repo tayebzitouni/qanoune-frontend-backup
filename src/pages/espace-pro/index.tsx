@@ -441,7 +441,7 @@ const Page = () => {
                         label='Téléphone'
                         readOnly={ro}
                         value={form.phone}
-                        note='Le numéro ne s’affiche au public que dans les plans Plus et Suits.'
+                        note='Le numéro ne s’affiche au public que dans le plan Suits.'
                       >
                         <input
                           className={INPUT}

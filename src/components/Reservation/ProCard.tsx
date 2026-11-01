@@ -50,7 +50,7 @@ const SocialLink = (
 )
 
 const ProCard = ({ pro }: { pro: FeaturedPro }) => {
-  const premium = pro.plan === 'suits' || pro.plan === 'acces-plus'
+  const premium = pro.plan === 'suits'
 
   return (
     <article className='resa_pro'>

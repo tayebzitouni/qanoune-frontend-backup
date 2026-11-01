@@ -24,8 +24,8 @@ import { INPUT, cx } from '@/components/Lv/ui'
  * network on the right, each with its round brand badge. Read-only until the
  * card's pencil is pressed, like the cards above it.
  *
- * The website and the phone number are public on the Plus and Suits plans only;
- * the social links are public for everyone. The note under the website says so.
+ * The phone number is public on the Suits plan only, the website on the Plus and
+ * Suits plans; the social links are public for everyone. The notes say so.
  */
 
 const BADGES: Record<SocialNetwork, { icon: React.ReactNode; bg: string }> = {

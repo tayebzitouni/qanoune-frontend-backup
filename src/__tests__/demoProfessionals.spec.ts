@@ -31,7 +31,7 @@ describe('demo professionals (staging preview)', () => {
   it('carries no e-mail, and a phone only where the plan allows it', () => {
     expect(DEMO_PROFESSIONALS.every((p) => !p.email)).toBe(true)
     expect(
-      DEMO_PROFESSIONALS.every((p) => !p.phoneNumber || p.plan !== 'access'),
+      DEMO_PROFESSIONALS.every((p) => !p.phoneNumber || p.plan === 'suits'),
     ).toBe(true)
     expect(DEMO_PROFESSIONALS.some((p) => p.phoneNumber)).toBe(true)
   })

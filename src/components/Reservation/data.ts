@@ -119,7 +119,7 @@ export type FeaturedPro = {
   langues: string[]
   verifie: boolean
   experience: number
-  /** 'suits' and 'acces-plus' reveal the phone number and WhatsApp. */
+  /** Only 'suits' reveals the phone number and WhatsApp (Access and Access Plus hide them). */
   plan: 'standard' | 'suits' | 'acces-plus'
   reservableEnLigne: boolean
   derniereConnexion: string
