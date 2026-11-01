@@ -228,10 +228,11 @@ const Page = () => {
                     Q
                   </span>
                   <p className='mb-0'>
-                    <strong>À noter :</strong> votre fiche apparaîtra dans
-                    l’annuaire dès que notre équipe aura validé votre dossier.
-                    Vous pouvez déjà compléter votre profil et vos documents
-                    depuis votre espace.
+                    <strong>À noter :</strong> votre fiche est déjà dans
+                    l’annuaire. Le badge « Vérifié » s’affichera dès que notre
+                    équipe aura contrôlé vos documents et validé votre compte.
+                    Vous pouvez compléter votre profil et vos documents depuis
+                    votre espace.
                   </p>
                 </div>
               )}

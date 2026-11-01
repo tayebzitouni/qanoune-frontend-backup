@@ -97,7 +97,7 @@ const Page = () => {
 
   const toggleActivation = (activate: boolean) => {
     const question = activate
-      ? 'Réactiver ce compte ? Il repassera par la validation avant d’être publié.'
+      ? 'Réactiver ce compte ? Sa fiche revient dans l’annuaire sans le badge « Vérifié » jusqu’à une nouvelle validation.'
       : 'Suspendre ce compte ? La personne ne pourra plus se connecter et sa fiche sera retirée de l’annuaire.'
     if (!window.confirm(question)) return
     act(
@@ -169,8 +169,8 @@ const Page = () => {
 
           {state?.key === 'pending' && (
             <Notice tone='warn'>
-              Ce cabinet n’apparaît pas encore dans l’annuaire : il le sera dès
-              que vous l’aurez approuvé.
+              Ce cabinet est déjà dans l’annuaire, sans le badge « Vérifié ».
+              Contrôlez ses documents puis approuvez-le pour afficher le badge.
             </Notice>
           )}
 

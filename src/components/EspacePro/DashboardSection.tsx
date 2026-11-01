@@ -290,8 +290,9 @@ const DashboardSection = ({
         <>
           {!account.isConfirmed && (
             <Notice tone='warn'>
-              Votre fiche n’est pas encore visible dans l’Annuaire : elle le
-              sera dès que l’équipe Qanoune aura validé votre compte.
+              Votre fiche est dans l’Annuaire, sans le badge « Vérifié » : il
+              s’affichera dès que l’équipe Qanoune aura contrôlé vos documents
+              et validé votre compte.
               {missingDocuments.length > 0 &&
                 ` Il manque : ${missingDocuments.join(' et ')}.`}{' '}
               <Link href={hrefFor('documents')}>
@@ -420,7 +421,7 @@ const DashboardSection = ({
             >
               {account.isConfirmed
                 ? 'Votre fiche peut apparaître dans l’Annuaire Qanoune.'
-                : 'Complétez vos informations et vos documents pour accélérer la validation.'}
+                : 'Complétez vos informations et vos documents pour obtenir le badge « Vérifié ».'}
             </Todo>
             {missingDocuments.length > 0 && (
               <Todo
@@ -564,7 +565,8 @@ const DashboardSection = ({
         <>
           <Notice tone='warn'>
             Chaque nouveau document est vérifié par l’équipe Qanoune. Pendant la
-            vérification, votre fiche peut être masquée de l’Annuaire.
+            vérification, votre fiche reste dans l’Annuaire ; le badge « Vérifié
+            » apparaît une fois les documents validés.
           </Notice>
           <div className='grid gap-4 sm:grid-cols-2'>
             <DocumentSlot
@@ -694,8 +696,9 @@ const DashboardSection = ({
           {!account.isConfirmed ? (
             <div className='mt-4'>
               <Notice tone='warn'>
-                Votre fiche n’est pas encore visible dans l’Annuaire : elle le
-                sera dès sa validation par l’équipe Qanoune.
+                Votre fiche est visible dans l’Annuaire. Le badge « Vérifié »
+                viendra avec la validation de vos documents par l’équipe
+                Qanoune.
               </Notice>
             </div>
           ) : (

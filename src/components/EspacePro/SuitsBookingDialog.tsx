@@ -71,8 +71,21 @@ const SuitsBookingDialog = ({
     setSaving(false)
   }
 
-  const past = existing && existing.status !== 'requested'
-  const booking = existing !== undefined && !done && !past
+  // Still waiting for the team's decision: no other request until it is made.
+  const pending =
+    existing?.status === 'requested' || existing?.status === 'meeting_done'
+  // Decided and followed through (accepted, payment, paid): nothing to redo.
+  // A refused request is finished: a new one may be made.
+  const past =
+    existing &&
+    existing.status !== 'requested' &&
+    existing.status !== 'refused' &&
+    !pending
+  const booking =
+    existing !== undefined &&
+    !done &&
+    !past &&
+    existing?.status !== 'meeting_done'
 
   return (
     <Modal
@@ -123,6 +136,20 @@ const SuitsBookingDialog = ({
         </Notice>
       )}
 
+      {existing !== undefined && !done && pending && (
+        <Notice tone='warn'>
+          Vous avez déjà une demande Suits en cours
+          {existing?.meetingAt
+            ? ` (rendez-vous : ${meetingText(existing.meetingAt)})`
+            : ''}
+          . Vous ne pourrez pas en faire une autre tant que l’équipe ne l’aura
+          pas acceptée ou refusée.
+          {existing?.status === 'requested'
+            ? ' Vous pouvez en revanche déplacer votre rendez-vous ci-dessous.'
+            : ' Votre rendez-vous a eu lieu : nous vous répondrons très bientôt.'}
+        </Notice>
+      )}
+
       {existing !== undefined && !done && past && (
         <Notice tone='info'>
           Votre demande Suits est déjà à l’étude. Suivez son avancement dans vos
@@ -132,7 +159,7 @@ const SuitsBookingDialog = ({
 
       {booking && (
         <>
-          {existing && (
+          {existing && existing.status === 'requested' && (
             <Notice tone='info'>
               Votre rendez-vous actuel : {meetingText(existing.meetingAt)}. Vous
               pouvez le déplacer ci-dessous.
