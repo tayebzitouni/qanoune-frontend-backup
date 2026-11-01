@@ -3,15 +3,15 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
-import { LuAlertTriangle, LuCheck, LuFileUp } from 'react-icons/lu'
+import { LuAlertTriangle, LuCheck, LuFile, LuFileUp, LuX } from 'react-icons/lu'
 
 import BookingAPI, { BookingError } from '@/api/booking.api'
 import { ScheduleInfo } from '@/api/models/booking'
 import {
   MAX_ATTACHMENTS,
   MAX_ATTACHMENT_MB,
-  describeFiles,
   rejectFiles,
+  sizeLabel,
 } from '@/components/Reservation/attachments'
 import Stepper from '@/components/Reservation/Stepper'
 import Layout from '@/Layouts/Layout'
@@ -121,6 +121,11 @@ const Page = () => {
     }
     setFileError(null)
     setFiles((current) => [...current, ...picked])
+  }
+
+  const removeFile = (index: number) => {
+    setFileError(null)
+    setFiles((current) => current.filter((_, i) => i !== index))
   }
 
   const submit = async () => {
@@ -298,19 +303,47 @@ const Page = () => {
                     )}
                   </div>
 
-                  <label className='resa_dropzone'>
-                    <LuFileUp /> Joindre vos documents (PDF, JPG, PNG —{' '}
-                    {MAX_ATTACHMENT_MB} Mo max, {MAX_ATTACHMENTS} fichiers)
-                    <input
-                      type='file'
-                      multiple
-                      accept='application/pdf,image/jpeg,image/png'
-                      onChange={(e) => onFiles(e.target.files)}
-                    />
-                  </label>
+                  {files.length < MAX_ATTACHMENTS && (
+                    <label className='resa_dropzone'>
+                      <LuFileUp />{' '}
+                      {files.length
+                        ? 'Ajouter un autre document'
+                        : `Joindre vos documents (PDF, JPG, PNG — ${MAX_ATTACHMENT_MB} Mo max, ${MAX_ATTACHMENTS} fichiers)`}
+                      <input
+                        type='file'
+                        multiple
+                        accept='application/pdf,image/jpeg,image/png'
+                        onChange={(e) => {
+                          onFiles(e.target.files)
+                          // The same file can be chosen again after a removal.
+                          // eslint-disable-next-line no-param-reassign
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
+                  )}
 
                   {files.length > 0 && (
-                    <p className='resa_hint'>{describeFiles(files)}</p>
+                    <ul className='resa_files' aria-label='Documents joints'>
+                      {files.map((file, index) => (
+                        <li key={`${file.name}-${file.size}-${index}`}>
+                          <LuFile aria-hidden />
+                          <span className='resa_file_name'>{file.name}</span>
+                          <span className='resa_file_size'>
+                            {sizeLabel(file.size)}
+                          </span>
+                          <button
+                            type='button'
+                            className='resa_file_remove'
+                            aria-label={`Retirer ${file.name}`}
+                            onClick={() => removeFile(index)}
+                            disabled={submitting}
+                          >
+                            <LuX />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   {fileError && <p className='resa_error'>{fileError}</p>}
 

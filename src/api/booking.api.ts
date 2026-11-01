@@ -57,6 +57,10 @@ export class BookingError extends Error {
  * — and the French side is what the visitor should see.
  */
 const messageFrom = (body: unknown, fallback: string): string => {
+  // A bare {fr, en} body (what several routes answer) carries the text itself.
+  const direct = body as { fr?: unknown; message?: unknown } | null
+  if (direct && typeof direct.fr === 'string' && direct.fr) return direct.fr
+
   const raw =
     typeof body === 'string' ? body : (body as { message?: string })?.message
 
@@ -448,7 +452,13 @@ const BookingAPI = {
     )
 
     const body = await res.text()
-    const parsed = body ? JSON.parse(body) : null
+    let parsed: unknown = null
+    try {
+      parsed = body ? JSON.parse(body) : null
+    } catch {
+      // A plain-text answer (a proxy or server error): shown as it is if short.
+      parsed = body
+    }
 
     if (!res.ok) {
       throw new BookingError(
@@ -456,7 +466,8 @@ const BookingAPI = {
         res.status,
       )
     }
-    return (parsed?.list ?? []) as AppointmentAttachment[]
+    return ((parsed as { list?: unknown[] } | null)?.list ??
+      []) as AppointmentAttachment[]
   },
 
   /** Cancel from the link given to whoever booked. No account needed. */

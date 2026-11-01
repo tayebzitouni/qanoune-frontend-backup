@@ -24,6 +24,11 @@ export const rejectFiles = (files: File[]): string | null => {
     return `« ${wrongType.name} » n’est pas accepté. Formats : PDF, JPEG, PNG`
   }
 
+  const empty = files.find((f) => f.size === 0)
+  if (empty) {
+    return `« ${empty.name} » est vide : choisissez un autre fichier`
+  }
+
   const tooBig = files.find((f) => f.size > MAX_ATTACHMENT_BYTES)
   if (tooBig) {
     return `« ${tooBig.name} » dépasse ${MAX_ATTACHMENT_MB} Mo`
@@ -36,5 +41,7 @@ const megabytes = (bytes: number): string =>
   `${(bytes / (1024 * 1024)).toFixed(1)} Mo`
 
 /** 'contrat.pdf (0,4 Mo), photo.jpg (1,2 Mo)' */
+export const sizeLabel = megabytes
+
 export const describeFiles = (files: File[]): string =>
   files.map((f) => `${f.name} (${megabytes(f.size)})`).join(', ')

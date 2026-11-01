@@ -874,6 +874,68 @@
   border: 0;
 }
 
+.resa_files {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resa_files li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--resa-fg);
+  background: #fff;
+  border: 1px solid var(--resa-border);
+  border-radius: var(--resa-r-xl);
+}
+
+.resa_files li > svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--resa-primary);
+}
+
+.resa_file_name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resa_file_size {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--resa-muted-fg);
+}
+
+.resa_file_remove {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--resa-muted-fg);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.resa_file_remove:hover {
+  color: #b42318;
+  background: #fde8e8;
+}
+
 /*=========== recap ===========*/
 
 .resa_recap {
