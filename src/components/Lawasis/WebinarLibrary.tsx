@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { LuCalendarCheck, LuPlay, LuShare2 } from 'react-icons/lu'
 
+import CoverImage from './CoverImage'
 import {
   actionOf,
   filterLibrary,
@@ -68,15 +69,7 @@ const Card = ({
   return (
     <article className='la_card'>
       {item.hasImage ? (
-        <img
-          className='la_card_cover'
-          src={item.image}
-          alt=''
-          loading='lazy'
-          onError={(event) => {
-            event.currentTarget.style.display = 'none'
-          }}
-        />
+        <CoverImage className='la_card_cover' src={item.image} />
       ) : null}
       <div className={`la_card_head ${tone}`}>
         <p>{kindOf(item)}</p>

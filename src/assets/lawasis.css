@@ -1161,3 +1161,11 @@
 .la_media_foot {
   margin-top: 16px;
 }
+
+/* The media card's button is a normal pill, not the tall one of a webinar card. */
+.la_media_foot .la_card_cta {
+  height: 40px;
+  min-width: 0;
+  padding: 0 24px;
+  font-size: 14px;
+}

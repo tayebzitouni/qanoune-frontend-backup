@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { LuHeadphones, LuPlay, LuVideo } from 'react-icons/lu'
 
+import CoverImage from './CoverImage'
 import {
   actionOf,
   filterLibrary,
@@ -35,18 +36,7 @@ const MediaCard = ({ item }: { item: LibraryItem }) => {
 
   const thumb = (
     <div className='la_media_thumb'>
-      <img
-        src={item.image}
-        alt=''
-        loading='lazy'
-        onError={(event) => {
-          // A picture that cannot load is replaced by a neutral one, never left broken.
-          const img = event.currentTarget
-          if (!img.src.endsWith('/img/lawassis/law.jpg')) {
-            img.src = '/img/lawassis/law.jpg'
-          }
-        }}
-      />
+      <CoverImage src={item.image} fallback='/img/lawassis/law.jpg' />
       <span className='la_media_play' aria-hidden='true'>
         <LuPlay />
       </span>
