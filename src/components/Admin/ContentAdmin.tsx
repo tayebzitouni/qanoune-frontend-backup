@@ -79,6 +79,12 @@ export type ContentItem = {
   /** The programme and the format of a webinar. */
   programme?: string | null
   format?: string | null
+  /** A webinar: the price in dinars, the places, and whether registration is open. */
+  priceDzd?: number | null
+  capacity?: number | null
+  isRegistrationOpen?: boolean
+  /** A webinar: how many registrations it has (the list of the back-office). */
+  registrations?: { held: number; confirmed: number; total: number }
   categories?: { displayName: string }[]
   /** Only read for the cabinet's article list (how many remarks it has). */
   comments?: { status?: string }[]
@@ -159,6 +165,8 @@ export type ManagerProps = {
   statusLabels?: { hide: string; show: string }
   /** Items can be moved up and down inside their type. */
   reorder?: boolean
+  /** Something more at the bottom of each card (a webinar's registrations). */
+  extra?: (item: ContentItem) => React.ReactNode
 }
 
 type Props = ManagerProps & {
@@ -262,6 +270,7 @@ export const ContentManager = ({
   hideContent = false,
   statusLabels,
   reorder = false,
+  extra,
 }: ManagerProps) => {
   const list = useAsync(
     () =>
@@ -1139,6 +1148,7 @@ export const ContentManager = ({
                             </span>
                           )}
                         </div>
+                        {extra?.(item)}
                       </div>
                     </article>
                   )

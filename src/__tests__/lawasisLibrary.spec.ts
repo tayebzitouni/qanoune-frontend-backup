@@ -8,6 +8,7 @@ import {
   dayLabel,
   filterLibrary,
   initialsOf,
+  isPaid,
   kindOf,
   priceLabel,
   safeUrl,
@@ -88,51 +89,63 @@ describe('toLibraryItem', () => {
     )
   })
 
-  it('gives a webinar its price, its registration page, its programme and its format', () => {
+  it('gives a webinar its price in both currencies, its programme, its format and its state', () => {
     const item = toLibraryItem(
       event({
         mediaType: 'webinar',
         price: 180,
-        calendlyEvent: 'https://calendly.com/q/atelier',
+        priceDzd: 27000,
         programme: 'workshop',
         format: 'Atelier en ligne, 12 places',
+        isRegistrationOpen: false,
+        isFull: true,
       }),
       NOW,
     )
     expect(item.price).toBe(180)
-    expect(item.registrationUrl).toBe('https://calendly.com/q/atelier')
+    expect(item.priceDzd).toBe(27000)
     expect(item.programme).toBe('workshop')
     expect(item.format).toBe('Atelier en ligne, 12 places')
+    expect(item.isRegistrationOpen).toBe(false)
+    expect(item.isFull).toBe(true)
   })
 
-  it('is free when the price is empty, and keeps no unknown programme or unsafe link', () => {
+  it('is free, open and not full when nothing says otherwise, and keeps no unknown programme', () => {
     const item = toLibraryItem(
-      event({
-        price: undefined,
-        calendlyEvent: ['java', 'script:alert(1)'].join(''),
-        programme: 'concert',
-      }),
+      event({ price: undefined, programme: 'concert' }),
       NOW,
     )
     expect(item.price).toBe(0)
-    expect(item.registrationUrl).toBeNull()
+    expect(item.priceDzd).toBe(0)
+    expect(item.isRegistrationOpen).toBe(true)
+    expect(item.isFull).toBe(false)
     expect(item.programme).toBeNull()
+    expect(isPaid(item)).toBe(false)
   })
 
-  it('gives a video and a podcast no price, no registration page and no programme', () => {
+  it('has no registration link at all: registering happens inside Qanoune', () => {
+    const item = toLibraryItem(
+      event({ calendlyEvent: 'https://calendly.com/q/live' }),
+      NOW,
+    ) as Record<string, unknown>
+    expect(item).not.toHaveProperty('registrationUrl')
+    expect(JSON.stringify(item)).not.toContain('calendly')
+  })
+
+  it('gives a video and a podcast no price, no programme and always open', () => {
     ;(['video', 'podcast'] as const).forEach((mediaType) => {
       const item = toLibraryItem(
         event({
           mediaType,
           price: 40,
-          calendlyEvent: 'https://calendly.com/q/live',
+          priceDzd: 5000,
           programme: 'workshop',
           format: 'Atelier',
         }),
         NOW,
       )
       expect(item.price).toBe(0)
-      expect(item.registrationUrl).toBeNull()
+      expect(item.priceDzd).toBe(0)
       expect(item.programme).toBeNull()
       expect(item.format).toBeNull()
     })
@@ -349,11 +362,12 @@ describe('speaker', () => {
 
 describe('the button of a card', () => {
   const url = 'https://youtu.be/abc'
-  const register = 'https://calendly.com/q/live'
   const over = {
     startsAt: '2026-05-01T10:00:00Z',
     endsAt: '2026-05-01T11:00:00Z',
   }
+  const web = (over2: Partial<Webinar> = {}) =>
+    toLibraryItem(event({ mediaType: 'webinar', ...over2 }), NOW)
 
   it('is "Voir" for a video and "Écouter" for a podcast', () => {
     expect(
@@ -368,59 +382,48 @@ describe('the button of a card', () => {
     ).toEqual({ kind: 'link', href: url, label: 'Écouter' })
   })
 
-  it('is "S’inscrire" for an upcoming webinar, and shows the price when it is paid', () => {
+  it('is "S’inscrire" for an upcoming webinar: a button that registers inside Qanoune, never a link out', () => {
+    expect(actionOf(web())).toEqual({ kind: 'register', label: 'S’inscrire' })
+    // whatever an old external link says
     expect(
-      actionOf(toLibraryItem(event({ calendlyEvent: register }), NOW)),
-    ).toEqual({ kind: 'link', href: register, label: 'S’inscrire' })
-    expect(
-      actionOf(
-        toLibraryItem(event({ calendlyEvent: register, price: 180 }), NOW),
-      ),
-    ).toEqual({ kind: 'link', href: register, label: 'S’inscrire · 180 €' })
+      actionOf(web({ calendlyEvent: 'https://calendly.com/q/live' })).kind,
+    ).toBe('register')
   })
 
-  it('is "Replay" for a past webinar that has one, whatever its registration link', () => {
-    expect(
-      actionOf(
-        toLibraryItem(
-          event({
-            ...over,
-            mediaType: 'webinar',
-            videoUrl: url,
-            calendlyEvent: register,
-          }),
-          NOW,
-        ),
-      ),
-    ).toEqual({ kind: 'link', href: url, label: 'Replay' })
-  })
-
-  it('says so when a webinar has nothing to open yet, never a dead button', () => {
-    expect(actionOf(toLibraryItem(event(), NOW))).toEqual({
-      kind: 'note',
-      label: 'Inscriptions bientôt ouvertes',
+  it('shows the price on the button when the event is paid, in euros or else in dinars', () => {
+    expect(actionOf(web({ price: 180 }))).toEqual({
+      kind: 'register',
+      label: 'S’inscrire · 180 €',
     })
-    expect(actionOf(toLibraryItem(event({ ...over }), NOW))).toEqual({
+    const dzd = actionOf(web({ price: 0, priceDzd: 27000 }))
+    expect(dzd.kind).toBe('register')
+    expect(dzd.label).toMatch(/^S’inscrire · 27\s?000 DZD$/)
+  })
+
+  it('is "Replay" for a past webinar that has one, and never offers registration for a finished event', () => {
+    const replay = actionOf(web({ ...over, videoUrl: url, price: 180 }))
+    expect(replay).toEqual({ kind: 'link', href: url, label: 'Replay' })
+    const without = actionOf(web({ ...over, price: 180 }))
+    expect(without).toEqual({
       kind: 'note',
       label: 'Replay bientôt disponible',
     })
-    // a registration link that is not a web address is not a link
-    expect(
-      actionOf(
-        toLibraryItem(
-          event({ calendlyEvent: ['java', 'script:alert(1)'].join('') }),
-          NOW,
-        ),
-      ).kind,
-    ).toBe('note')
+    expect(without.kind).not.toBe('register')
   })
 
-  it('offers the live of an upcoming webinar that has no registration page', () => {
-    expect(actionOf(toLibraryItem(event({ videoUrl: url }), NOW))).toEqual({
-      kind: 'link',
-      href: url,
-      label: 'Voir',
+  it('says so when registration is closed or the event is full, and offers no button', () => {
+    expect(actionOf(web({ isRegistrationOpen: false }))).toEqual({
+      kind: 'note',
+      label: 'Inscriptions closes',
     })
+    expect(actionOf(web({ isFull: true }))).toEqual({
+      kind: 'note',
+      label: 'Complet',
+    })
+  })
+
+  it('does not offer the live in place of registering for an upcoming webinar', () => {
+    expect(actionOf(web({ videoUrl: url })).kind).toBe('register')
   })
 
   it('says so when a video or a podcast has nothing to open yet', () => {
@@ -479,9 +482,18 @@ describe('the date, the time and the price on a card', () => {
     expect(timeRangeLabel('pas une date')).toBeNull()
   })
 
-  it('says "Gratuit" or gives the price in euros', () => {
+  it('says "Gratuit", or gives the price in euros, in dinars, or both', () => {
     expect(priceLabel(0)).toBe('Gratuit')
+    expect(priceLabel(0, 0)).toBe('Gratuit')
     expect(priceLabel(180)).toBe('180 €')
+    expect(priceLabel(0, 27000)).toMatch(/^27\s?000 DZD$/)
+    expect(priceLabel(180, 27000)).toMatch(/^180 € · 27\s?000 DZD$/)
+  })
+
+  it('counts an event as paid when it has a price in either currency', () => {
+    expect(isPaid({ price: 0, priceDzd: 0 })).toBe(false)
+    expect(isPaid({ price: 180, priceDzd: 0 })).toBe(true)
+    expect(isPaid({ price: 0, priceDzd: 27000 })).toBe(true)
   })
 })
 

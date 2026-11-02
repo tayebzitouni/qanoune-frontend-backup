@@ -12,10 +12,9 @@ import { fold, matchesText } from './text'
  * rules are tested without a page.
  *
  * A webinar is an event: it has a programme, a format, a date and time, a price
- * ("Gratuit" when free) and — before it — a button that opens the page to register
- * on, after it a button to its replay. Registering happens on that page: the site
- * holds no registrations and charges nothing for an event. A video opens with
- * "Voir", a podcast with "Écouter".
+ * ("Gratuit" when free) and — before it — a button to register, which opens the
+ * registration inside Qanoune (see EventRegistrationModal); after it, a button to
+ * its replay. A video opens with "Voir", a podcast with "Écouter".
  */
 
 export type MediaKind = 'webinar' | 'video' | 'podcast'
@@ -84,9 +83,18 @@ export const timeRangeLabel = (
     : `${clock(start)} ${EVENT_ZONE_LABEL}`
 }
 
-/** "Gratuit", or the price in euros. */
-export const priceLabel = (price: number): string =>
-  price > 0 ? `${price} €` : 'Gratuit'
+/** "Gratuit", "180 €", "27 000 DZD", or "180 € · 27 000 DZD": what the team set. */
+export const priceLabel = (price: number, priceDzd = 0): string => {
+  const parts = [
+    price > 0 ? `${price} €` : null,
+    priceDzd > 0 ? `${priceDzd.toLocaleString('fr-FR')} DZD` : null,
+  ].filter(Boolean)
+  return parts.length ? parts.join(' · ') : 'Gratuit'
+}
+
+/** A webinar with a price in either currency is paid. */
+export const isPaid = (item: { price: number; priceDzd: number }): boolean =>
+  item.price > 0 || item.priceDzd > 0
 
 /** The filters of the videos and podcasts section. */
 export const MEDIA_FILTERS: [LibraryFilter, string][] = [
@@ -105,10 +113,13 @@ export type LibraryItem = {
   speakerRole: string | null
   /** The address of the webinar's replay, the video or the audio. */
   videoUrl: string | null
-  /** A webinar's price in euros; 0 is free. Videos and podcasts have none. */
+  /** A webinar's price in euros, and in dinars for Algeria; 0 is none. */
   price: number
-  /** The page to register for a webinar on. */
-  registrationUrl: string | null
+  priceDzd: number
+  /** Registration can be closed by the team without hiding the event. */
+  isRegistrationOpen: boolean
+  /** All the places are taken. */
+  isFull: boolean
   /** The programme (a key of PROGRAMME_LABELS) and the format of a webinar. */
   programme: string | null
   format: string | null
@@ -188,7 +199,10 @@ export const toLibraryItem = (
       : null,
     videoUrl,
     price: kind === 'webinar' ? Math.max(0, Number(webinar.price) || 0) : 0,
-    registrationUrl: kind === 'webinar' ? safeUrl(webinar.calendlyEvent) : null,
+    priceDzd:
+      kind === 'webinar' ? Math.max(0, Number(webinar.priceDzd) || 0) : 0,
+    isRegistrationOpen: webinar.isRegistrationOpen !== false,
+    isFull: webinar.isFull === true,
     programme:
       kind === 'webinar' &&
       webinar.programme &&
@@ -244,8 +258,8 @@ export const filterLibrary = (
     return filters.every((filter) => {
       if (filter === 'passe') return item.past
       if (filter === 'a-venir') return !item.past
-      if (filter === 'gratuit') return item.price <= 0
-      if (filter === 'payant') return item.price > 0
+      if (filter === 'gratuit') return !isPaid(item)
+      if (filter === 'payant') return isPaid(item)
       return true
     })
   })
@@ -253,17 +267,21 @@ export const filterLibrary = (
 
 export type LibraryAction =
   | { kind: 'link'; href: string; label: string }
+  /** Opens the registration form inside Qanoune. */
+  | { kind: 'register'; label: string }
   | { kind: 'note'; label: string }
 
 /**
  * What the visitor can do with a card.
  *
  *  - an upcoming webinar: "S'inscrire" (with the price when it is paid), which
- *    opens the page to register on; without that link yet, the card says so;
- *  - a past webinar: "Replay" when it has a replay, else it says it is coming;
+ *    opens the registration inside Qanoune; when registration is closed or the
+ *    event is full, the card says so;
+ *  - a past webinar: "Replay" when it has a replay, else it says it is coming —
+ *    there is no registration for an event that is over;
  *  - a video: "Voir"; a podcast: "Écouter".
  *
- * A link that is missing never becomes a dead button.
+ * A missing link never becomes a dead button.
  */
 export const actionOf = (item: LibraryItem): LibraryAction => {
   if (item.kind === 'webinar') {
@@ -272,17 +290,16 @@ export const actionOf = (item: LibraryItem): LibraryAction => {
         ? { kind: 'link', href: item.videoUrl, label: 'Replay' }
         : { kind: 'note', label: 'Replay bientôt disponible' }
     }
-    if (item.registrationUrl) {
-      return {
-        kind: 'link',
-        href: item.registrationUrl,
-        label: item.price > 0 ? `S’inscrire · ${item.price} €` : 'S’inscrire',
-      }
+    if (!item.isRegistrationOpen) {
+      return { kind: 'note', label: 'Inscriptions closes' }
     }
-    // Upcoming with no registration page yet: the live, if it has one.
-    return item.videoUrl
-      ? { kind: 'link', href: item.videoUrl, label: 'Voir' }
-      : { kind: 'note', label: 'Inscriptions bientôt ouvertes' }
+    if (item.isFull) return { kind: 'note', label: 'Complet' }
+    return {
+      kind: 'register',
+      label: isPaid(item)
+        ? `S’inscrire · ${item.price > 0 ? `${item.price} €` : `${item.priceDzd.toLocaleString('fr-FR')} DZD`}`
+        : 'S’inscrire',
+    }
   }
   if (item.videoUrl) {
     return {

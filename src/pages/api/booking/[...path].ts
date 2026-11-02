@@ -55,6 +55,18 @@ const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^legal\/pending$/ },
   { method: 'POST', pattern: /^legal\/accept$/ },
   { method: 'POST', pattern: /^appointments\/hold$/ },
+  // Registering for an Event: whether the person may and what it costs them,
+  // registering, and their own registrations. The back end reads the account
+  // from the token and resolves the price itself; nothing here carries an amount.
+  { method: 'GET', pattern: /^event-registrations\/mine$/ },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^event-registrations/event/${UUID}$`, 'i'),
+  },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^event-registrations/event/${UUID}$`, 'i'),
+  },
   // Booking an E-Consultation as the signed-in client or cabinet.
   { method: 'POST', pattern: /^appointments\/request-mine$/ },
   // A cabinet's own Suits request: the team's meeting slots, booking one, and

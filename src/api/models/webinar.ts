@@ -14,7 +14,15 @@ export interface Webinar extends Model {
   publishedAt?: string
   /** Euros; 0 or absent is free. A webinar only. */
   price?: number
-  /** The page to register for a webinar on. */
+  /** The price in dinars, for payers in Algeria; 0 or absent is none. */
+  priceDzd?: number | null
+  /** Places; absent is unlimited. */
+  capacity?: number | null
+  /** The team can close registration without hiding the event. */
+  isRegistrationOpen?: boolean
+  /** Set by the server: every place is taken. */
+  isFull?: boolean
+  /** The old external registration page: legacy data, not used by the site. */
   calendlyEvent?: string | null
   /** webinar | workshop | juris-meetup, and the format ("Atelier en ligne"). */
   programme?: string | null

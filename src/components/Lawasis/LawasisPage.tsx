@@ -1,13 +1,19 @@
 import Link from 'next/link'
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { LuArrowRight, LuExternalLink } from 'react-icons/lu'
 
+import EventRegistrationAPI, {
+  RegistrationView,
+  isActiveRegistration,
+} from '@/api/eventRegistration.api'
 import { PAYS_COUVERTS } from '@/components/EServices/data'
 import ComingSoon from '@/components/Qanoune/ComingSoon'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
+import { useSession } from '@/components/session/SessionProvider'
 
 import ContractCatalogue from './ContractCatalogue'
+import EventRegistrationModal from './EventRegistrationModal'
 import { LAWASIS_GUIDES, matchesGuide } from './guides'
 import { LibraryItem } from './library'
 import MediaLibrary from './MediaLibrary'
@@ -25,14 +31,67 @@ const GUIDE_TAGS: BannerTag[] = Array.from(
  * box and the tags that filter its own list.
  *
  *  - The webinars, videos and podcasts are filled by the team from the back-office
- *    (Webinaires & vidéos), by type; hidden ones never reach this page. A card
- *    opens its content: "Voir" for a webinar or a video, "Écouter" for a podcast.
- *    Nothing here is paid for or registered for.
+ *    (Webinaires & vidéos), by type; hidden ones never reach this page. A webinar
+ *    is an event: "S'inscrire" registers inside Qanoune (free, or paid through the
+ *    same payment service as everything else), "Replay" opens it once it is over.
+ *    A video opens with "Voir", a podcast with "Écouter".
  *  - The guides are the design's list of public sources (guides.ts).
  *  - The Contratèque is shown behind the « bientôt disponible » veil: it is not
  *    open, and no model can be reached through it.
  */
 const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
+  const { session } = useSession()
+  // The event whose registration dialog is open, and what the signed-in visitor is
+  // already registered for (so a card can say so instead of offering the button).
+  const [registerFor, setRegisterFor] = useState<LibraryItem | null>(null)
+  const [registrations, setRegistrations] = useState<
+    Record<string, RegistrationView>
+  >({})
+
+  useEffect(() => {
+    if (!session) {
+      setRegistrations({})
+      return undefined
+    }
+    let cancelled = false
+    EventRegistrationAPI.mine()
+      .then((list) => {
+        if (cancelled) return
+        const byEvent: Record<string, RegistrationView> = {}
+        // Newest first: the first active one of an event is the one that counts.
+        list.forEach((registration) => {
+          if (
+            isActiveRegistration(registration) &&
+            !byEvent[registration.event.id]
+          ) {
+            byEvent[registration.event.id] = registration
+          }
+        })
+        setRegistrations(byEvent)
+      })
+      .catch(() => {
+        // Not being able to read them only means the cards offer the button.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [session])
+
+  const onRegistrationChanged = useCallback(
+    (registration: RegistrationView) => {
+      setRegistrations((current) => {
+        const next = { ...current }
+        if (isActiveRegistration(registration)) {
+          next[registration.event.id] = registration
+        } else {
+          delete next[registration.event.id]
+        }
+        return next
+      })
+    },
+    [],
+  )
+
   const [guideQuery, setGuideQuery] = useState('')
   const [guideTags, setGuideTags] = useState<string[]>([])
   const guides = useMemo(
@@ -76,7 +135,16 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
         </div>
       </section>
 
-      <WebinarLibrary items={library} />
+      <WebinarLibrary
+        items={library}
+        registrations={registrations}
+        onRegister={setRegisterFor}
+      />
+      <EventRegistrationModal
+        item={registerFor}
+        onClose={() => setRegisterFor(null)}
+        onChanged={onRegistrationChanged}
+      />
 
       <MediaLibrary items={library} />
 

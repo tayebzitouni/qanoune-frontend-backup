@@ -18,6 +18,15 @@ describe('resolveTarget', () => {
     )
   })
 
+  it('reaches the registrations of an event, for the team', () => {
+    expect(
+      resolveTarget(['event-registrations', 'admin', 'event', 'abc']),
+    ).toEqual({ base: 'private', path: 'event-registrations/admin/event/abc' })
+    expect(
+      resolveTarget(['event-registrations', 'admin', 'abc', 'status'])?.base,
+    ).toBe('private')
+  })
+
   it('maps who-am-I to the public API', () => {
     expect(resolveTarget(['auth', 'me'])).toEqual({
       base: 'public',

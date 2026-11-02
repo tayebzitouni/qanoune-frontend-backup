@@ -1169,3 +1169,186 @@
   padding: 0 24px;
   font-size: 14px;
 }
+
+/*===== Registration dialog (events) =====*/
+/*
+ * The dialog that opens from "S'inscrire" on an event card. It reuses the card's
+ * button (la_card_cta) and the page's colour tokens.
+ */
+
+.la_reg_modal {
+  overflow: hidden;
+}
+
+.la_reg_head {
+  padding: 24px 28px 18px;
+  color: #fff;
+  background-image: linear-gradient(
+    135deg,
+    var(--qa-deep) 0%,
+    var(--qa-primary) 100%
+  );
+}
+
+.la_reg_head p {
+  margin: 0 28px 6px 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.la_reg_head h2 {
+  margin: 0 28px 14px 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.la_reg_head ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.la_reg_head li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.la_reg_head svg {
+  width: 16px;
+  height: 16px;
+  color: var(--qa-gold);
+}
+
+.la_reg_body {
+  padding: 22px 28px 26px;
+  font-size: 15px;
+  line-height: 24px;
+  color: rgba(15, 10, 60, 0.85);
+}
+
+.la_reg_body p {
+  margin: 0 0 14px;
+}
+
+.la_reg_who {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--qa-soft);
+}
+
+.la_reg_who div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.la_reg_who dt {
+  font-size: 13px;
+  color: var(--qa-muted-fg);
+}
+
+.la_reg_who dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.la_reg_note {
+  font-size: 13px;
+  color: var(--qa-muted-fg);
+}
+
+.la_reg_price {
+  font-size: 17px;
+}
+
+.la_reg_error {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(180, 35, 24, 0.08);
+  font-size: 14px;
+  color: #b42318;
+}
+
+.la_reg_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.la_reg_actions .la_card_cta {
+  min-width: 0;
+  padding: 0 28px;
+}
+
+.la_reg_actions .la_card_cta[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.la_reg_cancel {
+  padding: 0 12px;
+  height: 48px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--qa-primary);
+  cursor: pointer;
+}
+
+.la_reg_done {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.la_reg_done svg {
+  width: 44px;
+  height: 44px;
+  color: var(--qa-primary);
+}
+
+.la_reg_done h3 {
+  margin: 10px 0 6px;
+  font-size: 20px;
+  color: var(--qa-deep);
+}
+
+/* A card of an event the visitor is registered for. */
+.la_card_note.is_registered {
+  background: rgba(46, 125, 50, 0.1);
+  color: #2e7d32;
+}
+
+@media (max-width: 480px) {
+  .la_reg_head,
+  .la_reg_body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .la_reg_who div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .la_reg_actions .la_card_cta {
+    width: 100%;
+  }
+}

@@ -1,6 +1,11 @@
 import React, { useMemo, useState } from 'react'
 import { LuCalendarCheck, LuClock, LuShare2, LuTag } from 'react-icons/lu'
 
+import {
+  RegistrationView,
+  isActiveRegistration,
+} from '@/api/eventRegistration.api'
+
 import CoverImage from './CoverImage'
 import {
   actionOf,
@@ -27,20 +32,26 @@ const TAGS: BannerTag[] = WEBINAR_FILTERS.map(([key, label]) => ({
 const Card = ({
   item,
   tone,
+  registration,
+  onRegister,
   onShared,
 }: {
   item: LibraryItem
   tone: string
+  /** The signed-in visitor's registration for this event, if they have one. */
+  registration?: RegistrationView
+  onRegister: (item: LibraryItem) => void
   onShared: (title: string) => void
 }) => {
   const action = actionOf(item)
+  // Registered, for an event still to come: said instead of the button. An unpaid
+  // one offers to resume the payment.
+  const registered = !item.past && isActiveRegistration(registration)
+  const waitingForPayment = registered && registration?.status === 'pending'
   const time = timeRangeLabel(item.startsAt, item.endsAt)
 
   const share = async () => {
-    const url =
-      item.registrationUrl ||
-      item.videoUrl ||
-      `${window.location.origin}/lawasis#evenements`
+    const url = item.videoUrl || `${window.location.origin}/lawasis#evenements`
     try {
       if (navigator.share) {
         await navigator.share({ title: item.title, url })
@@ -75,7 +86,8 @@ const Card = ({
               </li>
             ) : null}
             <li>
-              <LuTag aria-hidden='true' /> {priceLabel(item.price)}
+              <LuTag aria-hidden='true' />{' '}
+              {priceLabel(item.price, item.priceDzd)}
             </li>
           </ul>
           {item.speakerName ? (
@@ -91,7 +103,19 @@ const Card = ({
           ) : null}
         </div>
         <div className='la_card_foot'>
-          {action.kind === 'link' ? (
+          {registered && !waitingForPayment ? (
+            <span className='la_card_note is_registered' role='status'>
+              ✓ Vous êtes inscrit(e)
+            </span>
+          ) : waitingForPayment ? (
+            <button
+              type='button'
+              className='la_card_cta'
+              onClick={() => onRegister(item)}
+            >
+              Reprendre le paiement
+            </button>
+          ) : action.kind === 'link' ? (
             <a
               className='la_card_cta'
               href={action.href}
@@ -100,6 +124,14 @@ const Card = ({
             >
               {action.label}
             </a>
+          ) : action.kind === 'register' ? (
+            <button
+              type='button'
+              className='la_card_cta'
+              onClick={() => onRegister(item)}
+            >
+              {action.label}
+            </button>
           ) : (
             <span className='la_card_note'>{action.label}</span>
           )}
@@ -120,10 +152,20 @@ const Card = ({
 /**
  * "Webinaires & événements": the events the team added from the back-office, with
  * a search and the Passé / À venir / Gratuits / Payants filters. A card shows the
- * programme, the date and time, the price and the speaker; its button opens the
- * page to register on ("S'inscrire") or, once over, the replay.
+ * programme, the date and time, the price and the speaker; its button registers
+ * inside Qanoune ("S'inscrire") or, once over, opens the replay. A visitor who is
+ * already registered is told so instead.
  */
-const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
+const WebinarLibrary = ({
+  items,
+  registrations,
+  onRegister,
+}: {
+  items: LibraryItem[]
+  /** The signed-in visitor's registrations, by event id. */
+  registrations: Record<string, RegistrationView>
+  onRegister: (item: LibraryItem) => void
+}) => {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState<LibraryFilter[]>([])
   const [copied, setCopied] = useState('')
@@ -170,6 +212,8 @@ const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
                 key={item.id}
                 item={item}
                 tone={HEADERS[index % HEADERS.length]}
+                registration={registrations[item.id]}
+                onRegister={onRegister}
                 onShared={setCopied}
               />
             ))}
