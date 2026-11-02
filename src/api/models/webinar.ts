@@ -12,8 +12,13 @@ export interface Webinar extends Model {
   endsAt: string
   country: Countries
   publishedAt?: string
+  /** Euros; 0 or absent is free. A webinar only. */
   price?: number
-  calendlyEvent?: string
+  /** The page to register for a webinar on. */
+  calendlyEvent?: string | null
+  /** webinar | workshop | juris-meetup, and the format ("Atelier en ligne"). */
+  programme?: string | null
+  format?: string | null
   videoUrl?: string
   /** webinar | video | podcast, chosen by the team in the back-office. */
   mediaType?: 'webinar' | 'video' | 'podcast'

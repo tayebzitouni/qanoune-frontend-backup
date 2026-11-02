@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { fromLocalInput, toLocalInput } from '@/components/Admin/ContentAdmin'
+import {
+  fromLocalInput,
+  toLocalInput,
+  valueToSend,
+} from '@/components/Admin/ContentAdmin'
 
 /*
  * The date boxes of the content forms hold a wall-clock time in the admin's own
@@ -31,5 +35,30 @@ describe('dates of the content forms', () => {
     expect(fromLocalInput('')).toBe('')
     expect(fromLocalInput('pas une date')).toBe('pas une date')
     expect(toLocalInput(null)).toBe('')
+  })
+})
+
+describe('what a field of the content forms sends', () => {
+  const field = (type?: 'text' | 'number' | 'datetime-local' | 'url') => ({
+    name: 'x',
+    label: 'X',
+    type,
+  })
+
+  it('sends an empty price as 0, which the server reads as free', () => {
+    expect(valueToSend(field('number'), '')).toBe('0')
+    expect(valueToSend(field('number'), '   ')).toBe('0')
+    expect(valueToSend(field('number'), ' 180 ')).toBe('180')
+    expect(valueToSend(field('number'), '0')).toBe('0')
+  })
+
+  it('sends a date as an instant and leaves a text as typed', () => {
+    expect(valueToSend(field('datetime-local'), '2026-10-22T09:30')).toBe(
+      new Date(2026, 9, 22, 9, 30).toISOString(),
+    )
+    expect(valueToSend(field('url'), ' https://exemple.org ')).toBe(
+      ' https://exemple.org ',
+    )
+    expect(valueToSend(field(), 'Atelier en ligne')).toBe('Atelier en ligne')
   })
 })

@@ -76,6 +76,9 @@ export type ContentItem = {
   speakerRole?: string | null
   videoUrl?: string | null
   calendlyEvent?: string | null
+  /** The programme and the format of a webinar. */
+  programme?: string | null
+  format?: string | null
   categories?: { displayName: string }[]
   /** Only read for the cabinet's article list (how many remarks it has). */
   comments?: { status?: string }[]
@@ -98,6 +101,8 @@ export type FieldSpec = {
   type?: 'text' | 'number' | 'datetime-local' | 'url'
   required?: boolean
   options?: string[]
+  /** What each option is called in the list, when not its own value. */
+  optionLabels?: Record<string, string>
   /** Several values, sent as a JSON array like the previous back-office did. */
   multiple?: boolean
   /** Shown only when the type field has one of these values. */
@@ -197,6 +202,13 @@ export const fromLocalInput = (value: string): string => {
   if (!value) return ''
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? value : date.toISOString()
+}
+
+/** What a field sends: a date as an instant, an empty number as 0 (free, none). */
+export const valueToSend = (field: FieldSpec, raw: string): string => {
+  if (field.type === 'datetime-local') return fromLocalInput(raw)
+  if (field.type === 'number') return raw.trim() === '' ? '0' : raw.trim()
+  return raw
 }
 
 /** The form values of an item being edited. */
@@ -481,10 +493,7 @@ export const ContentManager = ({
             .filter(Boolean)
           data.append(field.name, JSON.stringify(values))
         } else {
-          data.append(
-            field.name,
-            field.type === 'datetime-local' ? fromLocalInput(raw) : raw,
-          )
+          data.append(field.name, valueToSend(field, raw))
         }
       })
       data.append('content', content)
@@ -754,7 +763,7 @@ export const ContentManager = ({
                               <option key={choice} value={choice}>
                                 {field.name === 'country'
                                   ? COUNTRY_NAMES[choice] ?? choice
-                                  : choice}
+                                  : field.optionLabels?.[choice] ?? choice}
                               </option>
                             ))}
                           </select>
@@ -762,6 +771,8 @@ export const ContentManager = ({
                           <input
                             required={field.required}
                             type={field.type ?? 'text'}
+                            min={field.type === 'number' ? 0 : undefined}
+                            step={field.type === 'number' ? 1 : undefined}
                             className={`${INPUT} mt-1`}
                             placeholder={
                               field.multiple

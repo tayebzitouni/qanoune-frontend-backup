@@ -1,38 +1,21 @@
 import React, { useMemo, useState } from 'react'
-import { LuCalendarCheck, LuPlay, LuShare2 } from 'react-icons/lu'
+import { LuCalendarCheck, LuClock, LuShare2, LuTag } from 'react-icons/lu'
 
 import CoverImage from './CoverImage'
 import {
   actionOf,
+  dayLabel,
   filterLibrary,
   initialsOf,
   kindOf,
   LibraryFilter,
   LibraryItem,
+  priceLabel,
   sortLibrary,
+  timeRangeLabel,
   WEBINAR_FILTERS,
 } from './library'
 import SectionBanner, { BannerTag, toggleIn } from './SectionBanner'
-
-// Always in UTC: the server renders the page in its own timezone and the browser
-// in the visitor's, and a label that differs between the two breaks hydration.
-// The times are announced in GMT, so this is also what the card says.
-const dateLabel = (iso: string, withTime: boolean): string => {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return 'Date à confirmer'
-  const day = date.toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-  if (!withTime) return day
-  return `${day} · ${date.toLocaleTimeString('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  })} GMT`
-}
 
 const HEADERS = ['is_gold', 'is_blue', 'is_mix']
 
@@ -51,9 +34,13 @@ const Card = ({
   onShared: (title: string) => void
 }) => {
   const action = actionOf(item)
+  const time = timeRangeLabel(item.startsAt, item.endsAt)
 
   const share = async () => {
-    const url = item.videoUrl || `${window.location.origin}/lawasis#evenements`
+    const url =
+      item.registrationUrl ||
+      item.videoUrl ||
+      `${window.location.origin}/lawasis#evenements`
     try {
       if (navigator.share) {
         await navigator.share({ title: item.title, url })
@@ -80,8 +67,15 @@ const Card = ({
         <div className='la_card_row'>
           <ul className='la_card_facts'>
             <li>
-              <LuCalendarCheck aria-hidden='true' />{' '}
-              {dateLabel(item.startsAt, !item.past)}
+              <LuCalendarCheck aria-hidden='true' /> {dayLabel(item.startsAt)}
+            </li>
+            {time ? (
+              <li>
+                <LuClock aria-hidden='true' /> {time}
+              </li>
+            ) : null}
+            <li>
+              <LuTag aria-hidden='true' /> {priceLabel(item.price)}
             </li>
           </ul>
           {item.speakerName ? (
@@ -104,7 +98,7 @@ const Card = ({
               target='_blank'
               rel='noopener noreferrer'
             >
-              <LuPlay aria-hidden='true' /> {action.label}
+              {action.label}
             </a>
           ) : (
             <span className='la_card_note'>{action.label}</span>
@@ -124,9 +118,10 @@ const Card = ({
 }
 
 /**
- * "Webinaires & événements": the webinars the team added from the back-office,
- * with a search and the Passé / À venir filters. A card opens its webinar
- * ("Voir"); nothing here is paid for or registered for.
+ * "Webinaires & événements": the events the team added from the back-office, with
+ * a search and the Passé / À venir / Gratuits / Payants filters. A card shows the
+ * programme, the date and time, the price and the speaker; its button opens the
+ * page to register on ("S'inscrire") or, once over, the replay.
  */
 const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
   const [query, setQuery] = useState('')
@@ -150,7 +145,7 @@ const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
             Webinaires &amp; <b>événements</b>
           </>
         }
-        description='Nos lives, workshops et Juris Meet-up : retrouvez les webinaires et leurs replays.'
+        description='Nos lives, workshops et Juris Meet-up : inscrivez-vous, partagez ou revoyez les replays.'
         query={query}
         onQuery={setQuery}
         placeholder='Rechercher un webinaire ou un événement'
