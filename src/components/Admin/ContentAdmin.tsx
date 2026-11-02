@@ -188,6 +188,17 @@ export const toLocalInput = (iso?: string | null): string => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+/**
+ * What a datetime-local input holds is a wall-clock time in the admin's own zone.
+ * The server reads a time without a zone as UTC, so the instant is sent instead:
+ * showing a stored time with `toLocalInput` and saving it back then changes nothing.
+ */
+export const fromLocalInput = (value: string): string => {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toISOString()
+}
+
 /** The form values of an item being edited. */
 export const valuesOf = (
   item: ContentItem,
@@ -470,7 +481,10 @@ export const ContentManager = ({
             .filter(Boolean)
           data.append(field.name, JSON.stringify(values))
         } else {
-          data.append(field.name, raw)
+          data.append(
+            field.name,
+            field.type === 'datetime-local' ? fromLocalInput(raw) : raw,
+          )
         }
       })
       data.append('content', content)
