@@ -25,10 +25,7 @@ const Page = ({ library }: Props) => {
           name='description'
           content='LawAsis, la documentation Qanoune : guides juridiques de sources publiques, webinaires, vidéos et podcasts. La Contratèque arrive bientôt.'
         />
-        <meta
-          property='og:title'
-          content='LawAsis, la documentation Qanoune'
-        />
+        <meta property='og:title' content='LawAsis, la documentation Qanoune' />
         <meta property='og:type' content='website' />
         <meta property='og:image' content='/img/logo_preview_h3eywm.png' />
         <meta property='twitter:image' content='/img/logo_preview_h3eywm.png' />
