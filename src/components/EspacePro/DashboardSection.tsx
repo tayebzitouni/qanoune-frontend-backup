@@ -11,7 +11,6 @@ import {
   LuShieldCheck,
   LuTrendingUp,
   LuVideo,
-  LuWallet,
 } from 'react-icons/lu'
 
 import { ProfessionalInboxMessage } from '@/api/booking.api'
@@ -34,11 +33,7 @@ import {
   StatCard,
   cx,
 } from '@/components/Lv/ui'
-import {
-  frenchDate,
-  frenchDateTime,
-  moneyTotals,
-} from '@/components/Space/format'
+import { frenchDate, frenchDateTime } from '@/components/Space/format'
 import { NotificationsPanel } from '@/components/Space/Notifications'
 import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
 
@@ -92,7 +87,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   ],
   billing: [
     'Abonnement et paiements',
-    'Ce que vos clients ont réglé, les reçus, les remboursements, et votre propre abonnement.',
+    'Votre abonnement Qanoune, ce que vous nous avez réglé et vos reçus.',
   ],
   articles: [
     'Articles et publications',
@@ -311,7 +306,7 @@ const DashboardSection = ({
             </Notice>
           )}
 
-          <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+          <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
             <StatCard
               icon={<LuCalendarCheck />}
               value={coming.length}
@@ -326,17 +321,6 @@ const DashboardSection = ({
               icon={<LuMessageSquare />}
               value={messages.length}
               label='Messages reçus'
-            />
-            <StatCard
-              icon={<LuWallet />}
-              value={moneyTotals(space?.summary.totalReceived)}
-              label='Encaissé auprès des clients'
-              hint={
-                space?.summary.refunded &&
-                Object.keys(space.summary.refunded).length
-                  ? `Remboursé : ${moneyTotals(space.summary.refunded)}`
-                  : undefined
-              }
             />
             <StatCard
               icon={<LuTrendingUp />}
@@ -585,13 +569,7 @@ const DashboardSection = ({
         </>
       )}
 
-      {section === 'billing' && (
-        <BillingSection
-          space={space}
-          trial={trial}
-          onOpenConsultation={onOpenConsultation}
-        />
-      )}
+      {section === 'billing' && <BillingSection space={space} trial={trial} />}
 
       {section === 'articles' && <ArticlesSection />}
 
