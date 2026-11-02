@@ -368,3 +368,25 @@
     padding: 32px;
   }
 }
+
+/*=========== signed-in sender ===========*/
+
+.msg_from {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-deep);
+  background: var(--qa-soft);
+  border-radius: var(--qa-r-md);
+}
+
+.msg_link {
+  padding: 0;
+  font: inherit;
+  color: var(--qa-primary);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}

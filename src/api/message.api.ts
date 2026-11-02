@@ -1,18 +1,16 @@
-import client from '@/axios'
-
+import { BookingError, proxied } from './booking.api'
 import { UUID } from './models/common'
-import { MessageReceipt, MessageDraft } from './models/message'
+import { MessageDraft, MessageReceipt, SentMessage } from './models/message'
 
 /**
  * Writing to a professional.
  *
- * Goes straight to the back end rather than through a Next route: the endpoint
- * is public, because writing to a cabinet does not require an account, so there
- * is no session token to attach. Contrast src/pages/api/booking, which exists
- * only to add one.
+ * It needs an account: the request goes through the booking bridge
+ * (src/pages/api/booking), which attaches the session, and the back end reads who
+ * is writing from that session. Nothing about the sender is sent from here.
  */
 
-/** A refusal the form can show, rather than a bare axios error. */
+/** A refusal the form can show, rather than a bare network error. */
 export class MessageError extends Error {
   readonly status: number
 
@@ -23,26 +21,10 @@ export class MessageError extends Error {
   }
 }
 
-/**
- * Pull the readable half out of a back-end error.
- *
- * Errors arrive as a JSON string inside the body — `{"fr": "…", "en": "…"}` —
- * and the French side is what the visitor should see. Same shape as
- * booking.api's reader; the two are deliberately alike.
- */
-const messageFrom = (body: unknown, fallback: string): string => {
-  const raw =
-    typeof body === 'string' ? body : (body as { message?: string })?.message
-
-  if (!raw) return fallback
-
-  try {
-    const parsed = JSON.parse(raw)
-    return parsed.fr || parsed.en || fallback
-  } catch {
-    return typeof raw === 'string' && raw.length < 200 ? raw : fallback
-  }
-}
+const asMessageError = (error: unknown, fallback: string): MessageError =>
+  error instanceof BookingError
+    ? new MessageError(error.message || fallback, error.status)
+    : new MessageError(fallback, 0)
 
 const MessageAPI = {
   /** Send the message. Resolves with what the confirmation screen shows. */
@@ -51,33 +33,29 @@ const MessageAPI = {
     draft: MessageDraft,
   ): Promise<MessageReceipt> => {
     try {
-      const { data } = await client.post<MessageReceipt>('/messages', {
-        professionalId,
-        subject: draft.subject,
-        body: draft.body,
-        firstName: draft.firstName,
-        lastName: draft.lastName,
-        email: draft.email,
-        country: draft.country || undefined,
-        city: draft.city || undefined,
-        // Sent as one string: the back end stores a telephone, not a pair.
-        phone: draft.phone
-          ? `${draft.dialCode} ${draft.phone}`.trim()
-          : undefined,
-      })
-      return data
+      return (await proxied('messages', {
+        method: 'POST',
+        body: JSON.stringify({
+          professionalId,
+          subject: draft.subject,
+          body: draft.body,
+        }),
+      })) as MessageReceipt
     } catch (error) {
-      const response = (
-        error as { response?: { status?: number; data?: unknown } }
-      ).response
-
-      throw new MessageError(
-        messageFrom(
-          response?.data,
-          "Votre message n'a pas pu être envoyé. Réessayez dans un instant.",
-        ),
-        response?.status ?? 0,
+      throw asMessageError(
+        error,
+        "Votre message n'a pas pu être envoyé. Réessayez dans un instant.",
       )
+    }
+  },
+
+  /** The messages the signed-in person wrote, newest first. */
+  mine: async (): Promise<SentMessage[]> => {
+    try {
+      const data = (await proxied('messages/mine')) as { list?: SentMessage[] }
+      return data.list ?? []
+    } catch (error) {
+      throw asMessageError(error, 'Vos messages n’ont pas pu être chargés.')
     }
   },
 }

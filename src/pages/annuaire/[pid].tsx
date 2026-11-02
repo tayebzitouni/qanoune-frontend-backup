@@ -19,6 +19,7 @@ import {
   isDemoId,
   isDemoMode,
 } from '@/components/Annuaire/demoProfessionals'
+import { canMessage, messageHref } from '@/components/Annuaire/messaging'
 import ProAvatar from '@/components/Annuaire/ProAvatar'
 import SocialLinksRow from '@/components/Annuaire/SocialLinksRow'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
@@ -80,8 +81,11 @@ const Page = ({ listing, url }: Props) => {
     phoneNumber,
     website,
     socialLinks,
+    plan,
   } = listing
 
+  // The messaging belongs to Access Plus and Suits; an Access cabinet has none.
+  const hasMessaging = canMessage(plan)
   const photo = avatar?.url || avatarUrl
   const fullName = capitalise(
     `${honorificFor(speciality)}${lastName} ${firstName}`,
@@ -220,9 +224,13 @@ const Page = ({ listing, url }: Props) => {
                   <LuBriefcase /> Contacter ce professionnel
                 </p>
                 <p className='ann_contact_note'>
-                  {direct
-                    ? 'Écrivez par la messagerie Qanoune, ou contactez le cabinet directement.'
-                    : 'Écrivez à ce cabinet par la messagerie Qanoune : il vous répondra directement sur la plateforme.'}
+                  {hasMessaging
+                    ? direct
+                      ? 'Écrivez par la messagerie Qanoune, ou contactez le cabinet directement.'
+                      : 'Écrivez à ce cabinet par la messagerie Qanoune : il vous répondra directement sur la plateforme.'
+                    : direct
+                      ? 'Contactez le cabinet directement.'
+                      : 'Ce cabinet ne reçoit pas de messages par Qanoune. Une E-Consultation vous met en relation avec le bon professionnel.'}
                 </p>
 
                 <div className='ann_contact_actions'>
@@ -230,13 +238,16 @@ const Page = ({ listing, url }: Props) => {
                     The primary action, and the only one Qanoune can keep a
                     record of. The mailto below hands the visitor's own mail
                     client the job and leaves us nothing to point at when
-                    somebody says nobody answered.
+                    somebody says nobody answered. Only Access Plus and Suits
+                    cabinets have it.
                   */}
-                  <Link href={`/message/${listing.id}`}>
-                    <a className='qa_btn is_primary is_full'>
-                      <LuMessageSquare /> Écrire un message
-                    </a>
-                  </Link>
+                  {hasMessaging && (
+                    <Link href={messageHref(listing.id)}>
+                      <a className='qa_btn is_primary is_full'>
+                        <LuMessageSquare /> Écrire un message
+                      </a>
+                    </Link>
+                  )}
                   {email && (
                     <a
                       className='qa_btn is_outline is_full'

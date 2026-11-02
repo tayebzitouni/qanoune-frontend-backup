@@ -9,6 +9,7 @@ import {
   LuCalendarCheck,
   LuCreditCard,
   LuLayoutDashboard,
+  LuMessageSquare,
   LuRefreshCw,
   LuSparkles,
   LuUser,
@@ -30,6 +31,7 @@ import AppointmentsSection, {
 } from '@/components/Client/AppointmentsSection'
 import CalendarSection from '@/components/Client/CalendarSection'
 import ConsumptionTimeline from '@/components/Client/ConsumptionTimeline'
+import MessagesSection from '@/components/Client/MessagesSection'
 import PaymentsSection from '@/components/Client/PaymentsSection'
 import ClientProfileEditor from '@/components/Client/ProfileEditor'
 import SpaceFrame from '@/components/Lv/SpaceFrame'
@@ -69,6 +71,7 @@ type Section =
   | 'appointments'
   | 'calendar'
   | 'payments'
+  | 'messages'
   | 'plans'
   | 'notifications'
   | 'profile'
@@ -82,6 +85,7 @@ const SECTIONS: {
   { key: 'appointments', label: 'Rendez-vous', icon: LuCalendarCheck },
   { key: 'calendar', label: 'Calendrier', icon: LuCalendar },
   { key: 'payments', label: 'Paiements', icon: LuCreditCard },
+  { key: 'messages', label: 'Messages', icon: LuMessageSquare },
   { key: 'plans', label: 'Mon offre', icon: LuSparkles },
   { key: 'notifications', label: 'Notifications', icon: LuBell },
   { key: 'profile', label: 'Mon profil', icon: LuUser },
@@ -557,6 +561,8 @@ const Page = ({ plans, orientation }: Props) => {
           onOpenConsultation={setOpenConsultation}
         />
       )}
+
+      {section === 'messages' && <MessagesSection />}
 
       {section === 'notifications' && <NotificationsPanel />}
 

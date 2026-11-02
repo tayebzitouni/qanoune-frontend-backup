@@ -1,5 +1,5 @@
 /**
- * A written message from a visitor to a professional.
+ * A written message from a signed-in person to a professional.
  *
  * The subjects are a closed list, matching MESSAGE_SUBJECTS in the back end's
  * sendMessage.dto — the professional sorts their inbox by them, so free text
@@ -15,17 +15,14 @@ export const MESSAGE_SUBJECTS = [
 
 export type MessageSubject = (typeof MESSAGE_SUBJECTS)[number]
 
-/** The form's state. `dialCode` is joined onto `phone` before it is sent. */
+/**
+ * What the person writes: the subject and the words, nothing else. Who they are
+ * (name, e-mail, phone, place) is read from their account by the server, so it is
+ * never typed again and never sent from here.
+ */
 export type MessageDraft = {
   subject: string
   body: string
-  firstName: string
-  lastName: string
-  email: string
-  country: string
-  city: string
-  dialCode: string
-  phone: string
 }
 
 /** What comes back, and what the confirmation screen shows. */
@@ -33,6 +30,20 @@ export type MessageReceipt = {
   reference: string
   subject: string
   createdAt: string
+}
+
+/** A message the signed-in person wrote, as their own space lists it. */
+export type SentMessage = {
+  id: string
+  reference: string
+  subject: string
+  body: string
+  createdAt: string
+  professional: {
+    id: string | null
+    name: string
+    profession: string | null
+  }
 }
 
 /** The body length the back end enforces, repeated so the form can say so. */

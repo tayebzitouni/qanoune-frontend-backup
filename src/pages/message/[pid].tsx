@@ -1,7 +1,8 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   LuArrowLeft,
   LuCheckCircle2,
@@ -11,9 +12,9 @@ import {
 } from 'react-icons/lu'
 
 import api from '@/api'
+import AccountAPI, { AccountError } from '@/api/account.api'
 import Specialities from '@/api/enums/specialities.enum'
 import MessageAPI, { MessageError } from '@/api/message.api'
-import { FlatCity, FlatCountry } from '@/api/models/common'
 import { Listing } from '@/api/models/listing'
 import {
   MESSAGE_MAX_LENGTH,
@@ -27,34 +28,37 @@ import {
   isDemoId,
   isDemoMode,
 } from '@/components/Annuaire/demoProfessionals'
-import { flagSrc } from '@/components/Qanoune/countryFlag'
 import {
-  PaysField,
-  TelephoneField,
-  VilleField,
-} from '@/components/Reservation/ContactFields'
-import { indicatifDe } from '@/components/Reservation/data'
+  canMessage,
+  clientSignupHref,
+  messageHref,
+} from '@/components/Annuaire/messaging'
+import { flagSrc } from '@/components/Qanoune/countryFlag'
+import EmailCodeForm from '@/components/Registration/EmailCodeForm'
+import { useSession } from '@/components/session/SessionProvider'
 import Layout from '@/Layouts/Layout'
 import { capitalise } from '@/utils'
 
 /*
  * Écrire à un professionnel.
  *
- * Ported from the Qanoune Connect export (routes/message.$id.tsx). Two
+ * Ported from the Qanoune Connect export (routes/message.$id.tsx), with three
  * departures from it:
  *
- *  - The export faked the send: submitting flipped a local `envoye` flag and
- *    nothing left the browser. Here the form posts to /messages, which stores
- *    the message and mails both sides, so the reference on the confirmation
- *    screen is the one in the database.
- *  - The identity strip shows what a listing actually carries. The export also
- *    printed a "Professionnel vérifié" badge; no such field exists, and the
- *    annuaire card and profile both leave it out for the same reason.
+ *  - the export faked the send. Here the message is posted to /messages, which
+ *    stores it, mails both sides and shows it in both spaces, so the reference on
+ *    the confirmation screen is the one in the database;
+ *  - the messaging is for a signed-in person. Their name, e-mail, phone and place
+ *    come from their account: the form asks for the subject and the words and
+ *    nothing else. Somebody who is not signed in is taken to open an account (one
+ *    form, once) and comes back to this page, which is then ready to send;
+ *  - only a cabinet on Access Plus or Suits has the messaging. For an Access
+ *    cabinet the page says so instead of offering a form (the back end refuses
+ *    the message anyway).
  *
- * The contact inputs are the funnel's, imported rather than copied — the export
- * shares one contact-fields component between this page and /reservation too.
- * They carry reservation.css's `resa_*` classes, which is why this sheet styles
- * the frame and not the fields.
+ * The identity strip shows what a listing actually carries. The export also
+ * printed a "Professionnel vérifié" badge; no such field exists, and the
+ * annuaire card and profile both leave it out for the same reason.
  */
 
 const honorificFor = (speciality: Specialities): string =>
@@ -62,14 +66,17 @@ const honorificFor = (speciality: Specialities): string =>
 
 type Props = {
   listing: Listing
-  countries: FlatCountry[]
-  cities: FlatCity[]
 }
 
-const Page = ({ listing, countries, cities }: Props) => {
-  const countryOptions = countries
-    .map((c) => c.displayName)
-    .concat('Autre pays')
+/** Where the person's own messages are listed, by the kind of account they have. */
+const inboxHref = (accountType?: string): string =>
+  (accountType ?? '').toUpperCase() === 'PRO'
+    ? '/espace-pro?section=messages'
+    : '/mon-espace?section=messages'
+
+const Page = ({ listing }: Props) => {
+  const router = useRouter()
+  const { session, loading, signOut } = useSession()
   const { id, firstName, lastName, speciality, addresses } = listing
 
   const address = addresses?.[0]
@@ -79,35 +86,60 @@ const Page = ({ listing, countries, cities }: Props) => {
     `${honorificFor(speciality)}${lastName} ${firstName}`,
   )
   const profileUrl = `/annuaire/${id}`
+  const hasMessaging = canMessage(listing.plan)
 
   const [draft, setDraft] = useState<MessageDraft>({
     subject: MESSAGE_SUBJECTS[0],
     body: '',
-    firstName: '',
-    lastName: '',
-    email: '',
-    // The cabinet's own country is the likeliest answer, as in the export.
-    country: country || 'Algérie',
-    city: '',
-    dialCode: indicatifDe(country || 'Algérie'),
-    phone: '',
   })
-  const [consent, setConsent] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [receipt, setReceipt] = useState<MessageReceipt | null>(null)
+  // Whether the signed-in person has confirmed their e-mail address: a reply goes
+  // there, so a message needs it. Null while it is being asked.
+  const [confirmed, setConfirmed] = useState<boolean | null>(null)
+  const [codeNote, setCodeNote] = useState('')
 
-  const set = <K extends keyof MessageDraft>(key: K, value: MessageDraft[K]) =>
-    setDraft((current) => ({ ...current, [key]: value }))
+  // Not signed in: to the one form that opens the account, which brings the
+  // person back here. Nothing is asked twice, and nothing is typed in vain.
+  useEffect(() => {
+    if (loading || session || !hasMessaging) return
+    router.replace(clientSignupHref(messageHref(id)))
+  }, [loading, session, hasMessaging, id, router])
 
   const bodyLength = draft.body.trim().length
   const valid =
-    bodyLength >= MESSAGE_MIN_LENGTH &&
-    bodyLength <= MESSAGE_MAX_LENGTH &&
-    Boolean(draft.firstName.trim()) &&
-    Boolean(draft.lastName.trim()) &&
-    draft.email.includes('@') &&
-    consent
+    bodyLength >= MESSAGE_MIN_LENGTH && bodyLength <= MESSAGE_MAX_LENGTH
+  const accountType = (session?.accountType ?? '').toUpperCase()
+  const mayWrite = ['CLIENT', 'PRO', 'ADMIN'].includes(accountType)
+
+  useEffect(() => {
+    if (!session) return
+    // The administrator is the team's own account: nothing to confirm.
+    if (accountType === 'ADMIN') {
+      setConfirmed(true)
+      return
+    }
+    AccountAPI.isEmailConfirmed().then(setConfirmed)
+  }, [session, accountType])
+
+  const sendCode = async () => {
+    setCodeNote('')
+    try {
+      await AccountAPI.sendEmailConfirmation()
+      setCodeNote(
+        'Un code vient d’être envoyé à ' +
+          (session?.email ?? 'votre adresse') +
+          '.',
+      )
+    } catch (caught) {
+      setCodeNote(
+        caught instanceof AccountError
+          ? caught.message
+          : 'Le message n’a pas pu être envoyé.',
+      )
+    }
+  }
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -135,6 +167,55 @@ const Page = ({ listing, countries, cities }: Props) => {
     setSending(false)
   }
 
+  /* ---------------------------------------------------- an Access cabinet */
+
+  if (!hasMessaging) {
+    return (
+      <>
+        <Head>
+          <title>{`Messagerie | ${fullName} | Qanoune`}</title>
+          <meta name='robots' content='noindex' />
+        </Head>
+        <div className='msg_page'>
+          <section className='msg_hero'>
+            <div className='msg_hero_inner'>
+              <Link href={profileUrl}>
+                <a className='msg_back'>
+                  <LuArrowLeft /> Retour au profil
+                </a>
+              </Link>
+              <h1>
+                <LuMessageSquare /> {fullName}
+              </h1>
+            </div>
+          </section>
+          <div className='msg_body'>
+            <div className='msg_card'>
+              <p>
+                Ce cabinet ne reçoit pas de messages par la messagerie Qanoune.
+                Une E-Consultation de 30 minutes avec un juriste Qanoune
+                qualifie votre problématique et vous oriente vers le bon
+                professionnel.
+              </p>
+              <div className='msg_done_actions'>
+                <Link href='/reservation'>
+                  <a className='qa_btn is_primary is_lg'>
+                    Réserver une E-Consultation
+                  </a>
+                </Link>
+                <Link href='/annuaire'>
+                  <a className='qa_btn is_outline is_lg'>Retour à l’annuaire</a>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  /* -------------------------------------------------------- the confirmation */
+
   if (receipt) {
     return (
       <>
@@ -149,7 +230,7 @@ const Page = ({ listing, countries, cities }: Props) => {
               <LuCheckCircle2 className='msg_done_icon' />
               <h1>Message envoyé</h1>
               <p className='msg_hero_lead'>
-                Votre demande a bien été transmise à {fullName}.
+                Votre message a bien été transmis à {fullName}.
               </p>
             </div>
           </section>
@@ -168,20 +249,26 @@ const Page = ({ listing, countries, cities }: Props) => {
 
               <ol className='msg_steps'>
                 <Step n={1} title='Accusé de réception'>
-                  Un e-mail de confirmation part à l’instant vers {draft.email}.
+                  Un e-mail de confirmation part à l’instant vers{' '}
+                  {session?.email}.
                 </Step>
                 <Step n={2} title='Étude par le cabinet'>
-                  Le professionnel reçoit votre demande et vos coordonnées.
+                  Le professionnel reçoit votre message : il apparaît dans son
+                  espace.
                 </Step>
                 <Step n={3} title='Réponse ou proposition de rendez-vous'>
                   Vous recevez sa réponse par e-mail, avec un créneau si un
-                  entretien est nécessaire.
+                  entretien est nécessaire. Votre message reste dans votre
+                  espace, sous « Messages ».
                 </Step>
               </ol>
 
               <div className='msg_done_actions'>
+                <Link href={inboxHref(session?.accountType)}>
+                  <a className='qa_btn is_primary is_lg'>Voir mes messages</a>
+                </Link>
                 <Link href={profileUrl}>
-                  <a className='qa_btn is_primary is_lg'>Revenir au profil</a>
+                  <a className='qa_btn is_outline is_lg'>Revenir au profil</a>
                 </Link>
                 <Link href='/annuaire'>
                   <a className='qa_btn is_outline is_lg'>
@@ -202,16 +289,19 @@ const Page = ({ listing, countries, cities }: Props) => {
     )
   }
 
+  /* ------------------------------------------------------------ the form */
+
   return (
     <>
       <Head>
         <title>{`Écrire à ${fullName} | Qanoune`}</title>
         <meta
           name='description'
-          content={`Envoyez votre demande écrite à ${fullName}${
+          content={`Envoyez votre message à ${fullName}${
             place ? `, ${capitalise(speciality)} à ${place}` : ''
           }. Réponse par la messagerie Qanoune.`}
         />
+        <meta name='robots' content='noindex' />
       </Head>
 
       <div className='msg_page'>
@@ -244,142 +334,130 @@ const Page = ({ listing, countries, cities }: Props) => {
         </section>
 
         <div className='msg_body'>
-          <form className='msg_card' onSubmit={submit}>
-            <div className='resa_field'>
-              <label className='resa_label' htmlFor='objet'>
-                Objet de votre demande
-              </label>
-              <select
-                id='objet'
-                className='resa_select'
-                value={draft.subject}
-                onChange={(e) => set('subject', e.target.value)}
-              >
-                {MESSAGE_SUBJECTS.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-              </select>
+          {loading || !session ? (
+            // Waiting for the session, or on the way to the sign-up form.
+            <div className='msg_card'>
+              <p className='msg_count'>Un instant…</p>
             </div>
-
-            <div className='resa_field'>
-              <label className='resa_label' htmlFor='msg'>
-                Votre message
-              </label>
-              <textarea
-                id='msg'
-                className='resa_input msg_textarea'
-                rows={7}
-                maxLength={MESSAGE_MAX_LENGTH}
-                value={draft.body}
-                onChange={(e) => set('body', e.target.value)}
-                placeholder='Décrivez brièvement votre situation, sans données sensibles inutiles.'
-              />
-              <p className='msg_count'>
-                {bodyLength < MESSAGE_MIN_LENGTH
-                  ? `${MESSAGE_MIN_LENGTH} caractères minimum.`
-                  : `${bodyLength} caractères.`}
+          ) : !mayWrite ? (
+            <div className='msg_card'>
+              <p>Ce compte ne peut pas écrire à un cabinet.</p>
+            </div>
+          ) : confirmed === null ? (
+            <div className='msg_card'>
+              <p className='msg_count'>Un instant…</p>
+            </div>
+          ) : confirmed === false ? (
+            <div className='msg_card'>
+              <p>
+                Confirmez votre adresse e-mail pour écrire à ce cabinet : sa
+                réponse vous parviendra à <strong>{session.email}</strong>.
               </p>
-            </div>
-
-            <div className='msg_section'>
-              <h2>Vos coordonnées</h2>
-              <div className='msg_grid'>
-                <div className='resa_field'>
-                  <label className='resa_label' htmlFor='prenom'>
-                    Prénom
-                  </label>
-                  <input
-                    id='prenom'
-                    className='resa_input'
-                    value={draft.firstName}
-                    onChange={(e) => set('firstName', e.target.value)}
-                  />
-                </div>
-                <div className='resa_field'>
-                  <label className='resa_label' htmlFor='nom'>
-                    Nom
-                  </label>
-                  <input
-                    id='nom'
-                    className='resa_input'
-                    value={draft.lastName}
-                    onChange={(e) => set('lastName', e.target.value)}
-                  />
-                </div>
-                <div className='msg_grid_wide'>
-                  <div className='resa_field'>
-                    <label className='resa_label' htmlFor='email'>
-                      E-mail
-                    </label>
-                    <input
-                      id='email'
-                      type='email'
-                      className='resa_input'
-                      value={draft.email}
-                      onChange={(e) => set('email', e.target.value)}
-                      placeholder='vous@exemple.com'
-                    />
-                  </div>
-                </div>
-                <PaysField
-                  value={draft.country}
-                  options={countryOptions}
-                  onChange={(v) => {
-                    set('country', v)
-                    set('dialCode', indicatifDe(v))
-                    set('city', '')
-                  }}
-                />
-                <VilleField
-                  value={draft.city}
-                  onChange={(v) => set('city', v)}
-                  country={draft.country}
-                  cities={cities}
-                />
-                <div className='msg_grid_wide'>
-                  <TelephoneField
-                    indicatif={draft.dialCode}
-                    onIndicatifChange={(v) => set('dialCode', v)}
-                    value={draft.phone}
-                    onChange={(v) => set('phone', v)}
-                  />
-                </div>
+              <div className='msg_actions'>
+                <button
+                  type='button'
+                  className='qa_btn is_outline'
+                  onClick={sendCode}
+                >
+                  Recevoir un code
+                </button>
               </div>
+              {codeNote && <p className='msg_count'>{codeNote}</p>}
+              <EmailCodeForm onConfirmed={() => setConfirmed(true)} />
             </div>
+          ) : (
+            <form className='msg_card' onSubmit={submit}>
+              <p className='msg_from'>
+                Vous écrivez en tant que{' '}
+                <strong>
+                  {capitalise(`${session.firstName} ${session.lastName}`)}
+                </strong>{' '}
+                ({session.email}).{' '}
+                <button
+                  type='button'
+                  className='msg_link'
+                  onClick={async () => {
+                    await signOut()
+                  }}
+                >
+                  Ce n’est pas vous ?
+                </button>
+              </p>
 
-            <label className='msg_consent'>
-              <input
-                type='checkbox'
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              <span>
-                En envoyant ce message, j’accepte que mes données soient
-                transmises à ce professionnel conformément à la{' '}
+              <div className='resa_field'>
+                <label className='resa_label' htmlFor='objet'>
+                  Objet de votre message
+                </label>
+                <select
+                  id='objet'
+                  className='resa_select'
+                  value={draft.subject}
+                  onChange={(e) =>
+                    setDraft((current) => ({
+                      ...current,
+                      subject: e.target.value,
+                    }))
+                  }
+                >
+                  {MESSAGE_SUBJECTS.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className='resa_field'>
+                <label className='resa_label' htmlFor='msg'>
+                  Votre message
+                </label>
+                <textarea
+                  id='msg'
+                  className='resa_input msg_textarea'
+                  rows={7}
+                  maxLength={MESSAGE_MAX_LENGTH}
+                  value={draft.body}
+                  onChange={(e) =>
+                    setDraft((current) => ({
+                      ...current,
+                      body: e.target.value,
+                    }))
+                  }
+                  placeholder='Décrivez brièvement votre situation, sans données sensibles inutiles.'
+                />
+                <p className='msg_count'>
+                  {bodyLength < MESSAGE_MIN_LENGTH
+                    ? `${MESSAGE_MIN_LENGTH} caractères minimum.`
+                    : `${bodyLength} caractères.`}
+                </p>
+              </div>
+
+              {error && <p className='msg_error'>{error}</p>}
+
+              <div className='msg_actions'>
+                <button
+                  type='submit'
+                  className='qa_btn is_primary is_lg'
+                  disabled={!valid || sending}
+                >
+                  <LuSend /> {sending ? 'Envoi…' : 'Envoyer le message'}
+                </button>
+                <span className='msg_secure'>
+                  <LuShieldCheck /> Messagerie sécurisée Qanoune
+                </span>
+              </div>
+
+              <p className='msg_count'>
+                En envoyant ce message, vous acceptez que votre nom, votre
+                e-mail et votre téléphone soient transmis à ce professionnel,
+                conformément à la{' '}
                 <Link href='/confidentialite'>
                   <a target='_blank' rel='noopener noreferrer'>
                     politique de confidentialité
                   </a>
                 </Link>
                 .
-              </span>
-            </label>
-
-            {error && <p className='msg_error'>{error}</p>}
-
-            <div className='msg_actions'>
-              <button
-                type='submit'
-                className='qa_btn is_primary is_lg'
-                disabled={!valid || sending}
-              >
-                <LuSend /> {sending ? 'Envoi…' : 'Envoyer le message'}
-              </button>
-              <span className='msg_secure'>
-                <LuShieldCheck /> Messagerie sécurisée Qanoune
-              </span>
-            </div>
-          </form>
+              </p>
+            </form>
+          )}
 
           <p className='qa_note msg_note'>
             les échanges passent par Qanoune : vos coordonnées ne sont partagées
@@ -423,14 +501,10 @@ export const getServerSideProps: GetServerSideProps = async ({ params }) => {
     if (isDemoMode() && isDemoId(pid)) {
       const demo = findDemo(pid)
       if (!demo) return { notFound: true }
-      const { countries, cities } = await api.getCountries()
-      return { props: { listing: demo, countries, cities } }
+      return { props: { listing: demo } }
     }
-    const [listing, { countries, cities }] = await Promise.all([
-      api.getListing(pid),
-      api.getCountries(),
-    ])
-    return { props: { listing, countries, cities } }
+    const listing = await api.getListing(pid)
+    return { props: { listing } }
   } catch (error) {
     return { notFound: true }
   }

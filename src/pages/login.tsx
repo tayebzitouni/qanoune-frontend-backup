@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
 
 import { Creds } from '@/api/models/auth'
+import { clientSignupHref } from '@/components/Annuaire/messaging'
 import LoginForm from '@/components/LoginForm/LoginForm'
 import {
   audienceOfPath,
@@ -147,7 +148,17 @@ const Page = () => {
           </div>
         </section>
       ) : (
-        <LoginForm login={login} audience={audience} notice={refusal} />
+        <LoginForm
+          login={login}
+          audience={audience}
+          notice={refusal}
+          // Writing to a cabinet needs an account: offer to open one.
+          signupHref={
+            returnTo.startsWith('/message/')
+              ? clientSignupHref(returnTo)
+              : undefined
+          }
+        />
       )}
     </>
   )

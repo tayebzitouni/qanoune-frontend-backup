@@ -14,6 +14,7 @@ import {
   LuPhone,
 } from 'react-icons/lu'
 
+import { canMessage, messageHref } from '@/components/Annuaire/messaging'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 
 import { FeaturedPro } from './data'
@@ -164,11 +165,13 @@ const ProCard = ({ pro }: { pro: FeaturedPro }) => {
             /message/<id>, not /annuaire/<id>#message: that anchor never
             existed, so this button silently did nothing but reload the profile.
           */}
-          <Link href={`/message/${pro.id}`}>
-            <a className='qa_btn is_primary is_grow'>
-              <LuMessageSquare /> Message
-            </a>
-          </Link>
+          {canMessage(pro.plan) && (
+            <Link href={messageHref(pro.id)}>
+              <a className='qa_btn is_primary is_grow'>
+                <LuMessageSquare /> Message
+              </a>
+            </Link>
+          )}
         </div>
       </div>
     </article>

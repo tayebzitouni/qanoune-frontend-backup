@@ -15,10 +15,16 @@ type Props = {
   audience?: Audience | null
   /** A message from the page (a refused sign-in), shown like a form error. */
   notice?: string
+  /**
+   * Where a person without an account opens one, when the page that sent them
+   * here needs an account (writing to a cabinet): the sign-up form, which brings
+   * them back.
+   */
+  signupHref?: string
 }
 
 const LoginForm = (props: Props) => {
-  const { login, audience = null, notice = '' } = props
+  const { login, audience = null, notice = '', signupHref } = props
   const [error, setError] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
 
@@ -118,7 +124,14 @@ const LoginForm = (props: Props) => {
                         </div>
                       </div>
 
-                      {audience === 'CLIENT' ? (
+                      {signupHref ? (
+                        <div className='text-center mt-5'>
+                          <span>Pas encore de compte ? </span>
+                          <Link href={signupHref}>
+                            <a>Créez-le en une minute</a>
+                          </Link>
+                        </div>
+                      ) : audience === 'CLIENT' ? (
                         <div className='text-center mt-5'>
                           <span>
                             Votre espace est créé lors de votre première

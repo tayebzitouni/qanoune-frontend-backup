@@ -14,6 +14,7 @@ import { Listing } from '@/api/models/listing'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import { capitalise } from '@/utils'
 
+import { canMessage, messageHref } from './messaging'
 import ProAvatar from './ProAvatar'
 import SocialLinksRow from './SocialLinksRow'
 
@@ -105,6 +106,7 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
     website,
     socialLinks,
     acceptsLegalAid,
+    plan,
   } = listing
 
   const photo = avatar?.url || avatarUrl
@@ -125,7 +127,9 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
     `${honorificFor(speciality)}${firstName} ${lastName}`,
   )
   const profileUrl = `/annuaire/${id}`
-  const messageUrl = `/message/${id}`
+  const messageUrl = messageHref(id)
+  // The messaging belongs to Access Plus and Suits: an Access cabinet has none.
+  const hasMessaging = canMessage(plan)
 
   return (
     <article className={`ann_pro${layout === 'list' ? ' is_list' : ''}`}>
@@ -225,11 +229,13 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
           <Link href={profileUrl}>
             <a className='qa_btn is_outline is_grow'>Profil</a>
           </Link>
-          <Link href={messageUrl}>
-            <a className='qa_btn is_primary is_grow'>
-              <LuMessageSquare /> Message
-            </a>
-          </Link>
+          {hasMessaging && (
+            <Link href={messageUrl}>
+              <a className='qa_btn is_primary is_grow'>
+                <LuMessageSquare /> Message
+              </a>
+            </Link>
+          )}
         </div>
       </div>
     </article>

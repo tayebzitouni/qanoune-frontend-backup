@@ -127,3 +127,41 @@ describe('the booking proxy and event registration', () => {
     expect(JSON.parse(init.body)).toEqual({ amount: 1 })
   })
 })
+
+describe('the booking proxy and the messaging', () => {
+  it('forwards a message and the sent ones, with the visitor’s token', async () => {
+    expect(
+      (await call('POST', ['messages'], { professionalId: UUID })).status,
+    ).toBe(200)
+    expect((await call('GET', ['messages', 'mine'])).status).toBe(200)
+    expect(upstream).toHaveBeenCalledTimes(2)
+    upstream.mock.calls.forEach(([, init]) => {
+      expect(init.headers.authorization).toBe('Bearer secret-token')
+    })
+    expect(upstream.mock.calls[0][0]).toBe('http://api.test/api/v1/messages')
+  })
+
+  it('refuses anything wider than those two routes', async () => {
+    const refused: [string, string[]][] = [
+      ['GET', ['messages']],
+      ['DELETE', ['messages', 'mine']],
+      ['POST', ['messages', 'mine']],
+      ['POST', ['messages', 'extra']],
+      ['PUT', ['messages']],
+    ]
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [method, path] of refused) {
+      // eslint-disable-next-line no-await-in-loop
+      const sent = await call(method, path)
+      expect(sent.status, `${method} ${path.join('/')}`).toBe(404)
+    }
+    expect(upstream).not.toHaveBeenCalled()
+  })
+
+  it('needs a signed-in visitor: without a session nothing reaches the back end', async () => {
+    session.cookie = null
+    const sent = await call('POST', ['messages'], { professionalId: UUID })
+    expect(sent.status).toBe(401)
+    expect(upstream).not.toHaveBeenCalled()
+  })
+})
