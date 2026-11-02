@@ -249,16 +249,22 @@ const mapRegistration = (x: Registration): LegacyRegistration => ({
   password: x.password,
   acceptsLegalAid: x.acceptsLegalAid,
 })
-const mapListing = (listing): Listing => ({
+/*
+ * A cabinet is listed as soon as its account is open, so a row can still be
+ * missing things a validated one always has (no profession picked yet, no
+ * competence, no address). One incomplete cabinet must never take the whole page
+ * of real cabinets down with it: every optional field is read defensively.
+ */
+export const mapListing = (listing): Listing => ({
   // Only sent for the Plus and Suits plans (the professional e-mail, never the login one).
   email: listing.email || '',
   gender: listing.user?.account.sex || '',
   phoneNumber: listing.phoneNumber || '',
   id: listing.id,
   firstName: listing.firstName,
-  lastName: listing.lastName.replace(lRegex, ''),
+  lastName: (listing.lastName ?? '').replace(lRegex, ''),
   description: listing.description,
-  speciality: listing.profession.toLowerCase(),
+  speciality: (listing.profession ?? '').toLowerCase(),
   avatarUrl: listing.avatar,
   // DirectoryService already carries this on every account row (it even
   // orders listings by it); only the frontend mapping was dropping it, which
@@ -277,14 +283,14 @@ const mapListing = (listing): Listing => ({
     typeof listing.skillCount === 'number' ? listing.skillCount : undefined,
   acceptsLegalAid: Boolean(listing.acceptsLegalAid),
   cabinetName: listing.cabinetName || undefined,
-  addresses: listing.addresses
+  addresses: (listing.addresses ?? [])
     .filter((x) => x.street || x.city || x.country)
     .map((y) => ({
       ...y,
       postCode: listing.zipcode || '',
     })),
   coordinates: listing.coordinates,
-  skills: listing.skills.map((y) => ({ ...y, slug: y.name })),
+  skills: (listing.skills ?? []).map((y) => ({ ...y, slug: y.name })),
 })
 const mapProductRequest = (r: ProductRequest): LegacyProductRequest => ({
   ...r.client,
