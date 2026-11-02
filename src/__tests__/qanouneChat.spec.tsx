@@ -15,7 +15,7 @@ const REAL_ROUTES = [
   '/lawasis',
   '/faq',
   '/guides',
-  '/signup',
+  '/adhesion',
 ]
 
 describe('Qanoune scripted assistant', () => {

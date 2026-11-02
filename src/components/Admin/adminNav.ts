@@ -15,6 +15,7 @@ import {
   LuMailX,
   LuMegaphone,
   LuPackage,
+  LuReceipt,
   LuRotateCcw,
   LuScale,
   LuSend,
@@ -54,6 +55,12 @@ export const NAV: NavSection[] = [
         label: 'Paiements',
         icon: LuCreditCard,
         module: 'paiements',
+      },
+      {
+        href: '/admin/recus',
+        label: 'Informations des reçus',
+        icon: LuReceipt,
+        module: 'recus',
       },
       {
         href: '/admin/remboursements',

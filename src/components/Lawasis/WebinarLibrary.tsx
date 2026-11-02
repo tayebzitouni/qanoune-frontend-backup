@@ -1,24 +1,17 @@
 import React, { useMemo, useState } from 'react'
-import {
-  LuCalendarCheck,
-  LuHeadphones,
-  LuPlay,
-  LuSearch,
-  LuShare2,
-  LuTag,
-  LuVideo,
-} from 'react-icons/lu'
+import { LuCalendarCheck, LuPlay, LuShare2 } from 'react-icons/lu'
 
 import {
   actionOf,
   filterLibrary,
   initialsOf,
   kindOf,
-  LIBRARY_FILTERS,
   LibraryFilter,
   LibraryItem,
   sortLibrary,
+  WEBINAR_FILTERS,
 } from './library'
+import SectionBanner, { BannerTag, toggleIn } from './SectionBanner'
 
 // Always in UTC: the server renders the page in its own timezone and the browser
 // in the visitor's, and a label that differs between the two breaks hydration.
@@ -42,6 +35,11 @@ const dateLabel = (iso: string, withTime: boolean): string => {
 
 const HEADERS = ['is_gold', 'is_blue', 'is_mix']
 
+const TAGS: BannerTag[] = WEBINAR_FILTERS.map(([key, label]) => ({
+  key,
+  label,
+}))
+
 const Card = ({
   item,
   tone,
@@ -52,13 +50,9 @@ const Card = ({
   onShared: (title: string) => void
 }) => {
   const action = actionOf(item)
-  const Icon = item.isPodcast ? LuHeadphones : item.videoUrl ? LuVideo : null
 
   const share = async () => {
-    const url =
-      item.videoUrl ||
-      item.registerUrl ||
-      `${window.location.origin}/lawasis#videos`
+    const url = item.videoUrl || `${window.location.origin}/lawasis#evenements`
     try {
       if (navigator.share) {
         await navigator.share({ title: item.title, url })
@@ -73,10 +67,19 @@ const Card = ({
 
   return (
     <article className='la_card'>
+      {item.hasImage ? (
+        <img
+          className='la_card_cover'
+          src={item.image}
+          alt=''
+          loading='lazy'
+          onError={(event) => {
+            event.currentTarget.style.display = 'none'
+          }}
+        />
+      ) : null}
       <div className={`la_card_head ${tone}`}>
-        <p>
-          {Icon ? <Icon aria-hidden='true' /> : null} {kindOf(item)}
-        </p>
+        <p>{kindOf(item)}</p>
         <h3>{item.title}</h3>
       </div>
       <div className='la_card_body'>
@@ -85,11 +88,7 @@ const Card = ({
           <ul className='la_card_facts'>
             <li>
               <LuCalendarCheck aria-hidden='true' />{' '}
-              {dateLabel(item.startsAt, !item.past && !item.videoUrl)}
-            </li>
-            <li>
-              <LuTag aria-hidden='true' />{' '}
-              {item.price === 0 ? 'Gratuit' : `${item.price} €`}
+              {dateLabel(item.startsAt, !item.past)}
             </li>
           </ul>
           {item.speakerName ? (
@@ -112,8 +111,7 @@ const Card = ({
               target='_blank'
               rel='noopener noreferrer'
             >
-              {item.videoUrl ? <LuPlay aria-hidden='true' /> : null}{' '}
-              {action.label}
+              <LuPlay aria-hidden='true' /> {action.label}
             </a>
           ) : (
             <span className='la_card_note'>{action.label}</span>
@@ -133,65 +131,48 @@ const Card = ({
 }
 
 /**
- * "Webinaires & podcasts": the library the team fills from the back-office, with
- * a search and the filters of the design. Nothing here is written in the page.
+ * "Webinaires & événements": the webinars the team added from the back-office,
+ * with a search and the Passé / À venir filters. A card opens its webinar
+ * ("Voir"); nothing here is paid for or registered for.
  */
 const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState<LibraryFilter[]>([])
   const [copied, setCopied] = useState('')
 
+  const webinars = useMemo(
+    () => items.filter((item) => item.kind === 'webinar'),
+    [items],
+  )
   const shown = useMemo(
-    () => sortLibrary(filterLibrary(items, query, active)),
-    [items, query, active],
+    () => sortLibrary(filterLibrary(webinars, query, active)),
+    [webinars, query, active],
   )
 
-  const toggle = (filter: LibraryFilter) =>
-    setActive((current) =>
-      current.includes(filter)
-        ? current.filter((entry) => entry !== filter)
-        : [...current, filter],
-    )
-
   return (
-    <section id='videos' className='la_lib la_section'>
-      <div className='la_lib_banner'>
-        <div className='la_lib_inner'>
-          <h2 className='ac_h2 is_light'>
-            Webinaires &amp; <b>Podcasts</b>
-          </h2>
-          <p className='la_lib_lead'>
-            Nos lives, workshops et Juris Meet-up, ainsi qu’une sélection de
-            vidéos et podcasts publics sur l’actualité du droit et des affaires.
-          </p>
-          <label className='la_lib_search'>
-            <span className='la_sr'>Rechercher un webinaire ou un podcast</span>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder='Mot clé'
-            />
-            <LuSearch aria-hidden='true' />
-          </label>
-          <div className='la_lib_filters'>
-            {LIBRARY_FILTERS.map(([filter, label]) => (
-              <button
-                key={filter}
-                type='button'
-                aria-pressed={active.includes(filter)}
-                className={active.includes(filter) ? 'is_on' : undefined}
-                onClick={() => toggle(filter)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+    <section id='evenements' className='la_lib la_section'>
+      <SectionBanner
+        title={
+          <>
+            Webinaires &amp; <b>événements</b>
+          </>
+        }
+        description='Nos lives, workshops et Juris Meet-up : retrouvez les webinaires et leurs replays.'
+        query={query}
+        onQuery={setQuery}
+        placeholder='Rechercher un webinaire ou un événement'
+        tags={TAGS}
+        active={active}
+        onToggle={(key) =>
+          setActive(
+            (current) => toggleIn(current as string[], key) as LibraryFilter[],
+          )
+        }
+      />
 
       <div className='la_lib_inner la_lib_list'>
         <p className='la_lib_count' aria-live='polite'>
-          {shown.length} contenu{shown.length > 1 ? 's' : ''}
+          {shown.length} événement(s)
           {copied ? ` · lien de « ${copied} » copié` : ''}
         </p>
         {shown.length ? (
@@ -207,18 +188,11 @@ const WebinarLibrary = ({ items }: { items: LibraryItem[] }) => {
           </div>
         ) : (
           <p className='la_lib_empty'>
-            {items.length
+            {webinars.length
               ? 'Aucun contenu ne correspond à ces critères.'
-              : 'Les prochains webinaires, vidéos et podcasts seront publiés ici.'}
+              : 'Les prochains webinaires seront publiés ici.'}
           </p>
         )}
-        {items.some((item) => item.videoUrl) ? (
-          <p className='la_lib_legal'>
-            Vidéos et podcasts externes : licence YouTube standard, lecture sur
-            YouTube uniquement. Ils restent la propriété de leurs éditeurs et ne
-            sont ni téléchargés ni réutilisés à des fins publicitaires.
-          </p>
-        ) : null}
       </div>
     </section>
   )

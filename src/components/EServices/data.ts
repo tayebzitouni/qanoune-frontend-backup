@@ -219,19 +219,19 @@ export const FAQ: [string, string][] = [
   ],
   [
     'Quelle différence entre E-Consultation et E-Orientation ?',
-    "L'E-Consultation est un entretien humain de qualification à 29 €. L'E-Orientation est un service de matching à 15 € : un assistant vous interroge, croise vos données avec l'annuaire et vous propose les cabinets les plus pertinents.",
+    `L'E-Consultation est un entretien humain de qualification à ${CONSULTATION.prix} (${CONSULTATION.prixLocal} depuis l'Algérie). L'E-Orientation est un service de matching à ${ORIENTATION.prix} (${ORIENTATION.prixLocal}) : un assistant vous interroge, croise vos données avec l'annuaire et vous propose les cabinets les plus pertinents.`,
   ],
   [
     'Que couvre le secrétariat juridique externalisé ?',
-    "L'externalisation de vos formalités administratives et juridiques : constitution et vie sociale de la société, dépôts, assemblées, contrats de travail, contrats commerciaux. Chaque forfait inclut une messagerie H24 avec un juriste externalisé, un accès Contratèque et des créneaux de téléconsultation.",
+    "C'est l'offre des forfaits Qanoune Start et Qanoune Business : l'externalisation de vos formalités administratives et juridiques (constitution et vie sociale de la société, dépôts, assemblées, contrats de travail, contrats commerciaux), avec une messagerie H24, un accès à la Contratèque et des créneaux de téléconsultation. Ces forfaits sont annoncés « bientôt disponible » : ils ne peuvent pas encore être souscrits. Seul Qanoune Perso peut l'être aujourd'hui.",
   ],
   [
     'Peut-on payer en monnaie locale ?',
-    'Oui. Les tarifs sont affichés en euros et convertis à titre indicatif en dinar algérien, dinar tunisien et dirham marocain ; le paiement en monnaie locale est proposé au moment du règlement.',
+    "Depuis l'Algérie, oui : le paiement se fait en dinars algériens par carte CIB ou Edahabia (SATIM). Depuis la Tunisie, le Maroc, la France, la Belgique et tout autre pays, le paiement se fait en euros par carte bancaire (Mollie) et les montants sont affichés en euros.",
   ],
   [
     'Mes échanges sont-ils confidentiels ?',
-    'Toutes les visioconférences sont chiffrées et les documents transitent par un espace sécurisé. Les professionnels sont tenus au secret professionnel.',
+    'Les visioconférences se déroulent sur Google Meet, dont les échanges sont chiffrés, et les documents que vous joignez à votre demande transitent par un espace sécurisé. Les professionnels sont tenus au secret professionnel.',
   ],
 ]
 

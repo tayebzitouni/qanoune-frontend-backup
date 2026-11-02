@@ -658,7 +658,9 @@ const LegacyAPI: IAPI = {
     query: WebinarSearch & Pager,
   ): Promise<ListResponse<Webinar>> => {
     const pageSize = query.size || DEFAULT_PAGE_SIZE
-    const res = await client.get(`/events`)
+    // Only what the team shows: a hidden item must not reach the public site. The
+    // list comes in the order the team set.
+    const res = await client.post(`/events/search`, { search: query.name })
     const { data } = res
     return {
       count: data.count,

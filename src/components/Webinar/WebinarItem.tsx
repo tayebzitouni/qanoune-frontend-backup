@@ -1,9 +1,9 @@
 import React from 'react'
 import { FaCalendarCheck, FaClock } from 'react-icons/fa'
-import { IoPricetag } from 'react-icons/io5'
 import { RiShareFill } from 'react-icons/ri'
 
 import { Webinar } from '@/api/models/webinar'
+import { safeUrl } from '@/components/Lawasis/library'
 
 import { FALLBACK_WEBINAR_IMAGE, webinarImage } from './image'
 
@@ -18,12 +18,13 @@ const WebinarItem = ({ webinar, className }: Props) => {
     title,
     subtitle,
     country,
-    price,
     startsAt,
     endsAt,
     speakerName,
     speakerRole,
+    mediaType,
   } = webinar
+  const watchUrl = safeUrl(webinar.videoUrl)
 
   // The cover, else the video's own thumbnail, else a neutral picture: never broken.
   const image = webinarImage(webinar)
@@ -46,8 +47,8 @@ const WebinarItem = ({ webinar, className }: Props) => {
   const startTime = new Date(startsAt).toLocaleTimeString('fr-FR', timeOptions)
   const endTime = new Date(endsAt).toLocaleTimeString('fr-FR', timeOptions)
 
-  const buttonTitle =
-    Date.parse(endsAt) < Date.now() ? 'Replay' : 'Je participe'
+  // Opening the content is all there is to do: nothing is paid for or registered for.
+  const buttonTitle = mediaType === 'podcast' ? 'Écouter' : 'Voir'
 
   return (
     <div className={className} key={id}>
@@ -92,10 +93,6 @@ const WebinarItem = ({ webinar, className }: Props) => {
                   <FaClock />
                   {startTime} - {endTime} GMT
                 </div>
-                <div className='heure'>
-                  <IoPricetag />
-                  {price > 0 ? `${price} €` : 'Gratuit'}
-                </div>
               </div>
             </div>
             <div className='right_side'>
@@ -115,7 +112,16 @@ const WebinarItem = ({ webinar, className }: Props) => {
             </div>
           </div>
           <div className='bottom_side'>
-            <button className='btn btn_three pr_50 pl_50'>{buttonTitle}</button>
+            {watchUrl ? (
+              <a
+                className='btn btn_three pr_50 pl_50'
+                href={watchUrl}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                {buttonTitle}
+              </a>
+            ) : null}
             <a className='btn btn_cirlce'>
               <RiShareFill />
             </a>

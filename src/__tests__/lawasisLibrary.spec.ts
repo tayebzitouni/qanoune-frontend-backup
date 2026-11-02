@@ -29,6 +29,8 @@ const event = (over: Partial<Webinar> = {}): Webinar =>
     ...over,
   }) as unknown as Webinar
 
+const tag = (displayName: string) => ({ displayName }) as never
+
 describe('toLibraryItem', () => {
   it('knows an upcoming webinar from a past one', () => {
     expect(toLibraryItem(event(), NOW).past).toBe(false)
@@ -51,35 +53,103 @@ describe('toLibraryItem', () => {
     expect(item.past).toBe(true)
   })
 
-  it('recognises a podcast by its tag, whatever the case or accents', () => {
-    const tag = (displayName: string) => ({ displayName }) as never
+  it('uses the type the team chose, whatever the tags and the address say', () => {
     expect(
-      toLibraryItem(event({ tags: [tag('Podcast')] }), NOW).isPodcast,
-    ).toBe(true)
+      toLibraryItem(
+        event({ mediaType: 'webinar', tags: [tag('Podcast')] }),
+        NOW,
+      ).kind,
+    ).toBe('webinar')
     expect(
-      toLibraryItem(event({ tags: [tag('PODCASTS')] }), NOW).isPodcast,
-    ).toBe(true)
-    expect(toLibraryItem(event({ tags: [tag('Droit')] }), NOW).isPodcast).toBe(
-      false,
+      toLibraryItem(
+        event({ mediaType: 'podcast', videoUrl: 'https://youtu.be/abc' }),
+        NOW,
+      ).kind,
+    ).toBe('podcast')
+    expect(toLibraryItem(event({ mediaType: 'video' }), NOW).kind).toBe('video')
+  })
+
+  it('works the type out for an event added before the type existed', () => {
+    expect(toLibraryItem(event({ tags: [tag('Podcast')] }), NOW).kind).toBe(
+      'podcast',
+    )
+    expect(toLibraryItem(event({ tags: [tag('PODCASTS')] }), NOW).kind).toBe(
+      'podcast',
+    )
+    expect(
+      toLibraryItem(event({ videoUrl: 'https://youtu.be/abc' }), NOW).kind,
+    ).toBe('video')
+    expect(toLibraryItem(event({ tags: [tag('Droit')] }), NOW).kind).toBe(
+      'webinar',
     )
   })
 
-  it('treats a missing or negative price as free', () => {
-    expect(toLibraryItem(event({ price: undefined }), NOW).price).toBe(0)
-    expect(toLibraryItem(event({ price: -5 }), NOW).price).toBe(0)
-    expect(toLibraryItem(event({ price: 40 }), NOW).price).toBe(40)
+  it('has no price and no registration link: nothing is paid for or registered for', () => {
+    const item = toLibraryItem(
+      event({ price: 40, calendlyEvent: 'https://calendly.com/q/live' }),
+      NOW,
+    ) as Record<string, unknown>
+    expect(item).not.toHaveProperty('price')
+    expect(item).not.toHaveProperty('registerUrl')
   })
 
-  it('keeps only web addresses for the video and the registration', () => {
+  it('keeps only a web address for the content', () => {
+    const item = toLibraryItem(
+      event({ videoUrl: ['java', 'script:alert(1)'].join('') }),
+      NOW,
+    )
+    expect(item.videoUrl).toBeNull()
+    expect(
+      toLibraryItem(
+        event({ videoUrl: 'https://www.youtube.com/watch?v=abc' }),
+        NOW,
+      ).videoUrl,
+    ).toBe('https://www.youtube.com/watch?v=abc')
+  })
+
+  it('reads the language of a podcast from its tags', () => {
+    expect(toLibraryItem(event({ tags: [tag('Arabe')] }), NOW).language).toBe(
+      'Arabe',
+    )
+    expect(
+      toLibraryItem(event({ tags: [tag('Français')] }), NOW).language,
+    ).toBe('Français')
+    expect(
+      toLibraryItem(event({ tags: [tag('Droit')] }), NOW).language,
+    ).toBeNull()
+  })
+})
+
+describe('the picture of a card', () => {
+  it('is the uploaded cover first', () => {
     const item = toLibraryItem(
       event({
-        videoUrl: 'https://www.youtube.com/watch?v=abc',
-        calendlyEvent: ['java', 'script:alert(1)'].join(''),
+        imageUrl: '/uploads/cover.png',
+        videoUrl: 'https://www.youtube.com/watch?v=MZQp6XMK1Hk',
       }),
       NOW,
     )
-    expect(item.videoUrl).toBe('https://www.youtube.com/watch?v=abc')
-    expect(item.registerUrl).toBeNull()
+    expect(item.image).toBe('/uploads/cover.png')
+    expect(item.hasImage).toBe(true)
+  })
+
+  it('is the thumbnail of the video when there is no cover', () => {
+    const item = toLibraryItem(
+      event({
+        mediaType: 'video',
+        videoUrl: 'https://www.youtube.com/watch?v=MZQp6XMK1Hk',
+      }),
+      NOW,
+    )
+    expect(item.image).toContain('MZQp6XMK1Hk')
+    expect(item.hasImage).toBe(true)
+  })
+
+  it('is a neutral picture otherwise, and a webinar says it has none', () => {
+    const podcast = toLibraryItem(event({ mediaType: 'podcast' }), NOW)
+    expect(podcast.image).toBe('/img/lawassis/personal.jpg')
+    expect(podcast.hasImage).toBe(false)
+    expect(toLibraryItem(event(), NOW).image).toMatch(/^\/img\/lawassis\//)
   })
 })
 
@@ -103,7 +173,6 @@ describe('filterLibrary', () => {
       subtitle: 'Protection des données',
       startsAt: '2026-05-01T10:00:00Z',
       endsAt: '2026-05-01T11:00:00Z',
-      price: 20,
     }),
     NOW,
   )
@@ -111,15 +180,26 @@ describe('filterLibrary', () => {
   const pod = toLibraryItem(
     event({
       id: 'pod',
+      mediaType: 'podcast',
       title: 'Droit des affaires en 5 minutes',
       subtitle: 'Format court',
       startsAt: '2026-06-01T10:00:00Z',
       endsAt: '',
-      tags: [{ displayName: 'podcast' } as never],
     }),
     NOW,
   )
-  const all = [past, upcoming, pod]
+  const video = toLibraryItem(
+    event({
+      id: 'vid',
+      mediaType: 'video',
+      title: 'Facturation électronique',
+      subtitle: 'La réforme expliquée',
+      startsAt: '2026-07-01T10:00:00Z',
+      endsAt: '',
+    }),
+    NOW,
+  )
+  const all = [past, upcoming, pod, video]
 
   it('searches title, subtitle and tags without minding accents or case', () => {
     expect(filterLibrary(all, 'rgpd', []).map((i) => i.id)).toEqual(['past'])
@@ -127,37 +207,41 @@ describe('filterLibrary', () => {
       'next',
     ])
     expect(filterLibrary(all, 'affaires', []).map((i) => i.id)).toEqual(['pod'])
+    expect(filterLibrary(all, 'electronique', []).map((i) => i.id)).toEqual([
+      'vid',
+    ])
   })
 
-  it('applies each filter', () => {
+  it('applies the date and the type filters', () => {
     expect(filterLibrary(all, '', ['a-venir']).map((i) => i.id)).toEqual([
       'next',
     ])
     expect(filterLibrary(all, '', ['passe']).map((i) => i.id)).toEqual([
       'past',
       'pod',
-    ])
-    expect(filterLibrary(all, '', ['payant']).map((i) => i.id)).toEqual([
-      'past',
-    ])
-    expect(filterLibrary(all, '', ['gratuit']).map((i) => i.id)).toEqual([
-      'next',
-      'pod',
+      'vid',
     ])
     expect(filterLibrary(all, '', ['podcast']).map((i) => i.id)).toEqual([
       'pod',
     ])
+    expect(filterLibrary(all, '', ['video']).map((i) => i.id)).toEqual(['vid'])
   })
 
-  it('narrows when several filters are on', () => {
+  it('Vidéos and Podcasts together show both; a date narrows them', () => {
     expect(
-      filterLibrary(all, '', ['passe', 'gratuit']).map((i) => i.id),
-    ).toEqual(['pod'])
-    expect(filterLibrary(all, '', ['a-venir', 'payant'])).toEqual([])
+      filterLibrary(all, '', ['video', 'podcast']).map((i) => i.id),
+    ).toEqual(['pod', 'vid'])
+    expect(filterLibrary(all, '', ['podcast', 'a-venir'])).toEqual([])
   })
 
-  it('sorts newest first', () => {
-    expect(sortLibrary(all).map((i) => i.id)).toEqual(['next', 'pod', 'past'])
+  it('puts the team’s order first, then the newest', () => {
+    const ordered = [
+      { ...past, id: 'c', sortOrder: 2 },
+      { ...upcoming, id: 'a', sortOrder: 1 },
+      { ...video, id: 'b', sortOrder: 1 },
+    ]
+    // a (1, newer) before b (1, older) before c (2)
+    expect(sortLibrary(ordered).map((i) => i.id)).toEqual(['a', 'b', 'c'])
   })
 })
 
@@ -181,71 +265,61 @@ describe('speaker', () => {
   })
 })
 
-describe('actionOf and kindOf', () => {
-  it('opens the video when there is one, and listens to a podcast', () => {
-    const video = toLibraryItem(
-      event({
-        startsAt: '2026-05-01T10:00:00Z',
-        endsAt: '2026-05-01T11:00:00Z',
-        videoUrl: 'https://youtu.be/abc',
-      }),
-      NOW,
-    )
-    expect(actionOf(video)).toEqual({
-      kind: 'link',
-      href: 'https://youtu.be/abc',
-      label: 'Regarder',
-    })
-    expect(kindOf(video)).toBe('Vidéo')
+describe('the button of a card', () => {
+  const url = 'https://youtu.be/abc'
 
-    const podcast = toLibraryItem(
-      event({
-        videoUrl: 'https://youtu.be/pod',
-        tags: [{ displayName: 'Podcast' } as never],
-      }),
-      NOW,
-    )
-    expect(actionOf(podcast)).toMatchObject({ label: 'Écouter' })
-    expect(kindOf(podcast)).toBe('Podcast')
+  it('is "Voir" for a webinar and for a video', () => {
+    ;(['webinar', 'video'] as const).forEach((mediaType) => {
+      expect(
+        actionOf(toLibraryItem(event({ mediaType, videoUrl: url }), NOW)),
+      ).toEqual({ kind: 'link', href: url, label: 'Voir' })
+    })
   })
 
-  it('offers registration for an upcoming event, with its price when paid', () => {
-    const free = toLibraryItem(
-      event({ calendlyEvent: 'https://calendly.com/q/live' }),
+  it('is "Écouter" for a podcast', () => {
+    expect(
+      actionOf(
+        toLibraryItem(event({ mediaType: 'podcast', videoUrl: url }), NOW),
+      ),
+    ).toEqual({ kind: 'link', href: url, label: 'Écouter' })
+  })
+
+  it('is never "S’inscrire", whatever the date, the price or the registration link', () => {
+    const upcoming = toLibraryItem(
+      event({
+        mediaType: 'webinar',
+        price: 25,
+        calendlyEvent: 'https://calendly.com/q/live',
+      }),
       NOW,
     )
-    expect(actionOf(free)).toEqual({
-      kind: 'link',
-      href: 'https://calendly.com/q/live',
-      label: 'S’inscrire',
-    })
-    const paid = toLibraryItem(
-      event({ calendlyEvent: 'https://calendly.com/q/live', price: 25 }),
-      NOW,
-    )
-    expect(actionOf(paid)).toMatchObject({ label: 'S’inscrire · 25 €' })
+    const action = actionOf(upcoming)
+    expect(action.kind).toBe('note')
+    expect(action.label).not.toMatch(/inscri/i)
   })
 
   it('says so when there is nothing to open yet', () => {
     expect(actionOf(toLibraryItem(event(), NOW))).toEqual({
       kind: 'note',
-      label: 'Inscriptions bientôt ouvertes',
+      label: 'Lien bientôt disponible',
     })
-    const over = toLibraryItem(
-      event({
-        startsAt: '2026-05-01T10:00:00Z',
-        endsAt: '2026-05-01T11:00:00Z',
-      }),
-      NOW,
+    expect(
+      actionOf(toLibraryItem(event({ mediaType: 'podcast' }), NOW)),
+    ).toEqual({ kind: 'note', label: 'Épisode bientôt disponible' })
+  })
+
+  it('labels the kind', () => {
+    expect(kindOf(toLibraryItem(event({ mediaType: 'podcast' }), NOW))).toBe(
+      'Podcast',
     )
-    expect(actionOf(over)).toEqual({
-      kind: 'note',
-      label: 'Replay bientôt disponible',
-    })
+    expect(kindOf(toLibraryItem(event({ mediaType: 'video' }), NOW))).toBe(
+      'Vidéo',
+    )
+    expect(kindOf(toLibraryItem(event(), NOW))).toBe('Webinaire à venir')
   })
 })
 
-describe('the LawAssis guides', () => {
+describe('the LawAsis guides', () => {
   it('lists the design’s five guides, each with its source and licence', () => {
     expect(LAWASIS_GUIDES).toHaveLength(5)
     LAWASIS_GUIDES.forEach((guide) => {

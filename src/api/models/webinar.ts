@@ -15,6 +15,10 @@ export interface Webinar extends Model {
   price?: number
   calendlyEvent?: string
   videoUrl?: string
+  /** webinar | video | podcast, chosen by the team in the back-office. */
+  mediaType?: 'webinar' | 'video' | 'podcast'
+  /** The order the team set, inside the type. */
+  sortOrder?: number
   /** Who presents it, and their title (shown on the LawAssis card). */
   speakerName?: string | null
   speakerRole?: string | null

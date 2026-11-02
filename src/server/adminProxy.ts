@@ -30,6 +30,7 @@ const PRIVATE_ROOTS = new Set([
   'events',
   'meetings-agenda',
   'legal-documents',
+  'receipt-settings',
   'partners',
   'plans',
   'planSubscriptions',

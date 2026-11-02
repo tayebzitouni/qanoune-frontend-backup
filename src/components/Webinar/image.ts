@@ -34,12 +34,16 @@ export const youtubeThumbnail = (url?: string | null): string | null => {
   return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null
 }
 
-export const webinarImage = (webinar: {
-  cover?: { url?: string | null } | null
-  imageUrl?: string | null
-  videoUrl?: string | null
-}): string =>
+export const webinarImage = (
+  webinar: {
+    cover?: { url?: string | null } | null
+    imageUrl?: string | null
+    videoUrl?: string | null
+  },
+  /** What to show when there is no cover and no video thumbnail. */
+  fallback: string = FALLBACK_WEBINAR_IMAGE,
+): string =>
   webinar.cover?.url ||
   webinar.imageUrl ||
   youtubeThumbnail(webinar.videoUrl) ||
-  FALLBACK_WEBINAR_IMAGE
+  fallback

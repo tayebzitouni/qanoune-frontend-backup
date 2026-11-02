@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  LuArrowDown,
+  LuArrowUp,
   LuEye,
   LuImagePlus,
   LuPencil,
@@ -66,6 +68,12 @@ export type ContentItem = {
   startAt?: string
   endAt?: string | null
   price?: number | null
+  /** webinar | video | podcast (events). */
+  mediaType?: string
+  /** Position in the public list, inside its type. */
+  sortOrder?: number
+  speakerName?: string | null
+  speakerRole?: string | null
   videoUrl?: string | null
   calendlyEvent?: string | null
   categories?: { displayName: string }[]
@@ -92,6 +100,17 @@ export type FieldSpec = {
   options?: string[]
   /** Several values, sent as a JSON array like the previous back-office did. */
   multiple?: boolean
+  /** Shown only when the type field has one of these values. */
+  types?: string[]
+  /** Help written under the label. */
+  help?: string
+}
+
+/** The kind of content chosen first, which decides the fields that follow. */
+export type TypeField = {
+  name: string
+  label: string
+  options: { value: string; label: string }[]
 }
 
 /** What the person may do with one item (a cabinet's article in review: nothing). */
@@ -127,6 +146,14 @@ export type ManagerProps = {
   hint?: string
   /** `rows` is the cabinet's "Mes articles" list; `cards` the admin grid. */
   layout?: 'cards' | 'rows'
+  /** The kind of content, chosen before anything else. */
+  typeField?: TypeField
+  /** The description is the subtitle: no separate long text to write. */
+  hideContent?: boolean
+  /** Words for showing and hiding an item on the site. */
+  statusLabels?: { hide: string; show: string }
+  /** Items can be moved up and down inside their type. */
+  reorder?: boolean
 }
 
 type Props = ManagerProps & {
@@ -208,6 +235,10 @@ export const ContentManager = ({
   optionsPath,
   hint,
   layout = 'cards',
+  typeField,
+  hideContent = false,
+  statusLabels,
+  reorder = false,
 }: ManagerProps) => {
   const list = useAsync(
     () =>
@@ -224,7 +255,10 @@ export const ContentManager = ({
 
   const blank = () =>
     Object.fromEntries(
-      fields.map((field) => [field.name, '' as string]),
+      [
+        ...fields.map((field) => field.name),
+        ...(typeField ? [typeField.name] : []),
+      ].map((name) => [name, '' as string]),
     ) as Record<string, string>
   const [form, setForm] = useState<Record<string, string>>(blank)
   const [content, setContent] = useState('')
@@ -259,6 +293,17 @@ export const ContentManager = ({
   const collapsible = isArticle || endpoint === 'events'
   const [formOpen, setFormOpen] = useState(!collapsible)
   const formBox = useRef<HTMLDivElement>(null)
+
+  // With a type field, the form is the type selector first, then only the fields
+  // of that type.
+  const typeValue = typeField ? form[typeField.name] ?? '' : ''
+  const formReady = !typeField || Boolean(typeValue)
+  const visibleFields = fields.filter(
+    (field) => !field.types || field.types.includes(typeValue),
+  )
+  const typeLabel =
+    typeField?.options.find((option) => option.value === typeValue)?.label ?? ''
+  const [typeFilter, setTypeFilter] = useState('all')
 
   const optionsFor = (field: FieldSpec): string[] => {
     if (field.options) return field.options
@@ -306,7 +351,17 @@ export const ContentManager = ({
 
   const startEdit = (item: ContentItem) => {
     setEditing(item)
-    setForm(valuesOf(item, fields))
+    setForm({
+      ...valuesOf(item, fields),
+      ...(typeField
+        ? {
+            [typeField.name]: String(
+              (item as unknown as Record<string, unknown>)[typeField.name] ??
+                '',
+            ),
+          }
+        : {}),
+    })
     setContent(fromStored(item.content))
     setCover(null)
     setGenerated(false)
@@ -378,7 +433,8 @@ export const ContentManager = ({
           title: form.title ?? '',
           subtitle: form.subtitle ?? '',
           categories: listOf(form.categories ?? ''),
-          tags: listOf(form.tags ?? ''),
+          // The kind of content is part of the subject of the picture.
+          tags: [typeLabel, ...listOf(form.tags ?? '')].filter(Boolean),
         },
         variant,
       )
@@ -396,7 +452,7 @@ export const ContentManager = ({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     const readableContent = content.replace(/<[^>]*>/g, '').trim()
-    if (!readableContent) {
+    if (!hideContent && !readableContent) {
       setNotice({ tone: 'error', text: 'Le contenu ne peut pas être vide.' })
       return
     }
@@ -404,7 +460,8 @@ export const ContentManager = ({
     setNotice(null)
     try {
       const data = new FormData()
-      fields.forEach((field) => {
+      if (typeField) data.append(typeField.name, typeValue)
+      visibleFields.forEach((field) => {
         const raw = form[field.name] ?? ''
         if (field.multiple) {
           const values = raw
@@ -506,6 +563,37 @@ export const ContentManager = ({
 
   const items = list.data?.list ?? []
 
+  // Moves an item one place up or down among the items of its own type, then asks
+  // the server to keep that order (it is the order of the public page).
+  const move = async (item: ContentItem, delta: -1 | 1) => {
+    const type = typeField
+      ? (item as unknown as Record<string, unknown>)[typeField.name]
+      : null
+    const group = items
+      .filter((other) =>
+        typeField
+          ? (other as unknown as Record<string, unknown>)[typeField.name] ===
+            type
+          : true,
+      )
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    const index = group.findIndex((other) => other.id === item.id)
+    const target = index + delta
+    if (index < 0 || target < 0 || target >= group.length) return
+    const ids = group.map((other) => other.id)
+    ;[ids[index], ids[target]] = [ids[target], ids[index]]
+    setWorking(item.id)
+    setNotice(null)
+    try {
+      await AdminAPI.put(`${endpoint}/order`, { ids })
+      await list.reload()
+    } catch (e) {
+      setNotice({ tone: 'error', text: (e as Error).message })
+    } finally {
+      setWorking('')
+    }
+  }
+
   // One filter per status the items actually have, so it never offers an empty
   // choice.
   const badges = useMemo(() => {
@@ -520,6 +608,14 @@ export const ContentManager = ({
   const shown = items.filter((item) => {
     const info = describe(item)
     if (filter !== 'all' && info.badge !== filter) return false
+    if (
+      typeField &&
+      typeFilter !== 'all' &&
+      (item as unknown as Record<string, unknown>)[typeField.name] !==
+        typeFilter
+    ) {
+      return false
+    }
     const needle = search.trim().toLowerCase()
     return (
       !needle ||
@@ -579,225 +675,276 @@ export const ContentManager = ({
                   collapsible ? 'grid gap-5 md:grid-cols-2' : 'grid gap-3'
                 }
               >
-                {fields.map((field) => {
-                  const choices = optionsFor(field)
-                  return (
-                    <label key={field.name} className='text-sm'>
-                      {field.label}
-                      {choices.length && !field.multiple ? (
-                        <select
-                          required={field.required}
-                          className={`${INPUT} mt-1`}
-                          value={form[field.name]}
-                          onChange={(event) =>
-                            setForm({
-                              ...form,
-                              [field.name]: event.target.value,
-                            })
-                          }
-                        >
-                          <option value=''>Choisir…</option>
-                          {choices.map((choice) => (
-                            <option key={choice} value={choice}>
-                              {field.name === 'country'
-                                ? COUNTRY_NAMES[choice] ?? choice
-                                : choice}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          required={field.required}
-                          type={field.type ?? 'text'}
-                          className={`${INPUT} mt-1`}
-                          placeholder={
-                            field.multiple
-                              ? choices.length
-                                ? choices.join(', ')
-                                : 'Séparés par des virgules'
-                              : undefined
-                          }
-                          value={form[field.name]}
-                          onChange={(event) =>
-                            setForm({
-                              ...form,
-                              [field.name]: event.target.value,
-                            })
-                          }
-                        />
-                      )}
-                    </label>
-                  )
-                })}
-                <div
-                  className={collapsible ? 'text-sm md:col-span-2' : 'text-sm'}
-                >
-                  <div className='flex items-center justify-between'>
-                    <label htmlFor='article-content'>
-                      {endpoint === 'articles'
-                        ? `Contenu ${noun === 'Guide' ? 'du guide' : 'de l’article'}`
-                        : 'Description'}
-                    </label>
-                    <Pills
-                      label='Contenu'
-                      value={preview ? 'preview' : 'write'}
-                      onChange={(next) => setPreview(next === 'preview')}
-                      options={[
-                        { value: 'write', label: 'Écrire' },
-                        { value: 'preview', label: 'Aperçu' },
-                      ]}
-                    />
-                  </div>
-                  {preview ? (
-                    // Sandboxed with no permissions: the article is shown as a
-                    // visitor would see it, and nothing in it can run.
-                    <iframe
-                      title='Aperçu du contenu'
-                      sandbox=''
-                      srcDoc={`<base target="_blank"><style>body{font:15px/1.6 Poppins,system-ui,sans-serif;color:#1d1b4c;margin:12px}img{max-width:100%}</style>${content}`}
-                      className='mt-1 h-[500px] w-full rounded-md border border-border bg-white'
-                    />
-                  ) : endpoint === 'articles' ? (
-                    <div id='article-content'>
-                      <RichTextEditor value={content} onChange={setContent} />
-                    </div>
-                  ) : (
-                    <textarea
-                      id='article-content'
+                {typeField && (
+                  <label className='text-sm md:col-span-2'>
+                    {typeField.label}
+                    <select
                       required
-                      rows={8}
-                      className='mt-1 w-full rounded-md p-3 text-sm'
-                      value={content}
-                      onChange={(event) => setContent(event.target.value)}
-                    />
-                  )}
-                </div>
-                <label className='flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary/35 bg-primary/[0.03] p-6 text-center transition hover:border-primary hover:bg-primary/[0.06]'>
-                  <LuUploadCloud className='mb-3 size-9 text-primary' />
-                  <span className='font-semibold text-primary-deep'>
-                    Téléverser l’image depuis votre appareil
-                  </span>
-                  {editing?.imageUrl && (
-                    <span className='mt-1 block text-xs text-muted-foreground'>
-                      Laissez vide pour garder l’image actuelle.
-                    </span>
-                  )}
-                  <input
-                    type='file'
-                    accept='image/*'
-                    className='sr-only'
-                    onChange={(event) => {
-                      const chosen = event.target.files?.[0] ?? null
-                      if (chosen && chosen.size > 5 * 1024 * 1024) {
-                        setNotice({
-                          tone: 'error',
-                          text: 'Cette image dépasse 5 Mo : choisissez un fichier plus léger.',
-                        })
-                        event.target.value = ''
-                        return
-                      }
-                      setCover(chosen)
-                      setGenerated(false)
-                    }}
-                  />
-                  <span className='mt-2 block text-sm text-muted-foreground'>
-                    {cover && !generated
-                      ? `Fichier choisi : ${cover.name}`
-                      : 'Cliquez ici pour choisir un fichier JPG, PNG ou WebP'}
-                  </span>
-                  <span className='mt-1 block text-xs text-muted-foreground'>
-                    Taille maximale : 5 Mo
-                  </span>
-                </label>
-                {endpoint === 'articles' && (
-                  <label className='flex min-h-[170px] flex-col justify-center rounded-xl border border-border bg-muted/20 p-6 text-sm'>
-                    <span className='flex items-center gap-2 font-semibold text-primary-deep'>
-                      <LuImagePlus className='size-5 text-primary' />
-                      Ou importer l’image depuis une URL
-                    </span>
-                    <input
-                      type='url'
                       className={`${INPUT} mt-1`}
-                      placeholder='https://exemple.com/image.jpg'
-                      value={coverUrl}
-                      disabled={!!cover}
-                      onChange={(event) => setCoverUrl(event.target.value)}
-                    />
-                    {cover && (
+                      value={typeValue}
+                      disabled={Boolean(editing)}
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          [typeField.name]: event.target.value,
+                        })
+                      }
+                    >
+                      <option value=''>Choisir le type…</option>
+                      {typeField.options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                    {editing ? (
                       <span className='mt-1 block text-xs text-muted-foreground'>
-                        Le fichier téléversé sera utilisé en priorité.
+                        Le type ne change pas après la création : créez un
+                        nouveau contenu pour un autre type.
                       </span>
+                    ) : (
+                      !typeValue && (
+                        <span className='mt-1 block text-xs text-muted-foreground'>
+                          Choisissez d’abord le type : seuls les champs utiles à
+                          ce type s’affichent ensuite.
+                        </span>
+                      )
                     )}
                   </label>
                 )}
-                <div
-                  className={`flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-6 text-sm ${
-                    collapsible ? 'md:col-span-2' : ''
-                  }`}
-                >
-                  <span className='flex items-center gap-2 font-semibold text-primary-deep'>
-                    <LuSparkles className='size-5 text-primary' />
-                    Ou générer automatiquement une image liée au sujet
-                  </span>
-                  <p className='text-xs text-muted-foreground'>
-                    L’image est dessinée à partir du titre, du sous-titre, des
-                    catégories et des mots-clés : un pictogramme adapté au sujet
-                    (famille, travail, immobilier, contrat…) aux couleurs de
-                    Qanoune. Vous pouvez la regénérer ou la remplacer par la
-                    vôtre.
-                  </p>
-                  <div className='flex flex-wrap items-center gap-4'>
-                    <Button
-                      type='button'
-                      variant='outline'
-                      disabled={generating}
-                      onClick={generate}
-                    >
-                      <LuSparkles />{' '}
-                      {generating
-                        ? 'Création…'
-                        : generated
-                          ? 'Générer une autre image'
-                          : 'Générer l’image'}
-                    </Button>
-                    {coverPreview && (
-                      <figure className='m-0'>
-                        <img
-                          src={coverPreview}
-                          alt='Image de couverture choisie'
-                          className='h-44 w-auto rounded-lg border border-border object-cover'
-                        />
-                        <figcaption className='mt-1 text-xs text-muted-foreground'>
-                          {generated
-                            ? 'Image générée : elle sera enregistrée avec le guide.'
-                            : 'Image choisie.'}
-                        </figcaption>
-                      </figure>
+                {formReady &&
+                  visibleFields.map((field) => {
+                    const choices = optionsFor(field)
+                    return (
+                      <label key={field.name} className='text-sm'>
+                        {field.label}
+                        {field.help && (
+                          <span className='mt-0.5 block text-xs text-muted-foreground'>
+                            {field.help}
+                          </span>
+                        )}
+                        {choices.length && !field.multiple ? (
+                          <select
+                            required={field.required}
+                            className={`${INPUT} mt-1`}
+                            value={form[field.name]}
+                            onChange={(event) =>
+                              setForm({
+                                ...form,
+                                [field.name]: event.target.value,
+                              })
+                            }
+                          >
+                            <option value=''>Choisir…</option>
+                            {choices.map((choice) => (
+                              <option key={choice} value={choice}>
+                                {field.name === 'country'
+                                  ? COUNTRY_NAMES[choice] ?? choice
+                                  : choice}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            required={field.required}
+                            type={field.type ?? 'text'}
+                            className={`${INPUT} mt-1`}
+                            placeholder={
+                              field.multiple
+                                ? choices.length
+                                  ? choices.join(', ')
+                                  : 'Séparés par des virgules'
+                                : undefined
+                            }
+                            value={form[field.name]}
+                            onChange={(event) =>
+                              setForm({
+                                ...form,
+                                [field.name]: event.target.value,
+                              })
+                            }
+                          />
+                        )}
+                      </label>
+                    )
+                  })}
+                {formReady && !hideContent && (
+                  <div
+                    className={
+                      collapsible ? 'text-sm md:col-span-2' : 'text-sm'
+                    }
+                  >
+                    <div className='flex items-center justify-between'>
+                      <label htmlFor='article-content'>
+                        {endpoint === 'articles'
+                          ? `Contenu ${noun === 'Guide' ? 'du guide' : 'de l’article'}`
+                          : 'Description'}
+                      </label>
+                      <Pills
+                        label='Contenu'
+                        value={preview ? 'preview' : 'write'}
+                        onChange={(next) => setPreview(next === 'preview')}
+                        options={[
+                          { value: 'write', label: 'Écrire' },
+                          { value: 'preview', label: 'Aperçu' },
+                        ]}
+                      />
+                    </div>
+                    {preview ? (
+                      // Sandboxed with no permissions: the article is shown as a
+                      // visitor would see it, and nothing in it can run.
+                      <iframe
+                        title='Aperçu du contenu'
+                        sandbox=''
+                        srcDoc={`<base target="_blank"><style>body{font:15px/1.6 Poppins,system-ui,sans-serif;color:#1d1b4c;margin:12px}img{max-width:100%}</style>${content}`}
+                        className='mt-1 h-[500px] w-full rounded-md border border-border bg-white'
+                      />
+                    ) : endpoint === 'articles' ? (
+                      <div id='article-content'>
+                        <RichTextEditor value={content} onChange={setContent} />
+                      </div>
+                    ) : (
+                      <textarea
+                        id='article-content'
+                        required
+                        rows={8}
+                        className='mt-1 w-full rounded-md p-3 text-sm'
+                        value={content}
+                        onChange={(event) => setContent(event.target.value)}
+                      />
                     )}
                   </div>
-                </div>
-                {isArticle && (
-                  <Button
-                    type='button'
-                    variant='outline'
-                    className='mt-1 md:col-span-2'
-                    onClick={previewGuide}
-                  >
-                    <LuEye /> Prévisualiser sur le site
-                  </Button>
                 )}
-                <Button
-                  type='submit'
-                  disabled={saving}
-                  className={collapsible ? 'mt-1 md:col-span-2' : 'mt-1'}
-                >
-                  {editing ? <LuPencil /> : <LuPlus />}{' '}
-                  {saving
-                    ? 'Enregistrement…'
-                    : editing
-                      ? 'Enregistrer les modifications'
-                      : 'Créer'}
-                </Button>
+                {formReady && (
+                  <>
+                    <label className='flex min-h-[170px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary/35 bg-primary/[0.03] p-6 text-center transition hover:border-primary hover:bg-primary/[0.06]'>
+                      <LuUploadCloud className='mb-3 size-9 text-primary' />
+                      <span className='font-semibold text-primary-deep'>
+                        Téléverser l’image depuis votre appareil
+                      </span>
+                      {editing?.imageUrl && (
+                        <span className='mt-1 block text-xs text-muted-foreground'>
+                          Laissez vide pour garder l’image actuelle.
+                        </span>
+                      )}
+                      <input
+                        type='file'
+                        accept='image/*'
+                        className='sr-only'
+                        onChange={(event) => {
+                          const chosen = event.target.files?.[0] ?? null
+                          if (chosen && chosen.size > 5 * 1024 * 1024) {
+                            setNotice({
+                              tone: 'error',
+                              text: 'Cette image dépasse 5 Mo : choisissez un fichier plus léger.',
+                            })
+                            event.target.value = ''
+                            return
+                          }
+                          setCover(chosen)
+                          setGenerated(false)
+                        }}
+                      />
+                      <span className='mt-2 block text-sm text-muted-foreground'>
+                        {cover && !generated
+                          ? `Fichier choisi : ${cover.name}`
+                          : 'Cliquez ici pour choisir un fichier JPG, PNG ou WebP'}
+                      </span>
+                      <span className='mt-1 block text-xs text-muted-foreground'>
+                        Taille maximale : 5 Mo
+                      </span>
+                    </label>
+                    {endpoint === 'articles' && (
+                      <label className='flex min-h-[170px] flex-col justify-center rounded-xl border border-border bg-muted/20 p-6 text-sm'>
+                        <span className='flex items-center gap-2 font-semibold text-primary-deep'>
+                          <LuImagePlus className='size-5 text-primary' />
+                          Ou importer l’image depuis une URL
+                        </span>
+                        <input
+                          type='url'
+                          className={`${INPUT} mt-1`}
+                          placeholder='https://exemple.com/image.jpg'
+                          value={coverUrl}
+                          disabled={!!cover}
+                          onChange={(event) => setCoverUrl(event.target.value)}
+                        />
+                        {cover && (
+                          <span className='mt-1 block text-xs text-muted-foreground'>
+                            Le fichier téléversé sera utilisé en priorité.
+                          </span>
+                        )}
+                      </label>
+                    )}
+                    <div
+                      className={`flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-6 text-sm ${
+                        collapsible ? 'md:col-span-2' : ''
+                      }`}
+                    >
+                      <span className='flex items-center gap-2 font-semibold text-primary-deep'>
+                        <LuSparkles className='size-5 text-primary' />
+                        Ou générer automatiquement une image liée au sujet
+                      </span>
+                      <p className='text-xs text-muted-foreground'>
+                        L’image est dessinée à partir du titre, du sous-titre,
+                        des catégories et des mots-clés : un pictogramme adapté
+                        au sujet (famille, travail, immobilier, contrat…) aux
+                        couleurs de Qanoune. Vous pouvez la regénérer ou la
+                        remplacer par la vôtre.
+                      </p>
+                      <div className='flex flex-wrap items-center gap-4'>
+                        <Button
+                          type='button'
+                          variant='outline'
+                          disabled={generating}
+                          onClick={generate}
+                        >
+                          <LuSparkles />{' '}
+                          {generating
+                            ? 'Création…'
+                            : generated
+                              ? 'Générer une autre image'
+                              : 'Générer l’image'}
+                        </Button>
+                        {coverPreview && (
+                          <figure className='m-0'>
+                            <img
+                              src={coverPreview}
+                              alt='Image de couverture choisie'
+                              className='h-44 w-auto rounded-lg border border-border object-cover'
+                            />
+                            <figcaption className='mt-1 text-xs text-muted-foreground'>
+                              {generated
+                                ? 'Image générée : elle sera enregistrée avec le guide.'
+                                : 'Image choisie.'}
+                            </figcaption>
+                          </figure>
+                        )}
+                      </div>
+                    </div>
+                    {isArticle && (
+                      <Button
+                        type='button'
+                        variant='outline'
+                        className='mt-1 md:col-span-2'
+                        onClick={previewGuide}
+                      >
+                        <LuEye /> Prévisualiser sur le site
+                      </Button>
+                    )}
+                    <Button
+                      type='submit'
+                      disabled={saving}
+                      className={collapsible ? 'mt-1 md:col-span-2' : 'mt-1'}
+                    >
+                      {editing ? <LuPencil /> : <LuPlus />}{' '}
+                      {saving
+                        ? 'Enregistrement…'
+                        : editing
+                          ? 'Enregistrer les modifications'
+                          : 'Créer'}
+                    </Button>
+                  </>
+                )}
               </form>
             </Card>
           </div>
@@ -822,6 +969,30 @@ export const ContentManager = ({
                   onChange={setSearch}
                   placeholder={`Rechercher un ${noun.toLowerCase()}`}
                 />
+                {typeField && (
+                  <Pills
+                    label='Filtrer par type'
+                    value={typeFilter}
+                    onChange={setTypeFilter}
+                    options={[
+                      {
+                        value: 'all',
+                        label: 'Tous les types',
+                        count: items.length,
+                      },
+                      ...typeField.options.map((option) => ({
+                        value: option.value,
+                        label: option.label,
+                        count: items.filter(
+                          (item) =>
+                            (item as unknown as Record<string, unknown>)[
+                              typeField.name
+                            ] === option.value,
+                        ).length,
+                      })),
+                    ]}
+                  />
+                )}
                 {badges.length > 1 && (
                   <Pills
                     label='Filtrer par statut'
@@ -903,7 +1074,9 @@ export const ContentManager = ({
                                 setPublished(item, !info.published)
                               }
                             >
-                              {info.published ? 'Archiver' : 'Publier'}
+                              {info.published
+                                ? statusLabels?.hide ?? 'Archiver'
+                                : statusLabels?.show ?? 'Publier'}
                             </Button>
                           )}
                           {can.remove && (
@@ -915,6 +1088,30 @@ export const ContentManager = ({
                             >
                               <LuTrash2 /> Supprimer
                             </Button>
+                          )}
+                          {reorder && (
+                            <span className='ml-auto flex gap-1'>
+                              <Button
+                                size='sm'
+                                variant='outline'
+                                aria-label='Monter dans la liste'
+                                title='Monter dans la liste'
+                                disabled={working === item.id}
+                                onClick={() => move(item, -1)}
+                              >
+                                <LuArrowUp />
+                              </Button>
+                              <Button
+                                size='sm'
+                                variant='outline'
+                                aria-label='Descendre dans la liste'
+                                title='Descendre dans la liste'
+                                disabled={working === item.id}
+                                onClick={() => move(item, 1)}
+                              >
+                                <LuArrowDown />
+                              </Button>
+                            </span>
                           )}
                         </div>
                       </div>

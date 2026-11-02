@@ -1,16 +1,16 @@
 import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
-import { LuArrowRight, LuExternalLink, LuPlay } from 'react-icons/lu'
+import { LuArrowRight, LuExternalLink } from 'react-icons/lu'
 
 import { PAYS_COUVERTS } from '@/components/EServices/data'
 import ComingSoon from '@/components/Qanoune/ComingSoon'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 
-import { AUDIO_RESOURCES, matchesAudio } from './audio'
 import ContractCatalogue from './ContractCatalogue'
 import { LAWASIS_GUIDES, matchesGuide } from './guides'
 import { LibraryItem } from './library'
+import MediaLibrary from './MediaLibrary'
 import SectionBanner, { BannerTag, toggleIn } from './SectionBanner'
 import WebinarLibrary from './WebinarLibrary'
 
@@ -18,26 +18,23 @@ const GUIDE_TAGS: BannerTag[] = Array.from(
   new Set(LAWASIS_GUIDES.map((guide) => guide.category)),
 ).map((category) => ({ key: category, label: category }))
 
-const AUDIO_TAGS: BannerTag[] = ['Français', 'Arabe'].map((language) => ({
-  key: language,
-  label: language,
-}))
-
 /*
- * LawAsis, the documentation hub, as the design draws it: the guides from public
- * sources, the webinars, videos and podcasts, the audio resources, then the
- * Contratèque. Each section opens with the same blue band (SectionBanner): its
- * title, a search box and the tags that filter its own list.
+ * LawAsis, the documentation hub, in the design's order: the webinars and events,
+ * the videos and podcasts, the guides from public sources, then the Contratèque.
+ * Each section opens with the same blue band (SectionBanner): its title, a search
+ * box and the tags that filter its own list.
  *
- *  - The guides and the audio episodes are the design's lists (guides.ts, audio.ts).
- *  - The library is filled by the team from the back-office.
- *  - The Contratèque is shown behind the « bientôt disponible » veil: it is not open.
+ *  - The webinars, videos and podcasts are filled by the team from the back-office
+ *    (Webinaires & vidéos), by type; hidden ones never reach this page. A card
+ *    opens its content: "Voir" for a webinar or a video, "Écouter" for a podcast.
+ *    Nothing here is paid for or registered for.
+ *  - The guides are the design's list of public sources (guides.ts).
+ *  - The Contratèque is shown behind the « bientôt disponible » veil: it is not
+ *    open, and no model can be reached through it.
  */
 const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
   const [guideQuery, setGuideQuery] = useState('')
   const [guideTags, setGuideTags] = useState<string[]>([])
-  const [audioQuery, setAudioQuery] = useState('')
-  const [audioTags, setAudioTags] = useState<string[]>([])
   const guides = useMemo(
     () =>
       LAWASIS_GUIDES.filter(
@@ -47,16 +44,6 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
       ),
     [guideQuery, guideTags],
   )
-  const audios = useMemo(
-    () =>
-      AUDIO_RESOURCES.filter(
-        (audio) =>
-          matchesAudio(audio, audioQuery) &&
-          (!audioTags.length || audioTags.includes(audio.language)),
-      ),
-    [audioQuery, audioTags],
-  )
-
   return (
     <div className='ac_page la_page'>
       <section className='la_hero'>
@@ -75,19 +62,23 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
             , la documentation Qanoune
           </h1>
           <p className='la_lead'>
-            Des guides de sources publiques, des vidéos pour éclairer vos
-            décisions, des ressources audio et Contratèque : le droit, la
-            conformité, le business et la tech à portée de main.
+            Webinaires et événements, vidéos et podcasts, guides de sources
+            publiques et modèles d’actes Contratèque : le droit, la conformité,
+            le business et la tech à portée de main.
           </p>
 
           <div className='la_links'>
-            <a href='#guides'>Guides juridiques</a>
-            <a href='#videos'>Webinaires &amp; podcasts</a>
-            <a href='#audio'>Ressources audio</a>
+            <a href='#evenements'>Événements</a>
+            <a href='#videotheque'>Vidéothèque</a>
+            <a href='#guides'>Guides</a>
             <a href='#contractek'>Contratèque</a>
           </div>
         </div>
       </section>
+
+      <WebinarLibrary items={library} />
+
+      <MediaLibrary items={library} />
 
       <section id='guides' className='la_lib la_section'>
         <SectionBanner
@@ -171,61 +162,6 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
               </a>
             </Link>
           </p>
-        </div>
-      </section>
-
-      <WebinarLibrary items={library} />
-
-      <section id='audio' className='la_lib la_section'>
-        <SectionBanner
-          title={
-            <>
-              Le droit à écouter, <b>en français et en arabe</b>
-            </>
-          }
-          description='Nos épisodes remplacent les anciens webinaires : format court, écoutable en voiture ou en déplacement, avec la transcription écrite.'
-          query={audioQuery}
-          onQuery={setAudioQuery}
-          placeholder='Rechercher un podcast par sujet ou mot clé'
-          tags={AUDIO_TAGS}
-          active={audioTags}
-          onToggle={(key) => setAudioTags((current) => toggleIn(current, key))}
-        />
-
-        <div className='la_lib_inner la_lib_list'>
-          <p className='la_lib_count' aria-live='polite'>
-            {audios.length} podcast(s)
-          </p>
-          <div className='la_audio_grid'>
-            {audios.map((audio) => (
-              <article className='la_audio' key={audio.slug}>
-                <button
-                  type='button'
-                  className='la_audio_play'
-                  disabled
-                  aria-label={`${audio.title} : bientôt disponible`}
-                  title='Bientôt disponible'
-                >
-                  <LuPlay aria-hidden='true' />
-                </button>
-                <div className='la_audio_body'>
-                  <p className='la_audio_series'>{audio.series}</p>
-                  <h3>{audio.title}</h3>
-                  <p className='la_audio_summary'>{audio.summary}</p>
-                  <p className='la_audio_meta'>
-                    <span className='ac_guide_tag'>{audio.language}</span>
-                    <span>{audio.duration}</span>
-                    <span>· Transcription disponible</span>
-                  </p>
-                </div>
-              </article>
-            ))}
-            {audios.length === 0 ? (
-              <p className='la_empty'>
-                Aucune ressource audio pour cette recherche.
-              </p>
-            ) : null}
-          </div>
         </div>
       </section>
 
