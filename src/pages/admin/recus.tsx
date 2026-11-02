@@ -14,18 +14,18 @@ import {
 } from '@/components/Lv/ui'
 
 /*
- * The details printed on the payment documents: the company, its address, its
- * registration, the Algerian identifiers, the contact details and the VAT rate.
- * The document is always a receipt (REÇU), never an invoice.
+ * The details printed on the payment documents: the issuer's name, the RC, NIF
+ * and NIS, the address, the contact details and the VAT rate. The document is
+ * always a receipt (REÇU), never an invoice, and carries no signature, stamp or
+ * bank block.
  *
  * They are edited here, saved in the database and used by the document at once. A
- * box left empty means "use the default" (the identity of the legal framework);
- * a detail that is empty everywhere is simply not printed: nothing is invented.
+ * box left empty means "use the default"; a detail that is empty everywhere is
+ * simply not printed: nothing is invented.
  */
 type Seller = {
   documentKind: 'recu' | 'facture'
   name: string
-  legalName: string
   addressLine: string
   addressCity: string
   registration: string | null
@@ -35,13 +35,10 @@ type Seller = {
   phone: string | null
   email: string | null
   website: string | null
-  bank: { name: string; account: string; bic: string } | null
-  signatoryName: string | null
-  signatoryTitle: string | null
   vatRate: number | null
 }
 
-type Stored = Partial<Record<string, string | number>>
+type Stored = Partial<Record<string, string | number | boolean>>
 
 type View = { stored: Stored; effective: Seller; defaults: Seller }
 
@@ -52,35 +49,23 @@ type Field = {
   used: (seller: Seller) => string | null
   help?: string
   type?: 'text' | 'number' | 'email'
+  /** RC, NIF, NIS: can be flagged as temporary stand-ins. */
+  identifier?: boolean
 }
 
 type Group = { title: string; note?: string; fields: Field[] }
 
 const GROUPS: Group[] = [
   {
-    title: 'Identité de l’émetteur',
+    title: 'Émetteur',
     fields: [
       {
         name: 'brandName',
-        label: 'Nom affiché (marque)',
+        label: 'Nom de l’émetteur',
         used: (s) => s.name,
-      },
-      {
-        name: 'legalName',
-        label: 'Raison sociale',
-        used: (s) => s.legalName,
-      },
-      {
-        name: 'registration',
-        label: 'RCS / registre du commerce',
-        used: (s) => s.registration,
+        help: 'Le nom imprimé sur le reçu.',
       },
       { name: 'capital', label: 'Capital social', used: (s) => s.capital },
-    ],
-  },
-  {
-    title: 'Adresse',
-    fields: [
       {
         name: 'addressLine',
         label: 'Adresse (rue)',
@@ -94,11 +79,17 @@ const GROUPS: Group[] = [
     ],
   },
   {
-    title: 'Identifiants fiscaux algériens',
-    note: 'À renseigner si les reçus en dinars sont émis au nom d’une entité algérienne. Vides, ils ne sont pas imprimés.',
+    title: 'Identifiants (RC, NIF, NIS)',
+    note: 'Vides, ils ne sont pas imprimés.',
     fields: [
-      { name: 'nif', label: 'NIF', used: (s) => s.nif },
-      { name: 'nis', label: 'NIS', used: (s) => s.nis },
+      {
+        name: 'registration',
+        label: 'RC (registre du commerce)',
+        used: (s) => s.registration,
+        identifier: true,
+      },
+      { name: 'nif', label: 'NIF', used: (s) => s.nif, identifier: true },
+      { name: 'nis', label: 'NIS', used: (s) => s.nis, identifier: true },
     ],
   },
   {
@@ -122,30 +113,7 @@ const GROUPS: Group[] = [
         label: 'Taux de TVA (%)',
         used: (s) => (s.vatRate === null ? null : `${s.vatRate} %`),
         type: 'number',
-        help: 'Laissez vide tant que le régime de TVA n’est pas confirmé : le reçu n’indique alors que le montant payé, sans détail HT / TVA. Saisissez 0 si aucune TVA n’est applicable ; un taux sépare le prix hors taxe de la TVA dans le montant payé.',
-      },
-    ],
-  },
-  {
-    title: 'Facultatif',
-    note: 'Ne s’appliquent pas à un paiement par carte (SATIM) : laissez vide, rien n’est imprimé.',
-    fields: [
-      { name: 'bankName', label: 'Banque', used: (s) => s.bank?.name ?? null },
-      {
-        name: 'bankAccount',
-        label: 'Numéro de compte',
-        used: (s) => s.bank?.account ?? null,
-      },
-      { name: 'bankBic', label: 'BIC', used: (s) => s.bank?.bic ?? null },
-      {
-        name: 'signatoryName',
-        label: 'Signataire (nom)',
-        used: (s) => s.signatoryName,
-      },
-      {
-        name: 'signatoryTitle',
-        label: 'Signataire (fonction)',
-        used: (s) => s.signatoryTitle,
+        help: 'Saisissez 0 si aucune TVA n’est applicable : le reçu indique alors TVA 0 %. Laissé vide tant que le régime n’est pas confirmé, le reçu n’indique que le montant payé, sans détail HT / TVA. Un taux sépare le prix hors taxe de la TVA dans le montant payé.',
       },
     ],
   },
@@ -156,6 +124,7 @@ const ALL_FIELDS = GROUPS.flatMap((group) => group.fields)
 const Page = () => {
   const view = useAsync(() => AdminAPI.get<View>('receipt-settings'), [])
   const [form, setForm] = useState<Record<string, string>>({})
+  const [temporary, setTemporary] = useState(false)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{
     tone: 'success' | 'error'
@@ -192,6 +161,7 @@ const Page = () => {
         ]),
       ),
     )
+    setTemporary(data.stored.temporaryIdentifiers === true)
     loadPreview()
   }, [view.data])
 
@@ -203,6 +173,7 @@ const Page = () => {
       await AdminAPI.put<View>('receipt-settings', {
         ...form,
         documentKind: 'recu',
+        temporaryIdentifiers: temporary,
       })
       await view.reload()
       setNotice({
@@ -222,11 +193,19 @@ const Page = () => {
     <AdminFrame title='Reçus'>
       <Hero
         title='Informations des reçus'
-        subtitle='Les informations imprimées sur le reçu de paiement (en dinars par SATIM et en euros) : société, adresse, identifiants, contact, TVA. Modifiez-les ici : elles sont utilisées aussitôt.'
+        subtitle='Les informations imprimées sur le reçu de paiement (en dinars par SATIM et en euros) : nom de l’émetteur, RC, NIF, NIS, téléphone, site, TVA. Modifiez-les ici : elles sont utilisées aussitôt, sans toucher au modèle du reçu.'
       />
 
       {view.error && <Notice tone='error'>{view.error}</Notice>}
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+      {temporary && (
+        <Notice tone='warn'>
+          Valeurs temporaires de test : le RC, le NIF et le NIS ci-dessous sont
+          des valeurs provisoires de l’environnement de test, pas des
+          identifiants réels. Remplacez-les, puis décochez la case «
+          Identifiants temporaires ».
+        </Notice>
+      )}
 
       {view.loading && !view.data ? (
         <Skeletons count={4} />
@@ -243,6 +222,7 @@ const Page = () => {
                 <div className='grid gap-4 sm:grid-cols-2'>
                   {group.fields.map((field) => {
                     const used = effective ? field.used(effective) : null
+                    const typed = form[field.name]
                     return (
                       <label key={field.name} className='block text-sm'>
                         {field.label}
@@ -253,7 +233,7 @@ const Page = () => {
                             field.type === 'number' ? 'decimal' : undefined
                           }
                           step={field.type === 'number' ? '0.01' : undefined}
-                          value={form[field.name] ?? ''}
+                          value={typed ?? ''}
                           placeholder={used ?? 'Non renseigné'}
                           onChange={(event) =>
                             setForm({
@@ -263,11 +243,13 @@ const Page = () => {
                           }
                         />
                         <span className='mt-1 block text-xs text-muted-foreground'>
-                          {form[field.name]
-                            ? 'Valeur saisie ici.'
-                            : used
-                              ? `Utilisé aujourd’hui : ${used} (défaut). Laissez vide pour le garder.`
-                              : 'Vide : rien n’est imprimé.'}
+                          {typed && field.identifier && temporary
+                            ? 'Valeur temporaire de test (staging) : à remplacer par l’identifiant réel.'
+                            : typed
+                              ? 'Valeur saisie ici.'
+                              : used
+                                ? `Utilisé aujourd’hui : ${used} (défaut). Laissez vide pour le garder.`
+                                : 'Vide : rien n’est imprimé.'}
                         </span>
                         {field.help && (
                           <span className='mt-1 block text-xs text-muted-foreground'>
@@ -278,6 +260,24 @@ const Page = () => {
                     )
                   })}
                 </div>
+                {group.fields.some((field) => field.identifier) && (
+                  <label className='mt-4 flex items-start gap-2 text-sm'>
+                    <input
+                      type='checkbox'
+                      className='mt-1'
+                      checked={temporary}
+                      onChange={(event) => setTemporary(event.target.checked)}
+                    />
+                    <span>
+                      Identifiants temporaires
+                      <span className='block text-xs text-muted-foreground'>
+                        Cochez tant que le RC, le NIF et le NIS sont des valeurs
+                        de test. Un avertissement reste affiché ici jusqu’à ce
+                        que vous décochiez.
+                      </span>
+                    </span>
+                  </label>
+                )}
               </Card>
             ))}
 
@@ -302,8 +302,8 @@ const Page = () => {
             }
           >
             <p className='mb-3 text-xs text-muted-foreground'>
-              Montants d’exemple. L’aperçu montre les informations déjà
-              enregistrées : enregistrez, puis actualisez.
+              Montants d’exemple. L’aperçu montre les informations enregistrées
+              et se met à jour à chaque enregistrement.
             </p>
             {preview ? (
               <iframe
