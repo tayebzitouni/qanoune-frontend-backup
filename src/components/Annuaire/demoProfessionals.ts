@@ -75,7 +75,7 @@ type Seed = {
   description: string
   skills: Skill[]
   languages: string[]
-  /** Like the API: the phone only reaches the public on Suits, the website on Plus/Suits. */
+  /** Like the API: the phone, the website and the social links only reach the public on Suits. */
   plan?: 'access' | 'plus' | 'suits'
   phone?: string
   website?: string
@@ -267,11 +267,12 @@ export const DEMO_PROFESSIONALS: Listing[] = SEEDS.map((s, index) => ({
   firstName: s.firstName,
   lastName: s.lastName,
   email: '',
-  // What the API would send: contact details for Plus and Suits only.
+  // What the API would send: every contact detail (phone, website, social links)
+  // for Suits only; the others are reached through the messaging.
   phoneNumber: s.plan === 'suits' ? s.phone ?? '' : '',
   plan: s.plan ?? 'access',
-  website: s.plan && s.plan !== 'access' ? s.website : undefined,
-  socialLinks: s.social,
+  website: s.plan === 'suits' ? s.website : undefined,
+  socialLinks: s.plan === 'suits' ? s.social : undefined,
   speciality: s.speciality,
   description: s.description,
   isConfirmed: s.isConfirmed,

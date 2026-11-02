@@ -2,16 +2,19 @@ import Link from 'next/link'
 import React from 'react'
 import { LuArrowRight } from 'react-icons/lu'
 
-import { FEATURED_PROS } from './data'
-import ProCard from './ProCard'
+import { searchDemo } from '@/components/Annuaire/demoProfessionals'
+import ProCard from '@/components/Annuaire/ProCard'
 
 /**
  * "Professionnels disponibles cette semaine" section.
  * Ported from the Qanoune Connect export (routes/reservation.tsx).
  *
- * The export sliced the first three professionals with reservableEnLigne set;
- * FEATURED_PROS holds those three as placeholder data.
+ * The cards are the annuaire's own (Annuaire/ProCard), so a cabinet looks the same
+ * here as in the listing: the first three verified profiles of the showcase.
  */
+const FEATURED = searchDemo({ size: 500 })
+  .items.filter((listing) => listing.isConfirmed)
+  .slice(0, 3)
 const FeaturedPros = () => (
   <section className='resa_featured'>
     <div className='resa_featured_inner'>
@@ -31,8 +34,8 @@ const FeaturedPros = () => (
       </div>
 
       <div className='resa_featured_grid'>
-        {FEATURED_PROS.map((p) => (
-          <ProCard key={p.id} pro={p} />
+        {FEATURED.map((listing) => (
+          <ProCard key={listing.id} listing={listing} />
         ))}
       </div>
     </div>

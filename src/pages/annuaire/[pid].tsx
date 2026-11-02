@@ -88,6 +88,13 @@ const Page = ({ listing, url }: Props) => {
   )
   const primary = addresses?.[0]
   const country = primary?.country
+  // Direct contact exists only for a Suits cabinet; the API sends nothing otherwise.
+  const direct = Boolean(
+    email ||
+      phoneNumber ||
+      website ||
+      Object.values(socialLinks ?? {}).some(Boolean),
+  )
 
   const title = `${fullName} — ${capitalise(speciality)}${
     primary?.city ? ` à ${primary.city}` : ''
@@ -213,8 +220,9 @@ const Page = ({ listing, url }: Props) => {
                   <LuBriefcase /> Contacter ce professionnel
                 </p>
                 <p className='ann_contact_note'>
-                  Écrivez par la messagerie Qanoune, ou contactez le cabinet
-                  directement.
+                  {direct
+                    ? 'Écrivez par la messagerie Qanoune, ou contactez le cabinet directement.'
+                    : 'Écrivez à ce cabinet par la messagerie Qanoune : il vous répondra directement sur la plateforme.'}
                 </p>
 
                 <div className='ann_contact_actions'>
@@ -247,7 +255,7 @@ const Page = ({ listing, url }: Props) => {
                   )}
                 </div>
 
-                {/* The website is only sent for the Plus and Suits plans. */}
+                {/* The website and the networks are only sent for the Suits plan. */}
                 <SocialLinksRow
                   className='ann_pro_social ann_contact_social'
                   website={website}

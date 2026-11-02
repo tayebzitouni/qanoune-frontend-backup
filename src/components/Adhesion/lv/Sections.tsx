@@ -257,7 +257,7 @@ export const ProDemo = ({ onStart }: { onStart: () => void }) => {
               onFocus={() => select(index)}
               onClick={() => select(index)}
               className={cx(
-                'h-auto min-h-36 flex-col whitespace-normal rounded-lg p-4 text-center',
+                'h-auto min-h-36 flex-col justify-start whitespace-normal rounded-lg p-4 text-center',
                 active === index
                   ? 'border-primary bg-primary-soft shadow-card'
                   : 'bg-card',

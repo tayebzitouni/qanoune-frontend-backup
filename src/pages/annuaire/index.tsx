@@ -388,9 +388,11 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
   }
   /*
    * Keep the original Qanoune showcase profiles as the stable first entries,
-   * then append real cabinets only after administrator approval. Fetching the
-   * approved pool once lets the two sources share one predictable six-card
-   * pagination instead of making a page occasionally contain twelve cards.
+   * then append the real cabinets. A cabinet is listed as soon as its account is
+   * open: the administrator's approval only gives it the « Vérifié » badge
+   * (isConfirmed), it no longer decides whether the cabinet appears. Fetching the
+   * pool once lets the two sources share one predictable six-card pagination
+   * instead of making a page occasionally contain twelve cards.
    */
   const [realResults, staticResults] = await Promise.all([
     api
@@ -408,10 +410,7 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
       }),
     ),
   ])
-  const approvedProfessionals = realResults.items.filter(
-    (professional) => professional.isConfirmed,
-  )
-  const allProfessionals = [...staticResults.items, ...approvedProfessionals]
+  const allProfessionals = [...staticResults.items, ...realResults.items]
   const currentPage = Math.max(Number(query.page) || 1, 1)
   const offset = (currentPage - 1) * DEFAULT_PAGE_SIZE
   const results: ListResponse<Listing> = {

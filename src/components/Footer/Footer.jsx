@@ -66,7 +66,11 @@ const Footer = () => {
       <div className='qa_ftr_inner'>
         <div className='qa_ftr_grid'>
           <div>
-            <p className='qa_ftr_brand'>Qanoune.com</p>
+            <Link href='/'>
+              <a className='qa_ftr_brand' aria-label='Qanoune.com'>
+                <img src='/img/logo_qa.svg' alt='Qanoune.com' />
+              </a>
+            </Link>
             <p className='qa_ftr_tagline'>
               Le cabinet juridique et comptable digital de la zone Euro-Maghreb.
               Toutes vos démarches 100&nbsp;% en ligne, sans vous déplacer.

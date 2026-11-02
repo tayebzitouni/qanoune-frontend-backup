@@ -1056,11 +1056,16 @@
   gap: 40px;
 }
 
+/* The footer shows the logo, not the name written out. */
 .qa_ftr_brand {
+  display: inline-block;
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--qa-deep);
+}
+
+.qa_ftr_brand img {
+  display: block;
+  width: auto;
+  height: 64px;
 }
 
 .qa_ftr_tagline {

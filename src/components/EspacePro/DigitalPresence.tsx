@@ -24,8 +24,9 @@ import { INPUT, cx } from '@/components/Lv/ui'
  * network on the right, each with its round brand badge. Read-only until the
  * card's pencil is pressed, like the cards above it.
  *
- * The phone number is public on the Suits plan only, the website on the Plus and
- * Suits plans; the social links are public for everyone. The notes say so.
+ * The phone number, the website and the social links are public on the Suits plan
+ * only; every other cabinet is reached through the Qanoune messaging. The notes
+ * say so.
  */
 
 const BADGES: Record<SocialNetwork, { icon: React.ReactNode; bg: string }> = {
@@ -102,7 +103,7 @@ const DigitalPresence = ({
         />
       )}
       <p className='mt-1.5 text-xs text-[#f29100]'>
-        Le site web ne s’affichera au public que dans les plans Plus et Suits.
+        Le site web ne s’affiche au public que dans le plan Suits.
       </p>
 
       <p className='mb-2 mt-6 text-sm font-semibold text-primary-deep'>
@@ -125,6 +126,9 @@ const DigitalPresence = ({
 
     <div className='md:border-l md:border-border md:pl-8'>
       <Heading>Lien social média</Heading>
+      <p className='-mt-1 mb-3 text-xs text-[#f29100]'>
+        Les liens des réseaux ne s’affichent au public que dans le plan Suits.
+      </p>
       <ul className='space-y-3'>
         {SOCIAL_NETWORKS.map((network) => (
           <li key={network} className='flex items-center gap-3'>

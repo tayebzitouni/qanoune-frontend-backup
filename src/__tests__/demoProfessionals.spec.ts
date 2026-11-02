@@ -36,6 +36,18 @@ describe('demo professionals (staging preview)', () => {
     expect(DEMO_PROFESSIONALS.some((p) => p.phoneNumber)).toBe(true)
   })
 
+  it('shows the website and the social links on Suits profiles only', () => {
+    const others = DEMO_PROFESSIONALS.filter((p) => p.plan !== 'suits')
+    expect(others.length).toBeGreaterThan(0)
+    expect(
+      others.every(
+        (p) => !p.website && !p.phoneNumber && !p.email && !p.socialLinks,
+      ),
+    ).toBe(true)
+    const suits = DEMO_PROFESSIONALS.filter((p) => p.plan === 'suits')
+    expect(suits.some((p) => p.website || p.socialLinks)).toBe(true)
+  })
+
   it('filters by profession, ignoring case', () => {
     const r = searchDemo({ speciality: 'E-Comptable', size: 50 })
     expect(r.count).toBeGreaterThan(0)

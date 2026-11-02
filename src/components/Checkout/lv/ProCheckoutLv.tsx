@@ -6,7 +6,7 @@ import { LuArrowLeft, LuCheck, LuCreditCard, LuLock } from 'react-icons/lu'
 
 import AccountAPI, { AccountError } from '@/api/account.api'
 import { Product } from '@/api/models/product'
-import { Button, Checkbox, Label } from '@/components/Adhesion/lv/ui'
+import { Button } from '@/components/Adhesion/lv/ui'
 import { planName } from '@/components/Adhesion/plans'
 import { toProfileForm } from '@/components/EspacePro/profileMapping'
 import LvRoot from '@/components/Lv/LvRoot'
@@ -32,34 +32,6 @@ type Props = {
   embedded?: boolean
 }
 
-type ConsentKey = 'cgu' | 'cgv' | 'charte' | 'confidentialite' | 'mentions'
-
-const CONSENTS: Array<[ConsentKey, string, string, string]> = [
-  ['cgu', 'J’accepte les ', '/cgu', 'Conditions générales d’utilisation'],
-  ['cgv', 'J’accepte les ', '/cgv', 'Conditions générales de vente'],
-  ['charte', 'J’accepte la ', '/charte-pro', 'Charte professionnelle'],
-  [
-    'confidentialite',
-    'J’ai pris connaissance de la ',
-    '/confidentialite',
-    'Politique de confidentialité',
-  ],
-  [
-    'mentions',
-    'J’ai pris connaissance des ',
-    '/mentions-legales',
-    'Mentions légales',
-  ],
-]
-
-const NOTHING_TICKED: Record<ConsentKey, boolean> = {
-  cgu: false,
-  cgv: false,
-  charte: false,
-  confidentialite: false,
-  mentions: false,
-}
-
 export const CheckoutBody = ({ plan, embedded = false }: Props) => {
   const router = useRouter()
   const { session, loading } = useSession()
@@ -67,7 +39,6 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
 
   const [country, setCountry] = useState<string | null | undefined>(undefined)
   const [choice, setChoice] = useState<string>('')
-  const [consents, setConsents] = useState(NOTHING_TICKED)
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState('')
 
@@ -119,11 +90,10 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
   }, [options, asked])
 
   const selected = options.find((option) => option.key === choice)
-  const accepted = Object.values(consents).every(Boolean)
   const waiting = loading || !session || country === undefined
 
   const pay = async () => {
-    if (!selected || !accepted || paying) return
+    if (!selected || paying) return
     setError('')
     setPaying(true)
     try {
@@ -205,7 +175,6 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                       disabled={Boolean(option.unavailable)}
                       onClick={() => {
                         setChoice(option.key)
-                        setConsents(NOTHING_TICKED)
                       }}
                       className={cx(
                         'h-auto min-w-0 flex-col items-start gap-1 whitespace-normal rounded-lg p-4 text-left',
@@ -257,35 +226,24 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                 </>
               )}
 
-              <div className='qanoune-form mt-6 space-y-3'>
-                {CONSENTS.map(([key, before, href, label]) => (
-                  <div key={key} className='flex items-start gap-3'>
-                    <Checkbox
-                      id={`pro-${key}`}
-                      checked={consents[key]}
-                      onCheckedChange={(value) =>
-                        setConsents((current) => ({ ...current, [key]: value }))
-                      }
-                    />
-                    <Label
-                      htmlFor={`pro-${key}`}
-                      className='text-sm font-normal leading-relaxed'
-                    >
-                      {before}
-                      <Link href={href}>
-                        <a
-                          className='text-primary underline'
-                          target='_blank'
-                          rel='noopener noreferrer'
-                        >
-                          {label}
-                        </a>
-                      </Link>
-                      .
-                    </Label>
-                  </div>
-                ))}
-              </div>
+              {/*
+               * No acceptance boxes here: the CGU, the CGV, the charter, the privacy
+               * policy and the legal notice were accepted in the sign-up form, which
+               * comes before the payment. The page only reminds which terms apply.
+               */}
+              <p className='mt-6 text-xs leading-relaxed text-muted-foreground'>
+                Ce paiement est soumis aux{' '}
+                <Link href='/cgv'>
+                  <a
+                    className='text-primary underline'
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    conditions générales de vente
+                  </a>
+                </Link>
+                , acceptées lors de votre inscription.
+              </p>
 
               {error && (
                 <p
@@ -307,7 +265,7 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                   </Link>
                 )}
                 <Button
-                  disabled={!accepted || !selected || paying}
+                  disabled={!selected || paying}
                   onClick={pay}
                   className='h-auto whitespace-normal py-3'
                 >

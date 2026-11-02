@@ -577,6 +577,9 @@
   .my-8 {
     margin-block: calc(var(--spacing) * 8);
   }
+  .-mt-1 {
+    margin-top: calc(var(--spacing) * -1);
+  }
   .-mt-9 {
     margin-top: calc(var(--spacing) * -9);
   }
@@ -2977,8 +2980,14 @@
     background-color: var(--input);
   }
   @media not all and (min-width: 64rem) {
+    .max-lg\:mx-auto {
+      margin-inline: auto;
+    }
     .max-lg\:hidden {
       display: none;
+    }
+    .max-lg\:text-center {
+      text-align: center;
     }
   }
   @media (min-width: 40rem) {

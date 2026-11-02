@@ -110,7 +110,8 @@ const AdhesionBody = ({
             <p className='text-xl font-semibold leading-snug text-yellow'>
               Bienvenue !
             </p>
-            <h1 className='h1-title mt-4'>
+            {/* h1-title is left-aligned by itself: centred here below the desktop layout. */}
+            <h1 className='h1-title mt-4 max-lg:mx-auto max-lg:text-center'>
               Trois plans d&apos;adhésion pour les professionnels du droit et du
               chiffre
             </h1>
