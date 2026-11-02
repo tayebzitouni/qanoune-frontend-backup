@@ -11,7 +11,7 @@ import ContentAdmin from '@/components/Admin/ContentAdmin'
 const Page = () => (
   <ContentAdmin
     title='Guides'
-    heroTitle='Guides LawAssis'
+    heroTitle='Guides LawAsis'
     heroSubtitle='Relisez les articles des cabinets, rédigez, publiez et suivez la lecture des guides.'
     noun='Guide'
     createLabel='Nouveau guide'

@@ -21,7 +21,7 @@ import { LEGAL_FOOTER_LINKS } from '../Legal/links'
 const PLATFORM_LINKS = [
   { href: '/annuaire', label: 'Annuaire des professionnels' },
   { href: '/service', label: 'E-services et tarifs' },
-  { href: '/lawasis', label: 'LawAssis — guides juridiques' },
+  { href: '/lawasis', label: 'LawAsis — guides juridiques' },
   { href: '/orientation', label: 'E-Orientation par matching' },
   { href: '/adhesion', label: 'Plans d’adhésion cabinets' },
   { href: '/presentation', label: 'Qui sommes-nous' },

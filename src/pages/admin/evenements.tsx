@@ -25,7 +25,7 @@ const Page = () => (
   <ContentAdmin
     title='Webinaires & vidéos'
     heroTitle='Webinaires, vidéos & podcasts'
-    heroSubtitle='Ajoutez ou modifiez les webinaires, vidéos et podcasts de la page LawAssis.'
+    heroSubtitle='Ajoutez ou modifiez les webinaires, vidéos et podcasts de la page LawAsis.'
     noun='Contenu'
     createLabel='Ajouter un webinaire ou une vidéo'
     endpoint='events'
@@ -62,7 +62,7 @@ const Page = () => (
     ]}
     describe={describe}
     statusBody={(publish) => ({ status: publish ? 'PUBLISHED' : 'ARCHIVED' })}
-    hint='Un contenu publié apparaît aussitôt dans LawAssis. Pour une vidéo ou un podcast, collez son lien : la date de début suffit (la fin est facultative).'
+    hint='Un contenu publié apparaît aussitôt dans LawAsis. Pour une vidéo ou un podcast, collez son lien : la date de début suffit (la fin est facultative).'
   />
 )
 

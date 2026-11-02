@@ -24,7 +24,7 @@ const AUDIO_TAGS: BannerTag[] = ['Français', 'Arabe'].map((language) => ({
 }))
 
 /*
- * LawAssis, the documentation hub, as the design draws it: the guides from public
+ * LawAsis, the documentation hub, as the design draws it: the guides from public
  * sources, the webinars, videos and podcasts, the audio resources, then the
  * Contratèque. Each section opens with the same blue band (SectionBanner): its
  * title, a search box and the tags that filter its own list.
@@ -70,7 +70,7 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
           </p>
           <h1>
             <span className='la_hl'>
-              <span>LawAssis</span>
+              <span>LawAsis</span>
             </span>
             , la documentation Qanoune
           </h1>

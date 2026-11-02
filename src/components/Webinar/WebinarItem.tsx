@@ -5,6 +5,8 @@ import { RiShareFill } from 'react-icons/ri'
 
 import { Webinar } from '@/api/models/webinar'
 
+import { FALLBACK_WEBINAR_IMAGE, webinarImage } from './image'
+
 type Props = {
   webinar: Webinar
   className: string
@@ -13,18 +15,18 @@ type Props = {
 const WebinarItem = ({ webinar, className }: Props) => {
   const {
     id,
-    cover,
-    imageUrl,
     title,
     subtitle,
     country,
     price,
     startsAt,
     endsAt,
+    speakerName,
+    speakerRole,
   } = webinar
 
-  // TODO: only cover should remain
-  const image = cover ? cover.url : imageUrl
+  // The cover, else the video's own thumbnail, else a neutral picture: never broken.
+  const image = webinarImage(webinar)
   const datetimeOptions: Intl.DateTimeFormatOptions = {
     weekday: 'short',
     year: 'numeric',
@@ -62,7 +64,17 @@ const WebinarItem = ({ webinar, className }: Props) => {
         )}
 
         <div className='cover'>
-          <img src={image} alt={title} />
+          <img
+            src={image}
+            alt={title}
+            loading='lazy'
+            onError={(event) => {
+              const img = event.currentTarget
+              if (!img.src.endsWith(FALLBACK_WEBINAR_IMAGE)) {
+                img.src = FALLBACK_WEBINAR_IMAGE
+              }
+            }}
+          />
           <h3 className='pointer'>{title}</h3>
           <div className='gradient'></div>
         </div>
@@ -93,8 +105,13 @@ const WebinarItem = ({ webinar, className }: Props) => {
                 alt='avatar'
                 width='100'
               />
-              <div className='name'>MAYA</div>
-              <div className='job'>Chargée de communication</div>
+              {/* The speaker the team entered; MAYA only when none was. */}
+              <div className='name'>{speakerName?.trim() || 'MAYA'}</div>
+              <div className='job'>
+                {speakerName?.trim()
+                  ? speakerRole?.trim() || ''
+                  : 'Chargée de communication'}
+              </div>
             </div>
           </div>
           <div className='bottom_side'>

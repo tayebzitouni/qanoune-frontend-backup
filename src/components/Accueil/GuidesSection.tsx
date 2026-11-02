@@ -12,7 +12,7 @@ type Props = {
 
 /*
  * Real articles from the API. The articles themselves open on the existing
- * /guides/[slug] routes; the section's own link goes to the LawAssis page.
+ * /guides/[slug] routes; the section's own link goes to the LawAsis page.
  */
 const GuidesSection = ({ articles }: Props) => {
   if (!articles) return null
@@ -30,7 +30,7 @@ const GuidesSection = ({ articles }: Props) => {
         </div>
         <Link href='/lawasis'>
           <a className='ac_pill'>
-            Tout LawAssis <LuArrowRight aria-hidden='true' />
+            Tout LawAsis <LuArrowRight aria-hidden='true' />
           </a>
         </Link>
       </div>

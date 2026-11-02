@@ -49,10 +49,14 @@ const QanouneChat = () => {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  // Show the question just asked and the start of its answer (not the end of a long
+  // answer): the visitor reads from the top.
   useEffect(() => {
-    if (bodyRef.current) {
-      bodyRef.current.scrollTop = bodyRef.current.scrollHeight
-    }
+    const body = bodyRef.current
+    if (!body) return
+    const asked = body.querySelectorAll<HTMLElement>('.qc_bubble.is_user')
+    const last = asked[asked.length - 1]
+    body.scrollTop = last ? Math.max(last.offsetTop - 8, 0) : 0
   }, [turns, open])
 
   const ask = (question: ChatQuestion) => setTurns((t) => [...t, question])

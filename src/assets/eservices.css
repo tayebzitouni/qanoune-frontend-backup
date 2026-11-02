@@ -582,7 +582,6 @@
 
 .es_plan_hook span {
   padding-bottom: 4px;
-  border-bottom: 2px solid var(--es-gold);
 }
 
 .es_plan_list {
@@ -591,9 +590,8 @@
   align-content: start;
   gap: 8px;
   margin: 20px 24px 0;
-  padding: 20px 0 0;
+  padding: 0;
   list-style: none;
-  border-top: 1px solid var(--es-border);
 }
 
 .es_plan_list li {
@@ -1091,10 +1089,13 @@
   border-color: var(--es-primary);
 }
 
-/* Speech bubble: desktop only, as in the export (hidden md:block). */
+/*
+ * Speech bubble. The export hides it below 768px; on a phone it is shown under the
+ * picture instead, so the example question that goes with the drawing is not lost.
+ */
 .es_quick_bubble {
   position: relative;
-  display: none;
+  display: block;
   width: 240px;
   margin: 0;
 }
@@ -1175,6 +1176,26 @@
 .es_quick_scene.is_reverse:has(.is_startup) .es_quick_bubble {
   align-self: flex-start;
   margin: 0 -56px 0 0;
+}
+
+@media (max-width: 767px) {
+  .es_quick_scene {
+    flex-direction: column;
+  }
+
+  .es_quick_scene .es_quick_bubble,
+  .es_quick_scene.is_reverse .es_quick_bubble,
+  .es_quick_scene.is_reverse:has(.is_consult) .es_quick_bubble,
+  .es_quick_scene.is_reverse:has(.is_startup) .es_quick_bubble {
+    order: 2;
+    align-self: center;
+    width: min(100%, 320px);
+    margin: 28px 0 0;
+  }
+
+  .es_quick_bubble blockquote {
+    font-size: 13px;
+  }
 }
 
 .es_journey {

@@ -17,7 +17,7 @@ const SHORTCUTS = [
   },
   {
     href: '/lawasis',
-    title: 'LawAssis',
+    title: 'LawAsis',
     text: 'Guides juridiques et fiches pratiques.',
     Icon: LuHeadphones,
   },

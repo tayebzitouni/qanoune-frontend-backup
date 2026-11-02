@@ -17,7 +17,7 @@ import { t } from '@/i18n'
  * Two deliberate departures from the export:
  *
  *  - The links are the ones that exist. The export's bar also carried
- *    Contratèque, LawAssis, Adhésion and Qui sommes-nous, none of which are
+ *    Contratèque, LawAsis, Adhésion and Qui sommes-nous, none of which are
  *    pages here, and dropped FAQ and the Documentation menu, which are. A nav
  *    item that 404s is worse than a shorter bar.
  *  - Documentation stays a dropdown (Guides juridiques, Webinaires), as today.
@@ -36,11 +36,11 @@ type NavItem = {
 
 /*
  * Order follows the 2026-08-17 export: Accueil, Annuaire, E-services,
- * Réservation, LawAssis, Contratèque, Présentation, FAQ.
+ * Réservation, LawAsis, Contratèque, Présentation, FAQ.
  *
  * Contratèque and Présentation are omitted — the export gained pages for them,
  * this site still has none, and a nav link that 404s is worse than a shorter bar.
- * LawAssis is this site's Documentation menu.
+ * LawAsis is this site's Documentation menu.
  */
 const LINKS: NavItem[] = [
   { href: '/', label: 'Accueil' },
@@ -49,7 +49,7 @@ const LINKS: NavItem[] = [
   { href: '/reservation', label: 'Réservation' },
   {
     href: '/lawasis',
-    label: 'LawAssis',
+    label: 'LawAsis',
     children: [
       { href: '/contractek', label: 'Contratèque' },
       { href: '/webinar', label: 'Vidéothèque' },

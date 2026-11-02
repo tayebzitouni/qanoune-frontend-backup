@@ -159,11 +159,17 @@
 }
 
 .qc_body {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 10px;
-  min-height: 0;
+  /*
+   * Never squeezed to nothing: on a phone the header, the topic tabs and the list
+   * of questions used to take the whole panel, so an answer was added to a body
+   * the visitor could not see ("the questions do not work").
+   */
+  min-height: 170px;
   padding: 14px 14px 6px;
   overflow-y: auto;
   background: var(--qa-soft);
@@ -243,7 +249,7 @@
 }
 
 .qc_questions {
-  max-height: 200px;
+  max-height: min(200px, 28vh);
   padding: 10px 12px 12px;
   overflow-y: auto;
   border-top: 1px solid var(--qa-border);
@@ -284,6 +290,17 @@
 .qc_questions button:hover {
   border-color: var(--qa-primary);
   background: var(--qa-soft);
+}
+
+/* A phone held sideways: very little height, keep the answer readable. */
+@media (max-height: 640px) {
+  .qc_body {
+    min-height: 110px;
+  }
+
+  .qc_questions {
+    max-height: 96px;
+  }
 }
 
 @media (min-width: 640px) {

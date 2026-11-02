@@ -61,5 +61,5 @@ export const CHAT_LINKS = [
   { label: 'Annuaire', href: '/annuaire' },
   { label: 'Réserver une e-consultation', href: '/reservation' },
   { label: 'E-services', href: '/service' },
-  { label: 'LawAssis', href: '/lawasis' },
+  { label: 'LawAsis', href: '/lawasis' },
 ]

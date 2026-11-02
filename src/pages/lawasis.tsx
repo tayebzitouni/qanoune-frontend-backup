@@ -20,14 +20,14 @@ const Page = ({ library }: Props) => {
       <Head>
         <meta property='twitter:url' content={URL} />
         <meta property='og:url' content={URL} />
-        <title>LawAssis : guides, webinaires et vidéos | Qanoune</title>
+        <title>LawAsis : guides, webinaires et vidéos | Qanoune</title>
         <meta
           name='description'
-          content='LawAssis, la documentation Qanoune : guides juridiques de sources publiques, webinaires, vidéos et podcasts. La Contratèque arrive bientôt.'
+          content='LawAsis, la documentation Qanoune : guides juridiques de sources publiques, webinaires, vidéos et podcasts. La Contratèque arrive bientôt.'
         />
         <meta
           property='og:title'
-          content='LawAssis, la documentation Qanoune'
+          content='LawAsis, la documentation Qanoune'
         />
         <meta property='og:type' content='website' />
         <meta property='og:image' content='/img/logo_preview_h3eywm.png' />
