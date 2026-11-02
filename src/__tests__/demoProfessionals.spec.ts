@@ -79,6 +79,20 @@ describe('demo professionals (staging preview)', () => {
     expect(searchDemo({ search: 'zzzz' }).count).toBe(0)
   })
 
+  it('finds a full name, a profession with a city, and every word in any order', () => {
+    const named = searchDemo({ search: 'Nabil Sahoui' })
+    expect(named.count).toBe(1)
+    expect(named.items[0]?.lastName).toBe('Sahoui')
+    expect(searchDemo({ search: 'Sahoui Nabil' }).count).toBe(1)
+    // a profession and a city live in different fields
+    expect(searchDemo({ search: 'avocat alger' }).count).toBeGreaterThan(0)
+    expect(searchDemo({ search: 'alger avocat' }).count).toBe(
+      searchDemo({ search: 'avocat alger' }).count,
+    )
+    // one word that matches nothing excludes the profile
+    expect(searchDemo({ search: 'Nabil Inconnu' }).count).toBe(0)
+  })
+
   it('pages the result and reports the full count', () => {
     const first = searchDemo({ page: 1, size: 5 })
     const second = searchDemo({ page: 2, size: 5 })

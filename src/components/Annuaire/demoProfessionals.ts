@@ -310,7 +310,13 @@ export const searchDemo = (query: DemoQuery = {}): ListResponse<Listing> => {
   const size = Number(query.size) || DEFAULT_PAGE_SIZE
   const page = Math.max(Number(query.page) || 1, 1)
 
-  const term = query.search ? fold(query.search) : ''
+  // Every word of the search must be found, in any order: "Patient Tayeb" and
+  // "Tayeb Patient" find the same cabinet, like the real directory.
+  const terms = query.search
+    ? fold(query.search)
+        .split(/[\s,;]+/)
+        .filter(Boolean)
+    : []
 
   const matches = DEMO_PROFESSIONALS.filter((p) => {
     const address = p.addresses?.[0]
@@ -332,7 +338,7 @@ export const searchDemo = (query: DemoQuery = {}): ListResponse<Listing> => {
     if (query.city && fold(address?.city ?? '') !== fold(query.city)) {
       return false
     }
-    if (term) {
+    if (terms.length) {
       const haystack = fold(
         [
           p.firstName,
@@ -343,7 +349,7 @@ export const searchDemo = (query: DemoQuery = {}): ListResponse<Listing> => {
           ...(p.skills ?? []).map((s) => s.displayName),
         ].join(' '),
       )
-      if (!haystack.includes(term)) return false
+      if (!terms.every((word) => haystack.includes(word))) return false
     }
     return true
   })
