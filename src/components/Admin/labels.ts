@@ -1,3 +1,8 @@
+import type {
+  ClientKind,
+  ClientSegment,
+  ClientSegmentCounts,
+} from '@/api/admin.api'
 import { Tone } from '@/components/Lv/ui'
 import { statusLabel } from '@/components/Space/format'
 
@@ -26,6 +31,35 @@ export const statusTone = (status: string): Tone => {
 }
 
 export { statusLabel }
+
+/** What a client is, for the clients list: the strongest thing they bought. */
+export const CLIENT_KINDS: Record<ClientKind, { label: string; tone: Tone }> = {
+  subscribed: { label: 'Abonné', tone: 'success' },
+  orientation: { label: 'E-Orientation', tone: 'info' },
+  consultation: { label: 'Consultation seule', tone: 'warn' },
+  none: { label: 'Aucun achat', tone: 'muted' },
+}
+
+/** The filter chips of the clients list, in the order they are shown. */
+export const CLIENT_SEGMENT_OPTIONS: {
+  value: ClientSegment
+  label: string
+  count: keyof ClientSegmentCounts
+}[] = [
+  { value: '', label: 'Tous', count: 'all' },
+  { value: 'subscribed', label: 'Avec abonnement', count: 'subscribed' },
+  { value: 'unsubscribed', label: 'Sans abonnement', count: 'unsubscribed' },
+  {
+    value: 'consultation',
+    label: 'Consultation seule',
+    count: 'consultation',
+  },
+  {
+    value: 'orientation',
+    label: 'E-Orientation payée',
+    count: 'orientation',
+  },
+]
 
 export const GATEWAYS: Record<string, string> = {
   satim: 'SATIM',

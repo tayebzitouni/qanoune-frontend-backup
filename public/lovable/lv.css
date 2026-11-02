@@ -874,6 +874,9 @@
   .h-\[640px\] {
     height: 640px;
   }
+  .h-\[900px\] {
+    height: 900px;
+  }
   .h-auto {
     height: auto;
   }
@@ -1154,6 +1157,9 @@
   }
   .grid-cols-\[8rem_1fr\] {
     grid-template-columns: 8rem 1fr;
+  }
+  .grid-cols-\[auto_minmax\(0\,1fr\)_auto\] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .grid-cols-\[minmax\(0\,1fr\)\] {
     grid-template-columns: minmax(0, 1fr);
@@ -2185,6 +2191,9 @@
   .text-right {
     text-align: right;
   }
+  .align-middle {
+    vertical-align: middle;
+  }
   .font-mono {
     font-family: var(--font-mono);
   }
@@ -2342,6 +2351,9 @@
   }
   .whitespace-pre-line {
     white-space: pre-line;
+  }
+  .whitespace-pre-wrap {
+    white-space: pre-wrap;
   }
   .text-\[\#0f0a3c\] {
     color: #0f0a3c;
@@ -3359,6 +3371,9 @@
     }
     .xl\:grid-cols-\[minmax\(0\,1fr\)_24rem\] {
       grid-template-columns: minmax(0, 1fr) 24rem;
+    }
+    .xl\:grid-cols-\[minmax\(0\,1fr\)_minmax\(0\,1fr\)\] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
     .xl\:grid-cols-\[minmax\(0\,1fr\)_minmax\(0\,420px\)\] {
       grid-template-columns: minmax(0, 1fr) minmax(0, 420px);

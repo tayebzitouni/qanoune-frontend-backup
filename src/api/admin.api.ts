@@ -174,7 +174,32 @@ export type AdminAccount = {
   addresses?: { city?: string | null; country?: string | null }[]
   coordinates?: { type: string; content: string }[]
   planSubscriptions?: AdminSubscription[]
+  /**
+   * Only on the clients list: what the client bought, read by the server (a
+   * subscription running today, E-Orientation, a paid consultation).
+   */
+  kind?: ClientKind
+  profile?: {
+    subscribed: boolean
+    orientation: boolean
+    paidConsultations: number
+  }
 }
+
+export type ClientKind = 'subscribed' | 'orientation' | 'consultation' | 'none'
+
+/** The clients filter: what the client bought. Empty is everyone. */
+export type ClientSegment =
+  | ''
+  | 'subscribed'
+  | 'unsubscribed'
+  | 'orientation'
+  | 'consultation'
+
+export type ClientSegmentCounts = Record<
+  'all' | 'subscribed' | 'unsubscribed' | 'orientation' | 'consultation',
+  number
+>
 
 export type AdminAppointment = {
   id: string

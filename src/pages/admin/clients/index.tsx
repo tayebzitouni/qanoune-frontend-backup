@@ -2,10 +2,18 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import { LuDownload, LuEye, LuSearch, LuUsers } from 'react-icons/lu'
 
-import { AdminAccount, AdminAPI, accountName, Listing } from '@/api/admin.api'
+import {
+  AdminAccount,
+  AdminAPI,
+  accountName,
+  ClientSegment,
+  ClientSegmentCounts,
+  Listing,
+} from '@/api/admin.api'
 import { currentSubscription } from '@/components/Admin/accountView'
 import AdminFrame from '@/components/Admin/AdminFrame'
 import { fetchAllPages } from '@/components/Admin/exportAll'
+import { CLIENT_KINDS, CLIENT_SEGMENT_OPTIONS } from '@/components/Admin/labels'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Avatar,
@@ -16,6 +24,7 @@ import {
   Hero,
   INPUT,
   Notice,
+  Pills,
   Skeletons,
   TableWrap,
   TBody,
@@ -38,9 +47,16 @@ const COUNTRIES = [
 const Page = () => {
   const [search, setSearch] = useState('')
   const [country, setCountry] = useState('')
+  const [segment, setSegment] = useState<ClientSegment>('')
   const [page, setPage] = useState(0)
 
   const [exporting, setExporting] = useState(false)
+
+  // How many clients each chip holds, whatever the other filters say.
+  const counts = useAsync(
+    () => AdminAPI.get<ClientSegmentCounts>('accounts/client-segments'),
+    [],
+  )
 
   const exportCsv = async () => {
     setExporting(true)
@@ -52,20 +68,32 @@ const Page = () => {
           page: nextPage,
           search: search.trim(),
           country: country || undefined,
+          segment: segment || undefined,
         }),
       )
       downloadCsv(
         `clients-${new Date().toISOString().slice(0, 10)}.csv`,
         toCsv(
-          ['Nom', 'Pays', 'Abonnement', 'Échéance', 'Statut', 'Inscrit le'],
+          [
+            'Nom',
+            'Pays',
+            'Profil',
+            'Abonnement',
+            'Échéance',
+            'Consultations payées',
+            'Statut',
+            'Inscrit le',
+          ],
           all.map((account) => {
             const subscription = currentSubscription(account)
             const active = subscription?.status === 'succeed'
             return [
               accountName(account),
               account.addresses?.[0]?.country ?? '',
+              CLIENT_KINDS[account.kind ?? 'none'].label,
               active ? subscription?.plan?.displayName ?? '' : 'Aucun',
               active ? subscription?.expireAt ?? '' : '',
+              String(account.profile?.paidConsultations ?? 0),
               account.isActivated ? 'Actif' : 'Suspendu',
               account.createdAt,
             ]
@@ -85,8 +113,9 @@ const Page = () => {
         page,
         search: search.trim(),
         country: country || undefined,
+        segment: segment || undefined,
       }),
-    [search, country, page],
+    [search, country, segment, page],
   )
 
   const rows = data?.list ?? []
@@ -103,6 +132,22 @@ const Page = () => {
           </Button>
         }
       />
+
+      <div className='mb-4'>
+        <Pills<ClientSegment>
+          label='Type de client'
+          value={segment}
+          onChange={(next) => {
+            setSegment(next)
+            setPage(0)
+          }}
+          options={CLIENT_SEGMENT_OPTIONS.map((option) => ({
+            value: option.value,
+            label: option.label,
+            count: counts.data?.[option.count],
+          }))}
+        />
+      </div>
 
       <FilterBar className='sm:grid-cols-2'>
         <label className='relative'>
@@ -147,6 +192,7 @@ const Page = () => {
               columns={[
                 'Client',
                 'Pays',
+                'Profil',
                 'Abonnement',
                 'Échéance',
                 'Statut',
@@ -169,6 +215,21 @@ const Page = () => {
                       </Link>
                     </Td>
                     <Td>{account.addresses?.[0]?.country || '—'}</Td>
+                    <Td>
+                      <Badge tone={CLIENT_KINDS[account.kind ?? 'none'].tone}>
+                        {CLIENT_KINDS[account.kind ?? 'none'].label}
+                      </Badge>
+                      {!!account.profile?.paidConsultations && (
+                        <span className='ml-2 text-xs text-muted-foreground'>
+                          {account.profile.paidConsultations} consultation
+                          {account.profile.paidConsultations > 1
+                            ? 's'
+                            : ''}{' '}
+                          payée
+                          {account.profile.paidConsultations > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </Td>
                     <Td>
                       {active ? subscription?.plan?.displayName : 'Aucun'}
                     </Td>
