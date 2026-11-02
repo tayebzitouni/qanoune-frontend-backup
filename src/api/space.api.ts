@@ -21,8 +21,12 @@ export type SpaceAppointment = {
   subject: string | null
   consultationType: string | null
   counterpart: string
-  priceAmount: number
-  currency: string
+  /**
+   * What the client paid, on the client's side of a consultation only. A cabinet
+   * is paid nothing through Qanoune: on its side these are null.
+   */
+  priceAmount: number | null
+  currency: string | null
   meetLink: string | null
   /**
    * The key to the slot picker, for a client's own 'awaiting_slot' booking:
@@ -73,11 +77,6 @@ export type SpaceSubscription = {
   createdAt: string
 }
 
-/** A payment a client made for one of this cabinet's consultations. */
-export type ReceivedPayment = SpacePayment & {
-  payer: string
-}
-
 export type NotificationItem = {
   id: string
   type: string
@@ -115,7 +114,8 @@ export type ConsultationView = {
   }
   /** The cabinet's account; null for a consultation with the platform's team. */
   professionalAccountId: string | null
-  price: { amount: number; currency: string }
+  /** Null for a cabinet: it is paid nothing through Qanoune. */
+  price: { amount: number; currency: string } | null
   meetLink: string | null
   /** The compte rendu both sides read. */
   summary: string | null
@@ -164,7 +164,6 @@ export type ClientSummary = {
   upcoming: number
   lastConsultationAt: string | null
   nextConsultationAt: string | null
-  paid: Record<string, number>
 }
 
 export type AccountSpace = {
@@ -198,15 +197,11 @@ export type AccountSpace = {
     upcoming: number
     completed: number
     cancelled: number
+    /** What this account paid Qanoune. */
     totalPaid: Record<string, number>
-    /** A cabinet only: what clients paid for its consultations, net of refunds. */
-    totalReceived?: Record<string, number>
-    refunded?: Record<string, number>
   }
   appointments: SpaceAppointment[]
   payments: SpacePayment[]
-  /** A cabinet only. */
-  received?: ReceivedPayment[]
   subscriptions: SpaceSubscription[]
 }
 

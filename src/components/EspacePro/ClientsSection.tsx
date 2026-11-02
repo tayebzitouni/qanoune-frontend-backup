@@ -15,7 +15,7 @@ import {
   SidePanel,
   Skeletons,
 } from '@/components/Lv/ui'
-import { frenchDate, moneyTotals } from '@/components/Space/format'
+import { frenchDate } from '@/components/Space/format'
 import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
 
 type Sort = 'recent' | 'name' | 'consultations'
@@ -34,7 +34,8 @@ type Props = {
 /**
  * The people this cabinet has consulted. There is no separate client table: a
  * client is whoever booked and paid, so the list is built from the cabinet's own
- * appointments and always agrees with its agenda and its payments.
+ * appointments and always agrees with its agenda. What a client paid is between
+ * the client and Qanoune, so it is not shown here.
  */
 const ClientsSection = ({ appointments, onOpenConsultation }: Props) => {
   const clients = useAsync(() => SpaceAPI.clients(), [])
@@ -117,7 +118,7 @@ const ClientsSection = ({ appointments, onOpenConsultation }: Props) => {
                 </div>
               </div>
 
-              <dl className='mt-4 grid grid-cols-3 gap-2 text-center'>
+              <dl className='mt-4 grid grid-cols-2 gap-2 text-center'>
                 <div className='rounded-xl bg-primary-soft p-2'>
                   <dd className='text-base font-semibold text-primary-deep'>
                     {client.consultations}
@@ -133,12 +134,6 @@ const ClientsSection = ({ appointments, onOpenConsultation }: Props) => {
                   <dt className='text-[0.7rem] text-muted-foreground'>
                     à venir
                   </dt>
-                </div>
-                <div className='rounded-xl bg-primary-soft p-2'>
-                  <dd className='truncate text-base font-semibold text-primary-deep'>
-                    {moneyTotals(client.paid)}
-                  </dd>
-                  <dt className='text-[0.7rem] text-muted-foreground'>réglé</dt>
                 </div>
               </dl>
 

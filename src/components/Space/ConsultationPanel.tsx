@@ -231,11 +231,15 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
             {view.consultation.durationMinutes && (
               <Badge tone='info'>{view.consultation.durationMinutes} min</Badge>
             )}
-            <Badge tone='muted'>
-              {view.price.amount
-                ? money(view.price.amount, view.price.currency)
-                : 'Incluse dans l’abonnement'}
-            </Badge>
+            {/* Only the client and the team are told the price: a cabinet is paid
+                nothing through Qanoune. */}
+            {view.price && (
+              <Badge tone='muted'>
+                {view.price.amount
+                  ? money(view.price.amount, view.price.currency)
+                  : 'Incluse dans l’abonnement'}
+              </Badge>
+            )}
           </div>
 
           <Block title='Participants'>
