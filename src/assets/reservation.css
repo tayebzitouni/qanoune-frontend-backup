@@ -1180,6 +1180,11 @@
   cursor: pointer;
 }
 
+/* One acceptance per line, each with its own box. */
+.resa_consent_check + .resa_consent_check {
+  margin-top: 10px;
+}
+
 .resa_consent_check input {
   flex: 0 0 auto;
   width: 16px;

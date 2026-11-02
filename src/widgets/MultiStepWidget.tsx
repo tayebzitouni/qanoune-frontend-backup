@@ -62,6 +62,7 @@ const MultiStep = ({
       amount: 0,
     },
     acceptTerms: false,
+    acceptPrivacy: false,
     acceptSales: false,
   })
 

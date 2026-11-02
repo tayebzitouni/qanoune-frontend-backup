@@ -35,6 +35,8 @@ export interface ProductRequest {
   job: JobRequest
   payment: PaymentInfo
   acceptTerms: boolean
+  /** The privacy policy has its own box (acceptTerms is the CGU alone on screen). */
+  acceptPrivacy?: boolean
   acceptSales?: boolean
 }
 

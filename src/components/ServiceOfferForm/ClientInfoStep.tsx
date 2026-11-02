@@ -53,7 +53,7 @@ const ClientInfoStep = (props: Props) => {
     selectedPlan?.slug === 'e-orientation'
 
   const handleSubmit = async (values: ProductRequest) => {
-    const { client, job, acceptTerms } = values
+    const { client, job, acceptTerms, acceptPrivacy } = values
 
     const currentPlan = plans.find((plan) => plan.id === job.productId)
     updateRequest({
@@ -63,7 +63,9 @@ const ClientInfoStep = (props: Props) => {
         meta: { ...(job.meta || {}), purchaseKind: currentPlan?.slug || '' },
       },
       payment: { amount: currentPlan.price || 0 },
-      acceptTerms,
+      // The payload keeps its meaning: CGU and privacy policy both accepted.
+      acceptTerms: acceptTerms && Boolean(acceptPrivacy),
+      acceptPrivacy: Boolean(acceptPrivacy),
       acceptSales: values.acceptSales,
     })
     // Matching answers already came from the orientation assistant. Skip the
@@ -278,18 +280,39 @@ const ClientInfoStep = (props: Props) => {
                     J&apos;accepte les{' '}
                     <Link href='/cgu'>
                       <a target='_blank' rel='noopener noreferrer'>
-                        conditions d&apos;utilisation
+                        conditions générales d&apos;utilisation
                       </a>
-                    </Link>{' '}
-                    et la{' '}
+                    </Link>
+                    .
+                  </span>
+                  {errors.acceptTerms && (
+                    <div className='error_msg_input'>{errors.acceptTerms}</div>
+                  )}
+                </label>
+              </div>
+            </div>
+            <div className='col-md-12 col-sm-12 form-group text_box'>
+              <div className='remember'>
+                <label className='checkbox'>
+                  <Field
+                    type='checkbox'
+                    name='acceptPrivacy'
+                    className='checkmark'
+                  />
+                  <span className='checkmark'></span>
+                  <span className='label_text'>
+                    J&apos;accepte la{' '}
                     <Link href='/confidentialite'>
                       <a target='_blank' rel='noopener noreferrer'>
                         politique de confidentialité
                       </a>
                     </Link>
+                    .
                   </span>
-                  {errors.acceptTerms && (
-                    <div className='error_msg_input'>{errors.acceptTerms}</div>
+                  {errors.acceptPrivacy && (
+                    <div className='error_msg_input'>
+                      {errors.acceptPrivacy}
+                    </div>
                   )}
                 </label>
               </div>

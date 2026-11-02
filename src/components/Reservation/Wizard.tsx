@@ -202,8 +202,14 @@ const Wizard = () => {
   const [submitting, setSubmitting] = useState(false)
   // One key per booking attempt: a double click or a retry cannot book twice.
   const attemptKey = useRef(newAttemptKey())
-  // Paying is accepting the terms: an explicit, unticked box, as the CGV say.
-  const [acceptedLegal, setAcceptedLegal] = useState(false)
+  // Paying is accepting the terms: explicit, unticked boxes — one per document,
+  // each on its own line, as the CGV say.
+  const [consent, setConsent] = useState({
+    cgu: false,
+    cgv: false,
+    privacy: false,
+  })
+  const acceptedLegal = consent.cgu && consent.cgv && consent.privacy
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -367,7 +373,7 @@ const Wizard = () => {
     if (!acceptedLegal) {
       setErrors({
         legal:
-          'Acceptez les conditions et la politique de confidentialité pour continuer.',
+          'Cochez chacune des trois cases (CGU, CGV et politique de confidentialité) pour continuer.',
       })
       return
     }
@@ -716,9 +722,9 @@ const Wizard = () => {
             <label className='resa_consent_check'>
               <input
                 type='checkbox'
-                checked={acceptedLegal}
+                checked={consent.cgu}
                 onChange={(e) => {
-                  setAcceptedLegal(e.target.checked)
+                  setConsent({ ...consent, cgu: e.target.checked })
                   setErrors({ ...errors, legal: '' })
                 }}
               />
@@ -729,13 +735,39 @@ const Wizard = () => {
                     conditions générales d&apos;utilisation
                   </a>
                 </Link>
-                , les{' '}
+                .
+              </span>
+            </label>
+            <label className='resa_consent_check'>
+              <input
+                type='checkbox'
+                checked={consent.cgv}
+                onChange={(e) => {
+                  setConsent({ ...consent, cgv: e.target.checked })
+                  setErrors({ ...errors, legal: '' })
+                }}
+              />
+              <span>
+                J&apos;accepte les{' '}
                 <Link href='/cgv'>
                   <a target='_blank' rel='noopener noreferrer'>
                     conditions générales de vente
                   </a>
-                </Link>{' '}
-                et la{' '}
+                </Link>
+                .
+              </span>
+            </label>
+            <label className='resa_consent_check'>
+              <input
+                type='checkbox'
+                checked={consent.privacy}
+                onChange={(e) => {
+                  setConsent({ ...consent, privacy: e.target.checked })
+                  setErrors({ ...errors, legal: '' })
+                }}
+              />
+              <span>
+                J&apos;accepte la{' '}
                 <Link href='/confidentialite'>
                   <a target='_blank' rel='noopener noreferrer'>
                     politique de confidentialité
