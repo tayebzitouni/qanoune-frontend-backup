@@ -130,7 +130,7 @@ const EventRegistrationModal = ({ item, onClose, onChanged }: Props) => {
       styles={{
         modal: {
           maxWidth: 520,
-          width: '100%',
+          width: 'calc(100% - 24px)',
           padding: 0,
           borderRadius: 16,
           margin: 12,
