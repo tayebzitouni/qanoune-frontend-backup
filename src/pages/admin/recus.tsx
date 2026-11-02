@@ -15,8 +15,8 @@ import {
 
 /*
  * The details printed on the payment documents: the company, its address, its
- * registration, the Algerian identifiers, the contact details, the VAT rate, and
- * whether the SATIM document is called a receipt or an invoice.
+ * registration, the Algerian identifiers, the contact details and the VAT rate.
+ * The document is always a receipt (REÇU), never an invoice.
  *
  * They are edited here, saved in the database and used by the document at once. A
  * box left empty means "use the default" (the identity of the legal framework);
@@ -38,7 +38,7 @@ type Seller = {
   bank: { name: string; account: string; bic: string } | null
   signatoryName: string | null
   signatoryTitle: string | null
-  vatRate: number
+  vatRate: number | null
 }
 
 type Stored = Partial<Record<string, string | number>>
@@ -120,9 +120,9 @@ const GROUPS: Group[] = [
       {
         name: 'vatRate',
         label: 'Taux de TVA (%)',
-        used: (s) => `${s.vatRate} %`,
+        used: (s) => (s.vatRate === null ? null : `${s.vatRate} %`),
         type: 'number',
-        help: '0 si aucune TVA n’est applicable. Le taux sert à séparer le prix hors taxe de la TVA dans le montant payé.',
+        help: 'Laissez vide tant que le régime de TVA n’est pas confirmé : le reçu n’indique alors que le montant payé, sans détail HT / TVA. Saisissez 0 si aucune TVA n’est applicable ; un taux sépare le prix hors taxe de la TVA dans le montant payé.',
       },
     ],
   },
@@ -156,7 +156,6 @@ const ALL_FIELDS = GROUPS.flatMap((group) => group.fields)
 const Page = () => {
   const view = useAsync(() => AdminAPI.get<View>('receipt-settings'), [])
   const [form, setForm] = useState<Record<string, string>>({})
-  const [kind, setKind] = useState<'recu' | 'facture'>('recu')
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<{
     tone: 'success' | 'error'
@@ -193,7 +192,6 @@ const Page = () => {
         ]),
       ),
     )
-    setKind(data.stored.documentKind === 'facture' ? 'facture' : 'recu')
     loadPreview()
   }, [view.data])
 
@@ -204,7 +202,7 @@ const Page = () => {
     try {
       await AdminAPI.put<View>('receipt-settings', {
         ...form,
-        documentKind: kind,
+        documentKind: 'recu',
       })
       await view.reload()
       setNotice({
@@ -235,27 +233,6 @@ const Page = () => {
       ) : (
         <div className='grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
           <form onSubmit={save} className='grid gap-6'>
-            <Card title='Le document'>
-              <label className='block text-sm'>
-                Nom du document pour les paiements SATIM
-                <select
-                  className={`${INPUT} mt-1`}
-                  value={kind}
-                  onChange={(event) =>
-                    setKind(event.target.value as 'recu' | 'facture')
-                  }
-                >
-                  <option value='recu'>Reçu (comme tous les paiements)</option>
-                  <option value='facture'>Facture</option>
-                </select>
-                <span className='mt-1 block text-xs text-muted-foreground'>
-                  Chaque paiement donne un reçu. Choisissez « Facture »
-                  seulement si vous disposez des identifiants et d’une
-                  numérotation de facture en règle.
-                </span>
-              </label>
-            </Card>
-
             {GROUPS.map((group) => (
               <Card key={group.title} title={group.title}>
                 {group.note && (

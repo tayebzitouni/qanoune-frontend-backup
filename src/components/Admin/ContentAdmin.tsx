@@ -914,7 +914,7 @@ export const ContentManager = ({
                             />
                             <figcaption className='mt-1 text-xs text-muted-foreground'>
                               {generated
-                                ? 'Image générée : elle sera enregistrée avec le guide.'
+                                ? 'Image générée : elle sera enregistrée avec ce contenu.'
                                 : 'Image choisie.'}
                             </figcaption>
                           </figure>
