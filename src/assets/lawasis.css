@@ -116,6 +116,39 @@
   color: #fff;
 }
 
+/*
+ * The /lawasis hero as the Lovable page has it now (`bg-hero-gradient pt-14 pb-14`):
+ * its own gradient (darker, less saturated on the right), a 56px bottom, the title's
+ * 1.08 line height and 36px chips. Scoped to the page: the event page shares the
+ * base hero above and keeps it.
+ */
+.la_page .la_hero {
+  padding-bottom: 56px;
+  background-color: #2a19e0;
+  background-image: linear-gradient(
+    275.54deg,
+    rgba(42, 25, 224, 0.94) 50.17%,
+    rgba(27, 17, 120, 0.65) 96.33%
+  );
+  background-image: linear-gradient(
+    275.54deg,
+    oklch(0.398429 0.254232 271.255 / 0.94) 50.17%,
+    oklch(0.3228 0.121226 282.827 / 0.65) 96.33%
+  );
+}
+
+.la_page .la_hero h1 {
+  line-height: 1.08;
+}
+
+.la_page .la_links {
+  margin-top: 32px;
+}
+
+.la_page .la_links a {
+  line-height: 20px;
+}
+
 .la_section {
   scroll-margin-top: var(--qa-hdr-clear);
 }
