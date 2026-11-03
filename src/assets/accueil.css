@@ -204,9 +204,10 @@
   color: rgba(255, 255, 255, 0.9);
 }
 
+/* No minimum width: the space after the word follows the word on screen (the loop
+   resizes to each word in turn), so "Avocat" leaves no gap a longer word would fill. */
 .ac_loop_word {
   display: inline-block;
-  min-width: 7.5rem;
   color: var(--qa-gold);
 }
 
@@ -314,6 +315,23 @@
 }
 
 @media (min-width: 992px) {
+  /* The cylinder of the production site: a pill inside a pill, one row of fields and
+     the round search button at its end. */
+  .ac_search_shell {
+    padding: 8px;
+    border-radius: 999px;
+  }
+
+  .ac_search {
+    padding: 8px 8px 8px 20px;
+    border-radius: 999px;
+  }
+
+  .ac_search_field,
+  .ac_search_select {
+    border-radius: 999px;
+  }
+
   .ac_search {
     grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   }

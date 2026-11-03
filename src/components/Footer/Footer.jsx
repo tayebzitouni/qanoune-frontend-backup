@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import React from 'react'
-import { FaFacebook, FaInstagram, FaLinkedin, FaYoutube } from 'react-icons/fa'
-import { LuLock, LuMail, LuShieldCheck } from 'react-icons/lu'
+import {
+  FaFacebook,
+  FaInstagram,
+  FaLinkedin,
+  FaWhatsapp,
+  FaYoutube,
+} from 'react-icons/fa'
+import { LuMail, LuMapPin } from 'react-icons/lu'
 
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import { openCookiePreferences } from '@/lib/cookies'
@@ -68,30 +74,17 @@ const Footer = () => {
           <div>
             <Link href='/'>
               <a className='qa_ftr_brand' aria-label='Qanoune.com'>
-                <img src='/img/logo_qa.svg' alt='Qanoune.com' />
+                <img src='/img/logo_qa_white.svg' alt='Qanoune.com' />
               </a>
             </Link>
             <p className='qa_ftr_tagline'>
               Le cabinet juridique et comptable digital de la zone Euro-Maghreb.
               Toutes vos démarches 100&nbsp;% en ligne, sans vous déplacer.
             </p>
-            <div className='qa_ftr_social'>
-              {SOCIALS.map(({ label, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target='_blank'
-                  rel='noreferrer'
-                  aria-label={label}
-                >
-                  <Icon />
-                </a>
-              ))}
-            </div>
           </div>
 
           <div>
-            <p className='qa_ftr_title'>Plateforme</p>
+            <p className='qa_ftr_title'>Services</p>
             <ul className='qa_ftr_list'>
               {PLATFORM_LINKS.map(({ href, label }) => (
                 <li key={label}>
@@ -121,20 +114,42 @@ const Footer = () => {
             </ul>
           </div>
 
-          <div>
-            <p className='qa_ftr_title'>Confiance</p>
-            <ul className='qa_ftr_list is_trust'>
+          <div className='qa_ftr_contact'>
+            <p className='qa_ftr_heading'>Nous contacter</p>
+            <ul className='qa_ftr_contact_list'>
               <li>
-                <LuShieldCheck aria-hidden='true' /> Professionnels vérifiés
-              </li>
-              <li>
-                <LuLock aria-hidden='true' /> Visioconférence chiffrée
+                <FaWhatsapp aria-hidden='true' />
+                <a
+                  href='https://wa.me/33638050287'
+                  target='_blank'
+                  rel='noreferrer'
+                >
+                  +33 (0) 6 38 05 02 87
+                </a>
               </li>
               <li>
                 <LuMail aria-hidden='true' />
                 <a href='mailto:contact@qanoune.com'>contact@qanoune.com</a>
               </li>
+              <li>
+                <LuMapPin aria-hidden='true' />
+                <span>EURO_Maghreb</span>
+              </li>
             </ul>
+            <p className='qa_ftr_heading'>Réseaux Sociaux</p>
+            <div className='qa_ftr_social'>
+              {SOCIALS.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target='_blank'
+                  rel='noreferrer'
+                  aria-label={label}
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
 

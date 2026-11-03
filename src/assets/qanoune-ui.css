@@ -1050,8 +1050,9 @@
  */
 
 /*
- * The content stays current, while the shell restores the original footer's
- * oversized elliptical top and subtle Qanoune sketch-icon background.
+ * The content stays current, while the shell keeps the original footer's oversized
+ * elliptical top. The background is the plain Qanoune blue of the production footer
+ * (28, 17, 121), without the sketch icons.
  */
 .qa_ftr {
   position: relative;
@@ -1059,7 +1060,7 @@
   overflow: hidden;
   margin-top: 64px;
   background: transparent;
-  color: var(--qa-fg);
+  color: #fff;
 }
 
 .qa_ftr::before {
@@ -1070,11 +1071,7 @@
   width: 125%;
   transform: translateX(-50%);
   border-radius: 100% 100% 0 0 / 120px 120px 0 0;
-  background-color: #eff2f9;
-  background-image: url('/img/bg_10.svg');
-  background-position: center top;
-  background-size: 1838px auto;
-  background-repeat: repeat-y;
+  background-color: #1c1179;
 }
 
 .qa_ftr_inner {
@@ -1106,22 +1103,22 @@
   max-width: 320px;
   margin: 12px 0 0;
   font-size: 14px;
-  color: var(--qa-muted-fg);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .qa_ftr_social {
   display: flex;
   gap: 14px;
-  margin-top: 16px;
-  font-size: 20px;
+  margin-top: 12px;
+  font-size: 26px;
 }
 
 .qa_ftr_social a {
-  color: var(--qa-muted-fg);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .qa_ftr_social a:hover {
-  color: var(--qa-deep);
+  color: #fff;
 }
 
 .qa_ftr_title {
@@ -1130,7 +1127,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--qa-muted-fg);
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .qa_ftr_list {
@@ -1138,7 +1135,53 @@
   padding: 0;
   list-style: none;
   font-size: 14px;
-  color: var(--qa-fg);
+  color: #fff;
+}
+
+/* "Nous contacter": the right-hand column, as in the production footer. */
+.qa_ftr_heading {
+  margin: 0 0 18px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.qa_ftr_heading:not(:first-child) {
+  margin-top: 28px;
+  margin-bottom: 12px;
+}
+
+.qa_ftr_contact_list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.qa_ftr_contact_list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.qa_ftr_contact_list svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.qa_ftr_contact_list a {
+  color: #ff6bc4;
+  text-decoration: none;
+}
+
+.qa_ftr_contact_list a:hover {
+  color: #fff;
+  text-decoration: underline;
 }
 
 .qa_ftr_list li {
@@ -1149,26 +1192,12 @@
 }
 
 .qa_ftr_list a {
-  color: var(--qa-fg);
+  color: #fff;
   text-decoration: none;
 }
 
 .qa_ftr_list a:hover {
-  color: var(--qa-primary);
-}
-
-.qa_ftr_list.is_trust li {
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-/* --qa-gold reads low-contrast on this light grey; the brand indigo used
-   elsewhere for these accent icons (TrustRow, ShortcutCards) does not. */
-.qa_ftr_list.is_trust svg {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  color: var(--qa-primary);
+  color: var(--qa-gold);
 }
 
 .qa_ftr_flag {
@@ -1186,14 +1215,14 @@
   gap: 12px;
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid var(--qa-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 12px;
-  color: var(--qa-muted-fg);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .qa_ftr_bottom p {
   margin: 0;
-  color: var(--qa-muted-fg);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .qa_ftr_legal {
@@ -1203,7 +1232,7 @@
 }
 
 .qa_ftr_legal a {
-  color: var(--qa-muted-fg);
+  color: rgba(255, 255, 255, 0.7);
   text-decoration: none;
 }
 
@@ -1212,18 +1241,18 @@
   border: 0;
   background: none;
   font: inherit;
-  color: var(--qa-muted-fg);
+  color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
 }
 
 .qa_ftr_legal button:hover,
 .qa_ftr_legal a:hover {
-  color: var(--qa-deep);
+  color: #fff;
   text-decoration: underline;
 }
 
 .qa_ftr_legal span {
-  color: var(--qa-border);
+  color: rgba(255, 255, 255, 0.35);
 }
 
 @media (min-width: 768px) {
