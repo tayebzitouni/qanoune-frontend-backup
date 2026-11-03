@@ -326,6 +326,10 @@ const Page = ({ plans, orientation }: Props) => {
       subtitle:
         'Chaque règlement, son reçu, ses remboursements et vos périodes d’abonnement.',
     },
+    messages: {
+      title: 'Messages',
+      subtitle: 'Vos échanges avec les cabinets que vous avez contactés.',
+    },
     notifications: {
       title: 'Notifications',
       subtitle:
