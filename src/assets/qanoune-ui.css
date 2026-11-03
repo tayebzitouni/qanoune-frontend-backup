@@ -518,6 +518,40 @@
   color: var(--qa-deep);
 }
 
+/*
+ * The LawAsis menu as the Lovable page draws it: 224px wide, centred under its
+ * button, 4px below it, 8px of padding, items of 10px with a 16px icon in the
+ * charte pink and a regular (not medium) 14px label.
+ */
+.qa_hdr_dropdown.is_docs {
+  top: calc(100% + 4px);
+  left: 50%;
+  width: 224px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  transform: translateX(-50%);
+}
+
+.qa_hdr_dropdown.is_docs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  font-weight: 400;
+  border-radius: 12px;
+}
+
+.qa_hdr_dropdown.is_docs a svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--main-color-pink);
+}
+
 /*=========== account menu ===========*/
 /*
  * Shown in place of the "Vous etes un professionnel ?" call to action once a

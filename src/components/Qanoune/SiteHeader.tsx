@@ -1,7 +1,18 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
-import { LuUser, LuChevronDown, LuLogOut, LuMenu, LuX } from 'react-icons/lu'
+import type { IconType } from 'react-icons'
+import {
+  LuBookOpen,
+  LuCalendarDays,
+  LuChevronDown,
+  LuFileSignature,
+  LuLogOut,
+  LuMenu,
+  LuPlayCircle,
+  LuUser,
+  LuX,
+} from 'react-icons/lu'
 
 import { Session } from '@/api/models/session'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
@@ -31,7 +42,7 @@ import { t } from '@/i18n'
 type NavItem = {
   href: string
   label: string
-  children?: { href: string; label: string }[]
+  children?: { href: string; label: string; icon?: IconType }[]
 }
 
 /*
@@ -40,7 +51,10 @@ type NavItem = {
  *
  * Contratèque and Présentation are omitted — the export gained pages for them,
  * this site still has none, and a nav link that 404s is worse than a shorter bar.
- * LawAsis is this site's Documentation menu.
+ * LawAsis is this site's Documentation menu: as on the Lovable page it lists
+ * Événements, Vidéothèque, Guides and Contratèque, each with its icon. Events
+ * live on the LawAsis page itself (there is no separate page), so that entry
+ * scrolls to its section; the other three keep their own pages.
  */
 const LINKS: NavItem[] = [
   { href: '/', label: 'Accueil' },
@@ -51,9 +65,14 @@ const LINKS: NavItem[] = [
     href: '/lawasis',
     label: 'LawAsis',
     children: [
-      { href: '/contractek', label: 'Contratèque' },
-      { href: '/webinar', label: 'Vidéothèque' },
-      { href: '/guides', label: 'Guides' },
+      {
+        href: '/lawasis#evenements',
+        label: 'Événements',
+        icon: LuCalendarDays,
+      },
+      { href: '/webinar', label: 'Vidéothèque', icon: LuPlayCircle },
+      { href: '/guides', label: 'Guides', icon: LuBookOpen },
+      { href: '/contractek', label: 'Contratèque', icon: LuFileSignature },
     ],
   },
   { href: '/presentation', label: 'Qui sommes-nous' },
@@ -62,7 +81,12 @@ const LINKS: NavItem[] = [
 
 /** Marks the section, so /annuaire/<id> still highlights Annuaire. */
 const isCurrent = (pathname: string, item: NavItem): boolean => {
-  const targets = item.children?.map((c) => c.href) ?? [item.href]
+  // A target may carry an anchor (/lawasis#evenements): only its path counts.
+  const targets = (
+    item.children
+      ? [item.href, ...item.children.map((c) => c.href)]
+      : [item.href]
+  ).map((target) => target.split('#')[0])
   return targets.some((t) => pathname === t || pathname.startsWith(`${t}/`))
 }
 
@@ -211,10 +235,13 @@ const SiteHeader = () => {
                       {item.label} <LuChevronDown />
                     </button>
                     {openMenu === item.label && (
-                      <div className='qa_hdr_dropdown'>
+                      <div className='qa_hdr_dropdown is_docs'>
                         {item.children.map((c) => (
                           <Link href={c.href} key={c.href}>
-                            <a onClick={() => setOpenMenu(null)}>{c.label}</a>
+                            <a onClick={() => setOpenMenu(null)}>
+                              {c.icon && <c.icon aria-hidden='true' />}
+                              {c.label}
+                            </a>
                           </Link>
                         ))}
                       </div>
