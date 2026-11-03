@@ -108,14 +108,37 @@ const Page = ({ countries, cities }: Props) => {
 
   const problem = passwordIssue(form.password)
   const mismatch = form.password !== form.confirm
+  const missingIdentity = !form.firstName.trim() || !form.lastName.trim()
+  const missingEmail = !form.email.includes('@')
+  const missingCity = !form.city.trim()
+  const missingConsent = !consent
   const valid =
-    form.firstName.trim() &&
-    form.lastName.trim() &&
-    form.email.includes('@') &&
-    form.city.trim() &&
+    !missingIdentity &&
+    !missingEmail &&
+    !missingCity &&
     !problem &&
     !mismatch &&
-    consent
+    !missingConsent
+
+  // What stops submitting, in the order the form reads top to bottom — so a
+  // button that looks dead (nothing to click gives any reason) always has one
+  // clear sentence instead. Autofill is the usual cause: it can tick the
+  // consent box on screen without telling React, which the person cannot see.
+  const blocker = !touched
+    ? ''
+    : missingIdentity
+      ? 'Indiquez votre prénom et votre nom.'
+      : missingEmail
+        ? 'Indiquez une adresse e-mail valide.'
+        : problem
+          ? problem
+          : mismatch
+            ? 'Les mots de passe ne correspondent pas.'
+            : missingCity
+              ? 'Choisissez votre ville.'
+              : missingConsent
+                ? 'Cochez la case d’acceptation des conditions pour continuer.'
+                : ''
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -253,7 +276,6 @@ const Page = ({ countries, cities }: Props) => {
                     value={form.password}
                     onChange={(e) => set('password', e.target.value)}
                   />
-                  {touched && problem && <p className='msg_count'>{problem}</p>}
                 </div>
                 <div className='resa_field'>
                   <label className='resa_label' htmlFor='confirm'>
@@ -267,11 +289,6 @@ const Page = ({ countries, cities }: Props) => {
                     value={form.confirm}
                     onChange={(e) => set('confirm', e.target.value)}
                   />
-                  {touched && mismatch && (
-                    <p className='msg_count'>
-                      Les mots de passe ne correspondent pas.
-                    </p>
-                  )}
                 </div>
                 <PaysField
                   value={form.country}
@@ -321,13 +338,14 @@ const Page = ({ countries, cities }: Props) => {
                 </span>
               </label>
 
+              {blocker && <p className='msg_error'>{blocker}</p>}
               {error && <p className='msg_error'>{error}</p>}
 
               <div className='msg_actions'>
                 <button
                   type='submit'
                   className='qa_btn is_primary is_lg'
-                  disabled={saving}
+                  disabled={saving || (touched && !valid)}
                 >
                   {saving ? 'Création…' : 'Créer mon compte'}
                 </button>
