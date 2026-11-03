@@ -3,7 +3,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
-import { LuAlertTriangle, LuCheck, LuClock, LuVideo } from 'react-icons/lu'
+import {
+  LuAlertTriangle,
+  LuCheck,
+  LuClock,
+  LuFileText,
+  LuVideo,
+} from 'react-icons/lu'
 
 import EventRegistrationAPI, {
   RegistrationStatusView,
@@ -158,6 +164,20 @@ const Page = () => {
                     rel='noopener noreferrer'
                   >
                     <LuVideo aria-hidden='true' /> Rejoindre sur Google Meet
+                  </a>
+                ) : null}
+                {state.view.paymentState === 'paid' && state.view.amount ? (
+                  // The receipt of the payer, by the code: a visitor with no
+                  // account has no space to open it from.
+                  <a
+                    className='bc_btn'
+                    href={EventRegistrationAPI.receiptUrl(
+                      state.view.trackingCode,
+                    )}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    <LuFileText aria-hidden='true' /> Mon reçu
                   </a>
                 ) : null}
                 <Link href='/lawasis#evenements'>

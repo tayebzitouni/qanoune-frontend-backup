@@ -1414,6 +1414,62 @@
   overflow-wrap: anywhere;
 }
 
+/* The small form of a visitor with no account (no password, no space to open). */
+.ev_form {
+  display: grid;
+  gap: 14px;
+}
+
+.ev_form_row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ev_form .resa_field {
+  min-width: 0;
+}
+
+.ev_field_error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: #b42318;
+}
+
+.ev_consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--qa-fg);
+}
+
+.ev_consent input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  accent-color: var(--qa-primary);
+}
+
+.ev_consent a,
+.ev_banner a,
+.ev_error a,
+.ev_note a {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (max-width: 420px) {
+  .ev_form_row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* How to pay: dinars or euros, chosen before "Payer". */
 .ev_methods {
   display: grid;

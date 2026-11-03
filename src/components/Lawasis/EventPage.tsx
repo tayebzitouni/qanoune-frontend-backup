@@ -6,7 +6,6 @@ import {
   LuCalendarCheck,
   LuCheckCircle,
   LuClock,
-  LuCreditCard,
   LuTag,
   LuVideo,
 } from 'react-icons/lu'
@@ -17,15 +16,12 @@ import EventRegistrationAPI, {
   RegistrationForm,
   RegistrationView,
 } from '@/api/eventRegistration.api'
-import { clientSignupHref } from '@/components/Annuaire/messaging'
-import { signInHref, useSession } from '@/components/session/SessionProvider'
+import { FlatCity } from '@/api/models/common'
+import { PAYS_LISTE } from '@/components/Reservation/data'
+import { useSession } from '@/components/session/SessionProvider'
 
-import {
-  asideState,
-  METHOD_LABELS,
-  startingCurrency,
-  submitLabel,
-} from './eventPageRules'
+import { asideState, startingCurrency, submitLabel } from './eventPageRules'
+import GuestRegistrationForm from './GuestRegistrationForm'
 import {
   dayLabel,
   initialsOf,
@@ -35,6 +31,7 @@ import {
   priceLabel,
   timeRangeLabel,
 } from './library'
+import PaymentMethods from './PaymentMethods'
 
 /*
  * The page of an event, as the design draws it: a hero with the programme, the
@@ -46,8 +43,10 @@ import {
  *    CIB / Edahabia, through SATIM) or in euros (bank card, through Mollie). The
  *    button then takes them to the payment page of that gateway, and once the
  *    payment is confirmed they are registered and sent the event's Meet link;
- *  - a visitor who is not signed in is taken to open an account once (the same form
- *    as for writing to a cabinet) and comes back here, ready to register.
+ *  - a visitor who is not signed in is not asked to open an account: a small form
+ *    (name, e-mail, phone, country, city) is shown in the box, as for the events of
+ *    JuridiLab, and then the payment page (or, for a free event, the e-mail with the
+ *    link). Someone whose address already has a space is asked to sign in.
  *
  * The price shown is only a display: the server sets the price from the event and
  * the gateway from the currency chosen, and nothing here sends an amount.
@@ -81,9 +80,12 @@ const MeetBlock = ({ registration }: { registration: RegistrationView }) => (
 const Confirmed = ({
   registration,
   past,
+  guestEmail,
 }: {
   registration: RegistrationView
   past: boolean
+  /** Set for a visitor with no account: where the confirmation was sent. */
+  guestEmail?: string | null
 }) => (
   <div className='ev_done' role='status'>
     <LuCheckCircle aria-hidden='true' />
@@ -98,11 +100,27 @@ const Confirmed = ({
           }`
         : ''}
     </p>
+    {guestEmail ? (
+      <p className='ev_note'>
+        Un e-mail de confirmation vient d’être envoyé à{' '}
+        <strong>{guestEmail}</strong>. Gardez ce code : il retrouve votre
+        inscription.
+      </p>
+    ) : null}
     {!past && <MeetBlock registration={registration} />}
   </div>
 )
 
-const EventPage = ({ item }: { item: LibraryItem }) => {
+const EventPage = ({
+  item,
+  countries,
+  cities,
+}: {
+  item: LibraryItem
+  /** The countries of the guest form's list (the central one), when loaded. */
+  countries?: string[]
+  cities?: FlatCity[]
+}) => {
   const router = useRouter()
   const { session, loading } = useSession()
   const [form, setForm] = useState<RegistrationForm | null>(null)
@@ -111,6 +129,8 @@ const EventPage = ({ item }: { item: LibraryItem }) => {
   const [problem, setProblem] = useState('')
   // A free registration is confirmed at once, on this page: its answer is kept here.
   const [confirmed, setConfirmed] = useState<RegistrationView | null>(null)
+  // The address a visitor with no account registered with, to say where we wrote.
+  const [guestEmail, setGuestEmail] = useState<string | null>(null)
 
   const paid = isPaid(item)
   const here = `/evenements/${item.id}`
@@ -257,7 +277,11 @@ const EventPage = ({ item }: { item: LibraryItem }) => {
         <aside className='ev_aside'>
           <div className='ev_card ev_box'>
             {state.kind === 'confirmed' && (
-              <Confirmed registration={state.registration} past={item.past} />
+              <Confirmed
+                registration={state.registration}
+                past={item.past}
+                guestEmail={guestEmail}
+              />
             )}
 
             {state.kind === 'over' && (
@@ -309,25 +333,17 @@ const EventPage = ({ item }: { item: LibraryItem }) => {
               </>
             )}
 
-            {state.kind === 'signin' && (
-              <>
-                <p className='ev_price'>
-                  {priceLabel(item.price, item.priceDzd)}
-                </p>
-                <p className='ev_note'>
-                  Réservez votre place : le lien de connexion vous est envoyé
-                  par e-mail. Créez votre compte une seule fois (gratuit) : vos
-                  informations sont reprises, vous n’avez rien à ressaisir.
-                </p>
-                <div className='ev_actions'>
-                  <Link href={clientSignupHref(here)}>
-                    <a className='ev_btn'>Créer mon compte</a>
-                  </Link>
-                  <Link href={signInHref(here)}>
-                    <a className='ev_btn is_outline'>J’ai déjà un compte</a>
-                  </Link>
-                </div>
-              </>
+            {state.kind === 'guest' && (
+              <GuestRegistrationForm
+                item={item}
+                countries={countries ?? PAYS_LISTE}
+                cities={cities}
+                here={here}
+                onRegistered={(registration, email) => {
+                  setGuestEmail(email)
+                  setConfirmed(registration)
+                }}
+              />
             )}
 
             {state.kind === 'form' && form && (
@@ -361,42 +377,11 @@ const EventPage = ({ item }: { item: LibraryItem }) => {
                 </p>
 
                 {paid ? (
-                  <fieldset className='ev_methods'>
-                    <legend>Moyen de paiement</legend>
-                    {form.options.map((option) => {
-                      const text = METHOD_LABELS[option.currency]
-                      return (
-                        <label
-                          key={option.currency}
-                          className={`ev_method${
-                            currency === option.currency ? ' is_on' : ''
-                          }${option.available ? '' : ' is_off'}`}
-                        >
-                          <input
-                            type='radio'
-                            name='moyen'
-                            value={option.currency}
-                            checked={currency === option.currency}
-                            disabled={!option.available}
-                            onChange={() => setCurrency(option.currency)}
-                          />
-                          <span className='ev_method_text'>
-                            <strong>
-                              <LuCreditCard aria-hidden='true' /> {text.title}
-                            </strong>
-                            <small>
-                              {option.available
-                                ? text.note
-                                : 'Prix non disponible dans cette devise'}
-                            </small>
-                          </span>
-                          <span className='ev_method_price'>
-                            {option.label ?? '—'}
-                          </span>
-                        </label>
-                      )
-                    })}
-                  </fieldset>
+                  <PaymentMethods
+                    options={form.options}
+                    currency={currency}
+                    onChange={setCurrency}
+                  />
                 ) : null}
 
                 {problem ? (

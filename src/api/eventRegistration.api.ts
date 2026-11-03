@@ -103,6 +103,58 @@ export const isActiveRegistration = (
   !!registration &&
   ['pending', 'confirmed', 'attended'].includes(registration.status)
 
+/** What the form of a visitor with no account needs: no person, only the event. */
+export type GuestRegistrationForm = {
+  event: RegistrationView['event']
+  decision: RegistrationForm['decision']
+  options: PaymentOption[]
+}
+
+/** The small form a visitor fills in instead of opening an account. */
+export type GuestDetails = {
+  firstName: string
+  lastName: string
+  email: string
+  /** With its country code: "+213555123456". */
+  phone: string
+  country: string
+  city: string
+  consent: true
+}
+
+/** A refusal of the guest form, with the code the interface can act on. */
+export class GuestRegistrationError extends BookingError {
+  readonly code: string
+
+  constructor(message: string, status: number, code = '') {
+    super(message, status)
+    this.name = 'GuestRegistrationError'
+    this.code = code
+  }
+}
+
+const asGuestError = (error: unknown, fallback: string) => {
+  const response = (error as { response?: { status?: number; data?: unknown } })
+    .response
+  const data = response?.data as { fr?: string; message?: string } | undefined
+  let message = data?.fr
+  let code = ''
+  if (data?.message) {
+    try {
+      const parsed = JSON.parse(data.message)
+      message = message ?? parsed.fr ?? parsed.en
+      code = parsed.code ?? ''
+    } catch {
+      message = message ?? (data.message.length < 200 ? data.message : '')
+    }
+  }
+  return new GuestRegistrationError(
+    message || fallback,
+    response?.status ?? 0,
+    code,
+  )
+}
+
 const EventRegistrationAPI = {
   /** The signed-in person's own registrations. */
   mine: async (): Promise<RegistrationView[]> =>
@@ -129,6 +181,48 @@ const EventRegistrationAPI = {
       method: 'POST',
       body: JSON.stringify(currency ? { currency } : {}),
     })) as { registration: RegistrationView; redirectUrl: string | null },
+
+  /** The form of a visitor with no account: may they register, and the ways to pay. */
+  guestForm: async (eventId: string): Promise<GuestRegistrationForm> => {
+    try {
+      const { data } = await client.get(
+        `/event-registrations/event/${encodeURIComponent(eventId)}/guest`,
+      )
+      return data
+    } catch (error) {
+      throw asGuestError(error, 'Impossible de charger l’inscription.')
+    }
+  },
+
+  /**
+   * Registers a visitor with no account. The body holds who they are and the
+   * currency they chose — no amount, no rail. For a paid event the answer says
+   * where to pay.
+   */
+  registerAsGuest: async (
+    eventId: string,
+    details: GuestDetails,
+    currency?: PaymentCurrency,
+  ): Promise<{
+    registration: RegistrationView
+    redirectUrl: string | null
+  }> => {
+    try {
+      const { data } = await client.post(
+        `/event-registrations/event/${encodeURIComponent(eventId)}/guest`,
+        currency ? { ...details, currency } : details,
+      )
+      return data
+    } catch (error) {
+      throw asGuestError(error, 'L’inscription n’a pas pu être enregistrée.')
+    }
+  },
+
+  /** The receipt of a paid registration, by its code (no account to sign in to). */
+  receiptUrl: (trackingCode: string): string =>
+    `${process.env.NEXT_PUBLIC_BACKEND_URL}/event-registrations/${encodeURIComponent(
+      trackingCode,
+    )}/receipt`,
 
   /**
    * Where a registration stands, keyed by the code the person was given. Public:

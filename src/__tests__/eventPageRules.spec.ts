@@ -185,7 +185,7 @@ describe('which box the aside shows', () => {
     ).toBe('full')
   })
 
-  it('takes a visitor who is not signed in to open an account', () => {
+  it('shows a visitor who is not signed in the small form, not an account to open', () => {
     expect(
       asideState({
         item: item(),
@@ -193,7 +193,7 @@ describe('which box the aside shows', () => {
         signedIn: false,
         form: null,
       }).kind,
-    ).toBe('signin')
+    ).toBe('guest')
   })
 
   it('waits for the session and for the server before showing the form', () => {

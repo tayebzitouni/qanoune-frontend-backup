@@ -83,7 +83,7 @@ export type AsideState =
   | { kind: 'closed' }
   | { kind: 'full' }
   | { kind: 'loading' }
-  | { kind: 'signin' }
+  | { kind: 'guest' }
   | { kind: 'confirmed'; registration: RegistrationView }
   | { kind: 'refused'; message: string }
   | { kind: 'form'; waiting: RegistrationView | null }
@@ -92,9 +92,9 @@ export type AsideState =
  * Which box the aside of an event shows.
  *
  * An event that is over, closed or full says so before anything else. A visitor who
- * is not signed in is taken to open an account; a signed-in one sees their
- * confirmed registration, or the form, with a banner when an unpaid registration is
- * still holding their place.
+ * is not signed in is shown the small form (no account to open); a signed-in one
+ * sees their confirmed registration, or the form, with a banner when an unpaid
+ * registration is still holding their place.
  */
 export const asideState = (input: {
   item: Pick<LibraryItem, 'past' | 'isRegistrationOpen' | 'isFull'>
@@ -111,7 +111,7 @@ export const asideState = (input: {
   if (!input.signedIn) {
     if (!item.isRegistrationOpen) return { kind: 'closed' }
     if (item.isFull) return { kind: 'full' }
-    return { kind: 'signin' }
+    return { kind: 'guest' }
   }
   if (!form) return { kind: 'loading' }
 
