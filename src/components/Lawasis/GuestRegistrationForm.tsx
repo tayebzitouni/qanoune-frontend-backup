@@ -268,7 +268,7 @@ const GuestForm = ({
         ) : null}
       </div>
 
-      <div className='ev_form_row'>
+      <div className='ev_form'>
         <div>
           <PaysField
             id='ev-pays'

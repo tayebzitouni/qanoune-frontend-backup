@@ -1430,6 +1430,13 @@
   min-width: 0;
 }
 
+/* The box of an input must include its padding wherever the page is shown. */
+.ev_form input,
+.ev_form select {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
 .ev_field_error {
   margin: 6px 0 0;
   font-size: 13px;
