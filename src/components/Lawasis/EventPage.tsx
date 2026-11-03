@@ -32,7 +32,6 @@ import {
   isPaid,
   kindOf,
   LibraryItem,
-  PROGRAMME_LABELS,
   priceLabel,
   timeRangeLabel,
 } from './library'
@@ -234,9 +233,6 @@ const EventPage = ({ item }: { item: LibraryItem }) => {
                 <LuVideo aria-hidden='true' /> Lien de connexion envoyé par
                 e-mail
               </li>
-              {item.programme ? (
-                <li>{PROGRAMME_LABELS[item.programme] ?? item.programme}</li>
-              ) : null}
             </ul>
           </div>
 

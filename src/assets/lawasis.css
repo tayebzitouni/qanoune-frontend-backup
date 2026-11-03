@@ -1182,7 +1182,8 @@
 }
 
 .ev_back {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 8px;
   font-size: 14px;
@@ -1199,7 +1200,8 @@
 }
 
 .ev_pill {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   margin: 24px 0 0;
   padding: 6px 14px;
   border-radius: 9999px;
