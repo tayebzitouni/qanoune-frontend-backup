@@ -3,6 +3,7 @@ import { LuRotateCcw } from 'react-icons/lu'
 
 import {
   BANK_TYPE_LABELS,
+  isSubscriptionPayment,
   minorMoney,
   OPEN_REFUND_STATUSES,
   REFUND_STATUS_TONES,
@@ -74,6 +75,9 @@ const RefundAction = ({
   const open = request ? OPEN_REFUND_STATUSES.includes(request.status) : false
   const deadline = refundDeadline(payment.paidAt)
   const tooLate = !deadline || Date.now() > deadline.getTime()
+  // Asking is only for a subscription payment; a request already open or decided
+  // (an older one, or one the cancellation flow opened) is still shown either way.
+  const canRequest = isSubscriptionPayment(payment.planSubscriptionId)
   const asked = {
     id: payment.id,
     label: payment.label,
@@ -112,6 +116,7 @@ const RefundAction = ({
         </Button>
       ) : (
         payment.status === 'paid' &&
+        canRequest &&
         (tooLate ? (
           <span
             className='max-w-[16rem] text-xs text-muted-foreground'

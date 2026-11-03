@@ -221,10 +221,10 @@ const PaymentsSection = ({ space, onOpenConsultation }: Props) => {
 
           <p className='mt-4 text-sm text-muted-foreground'>
             Un rendez-vous annulé au moins 24 h à l’avance ouvre une demande de
-            remboursement que l’équipe Qanoune traite. Pour tout autre paiement
-            réglé, vous pouvez demander un remboursement : l’équipe examine
-            votre demande et vous répond. Le statut du paiement passe à «
-            Remboursé » dès que c’est fait.
+            remboursement que l’équipe Qanoune traite directement. Pour un
+            paiement d’abonnement, vous pouvez demander un remboursement
+            vous-même : l’équipe examine votre demande et vous répond. Le statut
+            du paiement passe à « Remboursé » dès que c’est fait.
           </p>
         </>
       )}

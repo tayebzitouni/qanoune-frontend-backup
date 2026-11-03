@@ -9,6 +9,7 @@ import {
 } from 'react-icons/lu'
 
 import { AdminAPI, accountName } from '@/api/admin.api'
+import { isSubscriptionPayment } from '@/api/refund.api'
 import { AccountSpace } from '@/api/space.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
 import {
@@ -26,6 +27,7 @@ import {
   statusLabel,
   statusTone,
 } from '@/components/Admin/labels'
+import ManualRefund from '@/components/Admin/ManualRefund'
 import useAsync from '@/components/Admin/useAsync'
 import {
   BackLink,
@@ -93,6 +95,7 @@ const Page = () => {
     tone: 'success' | 'error'
     text: string
   } | null>(null)
+  const [refunding, setRefunding] = useState<string | null>(null)
 
   const account = space?.account
   const name = account ? accountName(account) : 'Client'
@@ -505,7 +508,7 @@ const Page = () => {
                 {space.payments.map((payment) => (
                   <li
                     key={payment.id}
-                    className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-3 text-sm'
+                    className='grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-3 py-3 text-sm'
                   >
                     <span className='min-w-0 truncate'>
                       {frenchDate(payment.paidAt ?? payment.createdAt)} ·{' '}
@@ -517,6 +520,18 @@ const Page = () => {
                     <Badge tone={statusTone(payment.status)}>
                       {statusLabel(payment.status)}
                     </Badge>
+                    {payment.status === 'paid' &&
+                    isSubscriptionPayment(payment.planSubscriptionId) ? (
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        onClick={() => setRefunding(payment.id)}
+                      >
+                        Rembourser
+                      </Button>
+                    ) : (
+                      <span />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -528,6 +543,34 @@ const Page = () => {
           </Card>
         </>
       )}
+
+      {refunding &&
+        space &&
+        (() => {
+          const target = space.payments.find((row) => row.id === refunding)
+          if (!target) return null
+          return (
+            <ManualRefund
+              payment={{
+                id: target.id,
+                label: target.label,
+                amount: target.amount,
+                currency: target.currency,
+                gateway: target.gateway,
+                account: space.account,
+              }}
+              onClose={() => setRefunding(null)}
+              onSaved={async () => {
+                setRefunding(null)
+                setNotice({
+                  tone: 'success',
+                  text: 'Remboursement enregistré.',
+                })
+                await reload()
+              }}
+            />
+          )
+        })()}
     </AdminFrame>
   )
 }

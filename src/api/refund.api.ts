@@ -116,6 +116,15 @@ export const minorMoney = (minor: number, currency: string): string =>
 export const needsBankDetails = (gateway: string, currency: string): boolean =>
   gateway === 'satim' || currency === 'DZD'
 
+/**
+ * A refund is asked for online only for a subscription payment (a client's plan,
+ * or a cabinet's Access, Access Plus or Suits): a consultation already has its own
+ * path (cancelling it, or the team's "Marquer remboursé"), and an event has none yet.
+ */
+export const isSubscriptionPayment = (
+  planSubscriptionId: string | null | undefined,
+): boolean => Boolean(planSubscriptionId)
+
 export const RefundAPI = {
   mine: () => AdminAPI.get<RefundView[]>('refunds/my'),
   create: (form: FormData) =>
@@ -143,6 +152,20 @@ export const RefundAPI = {
         params,
       ),
     stats: () => AdminAPI.get<RefundStats>('refunds/admin/stats'),
+    /**
+     * The team opens a request itself, for a subscription payment someone told
+     * them about outside the site. `markRefunded` records it as already done.
+     */
+    create: (body: {
+      paymentId: string
+      reason: string
+      bankHolderName?: string
+      bankType?: string
+      bankNumber?: string
+      markRefunded?: boolean
+      refundReference?: string
+      note?: string
+    }) => AdminAPI.post<RefundView>('refunds/admin', body),
     get: (id: string) => AdminAPI.get<RefundView>(`refunds/admin/${id}`),
     decide: (
       id: string,

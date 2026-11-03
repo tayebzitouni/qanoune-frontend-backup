@@ -4,6 +4,7 @@ import {
   LuCheckCircle2,
   LuClock3,
   LuDownload,
+  LuPlus,
   LuRotateCcw,
   LuXCircle,
 } from 'react-icons/lu'
@@ -19,6 +20,7 @@ import {
 } from '@/api/refund.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
 import { useConfirm } from '@/components/Admin/ConfirmDialog'
+import ManualRefund from '@/components/Admin/ManualRefund'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Badge,
@@ -441,6 +443,7 @@ const Page = () => {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [opened, setOpened] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
 
   const stats = useAsync(() => RefundAPI.admin.stats(), [])
   const list = useAsync(
@@ -468,6 +471,11 @@ const Page = () => {
       <Hero
         title='Remboursements'
         subtitle='Les demandes des clients et des cabinets : examinez, acceptez ou refusez, puis enregistrez le remboursement effectué. Mollie rembourse la carte ; SATIM se rembourse par virement sur le compte indiqué.'
+        actions={
+          <Button variant='gold' onClick={() => setAdding(true)}>
+            <LuPlus /> Ajouter un remboursement
+          </Button>
+        }
       />
 
       {stats.error && <Notice tone='error'>{stats.error}</Notice>}
@@ -724,6 +732,17 @@ const Page = () => {
           id={opened}
           onClose={() => setOpened(null)}
           onChanged={refresh}
+        />
+      )}
+
+      {adding && (
+        <ManualRefund
+          onClose={() => setAdding(false)}
+          onSaved={async (view) => {
+            setAdding(false)
+            await refresh()
+            setOpened(view.id)
+          }}
         />
       )}
     </AdminFrame>
