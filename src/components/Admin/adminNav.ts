@@ -14,6 +14,7 @@ import {
   LuMail,
   LuMailX,
   LuMegaphone,
+  LuMessagesSquare,
   LuPackage,
   LuReceipt,
   LuRotateCcw,
@@ -201,8 +202,14 @@ export const NAV: NavSection[] = [
     title: 'Support',
     items: [
       {
+        href: '/admin/messagerie',
+        label: 'Messagerie client ↔ cabinet',
+        icon: LuMessagesSquare,
+        module: 'messages',
+      },
+      {
         href: '/admin/messages',
-        label: 'Messages',
+        label: 'Demandes de contact',
         icon: LuMail,
         module: 'messages',
       },

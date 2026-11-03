@@ -58,6 +58,8 @@ import {
   frenchDateTime,
   moneyTotals,
 } from '@/components/Space/format'
+import MeetLinkLine from '@/components/Space/MeetLinkLine'
+import MyEvents from '@/components/Space/MyEvents'
 import {
   NotificationBell,
   NotificationsPanel,
@@ -70,6 +72,7 @@ type Section =
   | 'overview'
   | 'appointments'
   | 'calendar'
+  | 'events'
   | 'payments'
   | 'messages'
   | 'plans'
@@ -84,6 +87,7 @@ const SECTIONS: {
   { key: 'overview', label: 'Aperçu', icon: LuLayoutDashboard },
   { key: 'appointments', label: 'Rendez-vous', icon: LuCalendarCheck },
   { key: 'calendar', label: 'Calendrier', icon: LuCalendar },
+  { key: 'events', label: 'Mes événements', icon: LuVideo },
   { key: 'payments', label: 'Paiements', icon: LuCreditCard },
   { key: 'messages', label: 'Messages', icon: LuMessageSquare },
   { key: 'plans', label: 'Mon offre', icon: LuSparkles },
@@ -312,6 +316,11 @@ const Page = ({ plans, orientation }: Props) => {
       subtitle:
         'Vos consultations passées et à venir, avec le compte rendu de votre cabinet.',
     },
+    events: {
+      title: 'Mes événements',
+      subtitle:
+        'Vos webinaires et workshops, avec le lien Google Meet pour les rejoindre.',
+    },
     payments: {
       title: 'Paiements',
       subtitle:
@@ -443,6 +452,9 @@ const Page = ({ plans, orientation }: Props) => {
                       <LuVideo /> Rejoindre la visio
                     </ButtonLink>
                   )}
+                  {next.meetLink && next.status === 'confirmed' && (
+                    <MeetLinkLine className='mt-2' link={next.meetLink} />
+                  )}
                 </>
               ) : (
                 <>
@@ -561,6 +573,8 @@ const Page = ({ plans, orientation }: Props) => {
           onOpenConsultation={setOpenConsultation}
         />
       )}
+
+      {section === 'events' && <MyEvents />}
 
       {section === 'messages' && <MessagesSection />}
 

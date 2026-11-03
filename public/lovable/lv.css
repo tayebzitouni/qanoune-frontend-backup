@@ -739,6 +739,10 @@
     width: calc(var(--spacing) * 2.5);
     height: calc(var(--spacing) * 2.5);
   }
+  .size-3 {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+  }
   .size-3\.5 {
     width: calc(var(--spacing) * 3.5);
     height: calc(var(--spacing) * 3.5);
@@ -1322,6 +1326,9 @@
     margin-block-end: calc(
       calc(var(--spacing) * 8) * calc(1 - var(--tw-space-y-reverse))
     );
+  }
+  .gap-x-2 {
+    column-gap: calc(var(--spacing) * 2);
   }
   .gap-x-3 {
     column-gap: calc(var(--spacing) * 3);
@@ -2898,6 +2905,9 @@
     }
     .hover\:text-destructive:hover {
       color: var(--destructive);
+    }
+    .hover\:text-primary-deep:hover {
+      color: var(--primary-deep);
     }
     .hover\:underline:hover {
       text-decoration-line: underline;

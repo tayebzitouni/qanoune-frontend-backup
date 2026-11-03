@@ -29,6 +29,7 @@ import {
 } from '@/components/Lv/ui'
 
 import { money, statusLabel } from './format'
+import MeetLinkLine from './MeetLinkLine'
 
 /*
  * One consultation, opened from the cabinet's agenda, the client's list or the
@@ -350,6 +351,7 @@ const ConsultationPanel = ({ appointmentId, onClose, onChanged }: Props) => {
                   <LuVideo /> Rejoindre la visio
                 </ButtonLink>
               )}
+              <MeetLinkLine className='mt-2' link={view.meetLink} />
             </Block>
           )}
 

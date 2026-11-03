@@ -3,6 +3,7 @@ import {
   LuBell,
   LuBookOpen,
   LuCalendarCheck,
+  LuCalendarDays,
   LuCreditCard,
   LuFileText,
   LuHelpCircle,
@@ -23,6 +24,7 @@ export type ProSection =
   | 'notifications'
   | 'messages'
   | 'agenda'
+  | 'events'
   | 'clients'
   | 'documents'
   | 'billing'
@@ -55,6 +57,7 @@ export const RAIL_MAIN: ProEntry[] = [
   { key: 'notifications', label: 'Notifications', icon: LuBell },
   { key: 'messages', label: 'Messages', icon: LuMessageSquare },
   { key: 'agenda', label: 'Rendez-vous', icon: LuCalendarCheck },
+  { key: 'events', label: 'Événements', icon: LuCalendarDays },
   { key: 'articles', label: 'Articles', icon: LuBookOpen },
   { key: 'statistics', label: 'Statistiques', icon: LuPieChart },
   { key: 'plans', label: 'Plans d’adhésion', icon: LuAward },

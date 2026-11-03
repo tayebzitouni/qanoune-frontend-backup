@@ -12,6 +12,7 @@ import {
   Skeletons,
 } from '@/components/Lv/ui'
 import { statusLabel } from '@/components/Space/format'
+import MeetLinkLine from '@/components/Space/MeetLinkLine'
 import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
 
 const INACTIVE = ['cancelled', 'expired', 'payment_failed']
@@ -175,6 +176,12 @@ const AgendaSection = ({ appointments, loading, onOpen }: Props) => {
                   Détails et notes
                 </Button>
               </div>
+              {appointment.meetLink && (
+                <MeetLinkLine
+                  className='basis-full'
+                  link={appointment.meetLink}
+                />
+              )}
             </article>
           ))}
         </div>

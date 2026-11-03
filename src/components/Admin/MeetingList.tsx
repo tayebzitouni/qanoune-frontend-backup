@@ -18,6 +18,7 @@ import {
   Skeletons,
 } from '@/components/Lv/ui'
 import { useSession } from '@/components/session/SessionProvider'
+import MeetLinkLine from '@/components/Space/MeetLinkLine'
 
 import {
   AgendaItem,
@@ -289,6 +290,8 @@ const MeetingList = ({
                     )}
                   </div>
                 </div>
+
+                <MeetLinkLine className='basis-full' link={item.meetLink} />
 
                 <div className='flex flex-wrap items-center gap-1.5'>
                   {item.meetLink ? (

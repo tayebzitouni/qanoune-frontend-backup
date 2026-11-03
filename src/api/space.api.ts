@@ -38,6 +38,8 @@ export type SpaceAppointment = {
    * the rules still allow it: /rendez-vous/modifier?annulation=<rescheduleToken>.
    */
   rescheduleToken?: string | null
+  /** The compte rendu the cabinet shared with the client (null until it has). */
+  summary?: string | null
   /** A consultation with the Qanoune team (no cabinet assigned): the kind a subscription's credits pay for. */
   team?: boolean
   createdAt: string

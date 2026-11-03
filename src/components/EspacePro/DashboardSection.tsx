@@ -34,6 +34,7 @@ import {
   cx,
 } from '@/components/Lv/ui'
 import { frenchDate, frenchDateTime } from '@/components/Space/format'
+import MyEvents from '@/components/Space/MyEvents'
 import { NotificationsPanel } from '@/components/Space/Notifications'
 import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
 
@@ -76,6 +77,10 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   agenda: [
     'Rendez-vous',
     'Suivez les consultations réservées avec votre cabinet, notez ce qui s’y est dit et partagez le compte rendu.',
+  ],
+  events: [
+    'Événements',
+    'Les webinaires et workshops auxquels vous êtes inscrit, avec leur lien Google Meet.',
   ],
   clients: [
     'Mes clients',
@@ -447,6 +452,8 @@ const DashboardSection = ({
           <NotificationsPanel />
         </>
       )}
+
+      {section === 'events' && <MyEvents />}
 
       {section === 'messages' && (
         <>

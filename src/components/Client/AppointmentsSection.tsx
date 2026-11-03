@@ -12,7 +12,9 @@ import {
   SearchField,
 } from '@/components/Lv/ui'
 import { money, statusLabel } from '@/components/Space/format'
+import MeetLinkLine from '@/components/Space/MeetLinkLine'
 import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
+import SummaryPreview from '@/components/Space/SummaryPreview'
 
 const ACTIVE_BOOKING = ['confirmed', 'pending_payment', 'awaiting_slot']
 const INACTIVE = ['cancelled', 'expired', 'payment_failed']
@@ -171,6 +173,19 @@ export const AppointmentCard = ({
         )}
       </div>
     </div>
+    {(appointment.meetLink ||
+      appointment.summary ||
+      appointment.status === 'completed') && (
+      <div className='basis-full space-y-2'>
+        <MeetLinkLine link={appointment.meetLink} />
+        <SummaryPreview
+          summary={appointment.summary}
+          status={appointment.status}
+          side={appointment.side}
+          onOpen={() => onOpen(appointment.id)}
+        />
+      </div>
+    )}
   </article>
 )
 
