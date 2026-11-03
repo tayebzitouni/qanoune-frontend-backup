@@ -36,6 +36,7 @@ import {
 } from '@/components/Lv/ui'
 
 import AdminFrame from './AdminFrame'
+import type { MeetState } from './eventMeet'
 import RichTextEditor from './RichTextEditor'
 import useAsync from './useAsync'
 
@@ -85,6 +86,8 @@ export type ContentItem = {
   isRegistrationOpen?: boolean
   /** A webinar: how many registrations it has (the list of the back-office). */
   registrations?: { held: number; confirmed: number; total: number }
+  /** A webinar: its Google Meet link, and whether the team has to add one. */
+  meet?: MeetState | null
   categories?: { displayName: string }[]
   /** Only read for the cabinet's article list (how many remarks it has). */
   comments?: { status?: string }[]
@@ -166,7 +169,9 @@ export type ManagerProps = {
   /** Items can be moved up and down inside their type. */
   reorder?: boolean
   /** Something more at the bottom of each card (a webinar's registrations). */
-  extra?: (item: ContentItem) => React.ReactNode
+  extra?: (item: ContentItem, reload: () => Promise<void>) => React.ReactNode
+  /** A warning above the list, from the items it holds (a webinar without a link). */
+  listNotice?: (items: ContentItem[]) => React.ReactNode
 }
 
 type Props = ManagerProps & {
@@ -271,6 +276,7 @@ export const ContentManager = ({
   statusLabels,
   reorder = false,
   extra,
+  listNotice,
 }: ManagerProps) => {
   const list = useAsync(
     () =>
@@ -662,6 +668,8 @@ export const ContentManager = ({
           {notice?.text ?? list.error}
         </Notice>
       )}
+
+      {listNotice?.(items)}
 
       {collapsible && !formOpen && layout === 'cards' && (
         <div className='mb-6 flex justify-end'>
@@ -1148,7 +1156,7 @@ export const ContentManager = ({
                             </span>
                           )}
                         </div>
-                        {extra?.(item)}
+                        {extra?.(item, async () => list.reload())}
                       </div>
                     </article>
                   )

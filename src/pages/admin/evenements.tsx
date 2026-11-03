@@ -5,6 +5,7 @@ import ContentAdmin, {
   FieldSpec,
   TypeField,
 } from '@/components/Admin/ContentAdmin'
+import EventMeetLink, { MeetAlert } from '@/components/Admin/EventMeetLink'
 import EventRegistrations from '@/components/Admin/EventRegistrations'
 import { priceLabel } from '@/components/Lawasis/library'
 import { frenchDate } from '@/components/Space/format'
@@ -24,10 +25,14 @@ import { frenchDate } from '@/components/Space/format'
  *  Podcast / audio  → "Écouter"
  *
  * The price is shown on the card, and it is also what a paid registration
- * charges: the server reads it from here, never from the browser. A payer in
- * Algeria pays the dinar price (SATIM), anyone else the euro price (Mollie): a
- * paid webinar needs the price of each country it should be payable in. A video
- * and a podcast have no price and no registration.
+ * charges: the server reads it from here, never from the browser. The person
+ * registering chooses how to pay among the prices the webinar has: dinars (SATIM)
+ * or euros (Mollie). A webinar with one price can only be paid in that currency.
+ * A video and a podcast have no price and no registration.
+ *
+ * Each webinar has one Google Meet link, made by Qanoune at the first confirmed
+ * registration. If Google fails, the card says so and the team pastes a link by
+ * hand (EventMeetLink); the list warns about every webinar in that case.
  */
 const TYPE: TypeField = {
   name: 'mediaType',
@@ -96,14 +101,14 @@ const FIELDS: FieldSpec[] = [
   {
     name: 'price',
     label: 'Prix en euros (€)',
-    help: '0 ou vide : gratuit. Payé par carte (Mollie) hors d’Algérie. C’est ce prix qui est facturé : il est lu ici par le serveur, jamais depuis le navigateur.',
+    help: '0 ou vide : gratuit. Le visiteur peut payer en euros par carte bancaire (Mollie). C’est ce prix qui est facturé : il est lu ici par le serveur, jamais depuis le navigateur.',
     type: 'number',
     types: ['webinar'],
   },
   {
     name: 'priceDzd',
     label: 'Prix en dinars (DZD)',
-    help: 'Pour les inscrits en Algérie (carte CIB / Edahabia, SATIM). Sans prix en dinars, un événement payant ne peut pas être payé depuis l’Algérie : aucune conversion n’est faite.',
+    help: 'Le visiteur peut aussi payer en dinars (carte CIB / Edahabia, SATIM) : il choisit avant de payer. Sans prix en dinars, seul le paiement en euros est proposé ; sans prix en euros, seul le paiement en dinars. Aucune conversion n’est faite.',
     type: 'number',
     types: ['webinar'],
   },
@@ -202,9 +207,10 @@ const describe = (item: ContentItem) => {
     const price = priceLabel(euros, dinars)
     const when = `${item.startAt ? frenchDate(item.startAt) : 'Date à confirmer'}${upcoming ? '' : ' · passé'}`
     const warnings = [
-      // A paid event is payable only where it has a price.
-      euros > 0 && !dinars ? 'sans prix en dinars (Algérie)' : '',
-      dinars > 0 && !euros ? 'sans prix en euros' : '',
+      // A paid event is payable only in the currencies it has a price in.
+      euros > 0 && !dinars ? 'paiement en euros uniquement' : '',
+      dinars > 0 && !euros ? 'paiement en dinars uniquement' : '',
+      item.meet?.attention ? 'lien Google Meet à ajouter' : '',
       !upcoming && !item.videoUrl ? 'sans replay' : '',
       upcoming && item.isRegistrationOpen === false
         ? 'inscriptions fermées'
@@ -241,9 +247,13 @@ const Page = () => (
     fields={FIELDS}
     describe={describe}
     statusBody={(publish) => ({ status: publish ? 'PUBLISHED' : 'ARCHIVED' })}
-    extra={(item) =>
+    listNotice={(items) => <MeetAlert items={items} />}
+    extra={(item, reload) =>
       (item.mediaType ?? 'webinar') === 'webinar' ? (
-        <EventRegistrations item={item} />
+        <>
+          <EventMeetLink item={item} reload={reload} />
+          <EventRegistrations item={item} />
+        </>
       ) : null
     }
     hint='Un contenu affiché apparaît aussitôt dans LawAsis ; masqué, il disparaît du site et reste ici pour être affiché de nouveau. Les flèches changent l’ordre à l’intérieur d’un même type.'
