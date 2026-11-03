@@ -97,6 +97,7 @@ export const refusalOf = (error: unknown): GuestRefusal => {
     code?: string
     message?: string
   }
+  // Rare: the address has a sign-in the server could not attach the registration to.
   if (code === 'EMAIL_HAS_ACCOUNT') {
     return {
       signIn: true,

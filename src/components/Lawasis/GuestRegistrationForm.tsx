@@ -64,7 +64,11 @@ const GuestForm = ({
   cities?: FlatCity[]
   /** Where to come back to after signing in. */
   here: string
-  onRegistered: (registration: RegistrationView, email: string) => void
+  onRegistered: (
+    registration: RegistrationView,
+    email: string,
+    existingAccount: boolean,
+  ) => void
 }) => {
   const paid = isPaid(item)
   const [fields, setFields] = useState<GuestFields>(EMPTY)
@@ -140,7 +144,7 @@ const GuestForm = ({
     }
     setSubmitting(true)
     try {
-      const { registration, redirectUrl } =
+      const { registration, redirectUrl, existingAccount } =
         await EventRegistrationAPI.registerAsGuest(
           item.id,
           guestPayload(fields),
@@ -152,7 +156,11 @@ const GuestForm = ({
         window.location.assign(redirectUrl)
         return
       }
-      onRegistered(registration, fields.email.trim().toLowerCase())
+      onRegistered(
+        registration,
+        fields.email.trim().toLowerCase(),
+        existingAccount === true,
+      )
     } catch (error) {
       setRefusal(refusalOf(error))
     }
@@ -246,12 +254,9 @@ const GuestForm = ({
       </div>
 
       {emailTaken ? (
-        <p className='ev_banner' role='status'>
-          Cette adresse e-mail a déjà un espace Qanoune.{' '}
-          <Link href={signInHref(here)}>
-            <a>Connectez-vous</a>
-          </Link>{' '}
-          pour vous inscrire avec votre compte, ou utilisez une autre adresse.
+        <p className='ev_info' role='status'>
+          Cette adresse e-mail a déjà un espace Qanoune : votre inscription y
+          sera ajoutée automatiquement, sans rien de plus à faire.
         </p>
       ) : null}
 

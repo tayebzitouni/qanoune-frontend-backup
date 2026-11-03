@@ -81,11 +81,14 @@ const Confirmed = ({
   registration,
   past,
   guestEmail,
+  inSpace,
 }: {
   registration: RegistrationView
   past: boolean
   /** Set for a visitor with no account: where the confirmation was sent. */
   guestEmail?: string | null
+  /** The address already had a space: the registration was added to it. */
+  inSpace?: boolean
 }) => (
   <div className='ev_done' role='status'>
     <LuCheckCircle aria-hidden='true' />
@@ -100,7 +103,13 @@ const Confirmed = ({
           }`
         : ''}
     </p>
-    {guestEmail ? (
+    {inSpace ? (
+      <p className='ev_note'>
+        Cette inscription a été ajoutée à votre espace Qanoune : connectez-vous
+        pour la retrouver. Un e-mail de confirmation est envoyé à{' '}
+        <strong>{guestEmail}</strong>.
+      </p>
+    ) : guestEmail ? (
       <p className='ev_note'>
         Un e-mail de confirmation vient d’être envoyé à{' '}
         <strong>{guestEmail}</strong>. Gardez ce code : il retrouve votre
@@ -131,6 +140,7 @@ const EventPage = ({
   const [confirmed, setConfirmed] = useState<RegistrationView | null>(null)
   // The address a visitor with no account registered with, to say where we wrote.
   const [guestEmail, setGuestEmail] = useState<string | null>(null)
+  const [inSpace, setInSpace] = useState(false)
 
   const paid = isPaid(item)
   const here = `/evenements/${item.id}`
@@ -281,6 +291,7 @@ const EventPage = ({
                 registration={state.registration}
                 past={item.past}
                 guestEmail={guestEmail}
+                inSpace={inSpace}
               />
             )}
 
@@ -339,8 +350,9 @@ const EventPage = ({
                 countries={countries ?? PAYS_LISTE}
                 cities={cities}
                 here={here}
-                onRegistered={(registration, email) => {
+                onRegistered={(registration, email, existingAccount) => {
                   setGuestEmail(email)
+                  setInSpace(existingAccount)
                   setConfirmed(registration)
                 }}
               />

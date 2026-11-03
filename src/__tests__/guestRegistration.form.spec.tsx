@@ -179,9 +179,30 @@ describe('the small form of a visitor with no account', () => {
       expect(onRegistered).toHaveBeenCalledWith(
         registration,
         'nadia@example.com',
+        false,
       ),
     )
     expect(assign).not.toHaveBeenCalled()
+  })
+
+  it('says the registration was added to the space the address already had', async () => {
+    api.registerAsGuest.mockResolvedValue({
+      registration,
+      redirectUrl: null,
+      existingAccount: true,
+    })
+    const onRegistered = show(FREE)
+    await screen.findByLabelText('Prénom')
+    fill()
+    accept()
+    send()
+    await waitFor(() =>
+      expect(onRegistered).toHaveBeenCalledWith(
+        registration,
+        'nadia@example.com',
+        true,
+      ),
+    )
   })
 
   it('shows what is wrong beside each field and sends nothing', async () => {
@@ -262,7 +283,7 @@ describe('the small form of a visitor with no account', () => {
     expect(onRegistered).not.toHaveBeenCalled()
   })
 
-  it('asks a visitor whose address has a space to sign in', async () => {
+  it('still offers to sign in when the server cannot add it to the space', async () => {
     api.registerAsGuest.mockRejectedValue(
       new GuestRegistrationError(
         'Cette adresse e-mail a déjà un espace Qanoune : connectez-vous.',
@@ -282,14 +303,16 @@ describe('the small form of a visitor with no account', () => {
     ).toBe('/login?next=%2Fevenements%2Fe1')
   })
 
-  it('warns as soon as the address is left, when it already has a space', async () => {
+  it('tells as soon as the address is left that it will join the existing space', async () => {
     api.emailHasAccount.mockResolvedValue(true)
     show(FREE)
     await screen.findByLabelText('Prénom')
     const email = screen.getByLabelText('E-mail')
     fireEvent.change(email, { target: { value: 'pro@example.com' } })
     fireEvent.blur(email)
-    expect(await screen.findByText(/a déjà un espace Qanoune/i)).toBeTruthy()
+    expect(
+      await screen.findByText(/sera ajoutée automatiquement/i),
+    ).toBeTruthy()
     expect(api.emailHasAccount).toHaveBeenCalledWith('pro@example.com')
   })
 

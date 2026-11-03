@@ -206,6 +206,8 @@ const EventRegistrationAPI = {
   ): Promise<{
     registration: RegistrationView
     redirectUrl: string | null
+    /** The address already had a space: the registration was added to it. */
+    existingAccount?: boolean
   }> => {
     try {
       const { data } = await client.post(
