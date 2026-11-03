@@ -9,6 +9,7 @@ import {
   LuPhone,
 } from 'react-icons/lu'
 
+import EngagementAPI from '@/api/engagement.api'
 import Specialities from '@/api/enums/specialities.enum'
 import { Listing } from '@/api/models/listing'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
@@ -213,6 +214,7 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
           <a
             className='ann_pro_phone'
             href={`tel:${phoneNumber.replace(/\s/g, '')}`}
+            onClick={() => EngagementAPI.recordPhoneClick(id)}
           >
             <LuPhone /> {phoneNumber}
           </a>

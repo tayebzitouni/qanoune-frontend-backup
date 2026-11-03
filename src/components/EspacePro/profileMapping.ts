@@ -35,6 +35,8 @@ export interface ProfileForm {
   skills: string[]
   /** The ones put forward on the annuaire card (3, or 6 on Suits), by display name. */
   featuredSkills: string[]
+  /** The languages the cabinet works in, shown on its annuaire card. */
+  languages: string[]
   /** Présence digitale: the website and one link per network ('' when empty). */
   website: string
   socialLinks: Record<SocialNetwork, string>
@@ -57,6 +59,8 @@ export interface UpdateAccountPayload {
   skills: string[]
   /** Sent with the skills: the put-forward ones are always a subset of them. */
   featuredSkills: string[]
+  /** Only sent when the Langues card is saved: the rest of the profile leaves them alone. */
+  languages?: string[]
   /** Only sent when the Présence digitale card is saved. */
   website?: string
   socialLinks?: Record<string, string>
@@ -197,6 +201,7 @@ export const toProfileForm = (account: ProAccount): ProfileForm => {
       .map((s) => s.displayName ?? '')
       .filter(Boolean),
     featuredSkills: featuredNames(account),
+    languages: [...(account.languages ?? [])],
     website: account.website ?? '',
     socialLinks: { ...emptyLinks(), ...(account.socialLinks ?? {}) },
     visitCount: account.visitCount ?? 0,
@@ -220,6 +225,8 @@ export interface UpdateOptions {
   includeAddress?: boolean
   /** Include the website and social links. Only the Présence digitale card sets this. */
   includeDigital?: boolean
+  /** Include the languages. Only the Langues card sets this. */
+  includeLanguages?: boolean
 }
 
 export const toUpdatePayload = (
@@ -255,6 +262,10 @@ export const toUpdatePayload = (
     // Preserved unless the caller replaces them after a new upload.
     ...(account.cardId ? { cardId: account.cardId } : {}),
     ...(account.cardPro ? { cardPro: account.cardPro } : {}),
+  }
+
+  if (options.includeLanguages) {
+    payload.languages = form.languages
   }
 
   if (options.includeDigital) {

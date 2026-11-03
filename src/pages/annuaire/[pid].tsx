@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { GetServerSideProps } from 'next/types'
-import React from 'react'
+import React, { useEffect } from 'react'
 import {
   LuBriefcase,
   LuMail,
@@ -11,6 +11,7 @@ import {
 } from 'react-icons/lu'
 
 import api from '@/api'
+import EngagementAPI from '@/api/engagement.api'
 import Specialities from '@/api/enums/specialities.enum'
 import { Address } from '@/api/models/address'
 import { Listing } from '@/api/models/listing'
@@ -24,6 +25,7 @@ import ProAvatar from '@/components/Annuaire/ProAvatar'
 import SocialLinksRow from '@/components/Annuaire/SocialLinksRow'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
+import { useSession } from '@/components/session/SessionProvider'
 import { capitalise } from '@/utils'
 
 /*
@@ -86,6 +88,15 @@ const Page = ({ listing, url }: Props) => {
 
   // The messaging belongs to Access Plus and Suits; an Access cabinet has none.
   const hasMessaging = canMessage(plan)
+
+  // The cabinet's statistics: this page was opened (once per browser session, and
+  // not by the cabinet itself, and not for a demo profile).
+  const { session } = useSession()
+  const ownId = session?.accountId ?? null
+  useEffect(() => {
+    if (isDemoId(listing.id)) return
+    EngagementAPI.recordVisit(listing.id, ownId)
+  }, [listing.id, ownId])
   const photo = avatar?.url || avatarUrl
   const fullName = capitalise(
     `${honorificFor(speciality)}${lastName} ${firstName}`,
@@ -260,6 +271,11 @@ const Page = ({ listing, url }: Props) => {
                     <a
                       className='qa_btn is_outline is_full'
                       href={`tel:${phoneNumber.replace(/\s/g, '')}`}
+                      onClick={() => {
+                        if (!isDemoId(listing.id)) {
+                          EngagementAPI.recordPhoneClick(listing.id, ownId)
+                        }
+                      }}
                     >
                       <LuPhone /> {phoneNumber}
                     </a>

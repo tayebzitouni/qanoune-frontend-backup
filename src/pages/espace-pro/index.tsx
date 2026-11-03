@@ -7,6 +7,11 @@ import AccountAPI, { AccountError } from '@/api/account.api'
 import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry, FlatSkill } from '@/api/models/common'
+import {
+  LANGUAGE_OPTIONS,
+  MAX_LANGUAGES,
+  toggleLanguage,
+} from '@/api/models/languages'
 import { ProAccount } from '@/api/models/proAccount'
 import { SocialNetwork } from '@/api/models/socialLinks'
 import SpaceAPI, { AccountSpace, WeeklyHour } from '@/api/space.api'
@@ -56,7 +61,7 @@ import { frenchDate } from '@/components/Space/format'
  * end checks each link before it keeps it.
  */
 
-type Section = 'apropos' | 'information' | 'digital' | null
+type Section = 'apropos' | 'information' | 'languages' | 'digital' | null
 
 const Page = () => {
   const router = useRouter()
@@ -241,6 +246,7 @@ const Page = () => {
         toUpdatePayload(form, account, {
           includeAddress: editing === 'information',
           includeDigital: editing === 'digital',
+          includeLanguages: editing === 'languages',
         }),
       )
       setAccount(updated)
@@ -663,6 +669,77 @@ const Page = () => {
                     </div>
                   )
                 })()}
+              </Card>
+
+              <Card
+                title='Langues parlées'
+                action={
+                  <EditControls
+                    editing={editing === 'languages'}
+                    saving={saving}
+                    onEdit={() => setEditing('languages')}
+                    onCancel={cancel}
+                    onSave={save}
+                  />
+                }
+              >
+                {editing === 'languages' && saveError && (
+                  <Notice tone='error'>{saveError}</Notice>
+                )}
+                {editing === 'languages' ? (
+                  <>
+                    <div
+                      className='flex flex-wrap gap-2'
+                      role='group'
+                      aria-label='Langues parlées'
+                    >
+                      {LANGUAGE_OPTIONS.map((language) => {
+                        const on = form.languages.includes(language)
+                        return (
+                          <button
+                            key={language}
+                            type='button'
+                            aria-pressed={on}
+                            onClick={() =>
+                              set(
+                                'languages',
+                                toggleLanguage(form.languages, language),
+                              )
+                            }
+                            className={cx(
+                              'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+                              on
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-card text-primary-deep ring-1 ring-border hover:bg-primary-soft',
+                            )}
+                          >
+                            {language}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <p className='mt-3 text-xs text-muted-foreground'>
+                      Jusqu’à {MAX_LANGUAGES} langues. Elles s’affichent sur
+                      votre carte dans l’annuaire.
+                    </p>
+                  </>
+                ) : form.languages.length ? (
+                  <div className='flex flex-wrap gap-2'>
+                    {form.languages.map((language) => (
+                      <span
+                        key={language}
+                        className='rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-primary-deep'
+                      >
+                        {language}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className='text-sm text-muted-foreground'>
+                    Aucune langue indiquée : ajoutez celles que vous parlez pour
+                    qu’elles apparaissent sur votre carte dans l’annuaire.
+                  </p>
+                )}
               </Card>
 
               <Card

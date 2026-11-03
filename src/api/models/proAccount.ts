@@ -42,6 +42,8 @@ export interface ProAccount {
   /** The cabinet's website and social links (Présence digitale). */
   website?: string | null
   socialLinks?: SocialLinks | null
+  /** The languages the cabinet works in, shown on its annuaire card. */
+  languages?: string[] | null
   /** Names (slugs) of the competences put forward in the annuaire. */
   featuredSkills?: string[] | null
 

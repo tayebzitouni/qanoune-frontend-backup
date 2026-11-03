@@ -366,3 +366,32 @@ describe('Suits verification-pending state (#139)', () => {
     })
   })
 })
+
+describe('the languages a cabinet works in', () => {
+  it('are read from the account, empty when none was given', () => {
+    expect(toProfileForm(account()).languages).toEqual([])
+    expect(
+      toProfileForm(account({ languages: ['Arabe', 'Français'] })).languages,
+    ).toEqual(['Arabe', 'Français'])
+  })
+
+  it('are sent only when the Langues card is saved: every other save leaves them alone', () => {
+    const acc = account({ languages: ['Arabe'] })
+    const form = { ...toProfileForm(acc), languages: ['Arabe', 'Anglais'] }
+    expect(toUpdatePayload(form, acc).languages).toBeUndefined()
+    expect(
+      toUpdatePayload(form, acc, { includeAddress: true }).languages,
+    ).toBeUndefined()
+    expect(
+      toUpdatePayload(form, acc, { includeLanguages: true }).languages,
+    ).toEqual(['Arabe', 'Anglais'])
+  })
+
+  it('can be cleared by saving an empty list', () => {
+    const acc = account({ languages: ['Arabe'] })
+    const form = { ...toProfileForm(acc), languages: [] as string[] }
+    expect(
+      toUpdatePayload(form, acc, { includeLanguages: true }).languages,
+    ).toEqual([])
+  })
+})
