@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { LuSearch } from 'react-icons/lu'
+import React, { useEffect, useRef, useState } from 'react'
+import { LuPaperclip, LuSearch, LuX } from 'react-icons/lu'
 
 import {
   AdminAPI,
@@ -56,6 +56,10 @@ const ManualRefund = ({
   const [markRefunded, setMarkRefunded] = useState(false)
   const [reference, setReference] = useState('')
   const [note, setNote] = useState('')
+  const [files, setFiles] = useState<File[]>([])
+  // Set when the request was saved but its document could not be sent.
+  const [created, setCreated] = useState<RefundView | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -90,11 +94,16 @@ const ManualRefund = ({
     : false
 
   const submit = async () => {
+    if (created) {
+      onSaved(created)
+      return
+    }
     if (!chosen) return
     setBusy(true)
     setError('')
+    let view: RefundView | null = null
     try {
-      const view = await RefundAPI.admin.create({
+      view = await RefundAPI.admin.create({
         paymentId: chosen.id,
         reason,
         ...(bank
@@ -104,9 +113,17 @@ const ManualRefund = ({
           ? { markRefunded: true, refundReference: reference, note }
           : {}),
       })
+      if (files.length) await RefundAPI.admin.addDocuments(view.id, files)
       onSaved(view)
     } catch (cause) {
-      setError((cause as Error).message)
+      if (view) {
+        setCreated(view)
+        setError(
+          `La demande est enregistrée, mais le document n’a pas pu être envoyé (${(cause as Error).message}). Vous pourrez l’ajouter depuis la demande.`,
+        )
+      } else {
+        setError((cause as Error).message)
+      }
       setBusy(false)
     }
   }
@@ -131,14 +148,16 @@ const ManualRefund = ({
           </Button>
           {chosen && (
             <Button
-              disabled={busy || reason.trim().length < 10}
+              disabled={busy || (!created && reason.trim().length < 10)}
               onClick={submit}
             >
               {busy
                 ? 'Enregistrement…'
-                : markRefunded
-                  ? 'Enregistrer, déjà remboursé'
-                  : 'Ouvrir la demande'}
+                : created
+                  ? 'Continuer'
+                  : markRefunded
+                    ? 'Enregistrer, déjà remboursé'
+                    : 'Ouvrir la demande'}
             </Button>
           )}
         </>
@@ -273,6 +292,61 @@ const ManualRefund = ({
                 </p>
               </fieldset>
             )}
+
+            <fieldset className='space-y-3 rounded-xl border border-border bg-card p-4'>
+              <legend className='px-1 text-sm font-semibold text-primary-deep'>
+                Documents (reçu du virement, justificatif…)
+              </legend>
+              <input
+                ref={fileInput}
+                type='file'
+                multiple
+                accept='application/pdf,image/jpeg,image/png,image/webp'
+                className='hidden'
+                onChange={(event) => {
+                  const picked = Array.from(event.target.files ?? [])
+                  event.target.value = ''
+                  setFiles((current) => [...current, ...picked].slice(0, 5))
+                }}
+              />
+              {files.length > 0 && (
+                <ul className='space-y-1.5'>
+                  {files.map((file, index) => (
+                    <li
+                      key={`${file.name}-${file.size}-${index}`}
+                      className='flex items-center justify-between gap-3 rounded-lg bg-primary-soft px-3 py-2'
+                    >
+                      <span className='min-w-0 truncate'>{file.name}</span>
+                      <button
+                        type='button'
+                        aria-label={`Retirer ${file.name}`}
+                        disabled={busy}
+                        className='shrink-0 text-muted-foreground hover:text-destructive'
+                        onClick={() =>
+                          setFiles((current) =>
+                            current.filter((_, at) => at !== index),
+                          )
+                        }
+                      >
+                        <LuX className='size-4' />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Button
+                size='sm'
+                variant='outline'
+                disabled={busy || files.length >= 5}
+                onClick={() => fileInput.current?.click()}
+              >
+                <LuPaperclip /> Ajouter un document
+              </Button>
+              <p className='text-xs text-muted-foreground'>
+                PDF ou image, 5 fichiers au plus. Ils sont joints à la demande,
+                que la personne retrouve dans ses paiements.
+              </p>
+            </fieldset>
 
             <label className='flex items-start gap-2 rounded-xl border border-border bg-card p-3'>
               <input

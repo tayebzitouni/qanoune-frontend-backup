@@ -1,3 +1,4 @@
+import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { LuBadgeCheck } from 'react-icons/lu'
 
@@ -9,6 +10,7 @@ import {
 } from '@/api/admin.api'
 import AdminFrame from '@/components/Admin/AdminFrame'
 import { statusLabel, statusTone } from '@/components/Admin/labels'
+import SubscriptionDetail from '@/components/Admin/SubscriptionDetail'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Badge,
@@ -29,6 +31,7 @@ import { frenchDate, money } from '@/components/Space/format'
 const PAGE_SIZE = 25
 
 const Page = () => {
+  const router = useRouter()
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
   const [working, setWorking] = useState('')
@@ -59,6 +62,15 @@ const Page = () => {
       setWorking('')
     }
   }
+
+  // The detail lives in the address (?id=), so the payments ledger can link to it.
+  const openId = typeof router.query.id === 'string' ? router.query.id : ''
+  const openDetail = (id: string) =>
+    router.push({ pathname: '/admin/abonnements', query: { id } }, undefined, {
+      shallow: true,
+    })
+  const closeDetail = () =>
+    router.push('/admin/abonnements', undefined, { shallow: true })
 
   const rows = (data?.list ?? []).filter(
     (subscription) => !status || subscription.status === status,
@@ -131,7 +143,14 @@ const Page = () => {
                       {statusLabel(subscription.status)}
                     </Badge>
                   </Td>
-                  <Td>
+                  <Td className='space-x-2 whitespace-nowrap'>
+                    <Button
+                      size='sm'
+                      variant='ghost'
+                      onClick={() => openDetail(subscription.id)}
+                    >
+                      Détails
+                    </Button>
                     {subscription.status === 'succeed' ? (
                       <Button
                         size='sm'
@@ -187,6 +206,8 @@ const Page = () => {
           Les souscriptions apparaîtront ici.
         </EmptyState>
       )}
+
+      {openId && <SubscriptionDetail id={openId} onClose={closeDetail} />}
     </AdminFrame>
   )
 }

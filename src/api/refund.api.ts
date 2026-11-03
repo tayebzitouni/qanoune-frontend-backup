@@ -166,6 +166,16 @@ export const RefundAPI = {
       refundReference?: string
       note?: string
     }) => AdminAPI.post<RefundView>('refunds/admin', body),
+    /** The team attaches a document (typically the reçu of the transfer or refund). */
+    addDocuments: (id: string, files: File[]) => {
+      const form = new FormData()
+      files.forEach((file) => form.append('files', file))
+      return AdminAPI.form<RefundView>(
+        `refunds/admin/${id}/documents`,
+        form,
+        'POST',
+      )
+    },
     get: (id: string) => AdminAPI.get<RefundView>(`refunds/admin/${id}`),
     decide: (
       id: string,

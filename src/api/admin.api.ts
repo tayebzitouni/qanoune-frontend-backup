@@ -231,6 +231,22 @@ export type AdminPayment = {
   orderReference: string
   createdAt: string
   paidAt: string | null
+  /** Set when this payment bought a plan: its detail is on the Abonnements page. */
+  planSubscriptionId?: string | null
+  subscription?: {
+    id: string
+    status: string
+    startAt: string | null
+    expireAt: string | null
+  } | null
+  /** The latest refund request on this payment, if there is one. */
+  refund?: {
+    id: string
+    status: string
+    statusLabel: string
+    createdAt: string
+    refundedAt: string | null
+  } | null
   account: {
     id: string
     firstName: string

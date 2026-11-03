@@ -15,6 +15,7 @@ import {
   statusLabel,
   statusTone,
 } from '@/components/Admin/labels'
+import PaymentLabel from '@/components/Admin/PaymentLabel'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Badge,
@@ -152,7 +153,7 @@ const Page = () => {
     <AdminFrame title='Paiements'>
       <Hero
         title='Paiements'
-        subtitle='Mollie pour l’euro, SATIM pour le dinar. Le règlement d’un paiement ne se décide que par sa passerelle : ce registre est en lecture seule.'
+        subtitle='Mollie pour l’euro, SATIM pour le dinar. Le règlement d’un paiement ne se décide que par sa passerelle : ce registre est en lecture seule. Cliquez sur un abonnement pour son détail, sur un remboursement pour sa demande.'
         actions={
           <Button variant='gold' disabled={exporting} onClick={exportCsv}>
             <LuDownload /> {exporting ? 'Export…' : 'Exporter en CSV'}
@@ -306,7 +307,9 @@ const Page = () => {
                     {frenchDate(payment.paidAt ?? payment.createdAt)}
                   </Td>
                   <Td>{accountName(payment.account, '—')}</Td>
-                  <Td>{payment.label}</Td>
+                  <Td>
+                    <PaymentLabel payment={payment} />
+                  </Td>
                   <Td>{gatewayName(payment.gateway)}</Td>
                   <Td className='whitespace-nowrap font-medium'>
                     {money(payment.amount, payment.currency)}

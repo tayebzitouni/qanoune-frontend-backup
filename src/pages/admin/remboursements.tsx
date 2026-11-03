@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/router'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   LuBanknote,
   LuCheckCircle2,
@@ -80,6 +82,30 @@ const Detail = ({
   const { ask, dialog } = useConfirm()
   const [notice, setNotice] = useState('')
   const request = detail.data
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+
+  const addReceipt = async (files: File[]) => {
+    setUploading(true)
+    setNotice('')
+    setUploadError('')
+    try {
+      await RefundAPI.admin.addDocuments(id, files)
+      await detail.reload()
+      setNotice(
+        files.length > 1
+          ? 'Documents ajoutés.'
+          : 'Document ajouté à la demande.',
+      )
+      onChanged()
+    } catch (e) {
+      setNotice('')
+      setUploadError((e as Error).message)
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const decide = (
     next: RefundStatus,
@@ -201,7 +227,9 @@ const Detail = ({
       onClose={onClose}
     >
       {notice && <Notice tone='success'>{notice}</Notice>}
-      {detail.error && <Notice tone='error'>{detail.error}</Notice>}
+      {(detail.error || uploadError) && (
+        <Notice tone='error'>{detail.error || uploadError}</Notice>
+      )}
       {!request && !detail.error && <Skeletons count={4} />}
       {request && (
         <>
@@ -235,6 +263,17 @@ const Detail = ({
                   {request.orderReference ?? '—'}
                 </span>
               </Fact>
+              {request.planSubscriptionId && (
+                <Fact label='Abonnement'>
+                  <Link
+                    href={`/admin/abonnements?id=${request.planSubscriptionId}`}
+                  >
+                    <a className='font-medium text-primary hover:underline'>
+                      Voir le détail de l’abonnement
+                    </a>
+                  </Link>
+                </Fact>
+              )}
             </dl>
             <div className='mt-4'>
               <Fact label='Motif'>
@@ -315,6 +354,28 @@ const Detail = ({
                 Aucun document joint.
               </p>
             )}
+            <input
+              ref={fileInput}
+              type='file'
+              multiple
+              accept='application/pdf,image/jpeg,image/png,image/webp'
+              className='hidden'
+              onChange={(event) => {
+                const chosen = Array.from(event.target.files ?? [])
+                event.target.value = ''
+                if (chosen.length) addReceipt(chosen)
+              }}
+            />
+            <Button
+              className='mt-3'
+              size='sm'
+              variant='outline'
+              disabled={uploading}
+              onClick={() => fileInput.current?.click()}
+            >
+              <LuPlus />{' '}
+              {uploading ? 'Envoi…' : 'Ajouter un reçu ou un document'}
+            </Button>
           </Card>
 
           {(request.decisionNote || request.refundedAt) && (
@@ -437,6 +498,7 @@ const Detail = ({
 }
 
 const Page = () => {
+  const router = useRouter()
   const [status, setStatus] = useState('open')
   const [gateway, setGateway] = useState('')
   const [kind, setKind] = useState('')
@@ -444,6 +506,12 @@ const Page = () => {
   const [page, setPage] = useState(0)
   const [opened, setOpened] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+
+  // A link from the payments ledger or an abonnement (?open=) opens that request.
+  const linked = router.isReady ? router.query.open : undefined
+  useEffect(() => {
+    if (typeof linked === 'string' && linked) setOpened(linked)
+  }, [linked])
 
   const stats = useAsync(() => RefundAPI.admin.stats(), [])
   const list = useAsync(
