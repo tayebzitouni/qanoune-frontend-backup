@@ -13,7 +13,7 @@ import { fold, matchesText } from './text'
  *
  * A webinar is an event: it has a programme, a format, a date and time, a price
  * ("Gratuit" when free) and — before it — a button to register, which opens the
- * registration inside Qanoune (see EventRegistrationModal); after it, a button to
+ * registration inside Qanoune on the event's own page (see EventPage); after it, a button to
  * its replay. A video opens with "Voir", a podcast with "Écouter".
  */
 
@@ -104,6 +104,8 @@ export const MEDIA_FILTERS: [LibraryFilter, string][] = [
 
 export type LibraryItem = {
   id: string
+  /** The address-friendly name of the event, when it has one. */
+  slug: string | null
   kind: MediaKind
   title: string
   subtitle: string
@@ -188,6 +190,7 @@ export const toLibraryItem = (
 
   return {
     id: webinar.id,
+    slug: webinar.slug?.trim() || null,
     kind,
     title: webinar.title,
     subtitle: webinar.subtitle ?? '',
@@ -267,15 +270,15 @@ export const filterLibrary = (
 
 export type LibraryAction =
   | { kind: 'link'; href: string; label: string }
-  /** Opens the registration form inside Qanoune. */
-  | { kind: 'register'; label: string }
+  /** Leads to the event's page, where the registration (and the payment) is. */
+  | { kind: 'register'; label: string; href: string }
   | { kind: 'note'; label: string }
 
 /**
  * What the visitor can do with a card.
  *
  *  - an upcoming webinar: "S'inscrire" (with the price when it is paid), which
- *    opens the registration inside Qanoune; when registration is closed or the
+ *    leads to the event's own page, where registration is made; when it is closed or the
  *    event is full, the card says so;
  *  - a past webinar: "Replay" when it has a replay, else it says it is coming —
  *    there is no registration for an event that is over;
@@ -283,6 +286,10 @@ export type LibraryAction =
  *
  * A missing link never becomes a dead button.
  */
+/** The page of an event: its details, and where to register and pay. */
+export const eventHref = (item: Pick<LibraryItem, 'id'>): string =>
+  `/evenements/${item.id}`
+
 export const actionOf = (item: LibraryItem): LibraryAction => {
   if (item.kind === 'webinar') {
     if (item.past) {
@@ -296,6 +303,7 @@ export const actionOf = (item: LibraryItem): LibraryAction => {
     if (item.isFull) return { kind: 'note', label: 'Complet' }
     return {
       kind: 'register',
+      href: eventHref(item),
       label: isPaid(item)
         ? `S’inscrire · ${item.price > 0 ? `${item.price} €` : `${item.priceDzd.toLocaleString('fr-FR')} DZD`}`
         : 'S’inscrire',

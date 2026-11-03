@@ -382,8 +382,13 @@ describe('the button of a card', () => {
     ).toEqual({ kind: 'link', href: url, label: 'Écouter' })
   })
 
-  it('is "S’inscrire" for an upcoming webinar: a button that registers inside Qanoune, never a link out', () => {
-    expect(actionOf(web())).toEqual({ kind: 'register', label: 'S’inscrire' })
+  it('is "S’inscrire" for an upcoming webinar: a link to its own page, where it registers; never a link out', () => {
+    const upcoming = web()
+    expect(actionOf(upcoming)).toEqual({
+      kind: 'register',
+      label: 'S’inscrire',
+      href: `/evenements/${upcoming.id}`,
+    })
     // whatever an old external link says
     expect(
       actionOf(web({ calendlyEvent: 'https://calendly.com/q/live' })).kind,
@@ -391,9 +396,11 @@ describe('the button of a card', () => {
   })
 
   it('shows the price on the button when the event is paid, in euros or else in dinars', () => {
-    expect(actionOf(web({ price: 180 }))).toEqual({
+    const paid = web({ price: 180 })
+    expect(actionOf(paid)).toEqual({
       kind: 'register',
       label: 'S’inscrire · 180 €',
+      href: `/evenements/${paid.id}`,
     })
     const dzd = actionOf(web({ price: 0, priceDzd: 27000 }))
     expect(dzd.kind).toBe('register')

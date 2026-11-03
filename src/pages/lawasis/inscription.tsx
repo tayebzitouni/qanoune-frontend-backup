@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
-import { LuAlertTriangle, LuCheck, LuClock } from 'react-icons/lu'
+import { LuAlertTriangle, LuCheck, LuClock, LuVideo } from 'react-icons/lu'
 
 import EventRegistrationAPI, {
   RegistrationStatusView,
@@ -150,10 +150,31 @@ const Page = () => {
                 </Detail>
               </dl>
               <div className='bc_actions'>
+                {state.view.meetLink ? (
+                  <a
+                    className='bc_btn is_primary'
+                    href={state.view.meetLink}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    <LuVideo aria-hidden='true' /> Rejoindre sur Google Meet
+                  </a>
+                ) : null}
                 <Link href='/lawasis#evenements'>
-                  <a className='bc_btn is_primary'>Retour aux événements</a>
+                  <a
+                    className={
+                      state.view.meetLink ? 'bc_btn' : 'bc_btn is_primary'
+                    }
+                  >
+                    Retour aux événements
+                  </a>
                 </Link>
               </div>
+              <p className='bc_note'>
+                {state.view.meetLink
+                  ? 'Le même lien de connexion est envoyé par e-mail à tous les inscrits.'
+                  : 'Le lien de connexion vous est envoyé par e-mail ; il apparaîtra ici dès qu’il est prêt.'}
+              </p>
             </>
           )}
 
@@ -201,7 +222,7 @@ const Page = () => {
                 <Detail label='Événement'>{state.view.event.title}</Detail>
               </dl>
               <div className='bc_actions'>
-                <Link href='/lawasis#evenements'>
+                <Link href={`/evenements/${state.view.event.id}`}>
                   <a className='bc_btn is_primary'>Réessayer l’inscription</a>
                 </Link>
               </div>

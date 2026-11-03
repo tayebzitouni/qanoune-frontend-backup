@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
 import { LuCalendarCheck, LuClock, LuShare2, LuTag } from 'react-icons/lu'
 
@@ -10,6 +11,7 @@ import CoverImage from './CoverImage'
 import {
   actionOf,
   dayLabel,
+  eventHref,
   filterLibrary,
   initialsOf,
   kindOf,
@@ -33,14 +35,12 @@ const Card = ({
   item,
   tone,
   registration,
-  onRegister,
   onShared,
 }: {
   item: LibraryItem
   tone: string
   /** The signed-in visitor's registration for this event, if they have one. */
   registration?: RegistrationView
-  onRegister: (item: LibraryItem) => void
   onShared: (title: string) => void
 }) => {
   const action = actionOf(item)
@@ -51,7 +51,11 @@ const Card = ({
   const time = timeRangeLabel(item.startsAt, item.endsAt)
 
   const share = async () => {
-    const url = item.videoUrl || `${window.location.origin}/lawasis#evenements`
+    const url =
+      item.videoUrl ||
+      (item.kind === 'webinar'
+        ? `${window.location.origin}${eventHref(item)}`
+        : `${window.location.origin}/lawasis#evenements`)
     try {
       if (navigator.share) {
         await navigator.share({ title: item.title, url })
@@ -104,17 +108,15 @@ const Card = ({
         </div>
         <div className='la_card_foot'>
           {registered && !waitingForPayment ? (
-            <span className='la_card_note is_registered' role='status'>
-              ✓ Vous êtes inscrit(e)
-            </span>
+            <Link href={eventHref(item)}>
+              <a className='la_card_note is_registered' role='status'>
+                ✓ Vous êtes inscrit(e)
+              </a>
+            </Link>
           ) : waitingForPayment ? (
-            <button
-              type='button'
-              className='la_card_cta'
-              onClick={() => onRegister(item)}
-            >
-              Reprendre le paiement
-            </button>
+            <Link href={eventHref(item)}>
+              <a className='la_card_cta'>Reprendre le paiement</a>
+            </Link>
           ) : action.kind === 'link' ? (
             <a
               className='la_card_cta'
@@ -125,13 +127,9 @@ const Card = ({
               {action.label}
             </a>
           ) : action.kind === 'register' ? (
-            <button
-              type='button'
-              className='la_card_cta'
-              onClick={() => onRegister(item)}
-            >
-              {action.label}
-            </button>
+            <Link href={action.href}>
+              <a className='la_card_cta'>{action.label}</a>
+            </Link>
           ) : (
             <span className='la_card_note'>{action.label}</span>
           )}
@@ -159,12 +157,10 @@ const Card = ({
 const WebinarLibrary = ({
   items,
   registrations,
-  onRegister,
 }: {
   items: LibraryItem[]
   /** The signed-in visitor's registrations, by event id. */
   registrations: Record<string, RegistrationView>
-  onRegister: (item: LibraryItem) => void
 }) => {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState<LibraryFilter[]>([])
@@ -213,7 +209,6 @@ const WebinarLibrary = ({
                 item={item}
                 tone={HEADERS[index % HEADERS.length]}
                 registration={registrations[item.id]}
-                onRegister={onRegister}
                 onShared={setCopied}
               />
             ))}

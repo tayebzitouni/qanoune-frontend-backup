@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { LuArrowRight, LuExternalLink } from 'react-icons/lu'
 
 import EventRegistrationAPI, {
@@ -13,7 +13,6 @@ import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 import { useSession } from '@/components/session/SessionProvider'
 
 import ContractCatalogue from './ContractCatalogue'
-import EventRegistrationModal from './EventRegistrationModal'
 import { LAWASIS_GUIDES, matchesGuide } from './guides'
 import { LibraryItem } from './library'
 import MediaLibrary from './MediaLibrary'
@@ -32,8 +31,9 @@ const GUIDE_TAGS: BannerTag[] = Array.from(
  *
  *  - The webinars, videos and podcasts are filled by the team from the back-office
  *    (Webinaires & vidéos), by type; hidden ones never reach this page. A webinar
- *    is an event: "S'inscrire" registers inside Qanoune (free, or paid through the
- *    same payment service as everything else), "Replay" opens it once it is over.
+ *    is an event: "S'inscrire" leads to the event's own page, where the visitor
+ *    registers (free) or chooses how to pay, in dinars or euros; "Replay" opens it
+ *    once it is over.
  *    A video opens with "Voir", a podcast with "Écouter".
  *  - The guides are the design's list of public sources (guides.ts).
  *  - The Contratèque is shown behind the « bientôt disponible » veil: it is not
@@ -41,9 +41,8 @@ const GUIDE_TAGS: BannerTag[] = Array.from(
  */
 const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
   const { session } = useSession()
-  // The event whose registration dialog is open, and what the signed-in visitor is
-  // already registered for (so a card can say so instead of offering the button).
-  const [registerFor, setRegisterFor] = useState<LibraryItem | null>(null)
+  // What the signed-in visitor is already registered for (so a card can say so
+  // instead of offering the button).
   const [registrations, setRegistrations] = useState<
     Record<string, RegistrationView>
   >({})
@@ -76,21 +75,6 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
       cancelled = true
     }
   }, [session])
-
-  const onRegistrationChanged = useCallback(
-    (registration: RegistrationView) => {
-      setRegistrations((current) => {
-        const next = { ...current }
-        if (isActiveRegistration(registration)) {
-          next[registration.event.id] = registration
-        } else {
-          delete next[registration.event.id]
-        }
-        return next
-      })
-    },
-    [],
-  )
 
   const [guideQuery, setGuideQuery] = useState('')
   const [guideTags, setGuideTags] = useState<string[]>([])
@@ -135,16 +119,7 @@ const LawasisPage = ({ library }: { library: LibraryItem[] }) => {
         </div>
       </section>
 
-      <WebinarLibrary
-        items={library}
-        registrations={registrations}
-        onRegister={setRegisterFor}
-      />
-      <EventRegistrationModal
-        item={registerFor}
-        onClose={() => setRegisterFor(null)}
-        onChanged={onRegistrationChanged}
-      />
+      <WebinarLibrary items={library} registrations={registrations} />
 
       <MediaLibrary items={library} />
 

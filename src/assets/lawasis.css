@@ -1170,164 +1170,406 @@
   font-size: 14px;
 }
 
-/*===== Registration dialog (events) =====*/
+/*===== The page of an event =====*/
 /*
- * The dialog that opens from "S'inscrire" on an event card. It reuses the card's
- * button (la_card_cta) and the page's colour tokens.
+ * /evenements/<event>, prefixed `ev_`. The hero is the LawAsis hero (la_hero); the
+ * grid under it pulls up over its lower edge, as the design's does. The aside is
+ * where a visitor registers and, for a paid event, chooses how to pay.
  */
 
-.la_reg_modal {
-  overflow: hidden;
+.ev_hero {
+  padding-bottom: 104px;
 }
 
-.la_reg_head {
-  padding: 24px 28px 18px;
+.ev_back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ev_back:hover {
   color: #fff;
-  background-image: linear-gradient(
-    135deg,
-    var(--qa-deep) 0%,
-    var(--qa-primary) 100%
-  );
 }
 
-.la_reg_head p {
-  margin: 0 28px 6px 0;
+.ev_back svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ev_pill {
+  display: inline-flex;
+  margin: 24px 0 0;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
   font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0.8;
+  color: #fff;
 }
 
-.la_reg_head h2 {
-  margin: 0 28px 14px 0;
-  font-size: 20px;
-  line-height: 28px;
+.ev_title {
+  max-width: 896px;
+  margin: 16px 0 0;
+  font-size: 32px;
+  line-height: 1.1;
   font-weight: 600;
   color: #fff;
 }
 
-.la_reg_head ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
+.ev_hero .la_lead {
+  max-width: 672px;
+  margin: 16px 0 0;
+}
+
+.ev_grid {
+  display: grid;
+  gap: 24px;
+  max-width: 1280px;
+  margin: -56px auto 0;
+  padding: 0 16px 80px;
+  position: relative;
+}
+
+.ev_main {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ev_card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--qa-border);
+  border-radius: var(--qa-r-2xl);
+  box-shadow: var(--qa-shadow-card);
+}
+
+.ev_card h2 {
   margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.ev_facts {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--qa-fg);
 }
 
-.la_reg_head li {
-  display: inline-flex;
+.ev_facts li {
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-.la_reg_head svg {
-  width: 16px;
-  height: 16px;
+.ev_facts svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
   color: var(--qa-gold);
 }
 
-.la_reg_body {
-  padding: 22px 28px 26px;
-  font-size: 15px;
-  line-height: 24px;
-  color: rgba(15, 10, 60, 0.85);
+.ev_speaker {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
 }
 
-.la_reg_body p {
-  margin: 0 0 14px;
-}
-
-.la_reg_who {
+.ev_avatar {
   display: grid;
-  gap: 10px;
-  margin: 0 0 6px;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: var(--qa-deep);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  box-shadow: 0 0 0 4px rgba(42, 25, 224, 0.15);
+}
+
+.ev_speaker_name {
+  margin: 0;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.ev_speaker_role {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--qa-gold);
+}
+
+/* The aside: the registration box. */
+.ev_aside {
+  min-width: 0;
+  align-self: start;
+}
+
+.ev_box {
+  display: grid;
+  gap: 14px;
+}
+
+.ev_price {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: var(--qa-deep);
+}
+
+.ev_note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--qa-muted-fg);
+}
+
+.ev_note.is_center {
+  text-align: center;
+}
+
+.ev_banner {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 155, 0, 0.14);
+  font-size: 14px;
+  line-height: 20px;
+  color: #7a4a00;
+}
+
+.ev_who {
+  display: grid;
+  gap: 8px;
+  margin: 0;
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--qa-soft);
 }
 
-.la_reg_who div {
+.ev_who div {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 64px minmax(0, 1fr);
   gap: 12px;
+  font-size: 14px;
 }
 
-.la_reg_who dt {
-  font-size: 13px;
+.ev_who dt {
   color: var(--qa-muted-fg);
 }
 
-.la_reg_who dd {
+.ev_who dd {
   margin: 0;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-.la_reg_note {
-  font-size: 13px;
+/* How to pay: dinars or euros, chosen before "Payer". */
+.ev_methods {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ev_methods legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--qa-muted-fg);
 }
 
-.la_reg_price {
-  font-size: 17px;
-}
-
-.la_reg_error {
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: rgba(180, 35, 24, 0.08);
-  font-size: 14px;
-  color: #b42318;
-}
-
-.la_reg_actions {
-  display: flex;
-  flex-wrap: wrap;
+.ev_method {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--qa-border);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
-.la_reg_actions .la_card_cta {
-  min-width: 0;
-  padding: 0 28px;
+.ev_method:hover {
+  border-color: var(--qa-primary);
 }
 
-.la_reg_actions .la_card_cta[disabled] {
+.ev_method.is_on {
+  border-color: var(--qa-primary);
+  background: var(--qa-soft);
+}
+
+.ev_method.is_off {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.la_reg_cancel {
-  padding: 0 12px;
-  height: 48px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 500;
-  color: var(--qa-primary);
-  cursor: pointer;
+.ev_method input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--qa-primary);
 }
 
-.la_reg_done {
+.ev_method_text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ev_method_text strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--qa-deep);
+}
+
+.ev_method_text svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ev_method_text small {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--qa-muted-fg);
+}
+
+.ev_method_price {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--qa-deep);
+}
+
+.ev_actions {
+  display: grid;
+  gap: 10px;
+}
+
+.ev_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 9999px;
+  background-image: linear-gradient(
+    90deg,
+    var(--qa-deep) 0%,
+    var(--qa-primary) 100%
+  );
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.ev_btn:hover {
+  opacity: 0.9;
+  color: #fff;
+}
+
+.ev_btn.is_wide {
+  width: 100%;
+}
+
+.ev_btn.is_outline {
+  background: #fff;
+  background-image: none;
+  box-shadow: inset 0 0 0 1.5px var(--qa-primary);
+  color: var(--qa-primary);
+}
+
+.ev_btn.is_outline:hover {
+  color: var(--qa-primary);
+  background: var(--qa-soft);
+}
+
+.ev_btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ev_btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ev_error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(180, 35, 24, 0.08);
+  font-size: 14px;
+  line-height: 20px;
+  color: #b42318;
+}
+
+.ev_done {
   display: grid;
   justify-items: center;
+  gap: 8px;
   text-align: center;
 }
 
-.la_reg_done svg {
+.ev_done > svg {
   width: 44px;
   height: 44px;
   color: var(--qa-primary);
 }
 
-.la_reg_done h3 {
-  margin: 10px 0 6px;
+.ev_done_title {
+  margin: 0;
   font-size: 20px;
+  font-weight: 600;
   color: var(--qa-deep);
+}
+
+.ev_meet {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ev_help {
+  margin: 16px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--qa-muted-fg);
+}
+
+.ev_help a {
+  font-weight: 600;
+  color: var(--qa-primary);
 }
 
 /* A card of an event the visitor is registered for. */
@@ -1336,19 +1578,36 @@
   color: #2e7d32;
 }
 
-@media (max-width: 480px) {
-  .la_reg_head,
-  .la_reg_body {
-    padding-left: 18px;
-    padding-right: 18px;
+@media (min-width: 1024px) {
+  .ev_grid {
+    grid-template-columns: minmax(0, 1fr) 380px;
   }
 
-  .la_reg_who div {
+  .ev_aside {
+    position: sticky;
+    top: 128px;
+  }
+
+  .ev_title {
+    font-size: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ev_card {
+    padding: 18px;
+  }
+
+  .ev_who div {
     grid-template-columns: 1fr;
     gap: 2px;
   }
 
-  .la_reg_actions .la_card_cta {
-    width: 100%;
+  .ev_method {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ev_method_price {
+    grid-column: 2;
   }
 }

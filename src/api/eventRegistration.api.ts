@@ -7,7 +7,8 @@ import { BookingError, proxied } from './booking.api'
  *
  * Every call goes through the authenticated proxy (`/api/booking`), which attaches
  * the session the page cannot read. None of them sends an amount: the price is
- * resolved by the server from the Event, in the currency of the payer's gateway.
+ * resolved by the server from the Event. The one thing the payer decides is the
+ * currency (dinars by SATIM, euros by Mollie); the rail follows from it.
  */
 
 export type RegistrationStatus =
@@ -29,6 +30,8 @@ export type RegistrationView = {
   paymentState: PaymentState
   createdAt: string
   confirmedAt: string | null
+  /** The event's Meet link, one for everyone registered: only once confirmed. */
+  meetLink: string | null
 }
 
 export type RegistrationRefusalCode =
@@ -50,6 +53,19 @@ export type RegistrationQuote =
     }
   | { kind: 'unavailable'; reason: string }
 
+export type PaymentCurrency = 'DZD' | 'EUR'
+
+/** One way to pay: a currency the event has a price in, and the rail that takes it. */
+export type PaymentOption = {
+  currency: PaymentCurrency
+  gateway: 'satim' | 'mollie'
+  /** Whole units; 0 when the event has no price in this currency. */
+  amount: number
+  available: boolean
+  /** "7 000 DZD", "50 €": ready to show; null when not available. */
+  label: string | null
+}
+
 /** What the registration form needs to know about this person and this event. */
 export type RegistrationForm = {
   event: RegistrationView['event']
@@ -61,6 +77,10 @@ export type RegistrationForm = {
     message?: string
   }
   quote: RegistrationQuote
+  /** Both ways to pay a paid event (none for a free one): the payer picks. */
+  options: PaymentOption[]
+  /** The currency this person's country points to, to start from. */
+  suggested: PaymentCurrency
   registration: RegistrationView | null
 }
 
@@ -72,6 +92,8 @@ export type RegistrationStatusView = {
   event: RegistrationView['event']
   amount: number | null
   currency: string | null
+  /** Only for a confirmed registration (see RegistrationView). */
+  meetLink?: string | null
 }
 
 /** Whether a registration holds a place the person should be told about. */
@@ -96,13 +118,16 @@ const EventRegistrationAPI = {
 
   /**
    * Registers. For a paid event the answer carries where to pay; the caller
-   * navigates there. No amount is sent: there is no body.
+   * navigates there. The body holds the currency the payer chose and nothing
+   * else: no amount, no rail.
    */
   register: async (
     eventId: string,
+    currency?: PaymentCurrency,
   ): Promise<{ registration: RegistrationView; redirectUrl: string | null }> =>
     (await proxied(`event-registrations/event/${eventId}`, {
       method: 'POST',
+      body: JSON.stringify(currency ? { currency } : {}),
     })) as { registration: RegistrationView; redirectUrl: string | null },
 
   /**
