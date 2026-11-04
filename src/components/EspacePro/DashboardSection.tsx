@@ -17,6 +17,7 @@ import { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { ProAccount, ProAccountPlanSubscription } from '@/api/models/proAccount'
 import { AccountSpace } from '@/api/space.api'
+import { SuitsApplication } from '@/api/suits.api'
 import { planName } from '@/components/Adhesion/plans'
 import {
   Avatar,
@@ -56,6 +57,8 @@ type Props = {
   appointmentsLoading: boolean
   messages: ProfessionalInboxMessage[]
   space: AccountSpace | null
+  /** The cabinet's Suits study meeting, when it has booked one. */
+  suits?: SuitsApplication | null
   /** Reload the account after a document was sent. */
   onDocumentUploaded: () => void | Promise<void>
   /** Open one consultation in the shared panel (notes, summary, payment). */
@@ -76,7 +79,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   ],
   agenda: [
     'Rendez-vous',
-    'Suivez les consultations réservées avec votre cabinet, notez ce qui s’y est dit et partagez le compte rendu.',
+    'Consultations clients et rendez-vous Suits : lien Meet, notes et compte rendu au même endroit.',
   ],
   events: [
     'Événements',
@@ -228,6 +231,7 @@ const DashboardSection = ({
   appointmentsLoading,
   messages,
   space,
+  suits = null,
   onDocumentUploaded,
   onOpenConsultation,
   suitsVersion,
@@ -540,6 +544,7 @@ const DashboardSection = ({
       {section === 'agenda' && (
         <AgendaSection
           appointments={appointments}
+          suits={suits}
           loading={appointmentsLoading}
           onOpen={onOpenConsultation}
         />

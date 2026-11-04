@@ -15,6 +15,7 @@ import {
 import { ProAccount } from '@/api/models/proAccount'
 import { SocialNetwork } from '@/api/models/socialLinks'
 import SpaceAPI, { AccountSpace, WeeklyHour } from '@/api/space.api'
+import SuitsAPI, { SuitsApplication } from '@/api/suits.api'
 import { ProSection, PRO_SECTIONS } from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
 import DigitalPresence from '@/components/EspacePro/DigitalPresence'
@@ -76,6 +77,8 @@ const Page = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [appointmentsLoading, setAppointmentsLoading] = useState(false)
   const [messages, setMessages] = useState<ProfessionalInboxMessage[]>([])
+  /** The cabinet's Suits study meeting, if it booked one (Access Plus → Suits). */
+  const [suits, setSuits] = useState<SuitsApplication | null>(null)
   const [openConsultation, setOpenConsultation] = useState<string | null>(null)
 
   // The profile is the home of the cabinet space, as in the design; the
@@ -197,21 +200,24 @@ const Page = () => {
     return Promise.all([
       BookingAPI.professional(),
       BookingAPI.professionalMessages(),
+      SuitsAPI.mine().catch(() => null),
     ])
-      .then(([nextAppointments, nextMessages]) => {
+      .then(([nextAppointments, nextMessages, nextSuits]) => {
         setAppointments(nextAppointments)
         setMessages(nextMessages)
+        setSuits(nextSuits)
       })
       .catch(() => {
         setAppointments([])
         setMessages([])
+        setSuits(null)
       })
       .finally(() => setAppointmentsLoading(false))
   }, [])
 
   useEffect(() => {
     if (signedIn) loadBookings()
-  }, [signedIn, loadBookings])
+  }, [signedIn, loadBookings, suitsVersion])
 
   /** Something changed in a consultation: the agenda and the payments follow. */
   const refreshAfterChange = useCallback(() => {
@@ -784,6 +790,7 @@ const Page = () => {
           appointmentsLoading={appointmentsLoading}
           messages={messages}
           space={space}
+          suits={suits}
           onDocumentUploaded={load}
           onOpenConsultation={setOpenConsultation}
           suitsVersion={suitsVersion}
