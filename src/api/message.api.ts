@@ -1,6 +1,11 @@
 import { BookingError, proxied } from './booking.api'
 import { UUID } from './models/common'
-import { MessageDraft, MessageReceipt, SentMessage } from './models/message'
+import {
+  MessageDraft,
+  MessageReceipt,
+  SentMessage,
+  SentMessageReply,
+} from './models/message'
 
 /**
  * Writing to a professional.
@@ -56,6 +61,20 @@ const MessageAPI = {
       return data.list ?? []
     } catch (error) {
       throw asMessageError(error, 'Vos messages n’ont pas pu être chargés.')
+    }
+  },
+
+  /** Continue a thread from Mon espace. */
+  reply: async (messageId: UUID, body: string): Promise<SentMessageReply> => {
+    try {
+      const data = (await proxied(`messages/${messageId}/replies`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      })) as { reply?: SentMessageReply }
+      if (!data.reply) throw new MessageError('Réponse impossible.', 500)
+      return data.reply
+    } catch (error) {
+      throw asMessageError(error, 'Votre réponse n’a pas pu être envoyée.')
     }
   },
 }

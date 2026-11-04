@@ -794,6 +794,7 @@ const Page = () => {
           onDocumentUploaded={load}
           onOpenConsultation={setOpenConsultation}
           suitsVersion={suitsVersion}
+          onMessagesChanged={loadBookings}
         />
       )}
 

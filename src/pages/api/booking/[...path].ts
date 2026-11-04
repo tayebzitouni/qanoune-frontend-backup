@@ -23,10 +23,18 @@ const ALLOWED: Rule[] = [
   { method: 'GET', pattern: /^appointments\/mine$/ },
   { method: 'GET', pattern: /^appointments\/professional$/ },
   { method: 'GET', pattern: /^professional-messages\/mine$/ },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^professional-messages/${UUID}/replies$`, 'i'),
+  },
   // Writing to a cabinet (needs an account: the back end reads who is writing
   // from the token) and the messages the person wrote.
   { method: 'POST', pattern: /^messages$/ },
   { method: 'GET', pattern: /^messages\/mine$/ },
+  {
+    method: 'POST',
+    pattern: new RegExp(`^messages/${UUID}/replies$`, 'i'),
+  },
   // The signed-in person's own space (subscriptions, bookings, payments), and
   // a cabinet's weekly hours. None takes an id: the back end reads the account
   // from the token.

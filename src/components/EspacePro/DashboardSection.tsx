@@ -13,7 +13,7 @@ import {
   LuVideo,
 } from 'react-icons/lu'
 
-import { ProfessionalInboxMessage } from '@/api/booking.api'
+import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { ProAccount, ProAccountPlanSubscription } from '@/api/models/proAccount'
 import { AccountSpace } from '@/api/space.api'
@@ -35,6 +35,7 @@ import {
   cx,
 } from '@/components/Lv/ui'
 import { frenchDate, frenchDateTime } from '@/components/Space/format'
+import MessageThread from '@/components/Space/MessageThread'
 import MyEvents from '@/components/Space/MyEvents'
 import { NotificationsPanel } from '@/components/Space/Notifications'
 import { DateTile, StatusBadge, timeOf } from '@/components/Space/parts'
@@ -65,6 +66,8 @@ type Props = {
   onOpenConsultation: (appointmentId: string) => void
   /** Changes when a Suits meeting was booked from the side column. */
   suitsVersion?: number
+  /** Reload the inbox after an in-app reply. */
+  onMessagesChanged?: () => void | Promise<void>
 }
 
 const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
@@ -75,7 +78,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
   ],
   messages: [
     'Messages',
-    'Les prises de contact reçues depuis votre fiche Annuaire.',
+    'Les prises de contact reçues depuis votre fiche Annuaire — répondez ici, dans Qanoune.',
   ],
   agenda: [
     'Rendez-vous',
@@ -235,9 +238,12 @@ const DashboardSection = ({
   onDocumentUploaded,
   onOpenConsultation,
   suitsVersion,
+  onMessagesChanged,
 }: Props) => {
   const [title, subtitle] = TITLES[section]
   const [messageSearch, setMessageSearch] = useState('')
+  const [replyingId, setReplyingId] = useState('')
+  const [replyError, setReplyError] = useState('')
   const active = usableSubscription(account.planSubscriptions)
   const confirmed = appointments.filter((item) => item.status === 'confirmed')
   const coming = confirmed
@@ -512,14 +518,39 @@ const DashboardSection = ({
                             ? ` · ${message.senderPhone}`
                             : ''}
                         </p>
-                        <a
-                          className='mt-2 inline-block text-sm font-medium text-primary hover:underline'
-                          href={`mailto:${message.senderEmail}?subject=${encodeURIComponent(
-                            `Re: ${message.subject}`,
-                          )}`}
-                        >
-                          Répondre · {message.reference}
-                        </a>
+                        <p className='mt-1 text-xs text-muted-foreground'>
+                          {message.reference}
+                        </p>
+                        <MessageThread
+                          replies={message.replies ?? []}
+                          selfRole='professional'
+                          sending={replyingId === message.id}
+                          error={
+                            replyError && replyingId === message.id
+                              ? replyError
+                              : ''
+                          }
+                          onSend={async (body) => {
+                            setReplyingId(message.id)
+                            setReplyError('')
+                            try {
+                              await BookingAPI.replyToProfessionalMessage(
+                                message.id,
+                                body,
+                              )
+                              await onMessagesChanged?.()
+                            } catch (cause) {
+                              setReplyError(
+                                cause instanceof Error
+                                  ? cause.message
+                                  : 'Envoi impossible.',
+                              )
+                              throw cause
+                            } finally {
+                              setReplyingId('')
+                            }
+                          }}
+                        />
                       </div>
                     </li>
                   )

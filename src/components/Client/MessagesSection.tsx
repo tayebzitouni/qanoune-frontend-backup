@@ -13,18 +13,17 @@ import {
   Skeletons,
 } from '@/components/Lv/ui'
 import { frenchDateTime } from '@/components/Space/format'
+import MessageThread from '@/components/Space/MessageThread'
 
 /**
- * The messages this person wrote to cabinets, newest first.
- *
- * The same message the cabinet has in its own space: written once, kept against
- * this account, listed here by its reference. The cabinet answers by e-mail (and
- * a consultation can follow), so there is nothing to reply to from here.
+ * The messages this person wrote to cabinets, newest first, with in-app replies.
  */
 const MessagesSection = () => {
   const [messages, setMessages] = useState<SentMessage[] | null>(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState<string | null>(null)
+  const [replyingId, setReplyingId] = useState('')
+  const [replyError, setReplyError] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -80,6 +79,11 @@ const MessagesSection = () => {
                       : ''}
                     {' · '}
                     {frenchDateTime(message.createdAt)}
+                    {(message.replies?.length ?? 0) > 0
+                      ? ` · ${message.replies!.length} réponse${
+                          message.replies!.length > 1 ? 's' : ''
+                        }`
+                      : ''}
                   </span>
                 </span>
                 <Badge tone='info'>{message.reference}</Badge>
@@ -98,6 +102,31 @@ const MessagesSection = () => {
                       </Link>
                     </p>
                   )}
+                  <MessageThread
+                    replies={message.replies ?? []}
+                    selfRole='client'
+                    sending={replyingId === message.id}
+                    error={
+                      replyError && replyingId === message.id ? replyError : ''
+                    }
+                    onSend={async (body) => {
+                      setReplyingId(message.id)
+                      setReplyError('')
+                      try {
+                        await MessageAPI.reply(message.id, body)
+                        await load()
+                      } catch (cause) {
+                        setReplyError(
+                          cause instanceof Error
+                            ? cause.message
+                            : 'Envoi impossible.',
+                        )
+                        throw cause
+                      } finally {
+                        setReplyingId('')
+                      }
+                    }}
+                  />
                 </div>
               )}
             </li>

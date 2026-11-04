@@ -8,7 +8,6 @@ import { pageCount, PAGE_SIZE } from '@/components/Admin/messagerie'
 import useAsync from '@/components/Admin/useAsync'
 import {
   Button,
-  ButtonLink,
   Card,
   cx,
   EmptyState,
@@ -22,10 +21,7 @@ import { frenchDateTime } from '@/components/Space/format'
 
 /*
  * Messagerie: every message written on the site between a client (or a visitor with
- * an account) and a cabinet, for the team to read. Search by sender, cabinet,
- * reference or e-mail; click a cabinet to see only what it received; page through
- * all of it. Replies happen in the cabinet's own mailbox, so what is here is the
- * messages sent through the annuaire.
+ * an account) and a cabinet, for the team to read — including the in-app replies.
  */
 type Message = AdminMessage & {
   senderCountry?: string | null
@@ -72,7 +68,7 @@ const Page = () => {
     <AdminFrame title='Messagerie'>
       <Hero
         title='Messagerie client ↔ cabinet'
-        subtitle='Tous les messages écrits sur le site entre les clients et les professionnels : lisez, cherchez, filtrez par cabinet.'
+        subtitle='Tous les échanges écrits sur le site entre clients et cabinets, y compris les réponses dans l’application.'
       />
 
       <div className='mb-6 grid gap-4 sm:grid-cols-2'>
@@ -256,6 +252,33 @@ const Page = () => {
                 {frenchDateTime(current.createdAt)}
               </p>
 
+              {(current.replies?.length ?? 0) > 0 && (
+                <div className='mt-4 space-y-2 rounded-xl border border-border bg-muted/30 p-3'>
+                  <p className='text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+                    Conversation ({current.replies!.length})
+                  </p>
+                  <ul className='space-y-2'>
+                    {current.replies!.map((reply) => (
+                      <li
+                        key={reply.id}
+                        className='rounded-lg bg-card px-3 py-2 text-sm shadow-card'
+                      >
+                        <p className='text-xs text-muted-foreground'>
+                          {reply.authorName ||
+                            (reply.authorRole === 'professional'
+                              ? 'Cabinet'
+                              : 'Client')}{' '}
+                          · {frenchDateTime(reply.createdAt)}
+                        </p>
+                        <p className='mt-1 whitespace-pre-wrap break-words'>
+                          {reply.body}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               <div className='mt-4 flex flex-wrap gap-2'>
                 {current.senderAccountId && (
                   <Link href={`/admin/clients/${current.senderAccountId}`}>
@@ -273,12 +296,6 @@ const Page = () => {
                     </a>
                   </Link>
                 )}
-                <ButtonLink
-                  href={`mailto:${current.senderEmail}`}
-                  variant='outline'
-                >
-                  Écrire à l’expéditeur
-                </ButtonLink>
               </div>
             </Card>
           )}

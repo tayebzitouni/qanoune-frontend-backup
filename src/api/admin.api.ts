@@ -282,6 +282,14 @@ export type PlatformSummary = {
   documentsToReview?: number
 }
 
+export type AdminMessageReply = {
+  id: string
+  body: string
+  authorRole: 'professional' | 'client'
+  authorName: string
+  createdAt: string
+}
+
 export type AdminMessage = {
   id: string
   reference: string
@@ -292,6 +300,7 @@ export type AdminMessage = {
   senderEmail: string
   createdAt: string
   professionalAccount?: { id: string; firstName: string; lastName: string }
+  replies?: AdminMessageReply[]
 }
 
 export const accountName = (

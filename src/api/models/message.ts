@@ -32,6 +32,15 @@ export type MessageReceipt = {
   createdAt: string
 }
 
+/** A later turn on a sent message. */
+export type SentMessageReply = {
+  id: string
+  body: string
+  authorRole: 'professional' | 'client'
+  authorName: string
+  createdAt: string
+}
+
 /** A message the signed-in person wrote, as their own space lists it. */
 export type SentMessage = {
   id: string
@@ -44,6 +53,7 @@ export type SentMessage = {
     name: string
     profession: string | null
   }
+  replies?: SentMessageReply[]
 }
 
 /** The body length the back end enforces, repeated so the form can say so. */

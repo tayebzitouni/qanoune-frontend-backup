@@ -13,6 +13,14 @@ import {
 } from './models/booking'
 import { UUID } from './models/common'
 
+export type MessageThreadReply = {
+  id: UUID
+  body: string
+  authorRole: 'professional' | 'client'
+  authorName: string
+  createdAt: string
+}
+
 export type ProfessionalInboxMessage = {
   id: UUID
   reference: string
@@ -25,6 +33,7 @@ export type ProfessionalInboxMessage = {
   senderCity?: string | null
   senderPhone?: string | null
   createdAt: string
+  replies?: MessageThreadReply[]
 }
 
 /**
@@ -543,6 +552,19 @@ const BookingAPI = {
       list?: ProfessionalInboxMessage[]
     }
     return data.list ?? []
+  },
+
+  /** The cabinet answers inside the app (not by mailto). */
+  replyToProfessionalMessage: async (
+    messageId: UUID,
+    body: string,
+  ): Promise<MessageThreadReply> => {
+    const data = (await proxied(`professional-messages/${messageId}/replies`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    })) as { reply?: MessageThreadReply }
+    if (!data.reply) throw new BookingError('Réponse impossible.', 500)
+    return data.reply
   },
 
   /** Cancel one of the visitor's own bookings. */
