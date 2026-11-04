@@ -1225,6 +1225,13 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.qa_ftr_copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 36rem;
+}
+
 .qa_ftr_legal {
   display: flex;
   flex-wrap: wrap;

@@ -154,7 +154,18 @@ const Footer = () => {
         </div>
 
         <div className='qa_ftr_bottom'>
-          <p>© {new Date().getFullYear()} Qanoune.com</p>
+          <div className='qa_ftr_copy'>
+            <p>
+              © {new Date().getFullYear()} Qanoune.com — Tous droits réservés.
+            </p>
+            <p>
+              Design, nom, logo, logiciel et code source sont protégés et
+              déposés à l’INPI comme à l’étranger. Toute reproduction,
+              contrefaçon ou violation des droits de propriété intellectuelle
+              est passible de poursuites judiciaires, en France et à
+              l’international.
+            </p>
+          </div>
           <p className='qa_ftr_legal'>
             {LEGAL_FOOTER_LINKS.map(({ href, label }) => (
               <React.Fragment key={href}>
