@@ -20,21 +20,61 @@ export class AccountError extends Error {
   }
 }
 
+const collectFrench = (body: unknown): string[] => {
+  if (body == null) return []
+  if (typeof body === 'string') {
+    const trimmed = body.trim()
+    if (!trimmed) return []
+    try {
+      return collectFrench(JSON.parse(trimmed))
+    } catch {
+      const found: string[] = []
+      const pattern = /"fr"\s*:\s*"((?:\\.|[^"\\])*)"/g
+      let match = pattern.exec(trimmed)
+      while (match) {
+        found.push(JSON.parse(`"${match[1]}"`) as string)
+        match = pattern.exec(trimmed)
+      }
+      if (found.length) return found
+      return trimmed.length < 400 ? [trimmed] : []
+    }
+  }
+  if (Array.isArray(body)) return body.flatMap(collectFrench)
+  if (typeof body === 'object') {
+    const record = body as Record<string, unknown>
+    if (typeof record.fr === 'string' && record.fr.trim()) return [record.fr]
+    if (typeof record.en === 'string' && record.en.trim()) return [record.en]
+    if ('message' in record) return collectFrench(record.message)
+  }
+  return []
+}
+
+/**
+ * The sentence a cabinet should read.
+ *
+ * Validation answers are JSON `{ fr, en }`, sometimes several of them joined
+ * into one string, and sometimes that object is the whole body (no `message`
+ * field). A missing `message` used to fall back to a generic sentence, so the
+ * cabinet could not tell which field to correct.
+ */
+export const frenchErrorMessage = (body: unknown, fallback: string): string => {
+  const parts = collectFrench(body)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  if (!parts.length) return fallback
+  const unique: string[] = []
+  parts.forEach((part) => {
+    if (!unique.includes(part)) unique.push(part)
+  })
+  return unique.join(' ')
+}
+
 const messageFrom = async (
   res: Response,
   fallback: string,
 ): Promise<string> => {
   try {
-    const data = await res.json()
-    const raw =
-      typeof data === 'string' ? data : (data as { message?: string }).message
-    if (!raw) return fallback
-    try {
-      const parsed = JSON.parse(raw)
-      return parsed.fr || parsed.en || fallback
-    } catch {
-      return typeof raw === 'string' && raw.length < 200 ? raw : fallback
-    }
+    return frenchErrorMessage(await res.text(), fallback)
   } catch {
     return fallback
   }

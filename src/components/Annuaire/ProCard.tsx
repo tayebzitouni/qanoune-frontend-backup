@@ -11,6 +11,7 @@ import {
 
 import EngagementAPI from '@/api/engagement.api'
 import Specialities from '@/api/enums/specialities.enum'
+import { languagesOnCard } from '@/api/models/languages'
 import { Listing } from '@/api/models/listing'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import { capitalise } from '@/utils'
@@ -25,7 +26,8 @@ import SocialLinksRow from './SocialLinksRow'
  * the name, the profession, the place, the competences and the languages; under
  * a divider the experience, the last connection, the phone, the links and the
  * two buttons. There is no description paragraph on the card — it is on the
- * professional's page.
+ * professional's page. At most three languages are printed here; the page
+ * lists every language the cabinet chose.
  *
  * It is built only on fields the API actually returns. The verified badge reads
  * `listing.isConfirmed`; the phone and the website come from the cabinet's
@@ -115,6 +117,7 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
   const place = [address?.city, address?.country].filter(Boolean).join(', ')
   // The API already limits the list to what the plan allows (3, or 6 on Suits).
   const shown = skills ?? []
+  const shownLanguages = languagesOnCard(languages ?? [])
 
   const [lastConnection, setLastConnection] = useState(() =>
     lastLoginAt ? formatLastConnection(lastLoginAt) : '',
@@ -183,9 +186,9 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
             </div>
           )}
 
-          {languages?.length > 0 && (
+          {shownLanguages.length > 0 && (
             <div className='ann_pro_tags'>
-              {languages.map((language) => (
+              {shownLanguages.map((language) => (
                 <span className='ann_tag is_lang' key={language}>
                   {language}
                 </span>

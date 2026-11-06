@@ -79,6 +79,28 @@ export const PRO_SECTIONS: ProSection[] = [...RAIL_MAIN, ...RAIL_MORE].map(
 export const hrefFor = (section: ProSection): string =>
   section === 'home' ? '/espace-pro' : `/espace-pro?section=${section}`
 
+/**
+ * What an Access cabinet may open. Plus and Suits open the whole space.
+ * The first page (their information), the plan change, the documents, the
+ * articles and the help stay available; everything else asks for Plus.
+ */
+export const ACCESS_OPEN_SECTIONS: ProSection[] = [
+  'home',
+  'plans',
+  'documents',
+  'articles',
+  'help',
+]
+
+const FULL_SPACE = new Set(['plan-oustad', 'plan-suits'])
+
+/** True when this plan must not open the section. Plus and Suits never lock. */
+export const sectionClosed = (
+  plan: string | null | undefined,
+  section: ProSection,
+): boolean =>
+  !FULL_SPACE.has(plan ?? '') && !ACCESS_OPEN_SECTIONS.includes(section)
+
 /** The sidebar of the cabinet space, with the current section marked. */
 export const cabinetNav = (
   active: ProSection,

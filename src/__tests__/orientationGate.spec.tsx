@@ -39,12 +39,31 @@ const stubSession = (signedIn: boolean) =>
     }),
   )
 
-const renderQuestionnaire = (props: { productId?: string | null } = {}) =>
+const renderQuestionnaire = (
+  props: { productId?: string | null; withProfile?: boolean } = {},
+) =>
   render(
     <SessionProvider>
       <OrientationQuestionnaire
         questions={DEFAULT_ORIENTATION_QUESTIONS}
         productId={props.productId ?? null}
+        professionals={
+          props.withProfile
+            ? [
+                {
+                  id: 'pro-1',
+                  firstName: 'Yasmine',
+                  lastName: 'Secret',
+                  email: '',
+                  phoneNumber: '',
+                  speciality: 'avocat' as never,
+                  plan: 'suits',
+                  languages: ['Français'],
+                  skills: [{ displayName: 'Droit de la famille' } as never],
+                },
+              ]
+            : []
+        }
       />
     </SessionProvider>,
   )
@@ -155,7 +174,10 @@ describe('E-Orientation payment gate', () => {
 
   it('does not show the form to someone who is already signed in', async () => {
     stubSession(true)
-    renderQuestionnaire({ productId: 'orientation-product' })
+    renderQuestionnaire({
+      productId: 'orientation-product',
+      withProfile: true,
+    })
 
     await converse()
 
@@ -168,5 +190,7 @@ describe('E-Orientation payment gate', () => {
     )
     expect(screen.queryByLabelText('Mot de passe')).toBeNull()
     expect(screen.getByText(/Merci Amel/)).toBeTruthy()
+    expect(screen.queryByText('Yasmine Secret')).toBeNull()
+    expect(screen.queryByText(/de correspondance/)).toBeNull()
   })
 })

@@ -106,14 +106,17 @@ type LegacyProductResponse = {
 }
 
 type LegacyArticle = Article & {
-  user: {
-    account: Person
-  }
+  user?: { account: Person } | null
 }
 
 const mapArticle = (x: LegacyArticle): Article => ({
   ...x,
-  author: x.user.account || null,
+  author: x.user?.account || {
+    firstName: 'Qanoune',
+    lastName: '',
+    email: '',
+    phoneNumber: '',
+  },
 })
 
 /** 60000 -> "60 000". A no-break space, so a price never wraps mid-number. */
@@ -470,6 +473,7 @@ const LegacyAPI: IAPI = {
         ...(payload.street ? { street: payload.street } : {}),
         acceptsLegalAid: payload.acceptsLegalAid,
         consent: payload.consent,
+        ...(payload.intendedPlan ? { intendedPlan: payload.intendedPlan } : {}),
       })
     } catch (error) {
       throw new Error(

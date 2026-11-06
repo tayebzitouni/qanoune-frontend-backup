@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 import {
   FaFacebookF,
@@ -15,18 +14,16 @@ import {
   SOCIAL_PLACEHOLDERS,
   SocialNetwork,
 } from '@/api/models/socialLinks'
-import { hrefFor } from '@/components/EspacePro/cabinetNav'
 import { INPUT, cx } from '@/components/Lv/ui'
 
 /*
  * "Présence digitale", as the Figma profile draws it: the website on the left
- * (with the "Besoin d'un site web ?" offer under it) and one row per social
- * network on the right, each with its round brand badge. Read-only until the
- * card's pencil is pressed, like the cards above it.
+ * and one row per social network on the right, each with its round brand
+ * badge. The website-creation offer is not on sale yet, so it stays hidden.
+ * Read-only until the card's pencil is pressed, like the cards above it.
  *
- * The phone number, the website and the social links are public on the Suits plan
- * only; every other cabinet is reached through the Qanoune messaging. The notes
- * say so.
+ * The phone number stays noted as Suits-only. The website and social notes
+ * were removed from this card.
  */
 
 const BADGES: Record<SocialNetwork, { icon: React.ReactNode; bg: string }> = {
@@ -102,33 +99,10 @@ const DigitalPresence = ({
           onChange={(event) => onWebsite(event.target.value)}
         />
       )}
-      <p className='mt-1.5 text-xs text-[#f29100]'>
-        Le site web ne s’affiche au public que dans le plan Suits.
-      </p>
-
-      <p className='mb-2 mt-6 text-sm font-semibold text-primary-deep'>
-        Besoin d’un site web ?
-      </p>
-      <Link href={hrefFor('site')}>
-        <a className='flex h-24 w-full max-w-xs items-center gap-3 overflow-hidden rounded-xl bg-gradient-to-r from-[#e82499] to-[#2a0ac3] pr-4 text-white'>
-          <img
-            src='/img/espace-pro/site-illustration.png'
-            alt=''
-            aria-hidden='true'
-            className='h-full w-28 shrink-0 object-cover object-left'
-          />
-          <span className='text-base font-semibold leading-tight'>
-            Découvrez nos offres
-          </span>
-        </a>
-      </Link>
     </div>
 
     <div className='md:border-l md:border-border md:pl-8'>
       <Heading>Lien social média</Heading>
-      <p className='-mt-1 mb-3 text-xs text-[#f29100]'>
-        Les liens des réseaux ne s’affichent au public que dans le plan Suits.
-      </p>
       <ul className='space-y-3'>
         {SOCIAL_NETWORKS.map((network) => (
           <li key={network} className='flex items-center gap-3'>

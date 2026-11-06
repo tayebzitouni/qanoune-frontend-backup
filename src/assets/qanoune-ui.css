@@ -1232,6 +1232,11 @@
   max-width: 36rem;
 }
 
+.qa_ftr_copy p + p {
+  font-size: 10px;
+  line-height: 1.35;
+}
+
 .qa_ftr_legal {
   display: flex;
   flex-wrap: wrap;

@@ -23,6 +23,16 @@ export const LANGUAGE_OPTIONS = [
 /** No more than this many are kept. */
 export const MAX_LANGUAGES = 8
 
+/**
+ * How many appear on the annuaire card. The cabinet may choose more; the rest
+ * are on the professional's page.
+ */
+export const CARD_LANGUAGES = 3
+
+/** The languages printed on the card, in the order they were chosen. */
+export const languagesOnCard = (list: string[]): string[] =>
+  list.slice(0, CARD_LANGUAGES)
+
 /** One language added or taken off a list, never past the most that are kept. */
 export const toggleLanguage = (list: string[], language: string): string[] => {
   if (list.includes(language)) return list.filter((item) => item !== language)

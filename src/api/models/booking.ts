@@ -180,6 +180,8 @@ export type PurchaseView = {
   } | null
   /** The key to the form that finishes a registration this payment opened. */
   registrationToken?: string | null
+  /** Mollie status when the payment did not settle: canceled, expired, failed… */
+  gatewayStatus?: string | null
 }
 
 /** What the slot picker needs to know about a paid, unscheduled booking. */

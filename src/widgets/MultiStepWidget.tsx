@@ -32,7 +32,7 @@ const MultiStep = ({
   countries,
   cities,
 }: Props) => {
-  const { session } = useSession()
+  const { session, loading: sessionLoading } = useSession()
   const { orientation } = useCatalogue()
   const [step, setStep] = useState(0)
   const [purchaseError, setPurchaseError] = useState('')
@@ -78,11 +78,19 @@ const MultiStep = ({
     setStep((step) => to || step - 1)
   }
 
-  if (
-    step === 0 &&
-    defaultProduct?.slug === 'e-orientation' &&
-    session?.accountType.toUpperCase() === 'CLIENT'
-  ) {
+  // A signed-in client already has the account this form would create. The
+  // identity fields stay for a visitor; the client goes straight to payment.
+  const paysOnAccount =
+    !!defaultProduct &&
+    (defaultProduct.slug === 'e-orientation' ||
+      defaultProduct.slug.startsWith('abonnement-'))
+  const signedInClient = session?.accountType?.toUpperCase() === 'CLIENT'
+
+  if (step === 0 && sessionLoading && paysOnAccount) {
+    return <p>Chargement de votre compte…</p>
+  }
+
+  if (step === 0 && signedInClient && defaultProduct && paysOnAccount) {
     const purchase = async () => {
       setPurchasing(true)
       setPurchaseError('')
@@ -97,16 +105,22 @@ const MultiStep = ({
         setPurchasing(false)
       }
     }
+    const price =
+      defaultProduct.slug === 'e-orientation'
+        ? orientation.prix
+        : defaultProduct.subtitle || `${defaultProduct.price} €`
 
     return (
       <div className='hosted_checkout'>
-        <h4>Débloquer E-Orientation</h4>
+        <h4>{defaultProduct.displayName}</h4>
         <p>
-          Votre compte est reconnu. Le paiement active immédiatement les profils
-          recommandés dans l’Annuaire.
+          Votre compte est reconnu. Vous passez directement au paiement, sans
+          recréer de compte.
         </p>
-        <strong>{orientation.prix}</strong>
-        <small className='d-block'>{orientation.prixLocal}</small>
+        <strong>{price}</strong>
+        {defaultProduct.slug === 'e-orientation' && (
+          <small className='d-block'>{orientation.prixLocal}</small>
+        )}
         {purchaseError && (
           <div className='alert alert-warning'>{purchaseError}</div>
         )}
@@ -116,7 +130,7 @@ const MultiStep = ({
           onClick={purchase}
           disabled={purchasing}
         >
-          {purchasing ? 'Préparation du paiement…' : 'Payer et débloquer'}
+          {purchasing ? 'Préparation du paiement…' : 'Payer'}
         </button>
       </div>
     )

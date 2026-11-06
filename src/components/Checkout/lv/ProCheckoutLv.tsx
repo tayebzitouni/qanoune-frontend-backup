@@ -111,15 +111,13 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
   }
 
   return (
-    <div className={embedded ? '' : 'bg-secondary/40 pb-16'}>
+    <div className={embedded ? '' : 'bg-[#f4f2fb] pb-16'}>
       {!embedded && (
         <section className='bg-qanoune-banner py-10 text-primary-foreground'>
           <div className='mx-auto max-w-5xl px-4 md:px-6'>
-            <p className='text-sm text-primary-foreground/80'>
-              Adhésion professionnelle
-            </p>
-            <h1 className='h1-title mt-2'>Votre plan {name}</h1>
-            <p className='mt-3 text-primary-foreground/85'>
+            <p className='text-sm text-white/80'>Adhésion professionnelle</p>
+            <h1 className='h1-title mt-2 text-white'>Votre plan {name}</h1>
+            <p className='mt-3 text-white/90'>
               Choisissez votre rythme de paiement.
             </p>
           </div>
@@ -133,9 +131,15 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
             : 'mx-auto grid max-w-5xl gap-8 px-4 py-8 md:grid-cols-[minmax(0,1fr)_18rem] md:px-6'
         }
       >
-        <div className='min-w-0'>
+        <div
+          className={
+            embedded
+              ? 'min-w-0'
+              : 'min-w-0 rounded-2xl border border-[#e4dff3] bg-white p-6 shadow-sm md:p-8'
+          }
+        >
           {waiting ? (
-            <p className='flex items-center gap-2 text-sm text-muted-foreground'>
+            <p className='flex items-center gap-2 text-sm text-[#5c5672]'>
               <FaSpinner className='animate-spin' /> Un instant…
             </p>
           ) : options.length === 0 ? (
@@ -143,7 +147,7 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
               <h2 className='h3-title text-primary-deep'>
                 Cette offre n’est pas encore proposée pour votre pays
               </h2>
-              <p className='text-sm text-muted-foreground'>
+              <p className='text-sm text-[#5c5672]'>
                 Aucun tarif n’est défini pour votre mode de paiement. Écrivez à
                 l’équipe Qanoune : nous trouverons la bonne formule.
               </p>
@@ -181,7 +185,7 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                         option.unavailable && 'opacity-60',
                         on
                           ? 'border-primary bg-primary-soft text-primary-deep'
-                          : 'border-border bg-card text-foreground',
+                          : 'border-[#e4dff3] bg-white text-[#1f1833]',
                       )}
                     >
                       <span className='flex w-full items-center justify-between font-semibold'>
@@ -190,17 +194,17 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                       </span>
                       <span className='text-xl font-semibold'>
                         {money(option.amount, option.currency)}{' '}
-                        <span className='text-sm font-normal'>
+                        <span className='text-sm font-normal text-[#5c5672]'>
                           {option.per}
                         </span>
                       </span>
                       {option.unavailable && (
-                        <span className='text-xs text-muted-foreground'>
+                        <span className='text-xs text-[#5c5672]'>
                           {option.unavailable}
                         </span>
                       )}
                       {option.other && (
-                        <span className='text-xs text-muted-foreground'>
+                        <span className='text-xs text-[#5c5672]'>
                           {option.other}
                         </span>
                       )}
@@ -214,13 +218,13 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                   <h2 className='h3-title mt-7 text-primary-deep'>
                     Conditions de paiement
                   </h2>
-                  <ul className='mt-3 space-y-3 text-sm text-muted-foreground'>
+                  <ul className='mt-3 space-y-3 text-sm leading-relaxed text-[#3d3754]'>
                     {termsFor(selected).map((line) => (
                       <li key={line}>{line}</li>
                     ))}
                     <li className='flex gap-2'>
                       <LuLock className='mt-0.5 size-4 shrink-0 text-primary' />
-                      {secureLine(selected)}
+                      <span>{secureLine(selected)}</span>
                     </li>
                   </ul>
                 </>
@@ -231,11 +235,11 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                * policy and the legal notice were accepted in the sign-up form, which
                * comes before the payment. The page only reminds which terms apply.
                */}
-              <p className='mt-6 text-xs leading-relaxed text-muted-foreground'>
+              <p className='mt-6 text-xs leading-relaxed text-[#5c5672]'>
                 Ce paiement est soumis aux{' '}
                 <Link href='/cgv'>
                   <a
-                    className='text-primary underline'
+                    className='font-medium text-primary underline'
                     target='_blank'
                     rel='noopener noreferrer'
                   >
@@ -259,7 +263,7 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                   <span />
                 ) : (
                   <Link href='/adhesion#plans'>
-                    <a className='inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground'>
+                    <a className='inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium text-[#3d3754] hover:bg-[#f4f2fb]'>
                       <LuArrowLeft className='size-4' /> Retour aux plans
                     </a>
                   </Link>
@@ -291,19 +295,19 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
           className={
             embedded
               ? 'rounded-lg border border-border bg-card p-6'
-              : 'self-start rounded-lg border border-border bg-card p-6 shadow-card lg:sticky lg:top-24'
+              : 'self-start rounded-2xl border border-[#e4dff3] bg-white p-6 shadow-sm lg:sticky lg:top-24'
           }
         >
           <h2 className='h3-title text-primary-deep'>Récapitulatif</h2>
-          <dl className='mt-5 space-y-4 text-sm'>
+          <dl className='mt-5 space-y-4 text-sm text-[#1f1833]'>
             <div className='flex justify-between gap-3'>
-              <dt className='text-muted-foreground'>Plan</dt>
+              <dt className='text-[#5c5672]'>Plan</dt>
               <dd className='font-semibold'>{name}</dd>
             </div>
             {selected && (
               <>
                 <div className='flex justify-between gap-3'>
-                  <dt className='text-muted-foreground'>Formule</dt>
+                  <dt className='text-[#5c5672]'>Formule</dt>
                   <dd>
                     {selected.autoRenews
                       ? 'Mensuelle'
@@ -311,7 +315,7 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                   </dd>
                 </div>
                 <div className='flex justify-between gap-3'>
-                  <dt className='text-muted-foreground'>Paiement</dt>
+                  <dt className='text-[#5c5672]'>Paiement</dt>
                   <dd className='text-right'>
                     {selected.autoRenews
                       ? 'Prélèvement automatique'
@@ -321,28 +325,26 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
               </>
             )}
           </dl>
-          <div className='my-5 h-px w-full bg-border' />
+          <div className='my-5 h-px w-full bg-[#e4dff3]' />
           {selected ? (
             <>
-              <p className='text-sm text-muted-foreground'>
+              <p className='text-sm text-[#5c5672]'>
                 {selected.autoRenews ? 'Montant par mois' : 'Total aujourd’hui'}
               </p>
               <p className='mt-2 text-3xl font-semibold text-primary-deep'>
                 {money(selected.amount, selected.currency)}
               </p>
               {selected.other && (
-                <p className='text-sm text-muted-foreground'>
-                  ou {selected.other}
-                </p>
+                <p className='text-sm text-[#5c5672]'>ou {selected.other}</p>
               )}
-              <p className='mt-4 text-xs leading-relaxed text-muted-foreground'>
+              <p className='mt-4 text-xs leading-relaxed text-[#5c5672]'>
                 {selected.autoRenews
                   ? 'Puis le même montant chaque mois, jusqu’à résiliation.'
                   : `${termText(selected.termDays)} d’accès à partir de la souscription.`}
               </p>
             </>
           ) : (
-            <p className='text-sm text-muted-foreground'>—</p>
+            <p className='text-sm text-[#5c5672]'>—</p>
           )}
         </aside>
       </div>

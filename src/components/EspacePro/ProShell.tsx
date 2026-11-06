@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import React, { useState } from 'react'
-import { LuLogOut, LuPencil } from 'react-icons/lu'
+import { LuLock, LuLogOut, LuPencil } from 'react-icons/lu'
 
 import { WeeklyHour } from '@/api/space.api'
 import AvatarUploader from '@/components/EspacePro/AvatarUploader'
@@ -11,6 +11,7 @@ import {
   RAIL_MAIN,
   RAIL_MORE,
   hrefFor,
+  sectionClosed,
 } from '@/components/EspacePro/cabinetNav'
 import HoursDialog from '@/components/EspacePro/HoursDialog'
 import SuitsBookingDialog from '@/components/EspacePro/SuitsBookingDialog'
@@ -34,27 +35,39 @@ const RailLink = ({
   entry,
   active,
   dot,
+  locked,
 }: {
   entry: ProEntry
   active: boolean
   dot?: boolean
+  /** Access: the page stays listed, but it is closed until Plus. */
+  locked?: boolean
 }) => {
   const Icon = entry.icon
+  const label = locked
+    ? `${entry.label}. Upgradez votre plan maintenant`
+    : entry.label
   return (
     <Link href={hrefFor(entry.key)}>
       <a
-        aria-label={entry.label}
-        title={entry.label}
+        aria-label={label}
+        title={label}
         aria-current={active ? 'page' : undefined}
         className={cx(
           'relative grid size-14 shrink-0 place-items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-[#2a0ac3]',
           active
             ? `${INDIGO} text-white`
             : 'text-[#2c1799] hover:bg-[#2a0ac3]/10',
+          locked && !active && 'opacity-45',
         )}
       >
         <Icon className='size-7' />
-        {dot && (
+        {locked && (
+          <span className='absolute bottom-1 right-1 grid size-4 place-items-center rounded-full bg-white text-[#2c1799] ring-1 ring-[#e3e6f0]'>
+            <LuLock className='size-2.5' aria-hidden='true' />
+          </span>
+        )}
+        {dot && !locked && (
           <span
             aria-hidden='true'
             className='absolute right-3 top-3 size-2.5 rounded-full bg-[#ff445b] ring-2 ring-white'
@@ -308,6 +321,7 @@ const ProShell = ({
           key={entry.key}
           entry={entry}
           active={entry.key === active}
+          locked={sectionClosed(side.plan, entry.key)}
           dot={
             (entry.key === 'notifications' && unread) ||
             (entry.key === 'messages' && !!messagesCount)
@@ -319,7 +333,12 @@ const ProShell = ({
         className='my-1 h-px w-10 shrink-0 bg-[#e3e6f0] max-lg:hidden'
       />
       {RAIL_MORE.map((entry) => (
-        <RailLink key={entry.key} entry={entry} active={entry.key === active} />
+        <RailLink
+          key={entry.key}
+          entry={entry}
+          active={entry.key === active}
+          locked={sectionClosed(side.plan, entry.key)}
+        />
       ))}
     </>
   )

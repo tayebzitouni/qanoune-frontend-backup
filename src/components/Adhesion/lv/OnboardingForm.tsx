@@ -344,6 +344,7 @@ const OnboardingForm = ({
           compte.profession === 'avocat' &&
           compte.aideJuridictionnelle,
         consent: consentValide(consent, true),
+        intendedPlan: planSlug === ACCESS_PLUS ? ACCESS_PLUS : ACCESS,
       })
     } catch (caught) {
       setError(
@@ -908,9 +909,17 @@ const OnboardingForm = ({
           >
             {error}{' '}
             {/existe déjà/i.test(error) && (
-              <Link href='/espace-cabinet'>
+              <Link
+                href={
+                  planSlug === ACCESS_PLUS
+                    ? `/paiement?plan=${encodeURIComponent(ACCESS_PLUS)}`
+                    : '/espace-cabinet'
+                }
+              >
                 <a className='font-medium underline underline-offset-4'>
-                  Se connecter
+                  {planSlug === ACCESS_PLUS
+                    ? 'Se connecter et reprendre le paiement'
+                    : 'Se connecter'}
                 </a>
               </Link>
             )}

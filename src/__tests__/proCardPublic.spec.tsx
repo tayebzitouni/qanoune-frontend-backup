@@ -86,6 +86,21 @@ describe('ProCard contact and social links', () => {
     expect(container.querySelectorAll('.ann_tag:not(.is_lang)').length).toBe(2)
   })
 
+  it('keeps three languages on the card when the cabinet chose more', () => {
+    const { container } = render(
+      <ProCard
+        listing={listing({
+          languages: ['Arabe', 'Français', 'Anglais', 'Turc', 'Russe'],
+        })}
+      />,
+    )
+    expect(
+      Array.from(container.querySelectorAll('.ann_tag.is_lang')).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(['Arabe', 'Français', 'Anglais'])
+  })
+
   it('shows exactly the competences it receives, with no "+N" counter', () => {
     const { container } = render(
       <ProCard listing={listing({ skillCount: 9 })} />,

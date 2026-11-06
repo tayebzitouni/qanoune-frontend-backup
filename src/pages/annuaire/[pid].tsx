@@ -35,9 +35,9 @@ import { capitalise } from '@/utils'
  * replacing the breadcrumb + two-column DirectoryPage layout.
  *
  * Built on the fields `mapListing` actually returns. The export's profile also
- * showed a verified badge, years of experience, languages and a bar-association
- * line — none of which exist on a listing — so those are absent rather than
- * invented, as on the listing cards.
+ * showed a verified badge, years of experience and a bar-association line.
+ * Languages do exist on a listing: the card prints three, and this page prints
+ * every one the cabinet chose.
  *
  * The export's sticky aside was an agenda of bookable slots. Booking from a
  * professional's page is deliberately disabled (Booking/config.ts: no
@@ -84,6 +84,7 @@ const Page = ({ listing, url }: Props) => {
     website,
     socialLinks,
     plan,
+    languages,
   } = listing
 
   // The messaging belongs to Access Plus and Suits; an Access cabinet has none.
@@ -189,6 +190,21 @@ const Page = ({ listing, url }: Props) => {
                   <h2>À propos</h2>
                   <div className='ann_card_body'>
                     <p>{description}</p>
+                  </div>
+                </section>
+              )}
+
+              {languages && languages.length > 0 && (
+                <section className='ann_card'>
+                  <h2>Langues parlées</h2>
+                  <div className='ann_card_body'>
+                    <div className='ann_badges'>
+                      {languages.map((language) => (
+                        <span className='ann_badge' key={language}>
+                          {language}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </section>
               )}

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  CARD_LANGUAGES,
   LANGUAGE_OPTIONS,
   MAX_LANGUAGES,
+  languagesOnCard,
   toggleLanguage,
 } from '@/api/models/languages'
 
@@ -21,6 +23,14 @@ describe('choosing the languages of a cabinet', () => {
     expect(toggleLanguage(full, LANGUAGE_OPTIONS[MAX_LANGUAGES])).toEqual(full)
     // …but one of them can still be taken off.
     expect(toggleLanguage(full, full[0])).toHaveLength(MAX_LANGUAGES - 1)
+  })
+
+  it('prints only the first three on the annuaire card', () => {
+    expect(CARD_LANGUAGES).toBe(3)
+    expect(
+      languagesOnCard(['Arabe', 'Français', 'Anglais', 'Turc', 'Russe']),
+    ).toEqual(['Arabe', 'Français', 'Anglais'])
+    expect(languagesOnCard(['Arabe'])).toEqual(['Arabe'])
   })
 
   it('offers the same list as the back end', () => {

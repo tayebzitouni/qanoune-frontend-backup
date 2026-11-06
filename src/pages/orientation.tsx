@@ -81,7 +81,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
   let product: Product | undefined
   const [locationData, directory] = await Promise.all([
     api.getCountries().catch(() => ({ countries: [], cities: [] })),
-    api.getListings({ page: 1, size: 12 }).catch(() => ({
+    api.getListings({ page: 1, size: 80 }).catch(() => ({
       items: [] as Listing[],
       count: 0,
       pageCount: 0,
@@ -98,7 +98,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async () => {
   const questions = questionsFromProduct(product)
   const professionals =
     isDemoMode() && directory.count === 0
-      ? searchDemo({ page: 1, size: 12 }).items
+      ? searchDemo({ page: 1, size: 80 }).items
       : directory.items
   return {
     props: {

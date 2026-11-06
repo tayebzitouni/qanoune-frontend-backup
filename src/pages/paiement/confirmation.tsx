@@ -31,6 +31,27 @@ const sleep = (ms: number) =>
     setTimeout(resolve, ms)
   })
 
+/** Wording follows the status picked on the Mollie test page (or a live refusal). */
+const failureMessage = (gatewayStatus?: string | null): string => {
+  if (gatewayStatus === 'canceled') {
+    return 'Vous avez annulé le paiement sur la page Mollie. Aucun montant n’a été débité et votre offre n’est pas activée.'
+  }
+  if (gatewayStatus === 'expired') {
+    return 'La session de paiement a expiré avant d’être réglée. Aucun montant n’a été débité. Relancez le paiement.'
+  }
+  if (gatewayStatus === 'failed') {
+    return 'Le paiement a été refusé. Votre offre n’est pas activée et aucun montant n’a été débité pour cette commande.'
+  }
+  return 'Le paiement n’a pas abouti. Votre offre n’est pas activée. Relancez le paiement pour choisir un autre résultat.'
+}
+
+const failureTitle = (message: string): string => {
+  if (message.startsWith('Vous avez annulé')) return 'Paiement annulé'
+  if (message.startsWith('La session')) return 'Paiement expiré'
+  if (message.startsWith('Le paiement a été refusé')) return 'Paiement refusé'
+  return 'Paiement non abouti'
+}
+
 const Detail = ({
   label,
   children,
@@ -125,8 +146,7 @@ const Page = () => {
           if (view.status === 'failed') {
             setState({
               kind: 'failed',
-              message:
-                'Le paiement a été refusé ou n’a pas abouti. Votre offre n’est pas activée et aucun montant n’a été débité pour cette commande.',
+              message: failureMessage(view.gatewayStatus),
               retry: view.retry ?? null,
             })
             return
@@ -268,7 +288,7 @@ const Page = () => {
               <span className='bc_badge is_warn' aria-hidden='true'>
                 <LuAlertTriangle />
               </span>
-              <h1>Paiement refusé</h1>
+              <h1>{failureTitle(state.message)}</h1>
               <p className='bc_lead'>{state.message}</p>
               {retryError && <p className='bc_lead'>{retryError}</p>}
               <div className='bc_actions'>

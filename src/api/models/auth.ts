@@ -90,6 +90,8 @@ export interface RegisterCabinet {
   acceptsLegalAid: boolean
   /** Every box of the consent block was ticked. */
   consent: boolean
+  /** Catalogue slug from the adhesion page (`plan-oustad` for Access Plus). */
+  intendedPlan?: string
 }
 
 /** A cabinet asking for Suits from the registration form (no account to sign in to). */

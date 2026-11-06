@@ -21,6 +21,7 @@ import ProCard from '@/components/Annuaire/ProCard'
 import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 
+import { rankOrientationMatches } from './matching'
 import { OrientationQuestion, orientationSummary } from './questionnaire'
 
 type ConsentState = { politique: boolean; cgu: boolean; cgv: boolean }
@@ -62,10 +63,6 @@ const fold = (value = '') =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
-
-// Words that are in nearly every legal skill: matching on them would credit a
-// profile with "Droit de la famille" because it lists "droit pénal".
-const GENERIC_WORDS = new Set(['droit', 'droits', 'cabinet'])
 
 const isOrientationPlan = (value?: string) =>
   fold(value).includes('orientation')
@@ -214,42 +211,12 @@ const OrientationQuestionnaire = ({
   }, [orderSummary])
 
   const matches = useMemo(() => {
-    if (!complete) return []
+    if (!complete || !paid) return []
     const chosen = questions
       .filter((item) => item.matched !== false)
       .flatMap((item) => answerLabel(item).split(' · ').filter(Boolean))
-    return professionals
-      .map((professional, sourceIndex) => {
-        const address = professional.addresses?.[0]
-        const haystack = fold(
-          [
-            professional.speciality,
-            address?.country,
-            address?.city,
-            ...(professional.languages || []),
-            ...(professional.skills || []).map((skill) => skill.displayName),
-          ].join(' '),
-        )
-        const reasons = chosen.filter((choice) => {
-          const normalized = fold(choice)
-          return (
-            normalized.length > 2 &&
-            (haystack.includes(normalized) ||
-              normalized
-                .split(/\s+/)
-                .filter((word) => word.length > 4 && !GENERIC_WORDS.has(word))
-                .some((word) => haystack.includes(word)))
-          )
-        })
-        const score = Math.min(
-          98,
-          72 + reasons.length * 5 + (professional.isConfirmed ? 5 : 0),
-        )
-        return { professional, score, reasons, sourceIndex }
-      })
-      .sort((a, b) => b.score - a.score || a.sourceIndex - b.sourceIndex)
-      .slice(0, 3)
-  }, [answers, complete, professionals, questions])
+    return rankOrientationMatches(professionals, chosen)
+  }, [answers, complete, paid, professionals, questions])
 
   const availableCities = contact.country
     ? cities.filter((city) => fold(city.country) === fold(contact.country))
@@ -683,9 +650,8 @@ const OrientationQuestionnaire = ({
           </span>
           <h3>Débloquez vos résultats E‑Orientation</h3>
           <p>
-            Votre conversation et le matching sont terminés. Les profils
-            calculés restent verrouillés jusqu’à la confirmation du paiement par
-            Qanoune.
+            Votre conversation est terminée. Les cabinets adaptés ne s’affichent
+            qu’une fois le paiement confirmé.
           </p>
           <p className='orientation_payment_security'>
             <LuShieldCheck /> Paiement sécurisé · accès lié à votre espace
@@ -724,63 +690,43 @@ const OrientationQuestionnaire = ({
         </div>
       )}
 
-      {complete && (
+      {complete && paid && (
         <section
           className='orientation_results'
           aria-label='Professionnels recommandés'
         >
           <div className='orientation_results_notice'>
             <LuBellRing aria-hidden='true' />
-            <p>
-              Voici les profils les plus compatibles avec votre situation.
-              {!paid && <strong> Ils restent voilés jusqu’au paiement.</strong>}
-            </p>
+            <p>Voici les profils les plus compatibles avec votre situation.</p>
           </div>
 
           {matches.length ? (
-            matches.map(({ professional, score, reasons }) => (
-              <div className='orientation_result' key={professional.id}>
-                <div className='orientation_match_tags'>
-                  <strong>{score}% de correspondance</strong>
-                  {reasons.slice(0, 3).map((reason) => (
-                    <span key={reason}>{reason}</span>
-                  ))}
-                </div>
-                <div
-                  className={
-                    paid
-                      ? 'orientation_result_card'
-                      : 'orientation_result_card is_locked'
-                  }
-                  aria-disabled={!paid}
-                >
+            <div className='ann_grid'>
+              {matches.map(({ professional, score, reasons }) => (
+                <div className='orientation_result' key={professional.id}>
+                  <div className='orientation_match_tags'>
+                    <strong>{score}% de correspondance</strong>
+                    {reasons.slice(0, 3).map((reason) => (
+                      <span key={reason}>{reason}</span>
+                    ))}
+                  </div>
                   <ProCard listing={professional} layout='list' />
                 </div>
-              </div>
-            ))
+              ))}
+            </div>
           ) : (
             <p className='orientation_no_results'>
               Aucun profil compatible n’est disponible pour le moment.
             </p>
           )}
 
-          {paid ? (
-            <div className='orientation_unlocked'>
-              <LuCheck />
-              <span>
-                <strong>Profils débloqués.</strong> Vous pouvez maintenant
-                ouvrir les fiches et contacter les professionnels.
-              </span>
-            </div>
-          ) : (
-            <div className='orientation_results_notice'>
-              <LuLock aria-hidden='true' />
-              <p>
-                Matching calculé. Le paiement confirmé par le serveur débloque
-                l’accès aux fiches et aux coordonnées.
-              </p>
-            </div>
-          )}
+          <div className='orientation_unlocked'>
+            <LuCheck />
+            <span>
+              <strong>Profils débloqués.</strong> Vous pouvez maintenant ouvrir
+              les fiches et contacter les professionnels.
+            </span>
+          </div>
         </section>
       )}
     </div>

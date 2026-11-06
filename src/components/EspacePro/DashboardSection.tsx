@@ -113,7 +113,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
     'Comparez les plans Qanoune et voyez celui dont vous bénéficiez.',
   ],
   certifications: [
-    'Certifications',
+    'Validation',
     'État de vérification de votre identité et de votre activité.',
   ],
   site: [
@@ -665,27 +665,6 @@ const DashboardSection = ({
             </div>
           </div>
         </Card>
-      )}
-
-      {section === 'site' && (
-        <div className='mb-6 grid items-center gap-6 overflow-hidden rounded-[10px] bg-[#2a0ac3] p-6 text-white md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
-          <img
-            src='/img/espace-pro/site-illustration.png'
-            alt=''
-            width={657}
-            height={547}
-            className='mx-auto h-auto max-h-72 w-auto'
-          />
-          <div>
-            <p className='text-3xl leading-snug md:text-4xl'>
-              Créez un <strong className='font-bold'>site internet</strong>{' '}
-              professionnel
-            </p>
-            <ButtonLink href={hrefFor('plans')} variant='gold' className='mt-5'>
-              Découvrez nos offres <LuArrowRight />
-            </ButtonLink>
-          </div>
-        </div>
       )}
 
       {section === 'site' && (

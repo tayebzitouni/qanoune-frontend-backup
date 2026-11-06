@@ -52,6 +52,11 @@ const PaymentRequired = ({ pending }: { pending: PendingPayment }) => {
               {working ? 'Préparation…' : 'Payer maintenant'}
             </Button>
           )}
+          <Link href='/paiement?plan=plan-oustad'>
+            <a className='inline-flex h-10 items-center rounded-md border border-border px-3 text-sm hover:bg-accent'>
+              Reprendre le paiement
+            </a>
+          </Link>
           <Button variant='outline' onClick={() => window.location.reload()}>
             Vérifier mon paiement
           </Button>

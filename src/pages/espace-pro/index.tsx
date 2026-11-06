@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
-import { LuCheck, LuMapPin, LuPencil, LuX } from 'react-icons/lu'
+import { LuCheck, LuLock, LuMapPin, LuPencil, LuX } from 'react-icons/lu'
 
 import api from '@/api'
 import AccountAPI, { AccountError } from '@/api/account.api'
@@ -8,6 +8,7 @@ import BookingAPI, { ProfessionalInboxMessage } from '@/api/booking.api'
 import { Appointment } from '@/api/models/booking'
 import { FlatCity, FlatCountry, FlatSkill } from '@/api/models/common'
 import {
+  CARD_LANGUAGES,
   LANGUAGE_OPTIONS,
   MAX_LANGUAGES,
   toggleLanguage,
@@ -16,7 +17,12 @@ import { ProAccount } from '@/api/models/proAccount'
 import { SocialNetwork } from '@/api/models/socialLinks'
 import SpaceAPI, { AccountSpace, WeeklyHour } from '@/api/space.api'
 import SuitsAPI, { SuitsApplication } from '@/api/suits.api'
-import { ProSection, PRO_SECTIONS } from '@/components/EspacePro/cabinetNav'
+import {
+  ProSection,
+  PRO_SECTIONS,
+  hrefFor,
+  sectionClosed,
+} from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
 import DigitalPresence from '@/components/EspacePro/DigitalPresence'
 import DocumentSlot from '@/components/EspacePro/DocumentSlot'
@@ -34,6 +40,7 @@ import SkillPicker from '@/components/EspacePro/SkillPicker'
 import {
   Badge,
   Button,
+  ButtonLink,
   Card,
   INPUT,
   Notice,
@@ -241,6 +248,10 @@ const Page = () => {
 
   const save = async () => {
     if (!form || !account) return
+    if (editing === 'information' && !form.sex.trim()) {
+      setSaveError('Choisissez un genre : Homme ou Femme.')
+      return
+    }
     setSaving(true)
     setSaveError('')
     try {
@@ -725,8 +736,9 @@ const Page = () => {
                       })}
                     </div>
                     <p className='mt-3 text-xs text-muted-foreground'>
-                      Jusqu’à {MAX_LANGUAGES} langues. Elles s’affichent sur
-                      votre carte dans l’annuaire.
+                      Jusqu’à {MAX_LANGUAGES} langues. Les {CARD_LANGUAGES}{' '}
+                      premières s’affichent sur votre carte dans l’annuaire. Les
+                      autres apparaissent sur votre page.
                     </p>
                   </>
                 ) : form.languages.length ? (
@@ -742,8 +754,9 @@ const Page = () => {
                   </div>
                 ) : (
                   <p className='text-sm text-muted-foreground'>
-                    Aucune langue indiquée : ajoutez celles que vous parlez pour
-                    qu’elles apparaissent sur votre carte dans l’annuaire.
+                    Aucune langue indiquée. Ajoutez celles que vous parlez : les{' '}
+                    {CARD_LANGUAGES} premières apparaissent sur votre carte, les
+                    autres sur votre page.
                   </p>
                 )}
               </Card>
@@ -781,22 +794,48 @@ const Page = () => {
         </>
       )}
 
-      {!unpaid && form && account && section !== 'home' && (
-        <DashboardSection
-          section={section}
-          account={account}
-          form={form}
-          appointments={appointments}
-          appointmentsLoading={appointmentsLoading}
-          messages={messages}
-          space={space}
-          suits={suits}
-          onDocumentUploaded={load}
-          onOpenConsultation={setOpenConsultation}
-          suitsVersion={suitsVersion}
-          onMessagesChanged={loadBookings}
-        />
-      )}
+      {!unpaid &&
+        form &&
+        account &&
+        section !== 'home' &&
+        (sectionClosed(plan, section) ? (
+          <Card>
+            <div className='flex items-start gap-4'>
+              <span className='grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary [&_svg]:size-6'>
+                <LuLock />
+              </span>
+              <div>
+                <h2 className='text-lg font-semibold text-primary-deep'>
+                  Cette page n’est pas incluse dans le plan Access
+                </h2>
+                <p className='mt-1 text-sm text-muted-foreground'>
+                  Avec Access, vous avez l’accueil, les documents, les articles
+                  et l’aide. Cette page s’ouvre avec Access Plus.
+                </p>
+                <div className='mt-4'>
+                  <ButtonLink href={hrefFor('plans')}>
+                    Upgradez votre plan maintenant
+                  </ButtonLink>
+                </div>
+              </div>
+            </div>
+          </Card>
+        ) : (
+          <DashboardSection
+            section={section}
+            account={account}
+            form={form}
+            appointments={appointments}
+            appointmentsLoading={appointmentsLoading}
+            messages={messages}
+            space={space}
+            suits={suits}
+            onDocumentUploaded={load}
+            onOpenConsultation={setOpenConsultation}
+            suitsVersion={suitsVersion}
+            onMessagesChanged={loadBookings}
+          />
+        ))}
 
       {openConsultation && (
         <ConsultationPanel
