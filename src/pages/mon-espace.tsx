@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { GetServerSideProps } from 'next/types'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   LuArrowRight,
@@ -9,20 +8,14 @@ import {
   LuCalendarCheck,
   LuCreditCard,
   LuLayoutDashboard,
+  LuLock,
   LuMessageSquare,
-  LuRefreshCw,
   LuSparkles,
   LuUser,
   LuVideo,
-  LuClock,
 } from 'react-icons/lu'
 
-import api from '@/api'
-import AccountAPI from '@/api/account.api'
 import BookingAPI, { BookingError } from '@/api/booking.api'
-import { isComingSoonPlan } from '@/api/comingSoon'
-import { Product } from '@/api/models/product'
-import { groupThousands } from '@/api/planPricing'
 import SpaceAPI, { AccountSpace, SpaceAppointment } from '@/api/space.api'
 import AppointmentsSection, {
   AppointmentCard,
@@ -39,7 +32,6 @@ import { NavGroup } from '@/components/Lv/SpaceShell'
 import {
   Avatar,
   Badge,
-  Button,
   ButtonLink,
   Card,
   CardLink,
@@ -49,7 +41,6 @@ import {
   Notice,
   Progress,
   Skeletons,
-  cx,
 } from '@/components/Lv/ui'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import ConsultationPanel from '@/components/Space/ConsultationPanel'
@@ -65,8 +56,6 @@ import {
   NotificationsPanel,
 } from '@/components/Space/Notifications'
 import { DateTile, timeOf } from '@/components/Space/parts'
-
-type Props = { plans: Product[]; orientation: Product | null }
 
 type Section =
   | 'overview'
@@ -84,8 +73,16 @@ const SECTIONS: {
   label: string
   icon: NavGroup['items'][0]['icon']
 }[] = [
-  { key: 'overview', label: 'Aperçu', icon: LuLayoutDashboard },
-  { key: 'appointments', label: 'Rendez-vous', icon: LuCalendarCheck },
+  {
+    key: 'overview',
+    label: 'Synthèse des services',
+    icon: LuLayoutDashboard,
+  },
+  {
+    key: 'appointments',
+    label: 'Agenda pour gérer les prises de rdv avec le public',
+    icon: LuCalendarCheck,
+  },
   { key: 'calendar', label: 'Calendrier', icon: LuCalendar },
   { key: 'events', label: 'Mes événements', icon: LuVideo },
   { key: 'payments', label: 'Paiements', icon: LuCreditCard },
@@ -99,6 +96,15 @@ const hrefFor = (section: Section): string =>
   section === 'overview' ? '/mon-espace' : `/mon-espace?section=${section}`
 
 /**
+ * A free account opened to write to a cabinet, before any plan or booking.
+ * Messages, the offer and the profile stay open. The rest asks for a plan.
+ */
+const OPEN_WITHOUT_PLAN: Section[] = ['messages', 'plans', 'profile']
+
+const labelOf = (section: Section): string =>
+  SECTIONS.find((item) => item.key === section)?.label ?? 'Cette fonctionnalité'
+
+/**
  * Mon espace — the client's own account.
  *
  * Everything comes from one back-end reading (`/space/mine`), the same the
@@ -107,13 +113,12 @@ const hrefFor = (section: Section): string =>
  * booking itself spends, so the page never shows a figure booking would then
  * contradict.
  */
-const Page = ({ plans, orientation }: Props) => {
+const Page = () => {
   const router = useRouter()
   const { session, loading, signOut } = useSession()
   const [space, setSpace] = useState<AccountSpace | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [changing, setChanging] = useState('')
   const [cancelling, setCancelling] = useState('')
   const [openConsultation, setOpenConsultation] = useState<string | null>(null)
 
@@ -216,24 +221,9 @@ const Page = ({ plans, orientation }: Props) => {
         `${upcomingList.length} rendez-vous à venir. Prochain : ${frenchDateTime(upcomingList[0].startAt)}.`,
       )
     }
-    items.push(
-      space.orientationUnlocked
-        ? 'E-Orientation est débloquée : vos profils recommandés sont accessibles.'
-        : 'E-Orientation est verrouillée tant que la mise en relation n’est pas réglée.',
-    )
+    items.push('L’E-Orientation sera bientôt disponible.')
     return items
   }, [space, upcomingList, toSchedule])
-
-  const changePlan = async (planId: string) => {
-    setChanging(planId)
-    setError('')
-    try {
-      window.location.assign(await AccountAPI.changePlan(planId))
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Paiement indisponible')
-      setChanging('')
-    }
-  }
 
   const cancelBooking = async (appointment: SpaceAppointment) => {
     if (
@@ -273,7 +263,13 @@ const Page = ({ plans, orientation }: Props) => {
         Math.round((space.allowance.used / space.allowance.total) * 100),
       )
     : 0
-  const activePlanName = space?.subscription?.planName
+  // No plan and nothing booked yet: the account exists to write to a cabinet.
+  const limited =
+    Boolean(space) &&
+    !space?.subscription &&
+    (space?.appointments.length ?? 0) === 0 &&
+    (space?.payments.length ?? 0) === 0
+  const locked = limited && !OPEN_WITHOUT_PLAN.includes(section)
   const name =
     `${account?.firstName || session?.firstName || ''} ${account?.lastName || session?.lastName || ''}`.trim()
 
@@ -364,7 +360,32 @@ const Page = ({ plans, orientation }: Props) => {
       {notice && <Notice tone='success'>{notice}</Notice>}
       {!space && !error && <Skeletons count={4} />}
 
-      {space && account && section === 'overview' && (
+      {space && account && locked && (
+        <Card>
+          <div className='flex items-start gap-4'>
+            <span className='grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary [&_svg]:size-6'>
+              <LuLock />
+            </span>
+            <div>
+              <h2 className='text-lg font-semibold text-primary-deep'>
+                La fonctionnalité {labelOf(section)} n’est pas disponible sur ce
+                plan
+              </h2>
+              <p className='mt-1 text-sm text-muted-foreground'>
+                Votre compte vous donne les messages, l’offre et le profil.{' '}
+                {labelOf(section)} s’ouvre avec un abonnement.
+              </p>
+              <div className='mt-4'>
+                <ButtonLink href='/service'>
+                  Upgradez votre plan maintenant
+                </ButtonLink>
+              </div>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {space && account && !locked && section === 'overview' && (
         <>
           {toSchedule.map((appointment) => (
             <div
@@ -518,20 +539,9 @@ const Page = ({ plans, orientation }: Props) => {
             <div className='space-y-6'>
               <Card title='E-Orientation'>
                 <p className='text-sm text-muted-foreground'>
-                  {space.orientationUnlocked
-                    ? 'Accès débloqué : vos recommandations de professionnels sont disponibles.'
-                    : orientation
-                      ? `Débloquez la mise en relation avec un professionnel pour ${orientation.price} €${orientation.priceDzd ? ` / ${orientation.priceDzd} DZD` : ''}.`
-                      : 'Débloquez la mise en relation avec un professionnel.'}
+                  Bientôt disponible. Le questionnaire et la mise en relation ne
+                  sont pas encore ouverts.
                 </p>
-                <ButtonLink
-                  className='mt-3 w-full'
-                  variant='gold'
-                  href='/annuaire#e-orientation'
-                >
-                  {space.orientationUnlocked ? 'Ouvrir' : 'Découvrir'}{' '}
-                  <LuArrowRight />
-                </ButtonLink>
               </Card>
 
               <Card title='Notifications'>
@@ -551,7 +561,7 @@ const Page = ({ plans, orientation }: Props) => {
         </>
       )}
 
-      {space && account && section === 'appointments' && (
+      {space && account && !locked && section === 'appointments' && (
         <AppointmentsSection
           appointments={space.appointments}
           cancelling={cancelling}
@@ -560,7 +570,7 @@ const Page = ({ plans, orientation }: Props) => {
         />
       )}
 
-      {space && account && section === 'calendar' && (
+      {space && account && !locked && section === 'calendar' && (
         <CalendarSection
           appointments={space.appointments.filter(
             (item) => item.side === 'client',
@@ -571,98 +581,21 @@ const Page = ({ plans, orientation }: Props) => {
         />
       )}
 
-      {space && account && section === 'payments' && (
+      {space && account && !locked && section === 'payments' && (
         <PaymentsSection
           space={space}
           onOpenConsultation={setOpenConsultation}
         />
       )}
 
-      {section === 'events' && <MyEvents />}
+      {!locked && section === 'events' && <MyEvents />}
 
       {section === 'messages' && <MessagesSection />}
 
-      {section === 'notifications' && <NotificationsPanel />}
+      {!locked && section === 'notifications' && <NotificationsPanel />}
 
       {space && account && section === 'plans' && (
-        <>
-          <div className='mb-6'>
-            <ConsumptionTimeline space={space} />
-          </div>
-          <p className='mb-4 text-sm text-muted-foreground'>
-            Le paiement se fait sur la page sécurisée de notre prestataire.
-          </p>
-          <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
-            {plans.map((plan) => {
-              const current = activePlanName === plan.slug
-              // Not on sale yet: shown veiled behind a label, like on the service page.
-              const soon = isComingSoonPlan(plan.slug)
-              return (
-                <article
-                  key={plan.id}
-                  className={cx(
-                    'relative flex flex-col rounded-2xl border bg-card p-5 shadow-card',
-                    current
-                      ? 'border-gold ring-1 ring-gold/50'
-                      : 'border-border',
-                  )}
-                >
-                  <div
-                    className={cx(
-                      'flex flex-1 flex-col',
-                      soon &&
-                        'pointer-events-none select-none opacity-55 blur-[3px] saturate-75',
-                    )}
-                    aria-hidden={soon || undefined}
-                  >
-                    <div className='flex items-start justify-between gap-2'>
-                      <h3 className='text-base font-semibold text-primary-deep'>
-                        {plan.displayName}
-                      </h3>
-                      {current && <Badge tone='warn'>Votre plan</Badge>}
-                    </div>
-                    <p className='mt-2 flex-1 text-sm text-muted-foreground'>
-                      {plan.description || plan.subtitle}
-                    </p>
-                    <p className='mt-4 text-primary-deep'>
-                      <span className='block text-2xl font-semibold'>
-                        {plan.price} €
-                      </span>
-                      {plan.priceDzd ? (
-                        <span className='block text-sm font-medium text-muted-foreground'>
-                          {groupThousands(plan.priceDzd)} DZD
-                        </span>
-                      ) : null}
-                    </p>
-                    <Button
-                      className='mt-4 w-full'
-                      onClick={() => changePlan(plan.id)}
-                      disabled={Boolean(changing) || soon}
-                      tabIndex={soon ? -1 : undefined}
-                    >
-                      <LuRefreshCw />{' '}
-                      {changing === plan.id
-                        ? 'Redirection…'
-                        : current
-                          ? 'Renouveler'
-                          : 'Choisir ce plan'}
-                    </Button>
-                  </div>
-                  {soon && (
-                    <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-4 text-center'>
-                      <span className='inline-flex items-center gap-2 rounded-full bg-primary-deep px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lift'>
-                        <LuClock /> Bientôt disponible
-                      </span>
-                      <p className='rounded-full bg-background/85 px-3 py-1.5 text-xs font-medium text-primary-deep'>
-                        Ce forfait sera ouvert prochainement.
-                      </p>
-                    </div>
-                  )}
-                </article>
-              )
-            })}
-          </div>
-        </>
+        <ConsumptionTimeline space={space} />
       )}
 
       {space && account && section === 'profile' && (
@@ -702,21 +635,6 @@ const Page = ({ plans, orientation }: Props) => {
       )}
     </SpaceFrame>
   )
-}
-
-export const getServerSideProps: GetServerSideProps<Props> = async () => {
-  const products = await api.getProducts({ orderBy: 'rank', order: 'asc' })
-  return {
-    props: {
-      plans: products.items.filter(
-        (item) => item.live && item.slug.startsWith('abonnement-'),
-      ),
-      orientation:
-        products.items.find(
-          (item) => item.live && item.slug.includes('orientation'),
-        ) ?? null,
-    },
-  }
 }
 
 // The client space is a full-bleed shell: no public site header or footer.

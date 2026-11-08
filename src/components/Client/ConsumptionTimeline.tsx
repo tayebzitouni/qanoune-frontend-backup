@@ -98,11 +98,7 @@ const ConsumptionTimeline = ({ space }: { space: AccountSpace }) => {
             ? 'Votre formule n’inclut pas de consultations : les consultations se règlent à l’unité.'
             : 'Activez l’abonnement Qanoune Perso pour disposer de 10 e-consultations sur un an et suivre ici votre consommation.'}
         </p>
-        <ButtonLink
-          className='mt-4'
-          variant='outline'
-          href='/reservation?offer=subscription'
-        >
+        <ButtonLink className='mt-4' variant='outline' href='/service'>
           Découvrir l’abonnement
         </ButtonLink>
       </Card>

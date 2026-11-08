@@ -1,6 +1,7 @@
 import { CoordinateType } from '@/api/enums/coordinate.type.enum'
 import { ProAccount } from '@/api/models/proAccount'
 import { SOCIAL_NETWORKS, SocialNetwork } from '@/api/models/socialLinks'
+import { joinPhone, splitPhone } from '@/components/Phone/IndicatifPhone'
 
 /*
  * Flattening a professional's account into an editable form, and back.
@@ -234,6 +235,7 @@ export const toUpdatePayload = (
   account: ProAccount,
   options: UpdateOptions = { includeAddress: true },
 ): UpdateAccountPayload => {
+  const phone = splitPhone(form.phone)
   const payload: UpdateAccountPayload = {
     firstName: form.firstName.trim(),
     lastName: form.lastName.trim(),
@@ -250,7 +252,7 @@ export const toUpdatePayload = (
     // every save.
     isActivated: account.isActivated ?? true,
     email: form.email.trim(),
-    phoneNumber: form.phone.trim(),
+    phoneNumber: joinPhone(phone.code, phone.local),
     // Always sent: the back end wipes skills and repopulates from the payload,
     // so an omitted list is a deleted list.
     skills: form.skills.map((s) => s.trim()).filter(Boolean),

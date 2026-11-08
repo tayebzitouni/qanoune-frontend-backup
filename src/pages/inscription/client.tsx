@@ -238,7 +238,7 @@ const Page = ({ countries, cities }: Props) => {
                 </div>
                 <div className='resa_field'>
                   <label className='resa_label' htmlFor='nom'>
-                    Nom
+                    Nom de famille
                   </label>
                   <input
                     id='nom'

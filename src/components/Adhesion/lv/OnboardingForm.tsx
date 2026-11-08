@@ -537,7 +537,7 @@ const OnboardingForm = ({
                 />
               </div>
               <div>
-                <Label htmlFor='nom'>Nom du responsable</Label>
+                <Label htmlFor='nom'>Nom de famille</Label>
                 <Input
                   id='nom'
                   className='mt-1.5'
@@ -788,8 +788,10 @@ const OnboardingForm = ({
                     <strong className='text-primary-deep'>
                       {compte.email || session?.email}
                     </strong>
-                    . Votre inscription à l&apos;ordre est ensuite vérifiée par
-                    notre équipe sous 48 h.
+                    . S&apos;il n&apos;apparaît pas dans la boîte de réception,
+                    regardez dans les courriers indésirables. Votre inscription
+                    à l&apos;ordre est ensuite vérifiée par notre équipe sous 48
+                    h.
                   </p>
                   <Input
                     aria-label='Code à 6 chiffres'
@@ -824,13 +826,6 @@ const OnboardingForm = ({
                       {resendIn > 0
                         ? `Renvoyer le code (${resendIn} s)`
                         : 'Renvoyer le code'}
-                    </button>
-                    <button
-                      type='button'
-                      className='text-xs font-medium text-primary underline underline-offset-4'
-                      onClick={afterCode}
-                    >
-                      Passer cette étape
                     </button>
                   </div>
                   {resendNote && (

@@ -213,7 +213,7 @@ const Page = () => {
     <AdminFrame title='Reçus'>
       <Hero
         title='Reçu de paiement'
-        subtitle='Le reçu est celui de JuridiLab, la société éditrice : son modèle, son logo et ses informations. Tout se modifie ici (nom, adresse, RC, NIF, NIS, contact, pied de page, logo) et le prochain reçu l’utilise, sans toucher au modèle.'
+        subtitle='Les reçus en dinars restent ceux de JuridiLab : ce formulaire change leur nom, leur adresse, leur RC, leur NIF, leur NIS, leur contact et leur logo. Les reçus en euros sont ceux de QANOUNE.COM (QN) et ne passent pas par ce formulaire.'
       />
 
       {view.error && <Notice tone='error'>{view.error}</Notice>}

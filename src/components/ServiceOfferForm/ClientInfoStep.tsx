@@ -2,15 +2,18 @@ import { Field, Form, Formik } from 'formik'
 import Link from 'next/link'
 import React from 'react'
 import { useState } from 'react'
-import PhoneInput from 'react-phone-input-2'
 
+import BookingAPI from '@/api/booking.api'
 import { isComingSoonPlan } from '@/api/comingSoon'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
+import { planPriceLabel } from '@/api/planPricing'
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
 
-import 'react-phone-input-2/lib/high-res.css'
 import { validateClientInfo } from './validationSchema'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 type Props = {
   plans: Product[]
@@ -19,6 +22,8 @@ type Props = {
   updateRequest: (p: ProductRequest) => void
   countries: FlatCountry[]
   cities: FlatCity[]
+  /** When set (from ?plan=…), only this offer is shown and cannot be changed. */
+  lockedPlanId?: string | null
 }
 
 const OFFER_ORDER = [
@@ -31,13 +36,32 @@ const OFFER_ORDER = [
 ]
 
 const ClientInfoStep = (props: Props) => {
-  const { plans, next, initialValues, updateRequest, countries, cities } = props
+  const {
+    plans,
+    next,
+    initialValues,
+    updateRequest,
+    countries,
+    cities,
+    lockedPlanId = null,
+  } = props
   const [selectedPlanId, setSelectedPlanId] = useState(
-    initialValues.job.productId,
+    lockedPlanId || initialValues.job.productId,
   )
+  const [emailTaken, setEmailTaken] = useState(false)
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
+
+  const checkEmail = async (raw: string) => {
+    const email = raw.trim()
+    if (!EMAIL_RE.test(email)) {
+      setEmailTaken(false)
+      return
+    }
+    setEmailTaken(await BookingAPI.emailHasAccount(email))
+  }
   const visiblePlans = plans
     .filter((plan) => plan.live && !isComingSoonPlan(plan.slug))
+    .filter((plan) => !lockedPlanId || plan.id === lockedPlanId)
     .sort((left, right) => {
       const leftIndex = OFFER_ORDER.indexOf(left.slug)
       const rightIndex = OFFER_ORDER.indexOf(right.slug)
@@ -54,6 +78,14 @@ const ClientInfoStep = (props: Props) => {
 
   const handleSubmit = async (values: ProductRequest) => {
     const { client, job, acceptTerms, acceptPrivacy } = values
+
+    // Refuse before the rest of the funnel: the payment step used to be the
+    // first place "Il existe déjà un compte…" appeared.
+    if (EMAIL_RE.test(client.email.trim())) {
+      const taken = await BookingAPI.emailHasAccount(client.email.trim())
+      setEmailTaken(taken)
+      if (taken) return
+    }
 
     const currentPlan = plans.find((plan) => plan.id === job.productId)
     updateRequest({
@@ -85,29 +117,61 @@ const ClientInfoStep = (props: Props) => {
           <div className='row'>
             <div className='col-lg-12'>
               <h4>Nos offres</h4>
-              <p>
-                Veuillez sélectionner à travers ce formulaire le service
-                qu&apos;il vous faut
-              </p>
+              {lockedPlanId && selectedPlan ? (
+                <p>
+                  Offre sélectionnée :{' '}
+                  <strong>
+                    {selectedPlan.displayName} —{' '}
+                    {planPriceLabel(selectedPlan, values.client.country)}
+                  </strong>
+                </p>
+              ) : (
+                <p>
+                  Veuillez sélectionner à travers ce formulaire le service
+                  qu&apos;il vous faut
+                </p>
+              )}
               <div className='form-group text_box'>
-                <Field
-                  as='select'
-                  className='select-css'
-                  name='job.productId'
-                  onChange={(event) => {
-                    setSelectedPlanId(event.target.value)
-                    setFieldValue('job.productId', event.target.value)
-                  }}
-                >
-                  <option value=''>
-                    Sélectionnez la prestation souhaitée*
-                  </option>
-                  {visiblePlans.map((plan) => (
-                    <option value={plan.id} key={plan.id}>
-                      {plan.displayName} — {plan.subtitle}
+                {lockedPlanId ? (
+                  <>
+                    <Field type='hidden' name='job.productId' />
+                    <input
+                      className='select-css'
+                      type='text'
+                      readOnly
+                      disabled
+                      value={
+                        selectedPlan
+                          ? `${selectedPlan.displayName} — ${planPriceLabel(
+                              selectedPlan,
+                              values.client.country,
+                            )}`
+                          : ''
+                      }
+                      aria-label='Offre sélectionnée'
+                    />
+                  </>
+                ) : (
+                  <Field
+                    as='select'
+                    className='select-css'
+                    name='job.productId'
+                    onChange={(event) => {
+                      setSelectedPlanId(event.target.value)
+                      setFieldValue('job.productId', event.target.value)
+                    }}
+                  >
+                    <option value=''>
+                      Sélectionnez la prestation souhaitée*
                     </option>
-                  ))}
-                </Field>
+                    {visiblePlans.map((plan) => (
+                      <option value={plan.id} key={plan.id}>
+                        {plan.displayName} —{' '}
+                        {planPriceLabel(plan, values.client.country)}
+                      </option>
+                    ))}
+                  </Field>
+                )}
                 {errors.job?.productId && (
                   <div className='error_msg_input'>{errors.job.productId}</div>
                 )}
@@ -134,7 +198,7 @@ const ClientInfoStep = (props: Props) => {
                   type='text'
                   id='lastName'
                   name='client.lastName'
-                  placeholder='Nom'
+                  placeholder='Nom de famille'
                 />
                 {errors.client?.lastName && (
                   <div className='error_msg_input'>
@@ -205,34 +269,55 @@ const ClientInfoStep = (props: Props) => {
             <div className='col-lg-6'>
               <div className='form-group text_box'>
                 <Field
-                  type='text'
+                  type='email'
                   name='client.email'
                   id='email'
                   placeholder='Email'
+                  onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                    setEmailTaken(false)
+                    setFieldValue('client.email', event.target.value)
+                  }}
+                  onBlur={(event: React.FocusEvent<HTMLInputElement>) => {
+                    handleBlur(event)
+                    void checkEmail(event.target.value)
+                  }}
                 />
                 {errors.client?.email && (
                   <div className='error_msg_input'>{errors.client.email}</div>
                 )}
+                {emailTaken && (
+                  <div className='alert alert-warning mt-2' role='alert'>
+                    Il existe déjà un compte sous cette adresse e-mail !{' '}
+                    <Link
+                      href={`/login?next=${encodeURIComponent(
+                        '/offre-de-service',
+                      )}`}
+                    >
+                      <a>Connectez-vous</a>
+                    </Link>{' '}
+                    ou utilisez une autre adresse.
+                  </div>
+                )}
               </div>
             </div>
             <div className='col-lg-6'>
-              <PhoneInput
-                placeholder='Téléphone'
-                inputProps={{
-                  name: 'phoneNumber',
-                }}
-                preferredCountries={['dz', 'fr', 'tn', 'ma']}
-                onChange={(phoneNumber) =>
-                  setFieldValue('client.phoneNumber', phoneNumber)
-                }
-                onBlur={handleBlur}
-                value={values.client.phoneNumber}
-              />
-              {errors.client?.phoneNumber && (
-                <div className='error_msg_input'>
-                  {errors.client.phoneNumber}
-                </div>
-              )}
+              <div className='form-group text_box'>
+                <IndicatifPhone
+                  id='phoneNumber'
+                  name='phoneNumber'
+                  placeholder='Téléphone'
+                  value={values.client.phoneNumber}
+                  onChange={(phoneNumber) =>
+                    setFieldValue('client.phoneNumber', phoneNumber)
+                  }
+                  onBlur={handleBlur}
+                />
+                {errors.client?.phoneNumber && (
+                  <div className='error_msg_input'>
+                    {errors.client.phoneNumber}
+                  </div>
+                )}
+              </div>
             </div>
             {requiresClientAccount && (
               <>
@@ -343,7 +428,11 @@ const ClientInfoStep = (props: Props) => {
             </div>
           </div>
           <div className='text-right'>
-            <button type='submit' className='btn_blue btn_three'>
+            <button
+              type='submit'
+              className='btn_blue btn_three'
+              disabled={emailTaken}
+            >
               Continuer
             </button>
           </div>

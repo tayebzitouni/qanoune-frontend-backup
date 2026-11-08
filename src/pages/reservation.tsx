@@ -27,6 +27,7 @@ const Page = () => {
    */
   const [prices, setPrices] = useState<PriceLabels>(priceLabelsOf(null))
   const [offer, setOffer] = useState<ReservationOffer | null>(null)
+  const [billingCountry, setBillingCountry] = useState('')
   useEffect(() => {
     let cancelled = false
     BookingAPI.getConsultationTypes()
@@ -97,8 +98,8 @@ const Page = () => {
 
           {offer === 'single' && (
             <div className='resa_funnel_grid resa_funnel_selected'>
-              <Wizard />
-              <SummaryCard prices={prices} />
+              <Wizard onBillingCountryChange={setBillingCountry} />
+              <SummaryCard prices={prices} billingCountry={billingCountry} />
             </div>
           )}
         </div>

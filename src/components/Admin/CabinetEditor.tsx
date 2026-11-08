@@ -8,6 +8,7 @@ import {
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
 import { Button, INPUT, Notice, SidePanel, cx } from '@/components/Lv/ui'
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
 
 /*
  * The team corrects a cabinet's profile (a typo in the name, a wrong city, a
@@ -90,7 +91,7 @@ const CabinetEditor = ({ accountId, account, onClose, onSaved }: Props) => {
               onChange={(event) => set('firstName', event.target.value)}
             />
           </Field>
-          <Field label='Nom'>
+          <Field label='Nom de famille'>
             <input
               required
               className={INPUT}
@@ -125,10 +126,10 @@ const CabinetEditor = ({ accountId, account, onClose, onSaved }: Props) => {
             />
           </Field>
           <Field label='Téléphone'>
-            <input
-              className={INPUT}
+            <IndicatifPhone
+              inputClassName={INPUT}
               value={form.phone}
-              onChange={(event) => set('phone', event.target.value)}
+              onChange={(phone) => set('phone', phone)}
             />
           </Field>
         </div>

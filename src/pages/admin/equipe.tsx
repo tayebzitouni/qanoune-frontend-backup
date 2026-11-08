@@ -160,7 +160,7 @@ const MemberForm = ({
               />
             </label>
             <label className='block'>
-              <span className='mb-1 block font-medium'>Nom</span>
+              <span className='mb-1 block font-medium'>Nom de famille</span>
               <input
                 className={INPUT}
                 value={draft.lastName}

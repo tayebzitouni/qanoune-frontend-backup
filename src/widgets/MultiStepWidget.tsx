@@ -1,6 +1,5 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
-import React from 'react'
-import { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import api from '@/api'
 import AccountAPI from '@/api/account.api'
@@ -8,7 +7,8 @@ import { isComingSoonPlan } from '@/api/comingSoon'
 import { FlatCity, FlatCountry } from '@/api/models/common'
 import { ProductRequest } from '@/api/models/payment'
 import { Product } from '@/api/models/product'
-import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
+import { planPriceLabel } from '@/api/planPricing'
+import SpaceAPI from '@/api/space.api'
 import ClientInfoStep from '@/components/ServiceOfferForm/ClientInfoStep'
 import CheckoutForm from '@/components/ServiceOfferForm/Payment'
 import PlanInfoStep from '@/components/ServiceOfferForm/PlanInfoStep'
@@ -33,7 +33,25 @@ const MultiStep = ({
   cities,
 }: Props) => {
   const { session, loading: sessionLoading } = useSession()
-  const { orientation } = useCatalogue()
+  const signedInClient = session?.accountType?.toUpperCase() === 'CLIENT'
+  // The country already saved on the account decides the currency. Null until
+  // that read finishes, so the card never flashes both prices.
+  const [billingCountry, setBillingCountry] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!signedInClient) return undefined
+    let live = true
+    SpaceAPI.mine()
+      .then((space) => {
+        if (live) setBillingCountry(space.account.country ?? '')
+      })
+      .catch(() => {
+        if (live) setBillingCountry('')
+      })
+    return () => {
+      live = false
+    }
+  }, [signedInClient])
   const [step, setStep] = useState(0)
   const [purchaseError, setPurchaseError] = useState('')
   const [purchasing, setPurchasing] = useState(false)
@@ -71,11 +89,12 @@ const MultiStep = ({
   }
 
   const next = (to?: number) => {
-    setStep((step) => to || step + 1)
+    // ?? not || : back(0) / next(0) must land on step 0, not be treated as absent.
+    setStep((current) => (to !== undefined && to !== null ? to : current + 1))
   }
 
   const back = (to?: number) => {
-    setStep((step) => to || step - 1)
+    setStep((current) => (to !== undefined && to !== null ? to : current - 1))
   }
 
   // A signed-in client already has the account this form would create. The
@@ -84,7 +103,6 @@ const MultiStep = ({
     !!defaultProduct &&
     (defaultProduct.slug === 'e-orientation' ||
       defaultProduct.slug.startsWith('abonnement-'))
-  const signedInClient = session?.accountType?.toUpperCase() === 'CLIENT'
 
   if (step === 0 && sessionLoading && paysOnAccount) {
     return <p>Chargement de votre compte…</p>
@@ -105,11 +123,6 @@ const MultiStep = ({
         setPurchasing(false)
       }
     }
-    const price =
-      defaultProduct.slug === 'e-orientation'
-        ? orientation.prix
-        : defaultProduct.subtitle || `${defaultProduct.price} €`
-
     return (
       <div className='hosted_checkout'>
         <h4>{defaultProduct.displayName}</h4>
@@ -117,9 +130,10 @@ const MultiStep = ({
           Votre compte est reconnu. Vous passez directement au paiement, sans
           recréer de compte.
         </p>
-        <strong>{price}</strong>
-        {defaultProduct.slug === 'e-orientation' && (
-          <small className='d-block'>{orientation.prixLocal}</small>
+        {billingCountry !== null && (
+          <strong className='d-block mb-3'>
+            {planPriceLabel(defaultProduct, billingCountry)}
+          </strong>
         )}
         {purchaseError && (
           <div className='alert alert-warning'>{purchaseError}</div>
@@ -146,6 +160,8 @@ const MultiStep = ({
           initialValues={requestValues}
           next={next}
           updateRequest={updateFormData}
+          // Arrived via ?plan=… : keep that offer, do not let them switch.
+          lockedPlanId={defaultProduct?.id || null}
         />
       )
     case 1:

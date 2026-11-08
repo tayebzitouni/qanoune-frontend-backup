@@ -3714,6 +3714,20 @@ Table of Content:
   padding-left: 30px;
 }
 
+.text_box .phone_indicatif select,
+.text_box .phone_indicatif input[type='tel'] {
+  font:
+    400 15px/60px 'Poppins',
+    sans-serif;
+  color: var(--main-title);
+  height: 60px;
+  border-radius: 4px;
+  background-color: white;
+  box-shadow: 0px 2px 4px 0px rgba(12, 0, 46, 0.04);
+  border: 1px solid #fff;
+  padding-left: 12px;
+}
+
 .text_box input[type='text'].placeholder,
 .text_box textarea.placeholder,
 .text_box input[type='password'].placeholder,

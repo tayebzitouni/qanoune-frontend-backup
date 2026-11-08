@@ -34,7 +34,7 @@ const fillIdentity = () => {
   fireEvent.change(screen.getByLabelText('Prénom'), {
     target: { value: 'Taybe' },
   })
-  fireEvent.change(screen.getByLabelText('Nom'), {
+  fireEvent.change(screen.getByLabelText('Nom de famille'), {
     target: { value: 'Zitouni' },
   })
   fireEvent.change(screen.getByLabelText('E-mail'), {

@@ -104,13 +104,6 @@ const RecapStep = ({ plans, request, next, back }: Props) => {
         <div className='col-md-12'>
           <div>Montant:</div>
           <h6>{labels.charged}</h6>
-          {labels.other && (
-            <p className='mb-0'>
-              <small>
-                {labels.otherName} : {labels.other}
-              </small>
-            </p>
-          )}
         </div>
       </div>
 

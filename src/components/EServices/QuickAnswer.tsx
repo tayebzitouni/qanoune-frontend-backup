@@ -138,9 +138,7 @@ const QuickAnswer = () => (
           </ul>
           <div className='es_quick_actions'>
             <Link href='/orientation'>
-              <a className='qa_btn is_primary is_lg'>
-                Lancer l&apos;orientation
-              </a>
+              <a className='qa_btn is_primary is_lg'>Bientôt disponible</a>
             </Link>
             <Link href='/orientation'>
               <a className='qa_btn is_outline is_lg es_quick_alt'>

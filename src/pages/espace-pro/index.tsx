@@ -22,6 +22,7 @@ import {
   PRO_SECTIONS,
   hrefFor,
   sectionClosed,
+  sectionLabel,
 } from '@/components/EspacePro/cabinetNav'
 import DashboardSection from '@/components/EspacePro/DashboardSection'
 import DigitalPresence from '@/components/EspacePro/DigitalPresence'
@@ -47,6 +48,7 @@ import {
   Skeletons,
   cx,
 } from '@/components/Lv/ui'
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import ConsultationPanel from '@/components/Space/ConsultationPanel'
 import { frenchDate } from '@/components/Space/format'
@@ -78,6 +80,7 @@ const Page = () => {
   const [account, setAccount] = useState<ProAccount | null>(null)
   const [form, setForm] = useState<ProfileForm | null>(null)
   const [editing, setEditing] = useState<Section>(null)
+  const [skillsMenuOpen, setSkillsMenuOpen] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -242,12 +245,14 @@ const Page = () => {
 
   const cancel = () => {
     if (account) setForm(toProfileForm(account))
+    setSkillsMenuOpen(false)
     setEditing(null)
     setSaveError('')
   }
 
   const save = async () => {
     if (!form || !account) return
+    setSkillsMenuOpen(false)
     if (editing === 'information' && !form.sex.trim()) {
       setSaveError('Choisissez un genre : Homme ou Femme.')
       return
@@ -418,24 +423,30 @@ const Page = () => {
                         </div>
                       )}
                       <Field
-                        label='Nom & prénom'
+                        label='Prénom'
                         readOnly={ro}
-                        value={fullName}
+                        value={form.firstName}
                       >
-                        <div className='grid grid-cols-2 gap-2'>
-                          <input
-                            className={INPUT}
-                            placeholder='Prénom'
-                            value={form.firstName}
-                            onChange={(e) => set('firstName', e.target.value)}
-                          />
-                          <input
-                            className={INPUT}
-                            placeholder='Nom'
-                            value={form.lastName}
-                            onChange={(e) => set('lastName', e.target.value)}
-                          />
-                        </div>
+                        <input
+                          className={INPUT}
+                          autoComplete='given-name'
+                          placeholder='Prénom'
+                          value={form.firstName}
+                          onChange={(e) => set('firstName', e.target.value)}
+                        />
+                      </Field>
+                      <Field
+                        label='Nom de famille'
+                        readOnly={ro}
+                        value={form.lastName}
+                      >
+                        <input
+                          className={INPUT}
+                          autoComplete='family-name'
+                          placeholder='Nom de famille'
+                          value={form.lastName}
+                          onChange={(e) => set('lastName', e.target.value)}
+                        />
                       </Field>
 
                       <Field
@@ -466,10 +477,10 @@ const Page = () => {
                         value={form.phone}
                         note='Le numéro ne s’affiche au public que dans le plan Suits.'
                       >
-                        <input
-                          className={INPUT}
+                        <IndicatifPhone
+                          inputClassName={INPUT}
                           value={form.phone}
-                          onChange={(e) => set('phone', e.target.value)}
+                          onChange={(phone) => set('phone', phone)}
                         />
                       </Field>
 
@@ -653,19 +664,53 @@ const Page = () => {
                             )}
                           </div>
                         ) : (
-                          <SkillPicker
-                            catalogue={professionSkills}
-                            selected={form.skills}
-                            featured={form.featuredSkills}
-                            limit={featuredLimit}
-                            onChange={({ skills, featured }) =>
-                              setForm((f) =>
-                                f
-                                  ? { ...f, skills, featuredSkills: featured }
-                                  : f,
-                              )
-                            }
-                          />
+                          <>
+                            <SkillPicker
+                              catalogue={professionSkills}
+                              selected={form.skills}
+                              featured={form.featuredSkills}
+                              limit={featuredLimit}
+                              menuOpen={skillsMenuOpen}
+                              onMenuOpenChange={setSkillsMenuOpen}
+                              onChange={({ skills, featured }) =>
+                                setForm((f) =>
+                                  f
+                                    ? {
+                                        ...f,
+                                        skills,
+                                        featuredSkills: featured,
+                                      }
+                                    : f,
+                                )
+                              }
+                            />
+                            <div className='mt-4 flex flex-wrap gap-2'>
+                              <Button
+                                variant='outline'
+                                size='sm'
+                                className='!rounded-full'
+                                onClick={cancel}
+                                disabled={saving}
+                              >
+                                <LuX /> Annuler
+                              </Button>
+                              <Button
+                                variant='outline'
+                                size='sm'
+                                className='!rounded-full px-5'
+                                onClick={() => {
+                                  setSkillsMenuOpen(false)
+                                  void save()
+                                }}
+                                disabled={saving}
+                              >
+                                <LuCheck />{' '}
+                                {saving
+                                  ? 'Envoi…'
+                                  : 'Enregistrer les compétences'}
+                              </Button>
+                            </div>
+                          </>
                         )}
                       </div>
 
@@ -780,6 +825,7 @@ const Page = () => {
                   website={form.website}
                   socialLinks={form.socialLinks}
                   readOnly={editing !== 'digital'}
+                  socialLocked={plan !== 'plan-oustad' && plan !== 'plan-suits'}
                   onWebsite={(value) => set('website', value)}
                   onLink={(network: SocialNetwork, value: string) =>
                     set('socialLinks', {
@@ -806,11 +852,13 @@ const Page = () => {
               </span>
               <div>
                 <h2 className='text-lg font-semibold text-primary-deep'>
-                  Cette page n’est pas incluse dans le plan Access
+                  La fonctionnalité {sectionLabel(section)} n’est pas disponible
+                  sur ce plan
                 </h2>
                 <p className='mt-1 text-sm text-muted-foreground'>
-                  Avec Access, vous avez l’accueil, les documents, les articles
-                  et l’aide. Cette page s’ouvre avec Access Plus.
+                  Avec Access, vous avez l’accueil, les messages, les documents,
+                  les articles et l’aide. {sectionLabel(section)} s’ouvre avec
+                  Access Plus.
                 </p>
                 <div className='mt-4'>
                   <ButtonLink href={hrefFor('plans')}>

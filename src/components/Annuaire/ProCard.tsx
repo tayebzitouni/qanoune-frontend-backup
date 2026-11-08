@@ -132,7 +132,6 @@ const ProCard = ({ listing, layout = 'grid' }: Props) => {
   )
   const profileUrl = `/annuaire/${id}`
   const messageUrl = messageHref(id)
-  // The messaging belongs to Access Plus and Suits: an Access cabinet has none.
   const hasMessaging = canMessage(plan)
 
   return (

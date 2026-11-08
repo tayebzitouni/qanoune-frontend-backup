@@ -244,15 +244,18 @@ const Page = () => {
 
               {state.summary.awaitsApproval && (
                 <div className='bc_note'>
-                  <span className='bc_note_icon' aria-hidden='true'>
-                    Q
+                  <span className='qa_note_avatar' aria-hidden='true'>
+                    <img
+                      src='/img/qanoune-avatar.png'
+                      alt=''
+                      width={512}
+                      height={512}
+                    />
                   </span>
                   <p className='mb-0'>
                     <strong>À noter :</strong> votre fiche est déjà dans
-                    l’annuaire. Le badge « Vérifié » s’affichera dès que notre
-                    équipe aura contrôlé vos documents et validé votre compte.
-                    Vous pouvez compléter votre profil et vos documents depuis
-                    votre espace.
+                    l’annuaire. Vous pouvez compléter votre profil et vos
+                    documents depuis votre espace.
                   </p>
                 </div>
               )}

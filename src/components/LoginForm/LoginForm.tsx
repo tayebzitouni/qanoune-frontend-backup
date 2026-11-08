@@ -133,14 +133,7 @@ const LoginForm = (props: Props) => {
                         </div>
                       ) : audience === 'CLIENT' ? (
                         <div className='text-center mt-5'>
-                          <span>
-                            Votre espace est créé lors de votre première
-                            réservation.{' '}
-                          </span>
-                          <Link href='/reservation'>
-                            <a>Réserver une consultation</a>
-                          </Link>
-                          <p className='mt-3 mb-0'>
+                          <p className='mb-0'>
                             Vous êtes un cabinet ?{' '}
                             <Link href='/espace-cabinet'>
                               <a>Accédez à l’espace cabinet</a>

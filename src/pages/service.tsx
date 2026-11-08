@@ -115,12 +115,14 @@ const Page = () => {
               ctaHref={RESERVATION_URL}
             />
             <div id='orientation' className='es_cards_slot'>
-              <ServiceCard
-                service={ORIENTATION}
-                icon={LuUsers}
-                cta="Lancer l'E-orientation"
-                ctaHref='/orientation'
-              />
+              <ComingSoon>
+                <ServiceCard
+                  service={ORIENTATION}
+                  icon={LuUsers}
+                  cta="Lancer l'E-orientation"
+                  ctaHref='/orientation'
+                />
+              </ComingSoon>
             </div>
             <div id='contractek' className='es_cards_slot'>
               {/* Not open yet: announced, blurred and not clickable. */}

@@ -362,8 +362,13 @@ const Page = () => {
 
               {summary?.meetLink && (
                 <div className='bc_note'>
-                  <span className='bc_note_icon' aria-hidden='true'>
-                    Q
+                  <span className='qa_note_avatar' aria-hidden='true'>
+                    <img
+                      src='/img/qanoune-avatar.png'
+                      alt=''
+                      width={512}
+                      height={512}
+                    />
                   </span>
                   <p className='mb-0'>
                     <strong>À noter :</strong> l’événement est créé dans le

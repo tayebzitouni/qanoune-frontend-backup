@@ -946,6 +946,13 @@
   color: var(--qa-muted-fg);
 }
 
+/* Sections of the same profile card, separated the way the old cards were. */
+.ann_profile_block {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--qa-border);
+}
+
 /*=========== header card ===========*/
 
 .ann_profile_head {

@@ -131,8 +131,8 @@ export const CHAT_TOPICS: ChatTopic[] = [
         a: (
           <p>
             {ORIENTATION.prix}, soit {ORIENTATION.prixLocal} depuis l’Algérie (
-            {ORIENTATION.prixNote}) : un assistant qualifie votre besoin et vous
-            donne accès aux coordonnées de trois profils vérifiés.
+            {ORIENTATION.prixNote}). Ce service sera bientôt disponible : le
+            questionnaire et la mise en relation ne sont pas encore ouverts.
           </p>
         ),
       },

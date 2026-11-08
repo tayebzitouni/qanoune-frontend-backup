@@ -20,7 +20,6 @@ import {
 } from '@/api/models/common'
 import { ListResponse, Pager } from '@/api/models/filters'
 import { Listing, ListingSearch } from '@/api/models/listing'
-import { Product } from '@/api/models/product'
 import { DemoQuery, searchDemo } from '@/components/Annuaire/demoProfessionals'
 import EServicesAside from '@/components/Annuaire/EServicesAside'
 import FiltersPanel, {
@@ -30,10 +29,6 @@ import FiltersPanel, {
 import OrientationCta from '@/components/Annuaire/OrientationCta'
 import ProCard from '@/components/Annuaire/ProCard'
 import ListPager from '@/components/Footer/ListPager'
-import {
-  OrientationQuestion,
-  questionsFromProduct,
-} from '@/components/Orientation/questionnaire'
 import { DEFAULT_PAGE_SIZE } from '@/utils'
 
 /*
@@ -55,8 +50,6 @@ type Props = {
   cities: FlatCity[]
   professions: FlatProfession[]
   skills: FlatSkill[]
-  orientationQuestions: OrientationQuestion[]
-  orientationProfessionals: Listing[]
 }
 
 /** Query keys this page owns, so unrelated ones survive a filter change. */
@@ -80,15 +73,7 @@ const labelFor = (
 }
 
 const Page = (props: Props) => {
-  const {
-    results,
-    countries,
-    cities,
-    professions,
-    skills,
-    orientationQuestions,
-    orientationProfessionals,
-  } = props
+  const { results, countries, cities, professions, skills } = props
   const { items: listings, count } = results
 
   const router = useRouter()
@@ -322,7 +307,7 @@ const Page = (props: Props) => {
                     </button>
                     <Link href='/orientation'>
                       <a className='qa_btn is_primary'>
-                        Demander une E-Orientation
+                        E-Orientation bientôt disponible
                       </a>
                     </Link>
                   </div>
@@ -332,12 +317,7 @@ const Page = (props: Props) => {
           </div>
         </div>
 
-        <OrientationCta
-          questions={orientationQuestions}
-          professionals={orientationProfessionals}
-          countries={countries}
-          cities={cities}
-        />
+        <OrientationCta />
       </div>
 
       {drawerOpen && (
@@ -373,12 +353,9 @@ const Page = (props: Props) => {
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {
-  const [countries, professions, productResults] = await Promise.all([
+  const [countries, professions] = await Promise.all([
     api.getCountries(),
     api.getProfessions(),
-    api
-      .getProducts({ orderBy: 'rank', order: 'asc' })
-      .catch(() => ({ items: [] as Product[], count: 0, pageCount: 0 })),
   ])
   // A competence left in the URL from before the profession changed would
   // match nothing for a profession that has none.
@@ -419,17 +396,11 @@ export const getServerSideProps: GetServerSideProps = async ({ query }) => {
     pageCount: allProfessionals.length / DEFAULT_PAGE_SIZE,
   }
 
-  const orientationProduct = productResults.items.find(
-    (item) => item.slug === 'e-orientation',
-  )
-
   return {
     props: {
       ...countries,
       ...professions,
       results,
-      orientationQuestions: questionsFromProduct(orientationProduct),
-      orientationProfessionals: allProfessionals.slice(0, 12),
     },
   }
 }

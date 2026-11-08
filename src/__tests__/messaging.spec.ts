@@ -7,12 +7,12 @@ import {
 } from '@/components/Annuaire/messaging'
 
 describe('which cabinets have the messaging', () => {
-  it('is Access Plus and Suits, never Access', () => {
+  it('is Access, Access Plus and Suits', () => {
+    expect(canMessage('access')).toBe(true)
+    expect(canMessage('standard')).toBe(true)
     expect(canMessage('plus')).toBe(true)
     expect(canMessage('suits')).toBe(true)
     expect(canMessage('acces-plus')).toBe(true)
-    expect(canMessage('access')).toBe(false)
-    expect(canMessage('standard')).toBe(false)
     expect(canMessage(undefined)).toBe(false)
     expect(canMessage(null)).toBe(false)
     expect(canMessage('')).toBe(false)

@@ -214,7 +214,7 @@ const GuestForm = ({
         </div>
         <div className='resa_field'>
           <label className='resa_label' htmlFor='ev-nom'>
-            Nom
+            Nom de famille
           </label>
           <input
             id='ev-nom'

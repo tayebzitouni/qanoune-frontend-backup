@@ -147,7 +147,7 @@ export const TelephoneField = (props: TelProps) => {
         >
           {PAYS_INDICATIFS.map((p) => (
             <option key={p.pays} value={p.indicatif}>
-              {p.indicatif}
+              {p.pays} {p.indicatif}
             </option>
           ))}
         </select>

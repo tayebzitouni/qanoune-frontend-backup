@@ -24,7 +24,6 @@ import { canMessage, messageHref } from '@/components/Annuaire/messaging'
 import ProAvatar from '@/components/Annuaire/ProAvatar'
 import SocialLinksRow from '@/components/Annuaire/SocialLinksRow'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
-import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 import { useSession } from '@/components/session/SessionProvider'
 import { capitalise } from '@/utils'
 
@@ -87,7 +86,6 @@ const Page = ({ listing, url }: Props) => {
     languages,
   } = listing
 
-  // The messaging belongs to Access Plus and Suits; an Access cabinet has none.
   const hasMessaging = canMessage(plan)
 
   // The cabinet's statistics: this page was opened (once per browser session, and
@@ -183,66 +181,66 @@ const Page = ({ listing, url }: Props) => {
                     </div>
                   </div>
                 </div>
+
+                {description && (
+                  <section className='ann_profile_block'>
+                    <h2>À propos</h2>
+                    <div className='ann_card_body'>
+                      <p>{description}</p>
+                    </div>
+                  </section>
+                )}
+
+                {languages && languages.length > 0 && (
+                  <section className='ann_profile_block'>
+                    <h2>Langues parlées</h2>
+                    <div className='ann_card_body'>
+                      <div className='ann_badges'>
+                        {languages.map((language) => (
+                          <span className='ann_badge' key={language}>
+                            {language}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {skills?.length > 0 && (
+                  <section className='ann_profile_block'>
+                    <h2>Domaines d&apos;intervention</h2>
+                    <div className='ann_card_body'>
+                      <div className='ann_badges'>
+                        {skills.map((skill) => (
+                          <span
+                            className='ann_badge'
+                            key={skill.id ?? skill.displayName}
+                          >
+                            {skill.displayName}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {/* Several addresses are possible — a cabinet plus a branch. */}
+                {addresses?.length > 1 && (
+                  <section className='ann_profile_block'>
+                    <h2>Adresses</h2>
+                    <div className='ann_card_body'>
+                      <ul className='ann_addresses'>
+                        {addresses.map((a) => (
+                          <li key={a.id ?? addressLine(a)}>
+                            <LuMapPin />
+                            <span>{addressLine(a)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </section>
+                )}
               </div>
-
-              {description && (
-                <section className='ann_card'>
-                  <h2>À propos</h2>
-                  <div className='ann_card_body'>
-                    <p>{description}</p>
-                  </div>
-                </section>
-              )}
-
-              {languages && languages.length > 0 && (
-                <section className='ann_card'>
-                  <h2>Langues parlées</h2>
-                  <div className='ann_card_body'>
-                    <div className='ann_badges'>
-                      {languages.map((language) => (
-                        <span className='ann_badge' key={language}>
-                          {language}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              )}
-
-              {skills?.length > 0 && (
-                <section className='ann_card'>
-                  <h2>Domaines d&apos;intervention</h2>
-                  <div className='ann_card_body'>
-                    <div className='ann_badges'>
-                      {skills.map((skill) => (
-                        <span
-                          className='ann_badge'
-                          key={skill.id ?? skill.displayName}
-                        >
-                          {skill.displayName}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </section>
-              )}
-
-              {/* Several addresses are possible — a cabinet plus a branch. */}
-              {addresses?.length > 1 && (
-                <section className='ann_card'>
-                  <h2>Adresses</h2>
-                  <div className='ann_card_body'>
-                    <ul className='ann_addresses'>
-                      {addresses.map((a) => (
-                        <li key={a.id ?? addressLine(a)}>
-                          <LuMapPin />
-                          <span>{addressLine(a)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </section>
-              )}
             </div>
 
             <aside className='ann_profile_aside'>
@@ -265,8 +263,8 @@ const Page = ({ listing, url }: Props) => {
                     The primary action, and the only one Qanoune can keep a
                     record of. The mailto below hands the visitor's own mail
                     client the job and leaves us nothing to point at when
-                    somebody says nobody answered. Only Access Plus and Suits
-                    cabinets have it.
+                    somebody says nobody answered. Access, Access Plus and
+                    Suits cabinets have it.
                   */}
                   {hasMessaging && (
                     <Link href={messageHref(listing.id)}>
@@ -326,8 +324,6 @@ const Page = ({ listing, url }: Props) => {
             </aside>
           </div>
         </div>
-
-        <TestimonialsCta />
       </div>
     </>
   )
