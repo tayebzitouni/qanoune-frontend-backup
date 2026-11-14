@@ -140,7 +140,13 @@ const OnboardingForm = ({
     telephone: '',
     aideJuridictionnelle: false,
   })
-  const [touched, setTouched] = useState(false)
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>(
+    {},
+  )
+  const markTouched = (key: string) =>
+    setTouchedFields((current) =>
+      current[key] ? current : { ...current, [key]: true },
+    )
   const [consent, setConsent] = useState<ConsentState>(consentVide)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -240,6 +246,58 @@ const OnboardingForm = ({
     compte.pays &&
     compte.ville.trim() &&
     consentValide(consent, true)
+
+  /*
+   * « Créer mon compte » stays enabled. Errors appear under each field on blur
+   * (and while typing for password / confirm), and again on click if anything
+   * is still missing — submit is blocked until the form is valid.
+   */
+  const [attempted, setAttempted] = useState(false)
+  const fieldMessages: Record<string, string | null> = {
+    prenom: !compte.prenom.trim() ? 'Indiquez le prénom' : null,
+    nom: !compte.nom.trim() ? 'Indiquez le nom de famille' : null,
+    email: !/\S+@\S+\.\S+/.test(compte.email)
+      ? 'Indiquez un e-mail professionnel valide'
+      : null,
+    profession: !compte.profession ? 'Choisissez votre profession' : null,
+    password: !compte.password ? 'Indiquez un mot de passe' : passwordProblem,
+    confirm: !compte.confirm
+      ? compte.password
+        ? 'Confirmez le mot de passe'
+        : null
+      : mismatch
+        ? 'Les mots de passe ne correspondent pas'
+        : null,
+    pays: !compte.pays ? 'Choisissez votre pays' : null,
+    ville: !compte.ville.trim() ? 'Choisissez votre ville' : null,
+    consent: !consentValide(consent, true)
+      ? 'Cochez toutes les cases obligatoires'
+      : null,
+  }
+  const showFieldError = (key: string): string | null => {
+    const message = fieldMessages[key]
+    if (!message) return null
+    if (key === 'password' && compte.password.length > 0) return message
+    if (key === 'confirm' && compte.confirm.length > 0) return message
+    if (attempted || touchedFields[key]) return message
+    return null
+  }
+  const missing = (Object.entries(fieldMessages) as [string, string | null][])
+    .filter(([, message]) => Boolean(message))
+    .map(([key, message]) => ({ key, label: message as string }))
+  const showMissing = attempted && step === 'account' && missing.length > 0
+  const bad = (key: string) => Boolean(showFieldError(key))
+  const RED = { borderColor: '#dc2626', boxShadow: '0 0 0 1px #dc2626' }
+  const redIf = (key: string) => (bad(key) ? RED : undefined)
+  const FieldError = ({ field }: { field: string }) => {
+    const message = showFieldError(field)
+    if (!message) return null
+    return (
+      <p className='mt-1 text-xs text-destructive' role='alert'>
+        {message}
+      </p>
+    )
+  }
 
   /* ----------------------------------------------------------- the code step */
 
@@ -436,15 +494,20 @@ const OnboardingForm = ({
     step === 'done' ||
     (step === 'code' && !avecRdv)
 
+  // Account step: button stays clickable; invalid click shows field errors.
   const primaryDisabled =
     saving ||
-    (step === 'account' && !compteValide) ||
     (step === 'rdv' && !rdvSuitsValide(rdv)) ||
     (step === 'code' && !confirmed)
 
   const primaryAction = () => {
-    if (step === 'account') createAccount()
-    else if (step === 'rdv') bookMeeting()
+    if (step === 'account') {
+      setAttempted(true)
+      if (!compteValide) return
+      createAccount()
+      return
+    }
+    if (step === 'rdv') bookMeeting()
     else if (step === 'code') afterCode()
   }
 
@@ -529,12 +592,15 @@ const OnboardingForm = ({
                   id='prenom'
                   className='mt-1.5'
                   autoComplete='given-name'
+                  style={redIf('prenom')}
                   value={compte.prenom}
                   onChange={(event) =>
                     setCompte((c) => ({ ...c, prenom: event.target.value }))
                   }
+                  onBlur={() => markTouched('prenom')}
                   placeholder='Yasmine'
                 />
+                <FieldError field='prenom' />
               </div>
               <div>
                 <Label htmlFor='nom'>Nom du responsable</Label>
@@ -542,12 +608,15 @@ const OnboardingForm = ({
                   id='nom'
                   className='mt-1.5'
                   autoComplete='family-name'
+                  style={redIf('nom')}
                   value={compte.nom}
                   onChange={(event) =>
                     setCompte((c) => ({ ...c, nom: event.target.value }))
                   }
+                  onBlur={() => markTouched('nom')}
                   placeholder='Benali'
                 />
+                <FieldError field='nom' />
               </div>
               <div>
                 <Label htmlFor='email'>E-mail professionnel</Label>
@@ -557,18 +626,23 @@ const OnboardingForm = ({
                   autoComplete='email'
                   placeholder='E-mail professionnel'
                   className='mt-1.5'
+                  style={redIf('email')}
                   value={compte.email}
                   onChange={(event) =>
                     setCompte((c) => ({ ...c, email: event.target.value }))
                   }
+                  onBlur={() => markTouched('email')}
                 />
+                <FieldError field='email' />
               </div>
               <div>
                 <Label htmlFor='profession'>Profession</Label>
                 <select
                   id='profession'
                   className={cx(SELECT_CLASS, 'mt-1.5')}
+                  style={redIf('profession')}
                   value={compte.profession}
+                  onBlur={() => markTouched('profession')}
                   onChange={(event) =>
                     setCompte((c) => ({ ...c, profession: event.target.value }))
                   }
@@ -579,6 +653,7 @@ const OnboardingForm = ({
                     </option>
                   ))}
                 </select>
+                <FieldError field='profession' />
               </div>
               <div>
                 <Label htmlFor='password'>Mot de passe</Label>
@@ -588,17 +663,14 @@ const OnboardingForm = ({
                   autoComplete='new-password'
                   placeholder='Au moins 8 caractères'
                   className='mt-1.5'
+                  style={redIf('password')}
                   value={compte.password}
                   onChange={(event) =>
                     setCompte((c) => ({ ...c, password: event.target.value }))
                   }
-                  onBlur={() => setTouched(true)}
+                  onBlur={() => markTouched('password')}
                 />
-                {touched && compte.password && passwordProblem && (
-                  <p className='mt-1 text-xs text-destructive'>
-                    {passwordProblem}
-                  </p>
-                )}
+                <FieldError field='password' />
               </div>
               <div>
                 <Label htmlFor='confirm'>Confirmer le mot de passe</Label>
@@ -607,17 +679,14 @@ const OnboardingForm = ({
                   type='password'
                   autoComplete='new-password'
                   className='mt-1.5'
+                  style={redIf('confirm')}
                   value={compte.confirm}
                   onChange={(event) =>
                     setCompte((c) => ({ ...c, confirm: event.target.value }))
                   }
-                  onBlur={() => setTouched(true)}
+                  onBlur={() => markTouched('confirm')}
                 />
-                {touched && compte.confirm && mismatch && (
-                  <p className='mt-1 text-xs text-destructive'>
-                    Les mots de passe ne correspondent pas
-                  </p>
-                )}
+                <FieldError field='confirm' />
               </div>
               <div className='sm:col-span-2'>
                 <Label htmlFor='plan-souhaite'>
@@ -642,7 +711,9 @@ const OnboardingForm = ({
                 <select
                   id='pays'
                   className={cx(SELECT_CLASS, 'mt-1.5')}
+                  style={redIf('pays')}
                   value={compte.pays}
+                  onBlur={() => markTouched('pays')}
                   onChange={(event) =>
                     setCompte((c) => ({
                       ...c,
@@ -664,6 +735,7 @@ const OnboardingForm = ({
                     </option>
                   ))}
                 </select>
+                <FieldError field='pays' />
               </div>
               <div>
                 <Label htmlFor='ville'>Ville</Label>
@@ -671,7 +743,9 @@ const OnboardingForm = ({
                   <select
                     id='ville'
                     className={cx(SELECT_CLASS, 'mt-1.5')}
+                    style={redIf('ville')}
                     value={compte.ville}
+                    onBlur={() => markTouched('ville')}
                     onChange={(event) =>
                       setCompte((c) => ({ ...c, ville: event.target.value }))
                     }
@@ -689,14 +763,17 @@ const OnboardingForm = ({
                   <Input
                     id='ville'
                     className='mt-1.5'
+                    style={redIf('ville')}
                     value={compte.ville}
                     disabled={!compte.pays}
+                    onBlur={() => markTouched('ville')}
                     onChange={(event) =>
                       setCompte((c) => ({ ...c, ville: event.target.value }))
                     }
                     placeholder='Alger'
                   />
                 )}
+                <FieldError field='ville' />
               </div>
               {isFrance(compte.pays) && (
                 <div className='flex items-start gap-3 rounded-xl border border-primary/25 bg-primary-soft p-4 sm:col-span-2'>
@@ -739,13 +816,47 @@ const OnboardingForm = ({
                 />
               </div>
 
-              <ConsentCgu
-                className='sm:col-span-2'
-                id='onboarding-consent'
-                pro
-                value={consent}
-                onChange={setConsent}
-              />
+              <div
+                className='sm:col-span-2 rounded-xl'
+                style={
+                  bad('consent')
+                    ? { border: '1px solid #dc2626', padding: 12 }
+                    : undefined
+                }
+              >
+                <ConsentCgu
+                  id='onboarding-consent'
+                  pro
+                  value={consent}
+                  onChange={(next) => {
+                    setConsent(next)
+                    markTouched('consent')
+                  }}
+                />
+                <FieldError field='consent' />
+              </div>
+
+              {showMissing && (
+                <div
+                  role='alert'
+                  className='sm:col-span-2 rounded-xl text-sm'
+                  style={{
+                    border: '1px solid #f5b5b5',
+                    background: '#fdf0f0',
+                    color: '#b42318',
+                    padding: '10px 14px',
+                  }}
+                >
+                  <strong>Il manque encore :</strong>
+                  <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+                    {missing.map((entry) => (
+                      <li key={entry.key} style={{ listStyle: 'disc' }}>
+                        {entry.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
