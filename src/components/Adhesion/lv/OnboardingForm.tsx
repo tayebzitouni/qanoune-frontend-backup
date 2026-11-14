@@ -241,6 +241,7 @@ const OnboardingForm = ({
     compte.nom.trim() &&
     /\S+@\S+\.\S+/.test(compte.email) &&
     !passwordProblem &&
+    Boolean(compte.confirm) &&
     !mismatch &&
     compte.profession &&
     compte.pays &&
@@ -248,30 +249,32 @@ const OnboardingForm = ({
     consentValide(consent, true)
 
   /*
-   * « Créer mon compte » stays enabled. Errors appear under each field on blur
-   * (and while typing for password / confirm), and again on click if anything
-   * is still missing — submit is blocked until the form is valid.
+   * « Créer mon compte » stays enabled. Empty required fields share the same
+   * « … est obligatoire » pattern; password length/policy and confirm mismatch
+   * keep their rule-specific messages. Submit is blocked until valid.
    */
   const [attempted, setAttempted] = useState(false)
   const fieldMessages: Record<string, string | null> = {
-    prenom: !compte.prenom.trim() ? 'Indiquez le prénom' : null,
-    nom: !compte.nom.trim() ? 'Indiquez le nom de famille' : null,
-    email: !/\S+@\S+\.\S+/.test(compte.email)
-      ? 'Indiquez un e-mail professionnel valide'
-      : null,
-    profession: !compte.profession ? 'Choisissez votre profession' : null,
-    password: !compte.password ? 'Indiquez un mot de passe' : passwordProblem,
+    prenom: !compte.prenom.trim() ? 'Le prénom est obligatoire' : null,
+    nom: !compte.nom.trim() ? 'Le nom est obligatoire' : null,
+    email: !compte.email.trim()
+      ? 'L’e-mail est obligatoire'
+      : !/\S+@\S+\.\S+/.test(compte.email)
+        ? 'Indiquez un e-mail professionnel valide'
+        : null,
+    profession: !compte.profession ? 'La profession est obligatoire' : null,
+    password: !compte.password
+      ? 'Le mot de passe est obligatoire'
+      : passwordProblem,
     confirm: !compte.confirm
-      ? compte.password
-        ? 'Confirmez le mot de passe'
-        : null
+      ? 'La confirmation du mot de passe est obligatoire'
       : mismatch
         ? 'Les mots de passe ne correspondent pas'
         : null,
-    pays: !compte.pays ? 'Choisissez votre pays' : null,
-    ville: !compte.ville.trim() ? 'Choisissez votre ville' : null,
+    pays: !compte.pays ? 'Le pays est obligatoire' : null,
+    ville: !compte.ville.trim() ? 'La ville est obligatoire' : null,
     consent: !consentValide(consent, true)
-      ? 'Cochez toutes les cases obligatoires'
+      ? 'Les cases d’acceptation sont obligatoires'
       : null,
   }
   const showFieldError = (key: string): string | null => {
