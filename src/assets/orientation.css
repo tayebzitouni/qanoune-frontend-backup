@@ -101,6 +101,43 @@
   user-select: none;
 }
 
+.orientation_card.is_closed .orientation_locked_preview {
+  opacity: 0.42;
+  filter: saturate(0.55);
+}
+
+.orientation_closed_mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: min(100% - 48px, 420px);
+  padding: 22px 24px;
+  border: 1px solid #d9d3ff;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 16px 40px rgba(33, 20, 126, 0.16);
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.orientation_closed_mark p {
+  margin: 0 0 6px;
+  color: #2f20ce;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.orientation_closed_mark strong {
+  display: block;
+  color: #272056;
+  font-size: 22px;
+  line-height: 1.35;
+}
+
 .orientation_card.is_locked::after {
   position: absolute;
   top: 18px;
@@ -604,6 +641,13 @@
     right: 10px;
     padding: 5px 9px;
     font-size: 9px;
+  }
+  .orientation_closed_mark {
+    width: min(100% - 28px, 420px);
+    padding: 16px 14px;
+  }
+  .orientation_closed_mark strong {
+    font-size: 18px;
   }
   .orientation_consent {
     padding: 14px;

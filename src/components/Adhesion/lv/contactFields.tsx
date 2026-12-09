@@ -5,13 +5,13 @@ import { Input, Label, SELECT_CLASS } from './ui'
 
 /** The dialling codes of the countries the platform serves. */
 export const PAYS_INDICATIFS = [
-  { pays: 'algerie', indicatif: '+213' },
-  { pays: 'maroc', indicatif: '+212' },
-  { pays: 'tunisie', indicatif: '+216' },
-  { pays: 'mauritanie', indicatif: '+222' },
-  { pays: 'france', indicatif: '+33' },
-  { pays: 'belgique', indicatif: '+32' },
-  { pays: 'canada', indicatif: '+1' },
+  { pays: 'algerie', label: 'Algérie', indicatif: '+213' },
+  { pays: 'maroc', label: 'Maroc', indicatif: '+212' },
+  { pays: 'tunisie', label: 'Tunisie', indicatif: '+216' },
+  { pays: 'mauritanie', label: 'Mauritanie', indicatif: '+222' },
+  { pays: 'france', label: 'France', indicatif: '+33' },
+  { pays: 'belgique', label: 'Belgique', indicatif: '+32' },
+  { pays: 'canada', label: 'Canada', indicatif: '+1' },
 ]
 
 const normalise = (value: string): string =>
@@ -43,11 +43,11 @@ export const TelephoneField = ({
         aria-label='Indicatif pays'
         value={indicatif}
         onChange={(event) => onIndicatifChange(event.target.value)}
-        className={merge(SELECT_CLASS, 'w-24 shrink-0 px-2 pr-6')}
+        className={merge(SELECT_CLASS, 'w-[11.5rem] shrink-0 px-2')}
       >
         {PAYS_INDICATIFS.map((entry) => (
           <option key={entry.pays} value={entry.indicatif}>
-            {entry.indicatif}
+            {entry.label} {entry.indicatif}
           </option>
         ))}
       </select>

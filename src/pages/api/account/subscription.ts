@@ -36,6 +36,9 @@ export default async function handler(
       body: JSON.stringify({
         planId: req.body?.planId,
         ...(req.body?.period ? { period: req.body.period } : {}),
+        ...(req.body?.payCurrency === 'EUR' || req.body?.payCurrency === 'DZD'
+          ? { payCurrency: req.body.payCurrency }
+          : {}),
       }),
     },
   )

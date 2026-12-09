@@ -92,7 +92,7 @@ const show = (item: LibraryItem, onRegistered = vi.fn()) => {
 const fill = (over: Record<string, string> = {}) => {
   const values: Record<string, string> = {
     Prénom: 'Nadia',
-    Nom: 'Benali',
+    'Nom de famille': 'Benali',
     E_mail: 'Nadia@Example.com',
     Téléphone: '0555 12 34 56',
     Ville: 'Alger',
@@ -101,8 +101,8 @@ const fill = (over: Record<string, string> = {}) => {
   fireEvent.change(screen.getByLabelText('Prénom'), {
     target: { value: values.Prénom },
   })
-  fireEvent.change(screen.getByLabelText('Nom'), {
-    target: { value: values.Nom },
+  fireEvent.change(screen.getByLabelText('Nom de famille'), {
+    target: { value: values['Nom de famille'] },
   })
   fireEvent.change(screen.getByLabelText('E-mail'), {
     target: { value: values.E_mail },
@@ -142,8 +142,8 @@ describe('the small form of a visitor with no account', () => {
   it('asks for who they are, not for a password or an account', async () => {
     show(FREE)
     expect(await screen.findByLabelText('Prénom')).toBeTruthy()
-    ;['Nom', 'E-mail', 'Téléphone', 'Pays', 'Ville'].forEach((label) =>
-      expect(screen.getByLabelText(label)).toBeTruthy(),
+    ;['Nom de famille', 'E-mail', 'Téléphone', 'Pays', 'Ville'].forEach(
+      (label) => expect(screen.getByLabelText(label)).toBeTruthy(),
     )
     expect(screen.queryByLabelText(/mot de passe/i)).toBeNull()
     expect(screen.getByText(/aucun compte à créer/i)).toBeTruthy()
@@ -210,7 +210,7 @@ describe('the small form of a visitor with no account', () => {
     await screen.findByLabelText('Prénom')
     send()
     expect(await screen.findByText('Indiquez votre prénom.')).toBeTruthy()
-    expect(screen.getByText('Indiquez votre nom.')).toBeTruthy()
+    expect(screen.getByText('Indiquez votre nom de famille.')).toBeTruthy()
     expect(screen.getByText('Adresse e-mail invalide.')).toBeTruthy()
     expect(screen.getByText('Numéro de téléphone invalide.')).toBeTruthy()
     expect(screen.getByText('Indiquez votre ville.')).toBeTruthy()

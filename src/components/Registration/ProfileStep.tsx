@@ -4,7 +4,6 @@ import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
 import { LuCheck, LuMail, LuRocket } from 'react-icons/lu'
-import PhoneInput from 'react-phone-input-2'
 import * as Yup from 'yup'
 
 import api from '@/api'
@@ -14,6 +13,7 @@ import { FlatCity, FlatCountry, FlatProfession } from '@/api/models/common'
 import SpaceAPI from '@/api/space.api'
 import RegistrationSteps from '@/components/Checkout/RegistrationSteps'
 import { toProfileForm } from '@/components/EspacePro/profileMapping'
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
 import SelectField from '@/components/SelectField'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 
@@ -340,9 +340,6 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                     ? `Renvoyer le code (${resendIn} s)`
                     : 'Renvoyer le code'}
                 </button>
-                <Link href='/espace-pro'>
-                  <a className='ob_btn is_ghost'>Continuer sans attendre</a>
-                </Link>
               </div>
               {resendNote && <p className='co_ok_note'>{resendNote}</p>}
               {docsNote && <p className='co_ok_note'>{docsNote}</p>}
@@ -421,12 +418,12 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                     {err('firstName')}
                   </div>
                   <div className='ob_field'>
-                    <span className='ob_label'>Nom</span>
+                    <span className='ob_label'>Nom de famille</span>
                     <input
                       className='ob_input'
                       name='lastName'
                       autoComplete='family-name'
-                      placeholder='Nom'
+                      placeholder='Nom de famille'
                       value={values.lastName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -487,12 +484,14 @@ const ProfileStep = ({ countries, cities, professions, emailStep }: Props) => {
                   </div>
                   <div className='ob_field'>
                     <span className='ob_label'>Téléphone</span>
-                    <PhoneInput
-                      inputProps={{ name: 'phoneNumber' }}
-                      preferredCountries={['dz', 'fr', 'be', 'tn', 'ma']}
+                    <IndicatifPhone
+                      id='phoneNumber'
+                      name='phoneNumber'
+                      inputClassName='ob_input'
+                      selectClassName='ob_select'
+                      value={values.phoneNumber}
                       onChange={(phone) => setFieldValue('phoneNumber', phone)}
                       onBlur={handleBlur}
-                      value={values.phoneNumber}
                     />
                     {err('phoneNumber')}
                   </div>

@@ -19,7 +19,11 @@ import {
   TelephoneField,
   VilleField,
 } from '@/components/Reservation/ContactFields'
+import GoogleSignInButton, {
+  googleSignInAvailable,
+} from '@/components/session/GoogleSignInButton'
 import {
+  GOOGLE_SIGNIN_FALLBACK,
   signInHref,
   useReturnTo,
   useSession,
@@ -66,7 +70,7 @@ type Step = 'form' | 'code'
 
 const Page = ({ countries, cities }: Props) => {
   const router = useRouter()
-  const { session, loading, signIn } = useSession()
+  const { session, loading, signIn, signInWithGoogle } = useSession()
   const next = useReturnTo('/mon-espace')
   const countryOptions = countries
     .map((c) => c.displayName)
@@ -139,6 +143,21 @@ const Page = ({ countries, cities }: Props) => {
               : missingConsent
                 ? 'Cochez la case d’acceptation des conditions pour continuer.'
                 : ''
+
+  // Every field still missing, in red once the person tried to go on, so they see
+  // all that was forgotten at once and not only the first thing.
+  const redIf = (bad: boolean) => (touched && bad ? ' is_invalid' : '')
+  const forgotten = !touched
+    ? []
+    : [
+        !form.firstName.trim() && 'prénom',
+        !form.lastName.trim() && 'nom',
+        missingEmail && 'e-mail',
+        problem && 'mot de passe',
+        !problem && mismatch && 'confirmation du mot de passe',
+        missingCity && 'ville',
+        missingConsent && 'case d’acceptation',
+      ].filter(Boolean)
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -230,7 +249,7 @@ const Page = ({ countries, cities }: Props) => {
                   </label>
                   <input
                     id='prenom'
-                    className='resa_input'
+                    className={`resa_input${redIf(!form.firstName.trim())}`}
                     autoComplete='given-name'
                     value={form.firstName}
                     onChange={(e) => set('firstName', e.target.value)}
@@ -238,11 +257,11 @@ const Page = ({ countries, cities }: Props) => {
                 </div>
                 <div className='resa_field'>
                   <label className='resa_label' htmlFor='nom'>
-                    Nom
+                    Nom de famille
                   </label>
                   <input
                     id='nom'
-                    className='resa_input'
+                    className={`resa_input${redIf(!form.lastName.trim())}`}
                     autoComplete='family-name'
                     value={form.lastName}
                     onChange={(e) => set('lastName', e.target.value)}
@@ -256,7 +275,7 @@ const Page = ({ countries, cities }: Props) => {
                     <input
                       id='email'
                       type='email'
-                      className='resa_input'
+                      className={`resa_input${redIf(missingEmail)}`}
                       autoComplete='email'
                       value={form.email}
                       onChange={(e) => set('email', e.target.value)}
@@ -271,7 +290,7 @@ const Page = ({ countries, cities }: Props) => {
                   <input
                     id='password'
                     type='password'
-                    className='resa_input'
+                    className={`resa_input${redIf(Boolean(problem))}`}
                     autoComplete='new-password'
                     value={form.password}
                     onChange={(e) => set('password', e.target.value)}
@@ -284,7 +303,7 @@ const Page = ({ countries, cities }: Props) => {
                   <input
                     id='confirm'
                     type='password'
-                    className='resa_input'
+                    className={`resa_input${redIf(mismatch)}`}
                     autoComplete='new-password'
                     value={form.confirm}
                     onChange={(e) => set('confirm', e.target.value)}
@@ -315,7 +334,14 @@ const Page = ({ countries, cities }: Props) => {
                 </div>
               </div>
 
-              <label className='msg_consent'>
+              <label
+                className='msg_consent'
+                style={
+                  touched && missingConsent
+                    ? { color: '#b42318', outline: '1px solid #dc2626' }
+                    : undefined
+                }
+              >
                 <input
                   type='checkbox'
                   checked={consent}
@@ -339,6 +365,11 @@ const Page = ({ countries, cities }: Props) => {
               </label>
 
               {blocker && <p className='msg_error'>{blocker}</p>}
+              {forgotten.length > 1 && (
+                <p className='msg_error'>
+                  Champs à compléter : {forgotten.join(', ')}.
+                </p>
+              )}
               {error && <p className='msg_error'>{error}</p>}
 
               <div className='msg_actions'>
@@ -353,6 +384,30 @@ const Page = ({ countries, cities }: Props) => {
                   <LuShieldCheck /> Gratuit, sans engagement
                 </span>
               </div>
+
+              {googleSignInAvailable && (
+                <div className='gs_or'>
+                  <span>ou</span>
+                  <GoogleSignInButton
+                    text='signup_with'
+                    onCredential={async (credential) => {
+                      setError('')
+                      try {
+                        await signInWithGoogle(credential, undefined, {
+                          rejectExisting: true,
+                        })
+                        router.replace(next)
+                      } catch (caught) {
+                        setError(
+                          caught instanceof Error && caught.message
+                            ? caught.message
+                            : GOOGLE_SIGNIN_FALLBACK,
+                        )
+                      }
+                    }}
+                  />
+                </div>
+              )}
 
               <p className='msg_count'>
                 Vous avez déjà un compte ?{' '}

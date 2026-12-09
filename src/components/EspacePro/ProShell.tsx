@@ -258,7 +258,9 @@ const ProSide = (props: ProSideProps) => {
                           Upgrade
                         </button>
                       ) : (
-                        <Link href={`/paiement?plan=${row.name}`}>
+                        <Link
+                          href={`/paiement?plan=${row.name === 'plan-oustad' ? 'access-plus' : row.name}`}
+                        >
                           <a className='rounded-full bg-gradient-to-r from-[#e82499] to-[#2a0ac3] px-3 py-1 text-[0.65rem] font-semibold not-italic text-white'>
                             Upgrade
                           </a>
@@ -300,6 +302,15 @@ type FrameProps = {
   onLogout: () => void
   /** While the session is being read, or a redirect is under way. */
   waiting?: boolean
+  /**
+   * The offer chosen at sign-up (Access Plus, Suits) is not paid for yet.
+   *
+   * Nothing of the cabinet space exists until then — not the navigation rail,
+   * not the profile card, not the hours editor, not the visit counters: the
+   * account is real, but there is nothing to show or edit inside it. Only the
+   * header (to sign out) and the page itself (the payment screen) remain.
+   */
+  unpaid?: boolean
   children: React.ReactNode
 }
 
@@ -309,6 +320,7 @@ const ProShell = ({
   side,
   messagesCount,
   onLogout,
+  unpaid,
   children,
 }: Omit<FrameProps, 'title' | 'waiting'>) => {
   const { data } = useNotifications(1)
@@ -387,24 +399,31 @@ const ProShell = ({
       </header>
 
       <div className='flex flex-col lg:flex-row'>
-        {/* The rail: a column on a desktop, a swipeable row on a phone. */}
-        <nav
-          aria-label='Navigation de l’espace cabinet'
-          className='flex shrink-0 gap-2 overflow-x-auto border-b border-[#2a0ac3]/15 bg-white px-3 py-2 lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:w-[88px] lg:flex-col lg:items-center lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-6'
-        >
-          {rail}
-        </nav>
+        {/* The rail: a column on a desktop, a swipeable row on a phone. Nothing
+            to navigate to while the offer is unpaid, so it is not shown. */}
+        {!unpaid && (
+          <nav
+            aria-label='Navigation de l’espace cabinet'
+            className='flex shrink-0 gap-2 overflow-x-auto border-b border-[#2a0ac3]/15 bg-white px-3 py-2 lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:w-[88px] lg:flex-col lg:items-center lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-6'
+          >
+            {rail}
+          </nav>
+        )}
 
         <main className='min-w-0 flex-1 px-4 py-6 md:px-8 lg:py-8'>
           <div className='mx-auto max-w-[1180px]'>
             <LegalNoticeBar variant='space' />
           </div>
-          <div className='mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8'>
-            <aside className='order-2 lg:order-1'>
-              <ProSide {...side} />
-            </aside>
-            <div className='order-1 min-w-0 lg:order-2'>{children}</div>
-          </div>
+          {unpaid ? (
+            <div className='mx-auto max-w-[760px]'>{children}</div>
+          ) : (
+            <div className='mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8'>
+              <aside className='order-2 lg:order-1'>
+                <ProSide {...side} />
+              </aside>
+              <div className='order-1 min-w-0 lg:order-2'>{children}</div>
+            </div>
+          )}
         </main>
       </div>
     </div>
@@ -412,7 +431,7 @@ const ProShell = ({
 }
 
 /** The cabinet frame inside its own style root, with a skeleton while the session is read. */
-const ProFrame = ({ waiting, title, ...props }: FrameProps) => (
+const ProFrame = ({ waiting, title, unpaid, ...props }: FrameProps) => (
   <>
     <Head>
       <title>{`${title} | Qanoune`}</title>
@@ -424,7 +443,7 @@ const ProFrame = ({ waiting, title, ...props }: FrameProps) => (
           <Skeletons count={3} />
         </div>
       ) : (
-        <ProShell {...props} />
+        <ProShell unpaid={unpaid} {...props} />
       )}
     </LvRoot>
   </>

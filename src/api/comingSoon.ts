@@ -6,6 +6,7 @@
 export const COMING_SOON_PLANS: readonly string[] = [
   'abonnement-start-up',
   'abonnement-entreprises-pme-mpi-tpe',
+  'e-orientation',
 ]
 
 export const isComingSoonPlan = (slug?: string | null): boolean =>

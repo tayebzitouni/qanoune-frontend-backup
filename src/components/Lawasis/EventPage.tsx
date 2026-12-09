@@ -428,8 +428,8 @@ const EventPage = ({
 
           <p className='ev_help'>
             Besoin d’un conseil personnalisé ?{' '}
-            <Link href='/orientation'>
-              <a>Lancer l’orientation</a>
+            <Link href='/reservation'>
+              <a>Réserver une e-consultation</a>
             </Link>
           </p>
         </aside>

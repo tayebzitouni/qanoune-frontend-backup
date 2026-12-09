@@ -44,7 +44,7 @@ export const guestProblems = (
     problems.firstName = 'Indiquez votre prénom.'
   }
   if (squash(fields.lastName).length < 2) {
-    problems.lastName = 'Indiquez votre nom.'
+    problems.lastName = 'Indiquez votre nom de famille.'
   }
   if (!EMAIL.test(squash(fields.email))) {
     problems.email = 'Adresse e-mail invalide.'

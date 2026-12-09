@@ -201,7 +201,7 @@ const HostedCheckout = ({ request, submitRequest, back, plans }: Props) => {
   const isOrientation = request.job.meta?.purchaseKind === 'e-orientation'
   const plan = plans?.find((item) => item.id === request.job.productId)
   // Follows the country the buyer chose: dinars through SATIM for Algeria, euros
-  // through Mollie elsewhere. The other currency stays visible as the equivalent.
+  // through Mollie elsewhere. Only that price is shown.
   const labels = purchaseLabels({
     euro: request.payment.amount,
     dzd:
@@ -235,13 +235,19 @@ const HostedCheckout = ({ request, submitRequest, back, plans }: Props) => {
     setProcessing(false)
   }
 
+  const railHint = labels.charged.includes('DZD')
+    ? 'Paiement sécurisé en dinars (SATIM) : aucune donnée bancaire n’est saisie sur cette page.'
+    : 'Paiement sécurisé via Mollie en euros : aucune donnée bancaire n’est saisie sur cette page.'
+
   return (
     <div className='hosted_checkout'>
       <h4>Paiement sécurisé</h4>
       <p>
-        Votre compte sera créé avec{' '}
-        {isOrientation ? 'votre accès E-Orientation' : 'l’abonnement choisi'}.
-        Vous serez ensuite redirigé vers la page de paiement sécurisée.
+        {isOrientation
+          ? 'Vous allez régler votre accès E-Orientation.'
+          : 'Vous allez régler l’abonnement choisi.'}{' '}
+        {railHint} Vous serez redirigé vers la page de paiement ; votre espace
+        client s’active dès confirmation.
       </p>
       {message && <div className='alert alert-warning'>{message}</div>}
       <button
@@ -252,14 +258,9 @@ const HostedCheckout = ({ request, submitRequest, back, plans }: Props) => {
       >
         {processing ? 'Préparation du paiement…' : `Payer ${labels.charged}`}
       </button>
-      {labels.other && (
-        <p className='mt-2'>
-          <small>
-            {labels.otherName} : {labels.other}
-          </small>
-        </p>
-      )}
-      <button type='button' onClick={back} className='btn btn_default'>
+      {/* Must wrap back(): onClick={back} would pass the mouse event as the
+          step index and jump to the success screen. */}
+      <button type='button' onClick={() => back()} className='btn btn_default'>
         Retour
       </button>
     </div>
@@ -281,9 +282,12 @@ const stripePromise = stripeKey ? loadStripe(stripeKey) : Promise.resolve(null)
 
 const Payment = (props: Props) => {
   const { back, next, updateRequest, submitRequest, request } = props
-  if (request.payment.amount <= 0) {
-    next()
-  }
+
+  // Free offers skip the card UI — jump once, not during every render.
+  React.useEffect(() => {
+    if (request.payment.amount <= 0) next()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request.payment.amount])
 
   if (request.client.password) {
     return <HostedCheckout {...props} />

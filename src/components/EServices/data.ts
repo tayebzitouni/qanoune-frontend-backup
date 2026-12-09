@@ -219,7 +219,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     'Quelle différence entre E-Consultation et E-Orientation ?',
-    `L'E-Consultation est un entretien humain de qualification à ${CONSULTATION.prix} (${CONSULTATION.prixLocal} depuis l'Algérie). L'E-Orientation est un service de matching à ${ORIENTATION.prix} (${ORIENTATION.prixLocal}) : un assistant vous interroge, croise vos données avec l'annuaire et vous propose les cabinets les plus pertinents.`,
+    `L'E-Consultation est un entretien humain de qualification à ${CONSULTATION.prix} (${CONSULTATION.prixLocal} depuis l'Algérie). L'E-Orientation, à ${ORIENTATION.prix} (${ORIENTATION.prixLocal}), sera bientôt disponible : le questionnaire et la mise en relation ne sont pas encore ouverts.`,
   ],
   [
     'Que couvre le secrétariat juridique externalisé ?',

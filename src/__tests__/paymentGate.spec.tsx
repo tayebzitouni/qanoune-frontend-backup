@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest'
+
 import { ProAccount } from '@/api/models/proAccount'
 import { pendingPayment } from '@/components/EspacePro/paymentGate'
 
@@ -97,6 +99,25 @@ describe('pendingPayment', () => {
         ] as never),
       ),
     ).toBeNull()
+  })
+
+  it('blocks a brand new sign-up that chose Access Plus and paid nothing at all', () => {
+    // No succeeded subscription whatsoever (the free Access row only exists
+    // when the sign-up asked for Access, not Access Plus) — just the one
+    // pending Access Plus attempt made at registration.
+    expect(
+      pendingPayment(
+        account([
+          {
+            status: 'pending',
+            canceledAt: null,
+            expireAt: null,
+            startAt: new Date().toISOString(),
+            plan: { id: 'b', name: 'plan-oustad', displayName: 'Access Plus' },
+          },
+        ] as never),
+      ),
+    ).toEqual({ planId: 'b', planName: 'Access Plus' })
   })
 
   it('lets a plain Access cabinet through', () => {

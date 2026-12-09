@@ -13,6 +13,11 @@ import EmailCodeForm from '@/components/Registration/EmailCodeForm'
 
 const verifyEmailCode = vi.fn()
 
+// The form re-reads the session once the code is accepted (the account opens).
+vi.mock('@/components/session/SessionProvider', () => ({
+  useSession: () => ({ refresh: () => Promise.resolve(null) }),
+}))
+
 vi.mock('@/api/account.api', () => {
   class AccountError extends Error {
     status: number

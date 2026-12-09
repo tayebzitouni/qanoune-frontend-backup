@@ -31,6 +31,21 @@ const Page = ({ plan }: Props) => (
 )
 
 export const getServerSideProps: GetServerSideProps = async ({ query }) => {
+  // The old internal name is not shown in the address bar: Access Plus it is.
+  if (typeof query.plan === 'string' && query.plan === 'plan-oustad') {
+    const rest = new URLSearchParams()
+    Object.entries(query).forEach(([key, value]) => {
+      if (key !== 'plan' && typeof value === 'string') rest.set(key, value)
+    })
+    rest.set('plan', 'access-plus')
+    return {
+      redirect: {
+        destination: `/paiement?${rest.toString()}`,
+        permanent: false,
+      },
+    }
+  }
+
   const slug = planSlugFromQuery(query.plan) ?? 'plan-oustad'
   const products = await api.getProducts({ market: AccountType.PRO })
   const plan = products.items.find((item) => item.slug === slug)

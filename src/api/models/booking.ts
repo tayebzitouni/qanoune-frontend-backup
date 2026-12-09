@@ -177,6 +177,8 @@ export type PurchaseView = {
     kind: 'professional-plan' | 'client-subscription' | 'orientation' | 'suits'
     /** Opened at the payment page: there is no account, so paying again starts there. */
     registration: boolean
+    /** An unpaid Access Plus sign-up: its account was removed, the form starts again. */
+    accountRemoved?: boolean
   } | null
   /** The key to the form that finishes a registration this payment opened. */
   registrationToken?: string | null

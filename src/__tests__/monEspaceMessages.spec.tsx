@@ -50,7 +50,7 @@ afterEach(cleanup)
 describe('Mon espace', () => {
   const sections = [
     ['', 'Bonjour'],
-    ['appointments', 'Mes rendez-vous'],
+    ['appointments', 'Mes consultations'],
     ['calendar', 'Mon calendrier'],
     ['events', 'Mes événements'],
     ['payments', 'Paiements'],
@@ -64,7 +64,7 @@ describe('Mon espace', () => {
     'renders a hero for ?section=%s',
     async (section, title) => {
       mockRouter(section)
-      const { container } = render(<Page plans={[]} orientation={null} />)
+      const { container } = render(<Page />)
       await waitFor(() => expect(shadowText(container)).toContain(title))
     },
   )

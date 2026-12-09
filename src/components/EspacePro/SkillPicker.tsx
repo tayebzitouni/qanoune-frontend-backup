@@ -37,6 +37,9 @@ type Props = {
   /** How many the card may show for the cabinet's plan. */
   limit: number
   onChange: (next: { skills: string[]; featured: string[] }) => void
+  /** When set, the list opens and closes from outside (e.g. on Enregistrer). */
+  menuOpen?: boolean
+  onMenuOpenChange?: (open: boolean) => void
 }
 
 const Chip = ({
@@ -71,10 +74,18 @@ const SkillPicker = ({
   featured,
   limit,
   onChange,
+  menuOpen,
+  onMenuOpenChange,
 }: Props) => {
   const [query, setQuery] = useState('')
   const [custom, setCustom] = useState('')
   const [full, setFull] = useState(false)
+  const [localOpen, setLocalOpen] = useState(false)
+  const open = menuOpen ?? localOpen
+  const setOpen = (next: boolean) => {
+    if (menuOpen === undefined) setLocalOpen(next)
+    onMenuOpenChange?.(next)
+  }
 
   const groups = useMemo(() => {
     const found = new Map<string, FlatSkill[]>()
@@ -230,15 +241,18 @@ const SkillPicker = ({
       {catalogue.length > 0 ? (
         <details
           className='order-1 rounded-xl border border-border bg-background'
+          open={open}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               event.preventDefault()
-              event.currentTarget.open = false
+              setOpen(false)
               event.currentTarget.querySelector('summary')?.focus()
             }
           }}
           onToggle={(event) => {
-            if (!event.currentTarget.open) setQuery('')
+            const next = event.currentTarget.open
+            setOpen(next)
+            if (!next) setQuery('')
           }}
         >
           <summary className='flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-primary-deep'>

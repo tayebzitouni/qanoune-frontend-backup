@@ -311,7 +311,11 @@ const PlansSection = ({
     }
     setWorking(plan.id)
     setPaymentError('')
-    window.location.assign(`/paiement?plan=${encodeURIComponent(plan.slug)}`)
+    window.location.assign(
+      `/paiement?plan=${encodeURIComponent(
+        plan.slug === 'plan-oustad' ? 'access-plus' : plan.slug,
+      )}`,
+    )
   }
 
   return (

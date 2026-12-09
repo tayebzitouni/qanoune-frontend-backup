@@ -41,7 +41,11 @@ import {
   validateGuest,
 } from '@/components/Booking/GuestDetailsForm'
 import NoteBubble from '@/components/Qanoune/NoteBubble'
-import { useSession } from '@/components/session/SessionProvider'
+import GoogleSignInButton from '@/components/session/GoogleSignInButton'
+import {
+  GOOGLE_SIGNIN_FALLBACK,
+  useSession,
+} from '@/components/session/SessionProvider'
 
 import {
   PaysField,
@@ -58,6 +62,13 @@ import {
 } from './data'
 import { priceLabelsOf } from './pricing'
 import Stepper from './Stepper'
+
+/** What the payer chooses on the payment step — drives Mollie vs SATIM. */
+type PayCurrency = 'EUR' | 'DZD'
+
+/** Country string the booking API expects for each rail. */
+const countryForPayCurrency = (currency: PayCurrency): string =>
+  currency === 'DZD' ? 'Algérie' : 'France'
 
 /*
  * E-Consultation funnel: type → payment, and then — once the gateway has
@@ -91,36 +102,41 @@ const Step = (props: PropsWithChildren<{ titre: string }>) => (
   </div>
 )
 
-const Row = (props: { label: string; value: string }) => (
-  <div className='resa_row'>
-    <dt>{props.label}</dt>
-    <dd>{props.value}</dd>
-  </div>
-)
-
 /*
- * The page's hero and summary card show both prices side by side, in a fixed
- * order, from the same consultation type. Which of the two is CHARGED depends on
- * the client's country, which only this component tracks, and is shown on the
- * total.
+ * The page's hero and summary card show both prices until the payer picks a
+ * currency. The charge follows that choice (not the country on the account):
+ * dinars through SATIM, euros through Mollie — so someone who signed up in
+ * France can still pay from Algeria today.
  */
 const newAttemptKey = (): string =>
   typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
     : `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
 
-const Wizard = () => {
+type WizardProps = {
+  /** Lets the sticky summary follow the chosen payment currency. */
+  onBillingCountryChange?: (country: string) => void
+}
+
+const Wizard = ({ onBillingCountryChange }: WizardProps = {}) => {
   const router = useRouter()
-  const { session } = useSession()
+  const { session, signInWithGoogle } = useSession()
+  const [googleError, setGoogleError] = useState('')
   const [etape, setEtape] = useState(0)
 
   /*
    * Signed in as a client or a cabinet: the booking is tied to that space, so
    * the identity is never asked again, and a subscription that still covers
-   * consultations pays for it. Anyone else books as a guest.
+   * consultations pays for it. Anyone else books as a guest — including someone
+   * whose subscription sign-up was never paid (the page cancels it): that is not an
+   * account, so their details are asked afresh.
    */
   const member =
-    session && ['CLIENT', 'PRO'].includes(session.accountType) ? session : null
+    session &&
+    !session.registrationPending &&
+    ['CLIENT', 'PRO'].includes(session.accountType)
+      ? session
+      : null
   const [mine, setMine] = useState<AccountSpace | null>(null)
   const [emailTaken, setEmailTaken] = useState(false)
 
@@ -135,24 +151,12 @@ const Wizard = () => {
   const [format, setFormat] = useState('visio')
 
   const [guest, setGuest] = useState<GuestDetails>(emptyGuest)
+  /** Signed-in only: pick the rail for today. Guests use Pays instead. */
+  const [payCurrency, setPayCurrency] = useState<PayCurrency | ''>('')
   const [ville, setVille] = useState('')
-  const [indicatif, setIndicatif] = useState(indicatifDe('Algérie'))
+  const [indicatif, setIndicatif] = useState(indicatifDe('France'))
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  /**
-   * Real countries and cities (GET /countries, the same source the Annuaire
-   * and signup use), so Ville depends on Pays here too instead of being free
-   * text. COUNTRIES (static) is kept as the Pays options until this resolves
-   * and as a fallback if it fails, so the field is never empty.
-   */
-  /*
-   * Start with Qanoune's maintained country/city catalogue. The staging API
-   * can be temporarily unavailable or lag behind the frontend (Belgium was
-   * missing there during review); falling back to an empty list turned Ville
-   * back into a text box. API values are merged in when they arrive, while the
-   * catalogue guarantees that supported countries, including Belgique, always
-   * keep a real city selector.
-   */
   const [countries, setCountries] = useState<FlatCountry[]>(flatCountries)
   const [cities, setCities] = useState<VilleOption[]>(flatCities)
   useEffect(() => {
@@ -183,7 +187,7 @@ const Wizard = () => {
         )
       })
       .catch(() => {
-        // The maintained catalogue remains available; no text-box regression.
+        // Catalogue fallback stays available.
       })
     return () => {
       cancelled = true
@@ -198,6 +202,20 @@ const Wizard = () => {
     ),
     'Autre pays',
   ]
+
+  const applyPayCurrency = useCallback((currency: PayCurrency) => {
+    const country = countryForPayCurrency(currency)
+    setPayCurrency(currency)
+    setGuest((current) => ({ ...current, country }))
+    setIndicatif(indicatifDe(country))
+    setErrors((current) => {
+      if (!current.payCurrency && !current.country) return current
+      const next = { ...current }
+      delete next.payCurrency
+      delete next.country
+      return next
+    })
+  }, [])
 
   const [submitting, setSubmitting] = useState(false)
   // One key per booking attempt: a double click or a retry cannot book twice.
@@ -228,9 +246,11 @@ const Wizard = () => {
           firstName: space.account.firstName,
           lastName: space.account.lastName,
           email: space.account.email ?? current.email,
-          country: country || current.country,
         }))
-        if (country) setIndicatif(indicatifDe(country))
+        // Prefill the rail from the profile, but the payer can still switch:
+        // the account country is only a hint for today.
+        if (country === 'Algérie') applyPayCurrency('DZD')
+        else if (country) applyPayCurrency('EUR')
       })
       .catch(() => alive && setMine(null))
     return () => {
@@ -239,7 +259,20 @@ const Wizard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member?.accountId])
 
-  const hasCountry = Boolean(mine?.account.country?.trim())
+  /*
+   * Guests: Pays drives the tariff. Members: the devise picker does (they may
+   * pay from another country than the one on the compte).
+   */
+  const billingCountry = member
+    ? payCurrency
+      ? countryForPayCurrency(payCurrency)
+      : ''
+    : guest.country.trim()
+
+  useEffect(() => {
+    onBillingCountryChange?.(billingCountry)
+  }, [billingCountry, onBillingCountryChange])
+
   const covered = Boolean(member) && (mine?.allowance?.remaining ?? 0) > 0
 
   const checkEmail = async () => {
@@ -250,8 +283,7 @@ const Wizard = () => {
     setEmailTaken(await BookingAPI.emailHasAccount(guest.email.trim()))
   }
 
-  const formatLabel = TYPES.find((t) => t.id === format)?.titre ?? ''
-  const payable = isPaymentAvailableFor(guest.country)
+  const payable = billingCountry ? isPaymentAvailableFor(billingCountry) : true
 
   /*
    * Paying first means a client could pay for a consultation nobody can give.
@@ -260,27 +292,12 @@ const Wizard = () => {
   const nextOpening = groupByDay(slots)[0]?.slots[0] ?? null
   const noSlots = !slotsLoading && !loadError && slots.length === 0
 
-  /*
-   * The price shown follows the billing country, because the gateway does.
-   *
-   * A client in Algeria pays the dinar price through SATIM; everyone else the
-   * euro price through Mollie. The button used to always show euros, so an
-   * Algerian client read "Payer 29,00 €" and was then sent to a page asking for
-   * 3 500 DA. The gateway rule itself stays the back end's — this only mirrors
-   * which of the two prices to display.
-   */
   const showDzd =
-    guest.country.trim() === 'Algérie' && offering?.priceAmountDzd != null
+    billingCountry === 'Algérie' && offering?.priceAmountDzd != null
   const prices = priceLabelsOf(offering)
-  /*
-   * Name the gateway the payer will actually land on, which follows the same
-   * country rule as the price: SATIM in Algeria, Mollie everywhere else. It
-   * said "Stripe" long after Stripe stopped taking these payments.
-   */
+  const dzdAvailable = prices.dzd != null
   const gatewayName = showDzd ? 'SATIM' : 'Mollie'
-  // What leaves the card, and the same tariff in the other currency.
   const priceLabel = showDzd && prices.dzd ? prices.dzd : prices.eur
-  const altLabel = showDzd ? prices.eur : prices.dzd
 
   /** The offering, then its availability over the bookable window. */
   const loadSlots = useCallback((consultationTypeId: string) => {
@@ -333,11 +350,17 @@ const Wizard = () => {
 
   /** What must be true before leaving each step. */
   const problemsFor = (index: number): Record<string, string> => {
-    if (index === 1 && member) {
-      return guest.country.trim() ? {} : { country: 'Choisissez votre pays' }
+    if (index !== 1) return {}
+    if (!member) return validateGuest(guest)
+    const found: Record<string, string> = {}
+    if (!covered && !payCurrency) {
+      found.payCurrency = 'Choisissez la devise de paiement'
     }
-    if (index === 1) return validateGuest(guest)
-    return {}
+    if (!covered && payCurrency === 'DZD' && !dzdAvailable) {
+      found.payCurrency =
+        'Le paiement en dinars n’est pas disponible pour ce service'
+    }
+    return found
   }
 
   const next = () => {
@@ -382,7 +405,10 @@ const Wizard = () => {
     setSubmitError(null)
 
     const origin = window.location.origin
-    const after = new URLSearchParams({ format, ville: ville.trim() })
+    const after = new URLSearchParams({
+      format,
+      ...(ville.trim() ? { ville: ville.trim() } : {}),
+    })
     try {
       const held = member
         ? await BookingAPI.requestMine({
@@ -390,7 +416,7 @@ const Wizard = () => {
             useIncludedCredit: covered,
             consultationTypeId: offering.id,
             timezone: PRACTICE_ZONE,
-            country: guest.country.trim(),
+            country: billingCountry,
             returnUrl: `${origin}/rendez-vous/confirmation?${after.toString()}`,
             failUrl: `${origin}/rendez-vous/echec`,
           })
@@ -404,7 +430,7 @@ const Wizard = () => {
             phone: guest.phone.trim()
               ? `${indicatif} ${guest.phone.trim()}`
               : undefined,
-            country: guest.country.trim(),
+            country: billingCountry,
             returnUrl: `${origin}/rendez-vous/confirmation?${after.toString()}`,
             failUrl: `${origin}/rendez-vous/echec`,
           })
@@ -483,14 +509,6 @@ const Wizard = () => {
                     <span className='resa_type_title'>{t.titre}</span>
                     <span className='resa_type_desc'>{t.desc}</span>
                   </span>
-                  <span className='resa_type_price'>
-                    {prices.eur}
-                    {prices.dzd && (
-                      <span className='resa_type_price_local'>
-                        {prices.dzd}
-                      </span>
-                    )}
-                  </span>
                 </label>
               )
             })}
@@ -508,22 +526,13 @@ const Wizard = () => {
       )}
 
       {etape === 1 && (
-        <Step titre='Vos coordonnées et le paiement'>
-          {member && (
-            <p className='resa_alert is_info'>
-              <LuVideo />
-              <span>
-                Réservation avec votre compte :{' '}
-                <strong>
-                  {[member.firstName, member.lastName]
-                    .filter(Boolean)
-                    .join(' ')}
-                </strong>
-                {member.email ? ` (${member.email})` : ''}. Vos informations
-                sont déjà enregistrées : rien à ressaisir.
-              </span>
-            </p>
-          )}
+        <Step
+          titre={
+            member
+              ? 'Vos coordonnées et le paiement'
+              : 'Créez votre compte et payez'
+          }
+        >
           {covered && mine && (
             <p className='resa_alert is_info'>
               <LuCreditCard />
@@ -535,9 +544,24 @@ const Wizard = () => {
               </span>
             </p>
           )}
-          <div className='resa_grid_2'>
-            {!member && (
-              <>
+
+          {!member && (
+            <>
+              <p className='resa_label resa_identity_title'>
+                Créer votre espace personnel
+              </p>
+              <p className='resa_paybox_note resa_identity_note'>
+                Renseignez vos informations pour créer votre compte client
+                Qanoune. Le tarif suit le pays que vous choisissez. Déjà un
+                compte ?{' '}
+                <Link
+                  href={`/login?next=${encodeURIComponent('/reservation')}`}
+                >
+                  <a>Connectez-vous</a>
+                </Link>
+                .
+              </p>
+              <div className='resa_grid_2'>
                 <div className='resa_field'>
                   <label className='resa_label' htmlFor='prenom'>
                     Prénom
@@ -557,7 +581,7 @@ const Wizard = () => {
                 </div>
                 <div className='resa_field'>
                   <label className='resa_label' htmlFor='nom'>
-                    Nom
+                    Nom de famille
                   </label>
                   <input
                     id='nom'
@@ -572,124 +596,177 @@ const Wizard = () => {
                     <p className='resa_error'>{errors.lastName}</p>
                   )}
                 </div>
-              </>
-            )}
-            {/*
-              E-mail and Téléphone take the whole row, as in the export
-              (sm:col-span-2). Without it the six fields paired up as
-              (Prénom, Nom) (E-mail, Pays) (Ville, Téléphone): the address was
-              squeezed into half a row beside a country selector, and Pays and
-              Ville — which belong together — sat on different rows.
-            */}
-            {!member && (
-              <div className='resa_grid_wide'>
-                <div className='resa_field'>
-                  <label className='resa_label' htmlFor='email'>
-                    E-mail
-                  </label>
-                  <input
-                    id='email'
-                    className='resa_input'
-                    type='email'
-                    value={guest.email}
-                    onChange={(e) => {
-                      setGuest({ ...guest, email: e.target.value })
-                      setEmailTaken(false)
-                    }}
-                    onBlur={checkEmail}
-                    placeholder='amine@exemple.com'
+                <div className='resa_grid_wide'>
+                  <div className='resa_field'>
+                    <label className='resa_label' htmlFor='email'>
+                      E-mail
+                    </label>
+                    <input
+                      id='email'
+                      className='resa_input'
+                      type='email'
+                      value={guest.email}
+                      onChange={(e) => {
+                        setGuest({ ...guest, email: e.target.value })
+                        setEmailTaken(false)
+                      }}
+                      onBlur={checkEmail}
+                      placeholder='amine@exemple.com'
+                    />
+                    {errors.email && (
+                      <p className='resa_error'>{errors.email}</p>
+                    )}
+                    {emailTaken && (
+                      <p className='resa_alert' role='alert'>
+                        <LuAlertTriangle />
+                        <span>
+                          <strong>
+                            Cette adresse e-mail a déjà un espace Qanoune.
+                          </strong>{' '}
+                          <Link
+                            href={`/login?next=${encodeURIComponent(
+                              '/reservation',
+                            )}`}
+                          >
+                            <a>Connectez-vous</a>
+                          </Link>{' '}
+                          pour réserver avec votre compte, ou utilisez une autre
+                          adresse e-mail.
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <PaysField
+                  value={guest.country}
+                  options={countryOptions}
+                  onChange={(v) => {
+                    setGuest({ ...guest, country: v })
+                    setIndicatif(indicatifDe(v))
+                    setVille('')
+                  }}
+                />
+                <VilleField
+                  value={ville}
+                  onChange={setVille}
+                  country={guest.country}
+                  cities={cities}
+                />
+                <div className='resa_grid_wide'>
+                  <TelephoneField
+                    indicatif={indicatif}
+                    onIndicatifChange={setIndicatif}
+                    value={guest.phone}
+                    onChange={(v) => setGuest({ ...guest, phone: v })}
                   />
-                  {errors.email && <p className='resa_error'>{errors.email}</p>}
-                  {emailTaken && (
-                    <p className='resa_alert' role='alert'>
-                      <LuAlertTriangle />
-                      <span>
-                        <strong>
-                          Cette adresse e-mail a déjà un espace Qanoune.
-                        </strong>{' '}
-                        <Link
-                          href={`/login?next=${encodeURIComponent('/reservation')}`}
-                        >
-                          <a>Connectez-vous</a>
-                        </Link>{' '}
-                        pour réserver avec votre compte, ou utilisez une autre
-                        adresse e-mail : un nouvel espace personnel sera alors
-                        créé pour vous.
-                      </span>
-                    </p>
-                  )}
                 </div>
               </div>
-            )}
-
-            {(!member || !hasCountry) && (
-              <PaysField
-                value={guest.country}
-                options={countryOptions}
-                onChange={(v) => {
-                  setGuest({ ...guest, country: v })
-                  setIndicatif(indicatifDe(v))
-                  // A city from the previous country would not exist in the
-                  // new one's list, so it cannot be carried over.
-                  setVille('')
-                }}
-              />
-            )}
-            <VilleField
-              value={ville}
-              onChange={setVille}
-              country={guest.country}
-              cities={cities}
-            />
-            {!member && (
-              <div className='resa_grid_wide'>
-                <TelephoneField
-                  indicatif={indicatif}
-                  onIndicatifChange={setIndicatif}
-                  value={guest.phone}
-                  onChange={(v) => setGuest({ ...guest, phone: v })}
+              {errors.country && <p className='resa_error'>{errors.country}</p>}
+              <div className='gs_or'>
+                <span>ou</span>
+                <GoogleSignInButton
+                  onCredential={async (credential) => {
+                    setGoogleError('')
+                    try {
+                      // Signed in, the booking is tied to the account and goes on
+                      // as a member's.
+                      await signInWithGoogle(credential, undefined, {
+                        rejectExisting: true,
+                      })
+                    } catch (cause) {
+                      setGoogleError(
+                        cause instanceof Error && cause.message
+                          ? cause.message
+                          : GOOGLE_SIGNIN_FALLBACK,
+                      )
+                    }
+                  }}
                 />
+                {googleError && <p className='resa_error'>{googleError}</p>}
               </div>
-            )}
-          </div>
+            </>
+          )}
+
+          {member && !covered && (
+            <div className='resa_field resa_grid_wide'>
+              <p className='resa_label' id='pay-currency-label'>
+                Devise de paiement
+              </p>
+              <p
+                className='resa_paybox_note'
+                style={{ marginTop: 4, marginBottom: 16 }}
+              >
+                Choisissez comment vous payez aujourd’hui.
+              </p>
+              <div
+                className='resa_types'
+                role='radiogroup'
+                aria-labelledby='pay-currency-label'
+              >
+                <label
+                  className={`resa_type${
+                    payCurrency === 'EUR' ? ' is_selected' : ''
+                  }`}
+                >
+                  <input
+                    type='radio'
+                    name='payCurrency'
+                    value='EUR'
+                    checked={payCurrency === 'EUR'}
+                    onChange={() => applyPayCurrency('EUR')}
+                  />
+                  <span className='resa_radio' aria-hidden='true' />
+                  <LuCreditCard />
+                  <span className='resa_type_text'>
+                    <span className='resa_type_title'>
+                      Euros — {prices.eur}
+                    </span>
+                    <span className='resa_type_desc'>
+                      Carte bancaire internationale (Mollie)
+                    </span>
+                  </span>
+                </label>
+                <label
+                  className={`resa_type${
+                    payCurrency === 'DZD' ? ' is_selected' : ''
+                  }${!dzdAvailable ? ' is_disabled' : ''}`}
+                >
+                  <input
+                    type='radio'
+                    name='payCurrency'
+                    value='DZD'
+                    checked={payCurrency === 'DZD'}
+                    disabled={!dzdAvailable}
+                    onChange={() => applyPayCurrency('DZD')}
+                  />
+                  <span className='resa_radio' aria-hidden='true' />
+                  <LuCreditCard />
+                  <span className='resa_type_text'>
+                    <span className='resa_type_title'>
+                      Dinars algériens
+                      {prices.dzd ? ` — ${prices.dzd}` : ''}
+                    </span>
+                    <span className='resa_type_desc'>
+                      {dzdAvailable
+                        ? 'Carte CIB ou Edahabia (SATIM)'
+                        : 'Non disponible pour ce service'}
+                    </span>
+                  </span>
+                </label>
+              </div>
+              {errors.payCurrency && (
+                <p className='resa_error'>{errors.payCurrency}</p>
+              )}
+            </div>
+          )}
 
           {!payable && !covered && (
             <p className='resa_alert'>
-              <LuAlertTriangle /> Le paiement depuis l’Algérie n’est pas encore
-              disponible pour ce service. Choisissez un autre pays de
-              facturation, ou contactez-nous pour être recontacté.
+              <LuAlertTriangle /> Ce mode de paiement n’est pas encore
+              disponible pour ce service. Choisissez un autre pays, ou
+              contactez-nous.
             </p>
           )}
-
-          <div className='resa_recap'>
-            <p className='resa_recap_title'>Récapitulatif</p>
-            <dl>
-              <Row
-                label='Prestation'
-                value={offering?.name ?? 'E-Consultation'}
-              />
-              <Row label='Format' value={formatLabel} />
-              <Row label='Votre besoin' value='À décrire après le paiement' />
-              <Row label='Créneau' value='À choisir après votre besoin' />
-              <Row
-                label='Localisation'
-                value={[ville, guest.country].filter(Boolean).join(', ')}
-              />
-            </dl>
-            <hr className='resa_sep is_sm' />
-            <div className='resa_total'>
-              <span className='resa_total_label'>Total</span>
-              <span className='resa_price'>
-                {covered ? 'Incluse dans votre abonnement' : priceLabel}
-              </span>
-            </div>
-            {!covered && altLabel && (
-              <p className='resa_total_alt'>
-                {showDzd ? 'Tarif international' : 'Tarif en dinars'} :{' '}
-                {altLabel}
-              </p>
-            )}
-          </div>
 
           {!covered && (
             <div className='resa_paybox'>

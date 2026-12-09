@@ -172,11 +172,16 @@ const AccountAPI = {
   changePlan: async (
     planId: string,
     period?: 'monthly' | 'annual',
+    payCurrency?: 'EUR' | 'DZD',
   ): Promise<string> => {
     const res = await fetch('/api/account/subscription', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ planId, ...(period ? { period } : {}) }),
+      body: JSON.stringify({
+        planId,
+        ...(period ? { period } : {}),
+        ...(payCurrency ? { payCurrency } : {}),
+      }),
     })
     if (!res.ok) {
       throw new AccountError(

@@ -14,6 +14,16 @@ export type Session = {
   accountType: string
   firstName: string
   lastName: string
+  /**
+   * The sign-up has not confirmed its e-mail address yet: it can type the code and
+   * nothing else. The site treats it as nobody being signed in (see SessionProvider).
+   */
+  pendingConfirmation: boolean
+  /**
+   * The offer this account started buying is not paid yet. The site does not show
+   * the account as open (no account chip in the header) until the payment lands.
+   */
+  registrationPending: boolean
 }
 
 /** Narrow the backend's login/me payload down to a Session. */
@@ -21,11 +31,13 @@ export const toSession = (payload: unknown): Session | null => {
   const user = payload as {
     id?: string
     email?: string
+    pendingConfirmation?: boolean
     account?: {
       id?: string
       type?: string
       firstName?: string
       lastName?: string
+      registrationPending?: boolean
     }
   } | null
 
@@ -38,5 +50,7 @@ export const toSession = (payload: unknown): Session | null => {
     accountType: user.account.type ?? '',
     firstName: user.account.firstName ?? '',
     lastName: user.account.lastName ?? '',
+    pendingConfirmation: user.pendingConfirmation === true,
+    registrationPending: user.account.registrationPending === true,
   }
 }

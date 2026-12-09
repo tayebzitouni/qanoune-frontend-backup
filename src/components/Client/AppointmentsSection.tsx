@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { LuCalendar, LuVideo } from 'react-icons/lu'
 
 import { SpaceAppointment } from '@/api/space.api'
+import { resumeBookingHref } from '@/components/Client/bookRoutes'
 import { isInactive } from '@/components/Client/calendarModel'
 import {
   Button,
@@ -70,9 +71,7 @@ const needsSlot = (item: SpaceAppointment): boolean =>
 /** Where a paid client chooses the time of a booking that has none yet. */
 export const slotHref = (appointment: SpaceAppointment): string | null =>
   needsSlot(appointment) && appointment.slotToken
-    ? `/rendez-vous/creneau?annulation=${encodeURIComponent(
-        appointment.slotToken,
-      )}&paye=${appointment.priceAmount ? 1 : 0}`
+    ? resumeBookingHref(appointment.slotToken)
     : null
 
 /**

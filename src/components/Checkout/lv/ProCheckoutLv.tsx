@@ -30,11 +30,17 @@ type Props = {
    * column, and the person is already known to be a cabinet.
    */
   embedded?: boolean
+  /** Country from the sign-up form, so embedded checkout does not hang on getMine. */
+  countryHint?: string | null
 }
 
-export const CheckoutBody = ({ plan, embedded = false }: Props) => {
+export const CheckoutBody = ({
+  plan,
+  embedded = false,
+  countryHint,
+}: Props) => {
   const router = useRouter()
-  const { session, loading } = useSession()
+  const { session, pending, loading, refresh } = useSession()
   const name = planName(plan.slug, plan.displayName)
 
   const [country, setCountry] = useState<string | null | undefined>(undefined)
@@ -46,9 +52,12 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
   useEffect(() => {
     if (loading) return
     // Paying belongs to a cabinet: anyone else (no session, or a client account)
-    // starts at the form.
+    // starts at the form — unless we are embedded, where hanging forever is worse.
     if (!session || session.accountType?.toUpperCase() !== 'PRO') {
-      if (embedded) return
+      if (embedded) {
+        setCountry(countryHint ?? null)
+        return
+      }
       router.replace(
         `/adhesion?plan=${encodeURIComponent(
           plan.slug === 'plan-oustad' ? 'access-plus' : plan.slug,
@@ -56,9 +65,15 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
       )
       return
     }
+    if (countryHint) {
+      setCountry(countryHint)
+    }
     AccountAPI.getMine()
-      .then((mine) => setCountry(toProfileForm(mine).address.country))
-      .catch(() => setCountry(null))
+      .then((mine) => {
+        const fromProfile = toProfileForm(mine).address.country
+        setCountry(fromProfile || countryHint || null)
+      })
+      .catch(() => setCountry(countryHint ?? null))
     // Read once, when the session is known.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, session])
@@ -90,13 +105,27 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
   }, [options, asked])
 
   const selected = options.find((option) => option.key === choice)
-  const waiting = loading || !session || country === undefined
+  const needsSession = !session || session.accountType?.toUpperCase() !== 'PRO'
+  const waiting = loading || country === undefined
 
   const pay = async () => {
     if (!selected || paying) return
     setError('')
     setPaying(true)
     try {
+      let active = session
+      if (!active || active.accountType?.toUpperCase() !== 'PRO') {
+        active = await refresh()
+      }
+      if (!active || active.accountType?.toUpperCase() !== 'PRO') {
+        setError(
+          pending
+            ? 'Confirmez votre adresse e-mail avec le code reçu avant de payer.'
+            : 'Reconnectez-vous pour finaliser le paiement.',
+        )
+        setPaying(false)
+        return
+      }
       window.location.assign(
         await AccountAPI.changePlan(plan.id, selected.period),
       )
@@ -142,6 +171,40 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
             <p className='flex items-center gap-2 text-sm text-[#5c5672]'>
               <FaSpinner className='animate-spin' /> Un instant…
             </p>
+          ) : embedded && needsSession ? (
+            <div role='alert' className='space-y-3'>
+              <h2 className='h3-title text-primary-deep'>
+                {pending
+                  ? 'Confirmez votre adresse e-mail'
+                  : 'Reconnectez-vous pour payer'}
+              </h2>
+              <p className='text-sm text-[#5c5672]'>
+                {pending
+                  ? 'Le paiement Access Plus n’est possible qu’après confirmation du code reçu par e-mail.'
+                  : 'Votre session n’est plus active. Connectez-vous pour finaliser le paiement.'}
+              </p>
+              <div className='flex flex-wrap gap-3'>
+                <Button
+                  className='rounded-full'
+                  onClick={() => {
+                    void refresh()
+                  }}
+                >
+                  Réessayer
+                </Button>
+                <Button
+                  variant='outline'
+                  className='rounded-full'
+                  onClick={() =>
+                    router.push(
+                      `/paiement?plan=${encodeURIComponent(plan.slug)}`,
+                    )
+                  }
+                >
+                  Ouvrir la page de paiement
+                </Button>
+              </div>
+            </div>
           ) : options.length === 0 ? (
             <div role='alert' className='space-y-3'>
               <h2 className='h3-title text-primary-deep'>
@@ -201,11 +264,6 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
                       {option.unavailable && (
                         <span className='text-xs text-[#5c5672]'>
                           {option.unavailable}
-                        </span>
-                      )}
-                      {option.other && (
-                        <span className='text-xs text-[#5c5672]'>
-                          {option.other}
                         </span>
                       )}
                     </Button>
@@ -334,9 +392,6 @@ export const CheckoutBody = ({ plan, embedded = false }: Props) => {
               <p className='mt-2 text-3xl font-semibold text-primary-deep'>
                 {money(selected.amount, selected.currency)}
               </p>
-              {selected.other && (
-                <p className='text-sm text-[#5c5672]'>ou {selected.other}</p>
-              )}
               <p className='mt-4 text-xs leading-relaxed text-[#5c5672]'>
                 {selected.autoRenews
                   ? 'Puis le même montant chaque mois, jusqu’à résiliation.'

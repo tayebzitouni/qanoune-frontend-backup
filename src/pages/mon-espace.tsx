@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { GetServerSideProps } from 'next/types'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   LuArrowRight,
@@ -10,30 +9,32 @@ import {
   LuCreditCard,
   LuLayoutDashboard,
   LuMessageSquare,
-  LuRefreshCw,
   LuSparkles,
   LuUser,
   LuVideo,
-  LuClock,
 } from 'react-icons/lu'
 
-import api from '@/api'
-import AccountAPI from '@/api/account.api'
 import BookingAPI, { BookingError } from '@/api/booking.api'
-import { isComingSoonPlan } from '@/api/comingSoon'
-import { Product } from '@/api/models/product'
-import { groupThousands } from '@/api/planPricing'
 import SpaceAPI, { AccountSpace, SpaceAppointment } from '@/api/space.api'
 import AppointmentsSection, {
   AppointmentCard,
   isCancellable,
   slotHref,
 } from '@/components/Client/AppointmentsSection'
+import BookConsultation from '@/components/Client/BookConsultation'
+import { bookHref } from '@/components/Client/bookRoutes'
 import CalendarSection from '@/components/Client/CalendarSection'
 import ConsumptionTimeline from '@/components/Client/ConsumptionTimeline'
 import MessagesSection from '@/components/Client/MessagesSection'
 import PaymentsSection from '@/components/Client/PaymentsSection'
 import ClientProfileEditor from '@/components/Client/ProfileEditor'
+import {
+  availableSectionKeys,
+  defaultSectionKey,
+  featureOf,
+  navKeysFor,
+  whatTheAccountHas,
+} from '@/components/Client/spaceSections'
 import SpaceFrame from '@/components/Lv/SpaceFrame'
 import { NavGroup } from '@/components/Lv/SpaceShell'
 import {
@@ -49,8 +50,8 @@ import {
   Notice,
   Progress,
   Skeletons,
-  cx,
 } from '@/components/Lv/ui'
+import { unpaidResumeHref } from '@/components/session/audience'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import ConsultationPanel from '@/components/Space/ConsultationPanel'
 import {
@@ -66,9 +67,8 @@ import {
 } from '@/components/Space/Notifications'
 import { DateTile, timeOf } from '@/components/Space/parts'
 
-type Props = { plans: Product[]; orientation: Product | null }
-
 type Section =
+  | 'book'
   | 'overview'
   | 'appointments'
   | 'calendar'
@@ -84,8 +84,16 @@ const SECTIONS: {
   label: string
   icon: NavGroup['items'][0]['icon']
 }[] = [
-  { key: 'overview', label: 'Aperçu', icon: LuLayoutDashboard },
-  { key: 'appointments', label: 'Rendez-vous', icon: LuCalendarCheck },
+  {
+    key: 'overview',
+    label: 'Synthèse des services',
+    icon: LuLayoutDashboard,
+  },
+  {
+    key: 'appointments',
+    label: 'Mes consultations',
+    icon: LuCalendarCheck,
+  },
   { key: 'calendar', label: 'Calendrier', icon: LuCalendar },
   { key: 'events', label: 'Mes événements', icon: LuVideo },
   { key: 'payments', label: 'Paiements', icon: LuCreditCard },
@@ -107,29 +115,50 @@ const hrefFor = (section: Section): string =>
  * booking itself spends, so the page never shows a figure booking would then
  * contradict.
  */
-const Page = ({ plans, orientation }: Props) => {
+const Page = () => {
   const router = useRouter()
-  const { session, loading, signOut } = useSession()
+  const { session, pending, loading, signOut } = useSession()
   const [space, setSpace] = useState<AccountSpace | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [changing, setChanging] = useState('')
   const [cancelling, setCancelling] = useState('')
   const [openConsultation, setOpenConsultation] = useState<string | null>(null)
 
   const requested =
     typeof router.query.section === 'string' ? router.query.section : ''
+  // « Réserver une consultation » is a page of the space, not a menu entry.
   const section: Section =
-    SECTIONS.find((item) => item.key === requested)?.key ?? 'overview'
+    requested === 'book'
+      ? 'book'
+      : SECTIONS.find((item) => item.key === requested)?.key ?? 'overview'
+  const resumeToken =
+    typeof router.query.annulation === 'string' ? router.query.annulation : ''
 
   const accountType = session?.accountType?.toUpperCase() ?? ''
 
   useEffect(() => {
     if (loading) return
-    if (!session) router.replace(signInHref('/mon-espace'))
-    else if (accountType === 'PRO') router.replace('/espace-pro')
+    // An account whose e-mail is not confirmed has no space yet: it is sent to type
+    // its code, never into the space.
+    if (!session) {
+      // Nobody is signed in: they log in or create an account, and come back to
+      // the part of the space they asked for.
+      router.replace(
+        pending
+          ? '/confirmer-email'
+          : signInHref(
+              requested ? `/mon-espace?section=${requested}` : '/mon-espace',
+            ),
+      )
+    } else if (accountType === 'PRO') router.replace('/espace-pro')
     else if (accountType === 'ADMIN') window.location.assign('/admin')
-  }, [loading, router, session, accountType])
+    else {
+      // Abonnement unpaid: never open Mon espace — resume payment instead.
+      const unpaid = unpaidResumeHref(session)
+      if (unpaid) router.replace(unpaid)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, router, session, pending, accountType, requested])
 
   const load = useCallback(async () => {
     try {
@@ -141,7 +170,9 @@ const Page = ({ plans, orientation }: Props) => {
   }, [])
 
   useEffect(() => {
-    if (session && accountType === 'CLIENT') load()
+    if (session && accountType === 'CLIENT' && !session.registrationPending) {
+      load()
+    }
   }, [session, accountType, load])
 
   // A booking, a change or a cancellation made elsewhere (another tab, the
@@ -192,11 +223,7 @@ const Page = ({ plans, orientation }: Props) => {
   const notifications = useMemo(() => {
     if (!space) return []
     const items: string[] = []
-    if (!space.subscription) {
-      items.push(
-        'Aucun abonnement actif. Choisissez un plan pour activer vos avantages.',
-      )
-    } else if (space.subscription.expireAt) {
+    if (space.subscription?.expireAt) {
       items.push(
         `Votre abonnement est actif jusqu’au ${frenchDate(space.subscription.expireAt)}.`,
       )
@@ -216,24 +243,8 @@ const Page = ({ plans, orientation }: Props) => {
         `${upcomingList.length} rendez-vous à venir. Prochain : ${frenchDateTime(upcomingList[0].startAt)}.`,
       )
     }
-    items.push(
-      space.orientationUnlocked
-        ? 'E-Orientation est débloquée : vos profils recommandés sont accessibles.'
-        : 'E-Orientation est verrouillée tant que la mise en relation n’est pas réglée.',
-    )
     return items
   }, [space, upcomingList, toSchedule])
-
-  const changePlan = async (planId: string) => {
-    setChanging(planId)
-    setError('')
-    try {
-      window.location.assign(await AccountAPI.changePlan(planId))
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Paiement indisponible')
-      setChanging('')
-    }
-  }
 
   const cancelBooking = async (appointment: SpaceAppointment) => {
     if (
@@ -273,37 +284,99 @@ const Page = ({ plans, orientation }: Props) => {
         Math.round((space.allowance.used / space.allowance.total) * 100),
       )
     : 0
-  const activePlanName = space?.subscription?.planName
+  /*
+   * Mon espace shows only what this account has: its messages, its consultation(s),
+   * its subscription, its events. Nothing is greyed out and nothing sells an upgrade:
+   * a section the person has no use for is simply not there.
+   */
+  const have = whatTheAccountHas(space)
+  const awaitingPayment = have.awaitingPayment
+  const hasSubscription = have.subscription
+  const available = (
+    space ? availableSectionKeys(have) : SECTIONS.map((item) => item.key)
+  ) as Section[]
+  const shows = (key: Section): boolean =>
+    Boolean(space) && section === key && available.includes(key)
+
+  // Unpaid abonnement that still reached the space: send them back to payment.
+  useEffect(() => {
+    if (!space || !awaitingPayment) return
+    router.replace(
+      unpaidResumeHref({
+        accountType: 'CLIENT',
+        registrationPending: true,
+      }) || '/offre-de-service?plan=abonnement-particulier',
+    )
+  }, [space, awaitingPayment, router])
+
+  // A section the account has no use for opens the first one it has.
+  useEffect(() => {
+    if (!space || awaitingPayment || available.includes(section)) return
+    router.replace(hrefFor(defaultSectionKey(have, available)))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [space, section])
   const name =
     `${account?.firstName || session?.firstName || ''} ${account?.lastName || session?.lastName || ''}`.trim()
 
+  // Messages, consultations and the subscription dashboard are three separate
+  // features: opening one shows only that one in the sidebar.
+  // A subscriber has one space: their dashboard, which holds every section.
+  const feature = hasSubscription ? 'subscription' : featureOf(section)
+  // A bought consultation opens consultations next to messages in one space.
+  const combined = !hasSubscription && have.consultation
+  const navKeys = navKeysFor(feature, available, hasSubscription, combined)
   const groups: NavGroup[] = [
     {
-      title: 'Mon espace',
-      items: SECTIONS.map((item) => ({
-        href: hrefFor(item.key),
-        label: item.label,
-        icon: item.icon,
-        active: item.key === section,
-        count:
-          item.key === 'appointments' && upcomingList.length + toSchedule.length
-            ? upcomingList.length + toSchedule.length
-            : undefined,
-      })),
+      title: hasSubscription
+        ? 'Mon abonnement'
+        : combined && (feature === 'messages' || feature === 'consultations')
+          ? 'Messages & consultations'
+          : feature === 'messages'
+            ? 'Mes messages'
+            : feature === 'consultations'
+              ? 'Mes consultations'
+              : 'Mon compte',
+      items: SECTIONS.filter((item) => navKeys.includes(item.key)).map(
+        (item) => ({
+          href: hrefFor(item.key),
+          label: item.label,
+          icon: item.icon,
+          active: item.key === section,
+          count:
+            item.key === 'appointments' &&
+            upcomingList.length + toSchedule.length
+              ? upcomingList.length + toSchedule.length
+              : undefined,
+        }),
+      ),
     },
   ]
 
-  const heroActions = (
-    <ButtonLink href='/reservation?offer=subscription' variant='gold'>
-      Réserver une consultation <LuArrowRight />
-    </ButtonLink>
-  )
+  // A client whose subscription still covers consultations books right here;
+  // anyone else goes through the public funnel (payment / offer first).
+  const reserveHref = bookHref(space)
+  const heroActions =
+    // The messages page has no booking button: it is only the person's exchanges.
+    section === 'book' || section === 'messages' ? undefined : (
+      <ButtonLink href={reserveHref} variant='gold'>
+        Réserver une consultation <LuArrowRight />
+      </ButtonLink>
+    )
 
   const hero = {
+    book: {
+      title: 'Réserver une consultation',
+      subtitle:
+        'Décrivez votre besoin puis choisissez votre créneau : tout se passe ici, dans votre espace.',
+    },
     overview: {
       title: `Bonjour ${account?.firstName || session?.firstName || ''}`,
       subtitle: account
-        ? `Membre depuis le ${frenchDate(account.memberSince)}. Retrouvez ici votre abonnement, vos rendez-vous et vos paiements.`
+        ? `Membre depuis le ${frenchDate(account.memberSince)}. ${
+            hasSubscription
+              ? 'Retrouvez ici votre abonnement, vos rendez-vous et vos paiements.'
+              : 'Retrouvez ici vos rendez-vous et vos paiements.'
+          }`
         : 'Suivez votre abonnement et vos consultations sans perdre le fil.',
     },
     calendar: {
@@ -312,7 +385,7 @@ const Page = ({ plans, orientation }: Props) => {
         'Vos consultations jour par jour, à jour dès qu’une réservation, un changement ou une annulation est enregistré.',
     },
     appointments: {
-      title: 'Mes rendez-vous',
+      title: 'Mes consultations',
       subtitle:
         'Vos consultations passées et à venir, avec le compte rendu de votre cabinet.',
     },
@@ -349,22 +422,66 @@ const Page = ({ plans, orientation }: Props) => {
     <SpaceFrame
       title='Mon espace'
       spaceLabel='Espace client'
-      groups={groups}
+      groups={awaitingPayment ? [] : groups}
       user={{ name: name || 'Mon compte', role: 'Client' }}
-      waiting={loading || !session || accountType !== 'CLIENT'}
+      waiting={
+        loading ||
+        !session ||
+        accountType !== 'CLIENT' ||
+        Boolean(session?.registrationPending)
+      }
       headerExtra={<NotificationBell allHref={hrefFor('notifications')} />}
       onLogout={async () => {
         await signOut()
         router.replace('/')
       }}
     >
-      <Hero title={hero.title} subtitle={hero.subtitle} actions={heroActions} />
+      {awaitingPayment ? (
+        <Hero
+          title='Finalisez votre abonnement'
+          subtitle='Votre espace s’ouvre dès que le paiement est confirmé.'
+        />
+      ) : (
+        <Hero
+          title={hero.title}
+          subtitle={hero.subtitle}
+          actions={heroActions}
+        />
+      )}
 
       {error && <Notice tone='error'>{error}</Notice>}
       {notice && <Notice tone='success'>{notice}</Notice>}
       {!space && !error && <Skeletons count={4} />}
 
-      {space && account && section === 'overview' && (
+      {space && awaitingPayment && (
+        <Card title='Paiement requis'>
+          <div className='space-y-4 text-sm'>
+            <p>
+              Votre abonnement n’est pas encore activé : le paiement n’a pas été
+              confirmé (il a pu être refusé, interrompu, ou être encore en cours
+              de vérification par la banque).
+            </p>
+            <p className='text-muted-foreground'>
+              Rien n’est ouvert dans votre espace tant que le paiement n’a pas
+              abouti. Reprenez votre achat : vous êtes déjà identifié, vous
+              passez directement au paiement.
+            </p>
+            <div className='flex flex-wrap gap-3'>
+              <ButtonLink href='/service#abonnements'>
+                Reprendre mon achat <LuArrowRight />
+              </ButtonLink>
+              <Button
+                variant='outline'
+                onClick={() => window.location.reload()}
+              >
+                Vérifier mon paiement
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {space && account && shows('overview') && (
         <>
           {toSchedule.map((appointment) => (
             <div
@@ -391,46 +508,52 @@ const Page = ({ plans, orientation }: Props) => {
               )}
             </div>
           ))}
-          <div className='grid gap-4 md:grid-cols-3'>
-            <Card title='Crédit consultations'>
-              <p className='text-3xl font-semibold text-primary-deep'>
-                {space.allowance.remaining}
-                <span className='ml-1 text-base font-normal text-muted-foreground'>
-                  sur {space.allowance.total}
-                </span>
-              </p>
-              <Progress
-                className='mt-3'
-                value={consumption}
-                label='Consultations utilisées'
-              />
-              <p className='mt-2 text-sm text-muted-foreground'>
-                {space.allowance.total
-                  ? `${space.allowance.used} utilisée${space.allowance.used > 1 ? 's' : ''} sur votre période actuelle`
-                  : space.subscription
-                    ? 'Votre formule n’inclut pas de consultations.'
-                    : 'Activez un abonnement pour en bénéficier.'}
-              </p>
-            </Card>
+          <div
+            className={`grid gap-4 ${hasSubscription ? 'md:grid-cols-3' : 'md:grid-cols-1'}`}
+          >
+            {hasSubscription && (
+              <>
+                <Card title='Crédit consultations'>
+                  <p className='text-3xl font-semibold text-primary-deep'>
+                    {space.allowance.remaining}
+                    <span className='ml-1 text-base font-normal text-muted-foreground'>
+                      sur {space.allowance.total}
+                    </span>
+                  </p>
+                  <Progress
+                    className='mt-3'
+                    value={consumption}
+                    label='Consultations utilisées'
+                  />
+                  <p className='mt-2 text-sm text-muted-foreground'>
+                    {space.allowance.total
+                      ? `${space.allowance.used} utilisée${space.allowance.used > 1 ? 's' : ''} sur votre période actuelle`
+                      : space.subscription
+                        ? 'Votre formule n’inclut pas de consultations.'
+                        : 'Activez un abonnement pour en bénéficier.'}
+                  </p>
+                </Card>
 
-            <Card title='Abonnement'>
-              <p className='text-lg font-semibold text-primary-deep'>
-                {space.subscription?.planDisplayName || 'Aucun abonnement'}
-              </p>
-              <p className='mt-1 text-sm text-muted-foreground'>
-                {space.subscription?.expireAt
-                  ? `Du ${frenchDate(space.subscription.startAt)} au ${frenchDate(space.subscription.expireAt)}`
-                  : 'Choisissez une offre pour activer vos avantages.'}
-              </p>
-              <div className='mt-3 flex items-center justify-between'>
-                {space.subscription ? (
-                  <Badge tone='success'>Actif</Badge>
-                ) : (
-                  <Badge tone='warn'>Aucun plan</Badge>
-                )}
-                <CardLink href={hrefFor('plans')}>Gérer mon offre</CardLink>
-              </div>
-            </Card>
+                <Card title='Abonnement'>
+                  <p className='text-lg font-semibold text-primary-deep'>
+                    {space.subscription?.planDisplayName || 'Aucun abonnement'}
+                  </p>
+                  <p className='mt-1 text-sm text-muted-foreground'>
+                    {space.subscription?.expireAt
+                      ? `Du ${frenchDate(space.subscription.startAt)} au ${frenchDate(space.subscription.expireAt)}`
+                      : 'Choisissez une offre pour activer vos avantages.'}
+                  </p>
+                  <div className='mt-3 flex items-center justify-between'>
+                    {space.subscription ? (
+                      <Badge tone='success'>Actif</Badge>
+                    ) : (
+                      <Badge tone='warn'>Aucun plan</Badge>
+                    )}
+                    <CardLink href={hrefFor('plans')}>Gérer mon offre</CardLink>
+                  </div>
+                </Card>
+              </>
+            )}
 
             <Card title='Prochain rendez-vous'>
               {next ? (
@@ -469,7 +592,7 @@ const Page = ({ plans, orientation }: Props) => {
                   <ButtonLink
                     className='mt-3 w-full'
                     variant='outline'
-                    href='/reservation?offer=subscription'
+                    href={reserveHref}
                   >
                     Réserver <LuArrowRight />
                   </ButtonLink>
@@ -516,42 +639,36 @@ const Page = ({ plans, orientation }: Props) => {
             </Card>
 
             <div className='space-y-6'>
-              <Card title='E-Orientation'>
-                <p className='text-sm text-muted-foreground'>
-                  {space.orientationUnlocked
-                    ? 'Accès débloqué : vos recommandations de professionnels sont disponibles.'
-                    : orientation
-                      ? `Débloquez la mise en relation avec un professionnel pour ${orientation.price} €${orientation.priceDzd ? ` / ${orientation.priceDzd} DZD` : ''}.`
-                      : 'Débloquez la mise en relation avec un professionnel.'}
-                </p>
-                <ButtonLink
-                  className='mt-3 w-full'
-                  variant='gold'
-                  href='/annuaire#e-orientation'
-                >
-                  {space.orientationUnlocked ? 'Ouvrir' : 'Découvrir'}{' '}
-                  <LuArrowRight />
-                </ButtonLink>
-              </Card>
-
-              <Card title='Notifications'>
-                <ul className='space-y-2'>
-                  {notifications.map((notification) => (
-                    <li
-                      key={notification}
-                      className='rounded-xl bg-primary-soft px-3 py-2 text-sm text-primary-deep'
-                    >
-                      {notification}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
+              {notifications.length > 0 && (
+                <Card title='Notifications'>
+                  <ul className='space-y-2'>
+                    {notifications.map((notification) => (
+                      <li
+                        key={notification}
+                        className='rounded-xl bg-primary-soft px-3 py-2 text-sm text-primary-deep'
+                      >
+                        {notification}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
             </div>
           </div>
         </>
       )}
 
-      {space && account && section === 'appointments' && (
+      {space && account && shows('book') && (
+        <BookConsultation
+          // A different booking (another e-mail link) starts the form afresh.
+          key={resumeToken || 'new'}
+          space={space}
+          resumeToken={resumeToken || undefined}
+          onChanged={load}
+        />
+      )}
+
+      {space && account && shows('appointments') && (
         <AppointmentsSection
           appointments={space.appointments}
           cancelling={cancelling}
@@ -560,8 +677,9 @@ const Page = ({ plans, orientation }: Props) => {
         />
       )}
 
-      {space && account && section === 'calendar' && (
+      {space && account && shows('calendar') && (
         <CalendarSection
+          bookHref={reserveHref}
           appointments={space.appointments.filter(
             (item) => item.side === 'client',
           )}
@@ -571,101 +689,24 @@ const Page = ({ plans, orientation }: Props) => {
         />
       )}
 
-      {space && account && section === 'payments' && (
+      {space && account && shows('payments') && (
         <PaymentsSection
           space={space}
           onOpenConsultation={setOpenConsultation}
         />
       )}
 
-      {section === 'events' && <MyEvents />}
+      {shows('events') && <MyEvents />}
 
-      {section === 'messages' && <MessagesSection />}
+      {shows('messages') && <MessagesSection />}
 
-      {section === 'notifications' && <NotificationsPanel />}
+      {shows('notifications') && <NotificationsPanel />}
 
-      {space && account && section === 'plans' && (
-        <>
-          <div className='mb-6'>
-            <ConsumptionTimeline space={space} />
-          </div>
-          <p className='mb-4 text-sm text-muted-foreground'>
-            Le paiement se fait sur la page sécurisée de notre prestataire.
-          </p>
-          <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
-            {plans.map((plan) => {
-              const current = activePlanName === plan.slug
-              // Not on sale yet: shown veiled behind a label, like on the service page.
-              const soon = isComingSoonPlan(plan.slug)
-              return (
-                <article
-                  key={plan.id}
-                  className={cx(
-                    'relative flex flex-col rounded-2xl border bg-card p-5 shadow-card',
-                    current
-                      ? 'border-gold ring-1 ring-gold/50'
-                      : 'border-border',
-                  )}
-                >
-                  <div
-                    className={cx(
-                      'flex flex-1 flex-col',
-                      soon &&
-                        'pointer-events-none select-none opacity-55 blur-[3px] saturate-75',
-                    )}
-                    aria-hidden={soon || undefined}
-                  >
-                    <div className='flex items-start justify-between gap-2'>
-                      <h3 className='text-base font-semibold text-primary-deep'>
-                        {plan.displayName}
-                      </h3>
-                      {current && <Badge tone='warn'>Votre plan</Badge>}
-                    </div>
-                    <p className='mt-2 flex-1 text-sm text-muted-foreground'>
-                      {plan.description || plan.subtitle}
-                    </p>
-                    <p className='mt-4 text-primary-deep'>
-                      <span className='block text-2xl font-semibold'>
-                        {plan.price} €
-                      </span>
-                      {plan.priceDzd ? (
-                        <span className='block text-sm font-medium text-muted-foreground'>
-                          {groupThousands(plan.priceDzd)} DZD
-                        </span>
-                      ) : null}
-                    </p>
-                    <Button
-                      className='mt-4 w-full'
-                      onClick={() => changePlan(plan.id)}
-                      disabled={Boolean(changing) || soon}
-                      tabIndex={soon ? -1 : undefined}
-                    >
-                      <LuRefreshCw />{' '}
-                      {changing === plan.id
-                        ? 'Redirection…'
-                        : current
-                          ? 'Renouveler'
-                          : 'Choisir ce plan'}
-                    </Button>
-                  </div>
-                  {soon && (
-                    <div className='absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-4 text-center'>
-                      <span className='inline-flex items-center gap-2 rounded-full bg-primary-deep px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-lift'>
-                        <LuClock /> Bientôt disponible
-                      </span>
-                      <p className='rounded-full bg-background/85 px-3 py-1.5 text-xs font-medium text-primary-deep'>
-                        Ce forfait sera ouvert prochainement.
-                      </p>
-                    </div>
-                  )}
-                </article>
-              )
-            })}
-          </div>
-        </>
+      {space && account && shows('plans') && (
+        <ConsumptionTimeline space={space} />
       )}
 
-      {space && account && section === 'profile' && (
+      {space && account && shows('profile') && (
         <Card>
           <div className='flex items-center gap-4'>
             <Avatar size='lg' name={name || '?'} />
@@ -702,21 +743,6 @@ const Page = ({ plans, orientation }: Props) => {
       )}
     </SpaceFrame>
   )
-}
-
-export const getServerSideProps: GetServerSideProps<Props> = async () => {
-  const products = await api.getProducts({ orderBy: 'rank', order: 'asc' })
-  return {
-    props: {
-      plans: products.items.filter(
-        (item) => item.live && item.slug.startsWith('abonnement-'),
-      ),
-      orientation:
-        products.items.find(
-          (item) => item.live && item.slug.includes('orientation'),
-        ) ?? null,
-    },
-  }
 }
 
 // The client space is a full-bleed shell: no public site header or footer.

@@ -169,6 +169,13 @@ export type ClientSummary = {
 }
 
 export type AccountSpace = {
+  /**
+   * A client who started buying a subscription and has not paid: the space shows
+   * only the way back to the payment, nothing else.
+   */
+  awaitingPayment?: boolean
+  /** What the account has, so the space shows only that. */
+  counts?: { messages: number; events: number }
   account: {
     id: string
     type: string

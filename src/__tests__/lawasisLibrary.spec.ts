@@ -540,7 +540,7 @@ describe('isComingSoonPlan', () => {
     expect(isComingSoonPlan('abonnement-start-up')).toBe(true)
     expect(isComingSoonPlan('abonnement-entreprises-pme-mpi-tpe')).toBe(true)
     expect(isComingSoonPlan('abonnement-particulier')).toBe(false)
-    expect(isComingSoonPlan('e-orientation')).toBe(false)
+    expect(isComingSoonPlan('e-orientation')).toBe(true)
     expect(isComingSoonPlan(undefined)).toBe(false)
   })
 })

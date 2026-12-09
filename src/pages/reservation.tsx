@@ -3,7 +3,9 @@ import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 
 import BookingAPI from '@/api/booking.api'
+import SpaceAPI from '@/api/space.api'
 import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
+import { BOOK_PATH, canBookInSpace } from '@/components/Client/bookRoutes'
 import TestimonialsCta from '@/components/Qanoune/TestimonialsCta'
 import { ECONSULTATION_TYPE_ID } from '@/components/Reservation/data'
 import FeaturedPros from '@/components/Reservation/FeaturedPros'
@@ -13,6 +15,7 @@ import OfferChoice, {
 import { PriceLabels, priceLabelsOf } from '@/components/Reservation/pricing'
 import SummaryCard from '@/components/Reservation/SummaryCard'
 import Wizard from '@/components/Reservation/Wizard'
+import { useSession } from '@/components/session/SessionProvider'
 
 const Page = () => {
   const router = useRouter()
@@ -27,6 +30,50 @@ const Page = () => {
    */
   const [prices, setPrices] = useState<PriceLabels>(priceLabelsOf(null))
   const [offer, setOffer] = useState<ReservationOffer | null>(null)
+
+  /*
+   * A signed-in client whose subscription still covers consultations has no use
+   * for this funnel (nothing to pay, no offer to choose): whichever way they
+   * came — the site menu, "single consultation" or "subscription" — they are
+   * taken to their own space, where the need form and the slot picker are.
+   */
+  const { session, abandonUnpaid } = useSession()
+
+  /*
+   * A subscription that was started and never paid is not an account: whoever comes
+   * back to this page is a visitor. The unpaid sign-up is cancelled — what was typed,
+   * the e-mail address included — and the visitor is treated as signed out, so the
+   * form below asks for their details afresh.
+   */
+  const unpaidSignUp = Boolean(session?.registrationPending)
+  useEffect(() => {
+    if (unpaidSignUp) abandonUnpaid()
+  }, [unpaidSignUp, abandonUnpaid])
+
+  const isClient =
+    session?.accountType?.toUpperCase() === 'CLIENT' && !unpaidSignUp
+  const [toSpace, setToSpace] = useState(false)
+  useEffect(() => {
+    if (!isClient) {
+      setToSpace(false)
+      return undefined
+    }
+    let cancelled = false
+    SpaceAPI.mine()
+      .then((space) => {
+        if (cancelled || !canBookInSpace(space)) return
+        setToSpace(true)
+        router.replace(BOOK_PATH)
+      })
+      .catch(() => {
+        // Not knowing is not a reason to block the public booking.
+      })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isClient])
+  const [billingCountry, setBillingCountry] = useState('')
   useEffect(() => {
     let cancelled = false
     BookingAPI.getConsultationTypes()
@@ -42,6 +89,19 @@ const Page = () => {
       cancelled = true
     }
   }, [])
+
+  if (toSpace) {
+    return (
+      <div className='resa_page'>
+        <p
+          className='resa_hint'
+          style={{ padding: '120px 20px', textAlign: 'center' }}
+        >
+          Ouverture de votre espace…
+        </p>
+      </div>
+    )
+  }
 
   return (
     <>
@@ -97,8 +157,8 @@ const Page = () => {
 
           {offer === 'single' && (
             <div className='resa_funnel_grid resa_funnel_selected'>
-              <Wizard />
-              <SummaryCard prices={prices} />
+              <Wizard onBillingCountryChange={setBillingCountry} />
+              <SummaryCard prices={prices} billingCountry={billingCountry} />
             </div>
           )}
         </div>

@@ -36,6 +36,29 @@ export const spaceOf = (accountType?: string | null): string => {
   }
 }
 
+/**
+ * Where to send an account whose offer is not paid yet — never into Mon espace
+ * or Espace cabinet. The funnel itself keeps the payment going.
+ */
+export const unpaidResumeHref = (account: {
+  accountType?: string | null
+  registrationPending?: boolean
+}): string | null => {
+  if (!account.registrationPending) return null
+  const type = (account.accountType ?? '').toUpperCase()
+  if (type === 'PRO') return '/paiement?plan=access-plus'
+  if (type === 'CLIENT') {
+    return '/offre-de-service?plan=abonnement-particulier'
+  }
+  return null
+}
+
+/** After login / e-mail confirmation: space if paid, payment resume if not. */
+export const homeAfterAuth = (account: {
+  accountType?: string | null
+  registrationPending?: boolean
+}): string => unpaidResumeHref(account) ?? spaceOf(account.accountType)
+
 export const SPACE_NAME: Record<Audience, string> = {
   CLIENT: 'Mon espace',
   PRO: 'Espace cabinet',

@@ -6,6 +6,7 @@ import { FaSpinner } from 'react-icons/fa'
 
 import { Creds } from '@/api/models/auth'
 import { Audience } from '@/components/session/audience'
+import GoogleSignInButton from '@/components/session/GoogleSignInButton'
 
 import validationSchema from './validationSchema'
 
@@ -21,10 +22,24 @@ type Props = {
    * them back.
    */
   signupHref?: string
+  /** "Continuer avec Google": given Google's ID token. Absent: no Google button. */
+  onGoogle?: (credential: string) => void
+  /**
+   * The Google account chosen has no account here: says so and offers to create
+   * one (or to choose another account).
+   */
+  noAccount?: { email: string; href: string; dismiss: () => void }
 }
 
 const LoginForm = (props: Props) => {
-  const { login, audience = null, notice = '', signupHref } = props
+  const {
+    login,
+    audience = null,
+    notice = '',
+    signupHref,
+    onGoogle,
+    noAccount,
+  } = props
   const [error, setError] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
 
@@ -65,6 +80,30 @@ const LoginForm = (props: Props) => {
                       ? 'Se connecter à mon espace'
                       : 'Se connecter'}
                 </h2>
+                {noAccount && (
+                  <div className='alert alert-warning' role='alert'>
+                    <p className='mb-2'>
+                      <strong>
+                        Aucun compte n’existe avec l’adresse {noAccount.email}.
+                      </strong>
+                    </p>
+                    <p className='mb-3'>
+                      Voulez-vous créer un nouveau compte avec cette adresse ?
+                    </p>
+                    <div className='d-flex flex-wrap'>
+                      <Link href={noAccount.href}>
+                        <a className='btn_three mr-3 mb-2'>Créer un compte</a>
+                      </Link>
+                      <button
+                        type='button'
+                        className='btn_three mb-2'
+                        onClick={noAccount.dismiss}
+                      >
+                        Choisir un autre compte
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {(error || notice) && (
                   <span className='alert alert-danger error_form' role='alert'>
                     {error || notice}
@@ -124,6 +163,13 @@ const LoginForm = (props: Props) => {
                         </div>
                       </div>
 
+                      {onGoogle && (
+                        <div className='gs_or'>
+                          <span>ou</span>
+                          <GoogleSignInButton onCredential={onGoogle} />
+                        </div>
+                      )}
+
                       {signupHref ? (
                         <div className='text-center mt-5'>
                           <span>Pas encore de compte ? </span>
@@ -133,14 +179,7 @@ const LoginForm = (props: Props) => {
                         </div>
                       ) : audience === 'CLIENT' ? (
                         <div className='text-center mt-5'>
-                          <span>
-                            Votre espace est créé lors de votre première
-                            réservation.{' '}
-                          </span>
-                          <Link href='/reservation'>
-                            <a>Réserver une consultation</a>
-                          </Link>
-                          <p className='mt-3 mb-0'>
+                          <p className='mb-0'>
                             Vous êtes un cabinet ?{' '}
                             <Link href='/espace-cabinet'>
                               <a>Accédez à l’espace cabinet</a>

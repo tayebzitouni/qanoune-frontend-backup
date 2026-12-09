@@ -42,9 +42,7 @@ const EServicesAside = () => {
           compatibles. Paiement unique.
         </p>
         <Link href='/orientation'>
-          <a className='qa_btn is_outline ann_es_btn'>
-            Lancer l&apos;E-orientation
-          </a>
+          <a className='qa_btn is_outline ann_es_btn'>Bientôt disponible</a>
         </Link>
       </div>
     </div>

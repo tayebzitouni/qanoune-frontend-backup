@@ -1,5 +1,5 @@
 import React from 'react'
-import { LuCalendarCheck, LuLock, LuShieldCheck } from 'react-icons/lu'
+import { LuCalendarCheck, LuFileText, LuLock, LuUser } from 'react-icons/lu'
 
 import { PriceLabels, priceLabelsOf } from './pricing'
 
@@ -13,9 +13,23 @@ type Props = {
    * euro figure before the offering has loaded.
    */
   prices?: PriceLabels
+  /**
+   * Payment country derived from the currency the payer picked. Empty = show
+   * both tariffs; Algérie = DZD only; anything else = EUR only.
+   */
+  billingCountry?: string
 }
 
-const SummaryCard = ({ prices = priceLabelsOf(null) }: Props) => {
+const SummaryCard = ({
+  prices = priceLabelsOf(null),
+  billingCountry = '',
+}: Props) => {
+  const country = billingCountry.trim()
+  const algeria = country === 'Algérie'
+  const showBoth = !country
+  const showDzdOnly = algeria && !!prices.dzd
+  const showEurOnly = country.length > 0 && !showDzdOnly
+
   return (
     <aside className='resa_aside'>
       <div className='resa_card'>
@@ -31,10 +45,16 @@ const SummaryCard = ({ prices = priceLabelsOf(null) }: Props) => {
         <div className='resa_total'>
           <span className='resa_total_label'>Tarif unique</span>
           <span className='resa_price'>
-            {prices.eur}
-            {prices.dzd && (
-              <span className='resa_price_local'>{prices.dzd}</span>
+            {showBoth && (
+              <>
+                {prices.eur}
+                {prices.dzd && (
+                  <span className='resa_price_local'>{prices.dzd}</span>
+                )}
+              </>
             )}
+            {showDzdOnly && prices.dzd}
+            {showEurOnly && prices.eur}
           </span>
         </div>
 
@@ -47,8 +67,12 @@ const SummaryCard = ({ prices = priceLabelsOf(null) }: Props) => {
             paiement
           </li>
           <li>
-            <LuShieldCheck /> Orientation personnalisée vers un cabinet
-            partenaire
+            <LuUser /> Entretien de qualification avec un conseiller de chez
+            Qanoune
+          </li>
+          <li>
+            <LuFileText /> Fiche de qualification, envoyée dans votre espace ou
+            par email.
           </li>
         </ul>
       </div>

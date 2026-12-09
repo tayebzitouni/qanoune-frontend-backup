@@ -70,7 +70,13 @@ const EServicesBand = () => {
               </p>
               <p className='ac_svc_text'>{service.baseline}</p>
               <span className='ac_svc_more'>
-                En savoir plus <LuArrowRight aria-hidden='true' />
+                {service.slug === 'e-orientation' ? (
+                  'Bientôt disponible'
+                ) : (
+                  <>
+                    En savoir plus <LuArrowRight aria-hidden='true' />
+                  </>
+                )}
               </span>
             </a>
           </Link>

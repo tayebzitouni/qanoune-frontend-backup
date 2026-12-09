@@ -12,6 +12,7 @@ import {
   registrationHref,
   rememberRegistration,
 } from '@/components/Registration/registrationStore'
+import { useSession } from '@/components/session/SessionProvider'
 import Layout from '@/Layouts/Layout'
 
 type State =
@@ -74,6 +75,7 @@ const Detail = ({
  */
 const Page = () => {
   const router = useRouter()
+  const { refresh } = useSession()
   const [state, setState] = useState<State>({ kind: 'checking' })
   const [retrying, setRetrying] = useState(false)
   const [retryError, setRetryError] = useState('')
@@ -141,6 +143,9 @@ const Page = () => {
               summary: view.summary,
               registrationToken: view.registrationToken ?? null,
             })
+            // The account was not shown as open while the offer was unpaid: it is
+            // now, so the site reads who is signed in again.
+            refresh()
             return
           }
           if (view.status === 'failed') {
@@ -225,34 +230,58 @@ const Page = () => {
                 </p>
               )}
 
-              <div className='bc_actions'>
-                <Link
-                  href={
-                    state.registrationToken
-                      ? registrationHref({
-                          token: state.registrationToken,
-                          plan: state.summary.planSlug,
-                        })
-                      : state.summary.nextPath
-                  }
-                >
-                  <a className='bc_btn is_primary'>
-                    {state.summary.nextLabel} <LuArrowRight />
-                  </a>
-                </Link>
-              </div>
+              {state.summary.kind === 'client-subscription' ? (
+                // No button into the space from here: the confirmation e-mail
+                // is the way in (first access, or the new features for someone
+                // who already had a space).
+                <div className='bc_note'>
+                  <span className='qa_note_avatar' aria-hidden='true'>
+                    <img
+                      src='/img/qanoune-avatar.png'
+                      alt=''
+                      width={512}
+                      height={512}
+                    />
+                  </span>
+                  <p className='mb-0'>
+                    <strong>Consultez votre boîte e-mail.</strong> Un e-mail de
+                    confirmation de votre abonnement vient de vous être envoyé :
+                    il contient le lien pour accéder à votre espace personnel.
+                  </p>
+                </div>
+              ) : (
+                <div className='bc_actions'>
+                  <Link
+                    href={
+                      state.registrationToken
+                        ? registrationHref({
+                            token: state.registrationToken,
+                            plan: state.summary.planSlug,
+                          })
+                        : state.summary.nextPath
+                    }
+                  >
+                    <a className='bc_btn is_primary'>
+                      {state.summary.nextLabel} <LuArrowRight />
+                    </a>
+                  </Link>
+                </div>
+              )}
 
               {state.summary.awaitsApproval && (
                 <div className='bc_note'>
-                  <span className='bc_note_icon' aria-hidden='true'>
-                    Q
+                  <span className='qa_note_avatar' aria-hidden='true'>
+                    <img
+                      src='/img/qanoune-avatar.png'
+                      alt=''
+                      width={512}
+                      height={512}
+                    />
                   </span>
                   <p className='mb-0'>
                     <strong>À noter :</strong> votre fiche est déjà dans
-                    l’annuaire. Le badge « Vérifié » s’affichera dès que notre
-                    équipe aura contrôlé vos documents et validé votre compte.
-                    Vous pouvez compléter votre profil et vos documents depuis
-                    votre espace.
+                    l’annuaire. Vous pouvez compléter votre profil et vos
+                    documents depuis votre espace.
                   </p>
                 </div>
               )}
@@ -290,19 +319,46 @@ const Page = () => {
               </span>
               <h1>{failureTitle(state.message)}</h1>
               <p className='bc_lead'>{state.message}</p>
+              {state.retry?.accountRemoved && (
+                <p className='bc_lead'>
+                  <strong>Aucun compte n’a été créé</strong> : votre inscription
+                  n’a pas été enregistrée. Vous pouvez la recommencer quand vous
+                  le souhaitez.
+                </p>
+              )}
               {retryError && <p className='bc_lead'>{retryError}</p>}
               <div className='bc_actions'>
-                {state.retry?.registration && (
-                  <Link href={`/paiement?plan=${state.retry.planSlug}`}>
+                {state.retry?.accountRemoved && (
+                  <Link href='/adhesion?plan=access-plus#inscription'>
+                    <a className='bc_btn is_primary'>
+                      Recommencer mon inscription
+                    </a>
+                  </Link>
+                )}
+                {state.retry?.registration && !state.retry.accountRemoved && (
+                  <Link
+                    href={`/paiement?plan=${
+                      state.retry.planSlug === 'plan-oustad'
+                        ? 'access-plus'
+                        : state.retry.planSlug
+                    }`}
+                  >
                     <a className='bc_btn is_primary'>Réessayer le paiement</a>
                   </Link>
                 )}
                 {state.retry &&
                   !state.retry.registration &&
+                  !state.retry.accountRemoved &&
                   state.retry.kind === 'professional-plan' && (
                     // Back to the payment page: the way to pay (a month or a year)
                     // is chosen there, and a retry must not guess it.
-                    <Link href={`/paiement?plan=${state.retry.planSlug}`}>
+                    <Link
+                      href={`/paiement?plan=${
+                        state.retry.planSlug === 'plan-oustad'
+                          ? 'access-plus'
+                          : state.retry.planSlug
+                      }`}
+                    >
                       <a className='bc_btn is_primary'>Réessayer le paiement</a>
                     </Link>
                   )}

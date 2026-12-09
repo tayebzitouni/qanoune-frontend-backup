@@ -86,7 +86,16 @@ const MessagesSection = () => {
                       : ''}
                   </span>
                 </span>
-                <Badge tone='info'>{message.reference}</Badge>
+                <span className='flex flex-col items-end gap-1'>
+                  <Badge tone='info'>{message.reference}</Badge>
+                  {message.replies?.some(
+                    (reply) => reply.authorRole === 'professional',
+                  ) ? (
+                    <Badge tone='success'>Réponse reçue</Badge>
+                  ) : (
+                    <Badge tone='warn'>En attente de réponse</Badge>
+                  )}
+                </span>
               </button>
               {expanded && (
                 <div className='mt-3 rounded-xl bg-primary-soft p-4 text-sm'>

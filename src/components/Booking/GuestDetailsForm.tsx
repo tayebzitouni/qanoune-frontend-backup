@@ -1,5 +1,7 @@
 import React from 'react'
 
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
+
 export type GuestDetails = {
   firstName: string
   lastName: string
@@ -45,7 +47,7 @@ export const validateGuest = (guest: GuestDetails): Record<string, string> => {
   const errors: Record<string, string> = {}
 
   if (!guest.firstName.trim()) errors.firstName = 'Prénom requis'
-  if (!guest.lastName.trim()) errors.lastName = 'Nom requis'
+  if (!guest.lastName.trim()) errors.lastName = 'Nom de famille requis'
 
   if (!guest.email.trim()) errors.email = 'Email requis'
   // The address is the only way the invitation reaches them, so a typo here
@@ -104,14 +106,26 @@ const GuestDetailsForm = ({ guest, errors, onChange }: Props) => {
   return (
     <div className='row'>
       {field('firstName', 'Prénom')}
-      {field('lastName', 'Nom')}
+      {field('lastName', 'Nom de famille')}
       {field(
         'email',
         'Email',
         'email',
         'C’est à cette adresse que part l’invitation.',
       )}
-      {field('phone', 'Téléphone (facultatif)', 'tel')}
+      <div className='form-group col-md-6'>
+        <label className='f_p f_400' htmlFor='guest-phone'>
+          Téléphone (facultatif)
+        </label>
+        <IndicatifPhone
+          id='guest-phone'
+          inputClassName={`form-control ${errors.phone ? 'is-invalid' : ''}`}
+          selectClassName='form-control'
+          value={guest.phone}
+          onChange={set('phone')}
+        />
+        {errors.phone && <div className='error_msg_input'>{errors.phone}</div>}
+      </div>
 
       <div className='form-group col-md-6'>
         <label className='f_p f_400' htmlFor='guest-country'>

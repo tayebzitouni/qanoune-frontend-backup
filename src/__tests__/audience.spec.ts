@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import {
   audienceOfPath,
+  homeAfterAuth,
   noAccountMessage,
   otherEntry,
   spaceOf,
+  unpaidResumeHref,
   wrongSpaceMessage,
 } from '@/components/session/audience'
 
@@ -37,6 +39,33 @@ describe('where an account belongs', () => {
   it('treats an unknown type as a client rather than guessing a back office', () => {
     expect(spaceOf('')).toBe('/mon-espace')
     expect(spaceOf(undefined)).toBe('/mon-espace')
+  })
+
+  it('sends an unpaid client abonnement to the offer, not Mon espace', () => {
+    expect(
+      unpaidResumeHref({
+        accountType: 'CLIENT',
+        registrationPending: true,
+      }),
+    ).toBe('/offre-de-service?plan=abonnement-particulier')
+    expect(
+      homeAfterAuth({
+        accountType: 'CLIENT',
+        registrationPending: true,
+      }),
+    ).toBe('/offre-de-service?plan=abonnement-particulier')
+  })
+
+  it('sends an unpaid cabinet offer to paiement, not Espace cabinet', () => {
+    expect(
+      unpaidResumeHref({
+        accountType: 'PRO',
+        registrationPending: true,
+      }),
+    ).toBe('/paiement?plan=access-plus')
+    expect(
+      homeAfterAuth({ accountType: 'PRO', registrationPending: false }),
+    ).toBe('/espace-pro')
   })
 })
 

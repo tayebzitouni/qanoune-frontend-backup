@@ -1,6 +1,5 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
 import { GetServerSideProps } from 'next/types'
 import React, { useEffect, useState } from 'react'
 import {
@@ -28,37 +27,26 @@ import {
   isDemoId,
   isDemoMode,
 } from '@/components/Annuaire/demoProfessionals'
-import {
-  canMessage,
-  clientSignupHref,
-  messageHref,
-} from '@/components/Annuaire/messaging'
+import { canMessage, clientSignupHref } from '@/components/Annuaire/messaging'
 import { flagSrc } from '@/components/Qanoune/countryFlag'
 import EmailCodeForm from '@/components/Registration/EmailCodeForm'
-import { useSession } from '@/components/session/SessionProvider'
+import GoogleSignInButton, {
+  googleSignInAvailable,
+} from '@/components/session/GoogleSignInButton'
+import {
+  GOOGLE_SIGNIN_FALLBACK,
+  signInHref,
+  useSession,
+} from '@/components/session/SessionProvider'
 import Layout from '@/Layouts/Layout'
 import { capitalise } from '@/utils'
 
 /*
  * Écrire à un professionnel.
  *
- * Ported from the Qanoune Connect export (routes/message.$id.tsx), with three
- * departures from it:
- *
- *  - the export faked the send. Here the message is posted to /messages, which
- *    stores it, mails both sides and shows it in both spaces, so the reference on
- *    the confirmation screen is the one in the database;
- *  - the messaging is for a signed-in person. Their name, e-mail, phone and place
- *    come from their account: the form asks for the subject and the words and
- *    nothing else. Somebody who is not signed in is taken to open an account (one
- *    form, once) and comes back to this page, which is then ready to send;
- *  - only a cabinet on Access Plus or Suits has the messaging. For an Access
- *    cabinet the page says so instead of offering a form (the back end refuses
- *    the message anyway).
- *
- * The identity strip shows what a listing actually carries. The export also
- * printed a "Professionnel vérifié" badge; no such field exists, and the
- * annuaire card and profile both leave it out for the same reason.
+ * Messaging requires a signed-in account (login, client sign-up, or Google).
+ * Guests are asked to connect or create an account and come back here.
+ * Only cabinets with messaging (Access / Access Plus / Suits) receive messages.
  */
 
 const honorificFor = (speciality: Specialities): string =>
@@ -75,8 +63,7 @@ const inboxHref = (accountType?: string): string =>
     : '/mon-espace?section=messages'
 
 const Page = ({ listing }: Props) => {
-  const router = useRouter()
-  const { session, loading, signOut } = useSession()
+  const { session, loading, signOut, signInWithGoogle } = useSession()
   const { id, firstName, lastName, speciality, addresses } = listing
 
   const address = addresses?.[0]
@@ -86,6 +73,7 @@ const Page = ({ listing }: Props) => {
     `${honorificFor(speciality)}${lastName} ${firstName}`,
   )
   const profileUrl = `/annuaire/${id}`
+  const returnTo = `/message/${id}`
   const hasMessaging = canMessage(listing.plan)
 
   const [draft, setDraft] = useState<MessageDraft>({
@@ -94,18 +82,12 @@ const Page = ({ listing }: Props) => {
   })
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [googleError, setGoogleError] = useState('')
   const [receipt, setReceipt] = useState<MessageReceipt | null>(null)
   // Whether the signed-in person has confirmed their e-mail address: a reply goes
   // there, so a message needs it. Null while it is being asked.
   const [confirmed, setConfirmed] = useState<boolean | null>(null)
   const [codeNote, setCodeNote] = useState('')
-
-  // Not signed in: to the one form that opens the account, which brings the
-  // person back here. Nothing is asked twice, and nothing is typed in vain.
-  useEffect(() => {
-    if (loading || session || !hasMessaging) return
-    router.replace(clientSignupHref(messageHref(id)))
-  }, [loading, session, hasMessaging, id, router])
 
   const bodyLength = draft.body.trim().length
   const valid =
@@ -114,7 +96,10 @@ const Page = ({ listing }: Props) => {
   const mayWrite = ['CLIENT', 'PRO', 'ADMIN'].includes(accountType)
 
   useEffect(() => {
-    if (!session) return
+    if (!session) {
+      setConfirmed(null)
+      return
+    }
     // The administrator is the team's own account: nothing to confirm.
     if (accountType === 'ADMIN') {
       setConfirmed(true)
@@ -137,6 +122,19 @@ const Page = ({ listing }: Props) => {
         caught instanceof AccountError
           ? caught.message
           : 'Le message n’a pas pu être envoyé.',
+      )
+    }
+  }
+
+  const continueWithGoogle = async (credential: string) => {
+    setGoogleError('')
+    try {
+      await signInWithGoogle(credential)
+    } catch (caught) {
+      setGoogleError(
+        caught instanceof Error && caught.message
+          ? caught.message
+          : GOOGLE_SIGNIN_FALLBACK,
       )
     }
   }
@@ -264,9 +262,11 @@ const Page = ({ listing }: Props) => {
               </ol>
 
               <div className='msg_done_actions'>
-                <Link href={inboxHref(session?.accountType)}>
-                  <a className='qa_btn is_primary is_lg'>Voir mes messages</a>
-                </Link>
+                {session && (
+                  <Link href={inboxHref(session.accountType)}>
+                    <a className='qa_btn is_primary is_lg'>Voir mes messages</a>
+                  </Link>
+                )}
                 <Link href={profileUrl}>
                   <a className='qa_btn is_outline is_lg'>Revenir au profil</a>
                 </Link>
@@ -334,10 +334,45 @@ const Page = ({ listing }: Props) => {
         </section>
 
         <div className='msg_body'>
-          {loading || !session ? (
-            // Waiting for the session, or on the way to the sign-up form.
+          {loading ? (
             <div className='msg_card'>
               <p className='msg_count'>Un instant…</p>
+            </div>
+          ) : !session ? (
+            <div className='msg_card'>
+              <p className='msg_from'>
+                Pour écrire à {fullName}, connectez-vous ou créez un compte
+                (gratuit). Vous revenez ensuite sur cette page pour envoyer
+                votre message.
+              </p>
+
+              <div className='msg_done_actions'>
+                <Link href={signInHref(returnTo)}>
+                  <a className='qa_btn is_primary is_lg'>Me connecter</a>
+                </Link>
+                <Link href={clientSignupHref(returnTo)}>
+                  <a className='qa_btn is_outline is_lg'>Créer mon compte</a>
+                </Link>
+              </div>
+
+              {googleSignInAvailable && (
+                <div className='gs_or'>
+                  <span>ou</span>
+                  <GoogleSignInButton
+                    text='continue_with'
+                    onCredential={continueWithGoogle}
+                  />
+                </div>
+              )}
+
+              {googleError && <p className='msg_error'>{googleError}</p>}
+
+              {googleSignInAvailable && (
+                <p className='msg_count'>
+                  Google crée aussi un compte client si vous n’en avez pas
+                  encore.
+                </p>
+              )}
             </div>
           ) : !mayWrite ? (
             <div className='msg_card'>

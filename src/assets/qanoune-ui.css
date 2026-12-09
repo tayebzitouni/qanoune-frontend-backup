@@ -570,11 +570,9 @@
 
 .qa_hdr_account {
   display: none; /* below 640px the drawer carries the account, as the CTA does */
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
   height: 36px;
-  max-width: 200px;
-  padding: 0 12px 0 4px;
+  max-width: 220px;
   font-family: inherit;
   font-size: 14px;
   line-height: 20px;
@@ -584,7 +582,7 @@
   border: 1px solid var(--qa-border);
   border-radius: 9999px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  cursor: pointer;
+  overflow: hidden;
   transition:
     background-color 0.15s linear,
     border-color 0.15s linear;
@@ -595,8 +593,30 @@
   border-color: var(--qa-deep);
 }
 
-.qa_hdr_account > svg {
+.qa_hdr_account_who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.qa_hdr_account_toggle {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
+  height: 100%;
+  padding: 0 10px 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.qa_hdr_account_toggle > svg {
   width: 14px;
   height: 14px;
   color: var(--qa-muted-fg);
@@ -696,6 +716,12 @@
   gap: 12px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--qa-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.qa_hdr_drawer_user:hover {
+  background: var(--qa-soft);
 }
 
 .qa_hdr_drawer_user_id {
@@ -1510,4 +1536,263 @@
   .cabinet_gate_steps {
     grid-template-columns: 1fr;
   }
+}
+
+/* Heading above the « Mon espace » entries in the mobile drawer. */
+.qa_hdr_drawer_title {
+  margin: 12px 0 0;
+  padding: 0 16px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--qa-muted-fg);
+}
+
+/*
+ * "Mon espace" without an account (/mon-espace/acces) and the e-mail code screen.
+ *
+ * The buttons and the code field are onboarding's, and they read --ob-* tokens
+ * that only an onboarding page defines: used on their own they come out with no
+ * colour at all. This wrapper carries the tokens they need.
+ */
+.gs_scope {
+  --ob-primary: #2a19e0;
+  --ob-primary-deep: #1b1178;
+  --ob-magenta: #ed1e79;
+  --ob-border: #dcd8f2;
+  --ob-sans: 'Poppins', system-ui, sans-serif;
+}
+
+.gs_title {
+  margin: 0 0 20px;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.gs_field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 0 14px;
+}
+
+.gs_label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ob-primary-deep);
+}
+
+.gs_input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  color: var(--ob-primary-deep);
+  background: #fff;
+  border: 1px solid var(--ob-border);
+  border-radius: 12px;
+}
+
+.gs_input:focus-visible {
+  outline: 2px solid var(--ob-primary);
+  outline-offset: 2px;
+}
+
+.gs_error {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #d93a54;
+}
+
+.gs_btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.gs_btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* A link-looking button: the quiet way to the e-mail recovery. */
+.gs_link {
+  padding: 0;
+  font: inherit;
+  color: #2a19e0;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.gs_link:hover {
+  color: #1b1178;
+}
+
+a.gs_btn {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+/* "Continuer avec Google", under the login form and at the top of the client sign-up. */
+.gs_or {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.gs_or > span {
+  font-size: 13px;
+  color: var(--qa-muted-fg, #6b6990);
+}
+
+/* Google's account chooser opens from this plain button (never the account already open in the browser). */
+.gs_gbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 260px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  background: #fff;
+  color: #3c4043;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.gs_gbtn:hover:not(:disabled) {
+  background: #f8f9fa;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.25);
+}
+
+.gs_gbtn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* A field the person left empty or got wrong, once they tried to continue. */
+.is_invalid,
+.resa_input.is_invalid,
+.resa_select.is_invalid {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 1px #dc2626;
+}
+
+.gs_missing {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid #f5b5b5;
+  border-radius: 12px;
+  background: #fdf0f0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gs_missing ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.gs_or.is_first {
+  flex-direction: column-reverse;
+  margin: 0 0 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--qa-border, #e6e3f5);
+}
+
+/* A closed entry of the account menu (a subscription not taken yet): muted, with a lock. */
+.qa_hdr_dropdown.is_account a.is_locked {
+  color: var(--qa-muted-fg, #6b6990);
+}
+
+.qa_hdr_lock {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--qa-muted-fg, #6b6990);
+}
+
+.qa_hdr_drawer_nav a .qa_hdr_lock {
+  margin-left: 8px;
+  vertical-align: -2px;
+}
+
+/*
+ * A closed entry of the account menu: the lock says why when it is hovered (or
+ * focused), in a small bubble under it. The mobile drawer has no hover, so it writes
+ * the same hint under the entry.
+ */
+.qa_hdr_lock {
+  position: relative;
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--qa-muted-fg, #6b6990);
+}
+
+.qa_hdr_lock svg {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.qa_hdr_lock::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -6px;
+  z-index: 80;
+  width: 224px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  text-align: left;
+  white-space: normal;
+  color: #fff;
+  background: var(--qa-deep, #1b1178);
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(15, 10, 60, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+
+.qa_hdr_lock:hover::after,
+.qa_hdr_lock:focus-visible::after,
+.is_locked:hover .qa_hdr_lock::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.qa_hdr_lock_inline {
+  width: 13px;
+  height: 13px;
+  margin-left: 8px;
+  vertical-align: -1px;
+  color: var(--qa-muted-fg, #6b6990);
+}
+
+.qa_hdr_drawer_hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--qa-muted-fg, #6b6990);
 }

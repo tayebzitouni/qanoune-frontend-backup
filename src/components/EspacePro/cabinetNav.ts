@@ -56,7 +56,11 @@ export const RAIL_MAIN: ProEntry[] = [
   { key: 'documents', label: 'Documents', icon: LuFileText },
   { key: 'notifications', label: 'Notifications', icon: LuBell },
   { key: 'messages', label: 'Messages', icon: LuMessageSquare },
-  { key: 'agenda', label: 'Rendez-vous', icon: LuCalendarCheck },
+  {
+    key: 'agenda',
+    label: 'Agenda pour gérer les prises de rdv avec le public',
+    icon: LuCalendarCheck,
+  },
   { key: 'events', label: 'Événements', icon: LuCalendarDays },
   { key: 'articles', label: 'Articles', icon: LuBookOpen },
   { key: 'statistics', label: 'Statistiques', icon: LuPieChart },
@@ -66,10 +70,18 @@ export const RAIL_MAIN: ProEntry[] = [
 ]
 
 export const RAIL_MORE: ProEntry[] = [
-  { key: 'dashboard', label: 'Tableau de bord', icon: LuLayoutDashboard },
-  { key: 'clients', label: 'Mes clients', icon: LuUsers },
+  {
+    key: 'dashboard',
+    label: 'Synthèse des services',
+    icon: LuLayoutDashboard,
+  },
+  {
+    key: 'clients',
+    label: 'CRM (gestion des données clients et rdv)',
+    icon: LuUsers,
+  },
   { key: 'billing', label: 'Paiements', icon: LuCreditCard },
-  { key: 'certifications', label: 'Vérification', icon: LuShieldCheck },
+  { key: 'certifications', label: 'Statut vérifié', icon: LuShieldCheck },
 ]
 
 export const PRO_SECTIONS: ProSection[] = [...RAIL_MAIN, ...RAIL_MORE].map(
@@ -79,14 +91,21 @@ export const PRO_SECTIONS: ProSection[] = [...RAIL_MAIN, ...RAIL_MORE].map(
 export const hrefFor = (section: ProSection): string =>
   section === 'home' ? '/espace-pro' : `/espace-pro?section=${section}`
 
+/** The name shown in the menu, so a closed page can name itself. */
+export const sectionLabel = (section: ProSection): string =>
+  [...RAIL_MAIN, ...RAIL_MORE].find((entry) => entry.key === section)?.label ??
+  'Cette fonctionnalité'
+
 /**
  * What an Access cabinet may open. Plus and Suits open the whole space.
- * The first page (their information), the plan change, the documents, the
- * articles and the help stay available; everything else asks for Plus.
+ * The first page (their information), the plan change, the messages, the
+ * documents, the articles and the help stay available; everything else asks
+ * for Plus.
  */
 export const ACCESS_OPEN_SECTIONS: ProSection[] = [
   'home',
   'plans',
+  'messages',
   'documents',
   'articles',
   'help',

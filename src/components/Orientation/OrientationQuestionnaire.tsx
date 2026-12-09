@@ -19,6 +19,7 @@ import { FlatCity, FlatCountry } from '@/api/models/common'
 import { Listing } from '@/api/models/listing'
 import ProCard from '@/components/Annuaire/ProCard'
 import { useCatalogue } from '@/components/Catalogue/CatalogueProvider'
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 
 import { rankOrientationMatches } from './matching'
@@ -26,7 +27,8 @@ import { OrientationQuestion, orientationSummary } from './questionnaire'
 
 type ConsentState = { politique: boolean; cgu: boolean; cgv: boolean }
 type ContactState = {
-  name: string
+  firstName: string
+  lastName: string
   email: string
   phone: string
   country: string
@@ -41,6 +43,11 @@ type Props = {
   /** The E-Orientation product, so the pay button can open its checkout. */
   productId?: string | null
   productPrice?: number
+  /**
+   * The service is not open. The conversation stays visible, faded, and cannot
+   * be started.
+   */
+  closed?: boolean
 }
 
 const EMPTY_CONSENT: ConsentState = {
@@ -49,7 +56,8 @@ const EMPTY_CONSENT: ConsentState = {
   cgv: false,
 }
 const EMPTY_CONTACT: ContactState = {
-  name: '',
+  firstName: '',
+  lastName: '',
   email: '',
   phone: '',
   country: '',
@@ -83,6 +91,7 @@ const OrientationQuestionnaire = ({
   cities = [],
   productId = null,
   productPrice = 0,
+  closed = false,
 }: Props) => {
   const { session, loading: sessionLoading, signIn } = useSession()
   const { orientation } = useCatalogue()
@@ -165,7 +174,13 @@ const OrientationQuestionnaire = ({
           '',
         email: session?.email || '',
       }
-    : { name: contact.name, email: contact.email }
+    : {
+        name: [contact.firstName, contact.lastName]
+          .filter(Boolean)
+          .join(' ')
+          .trim(),
+        email: contact.email,
+      }
 
   // The answers are only kept once the conversation is over, which is also
   // when the payer may be sent away to the hosted checkout.
@@ -196,7 +211,7 @@ const OrientationQuestionnaire = ({
 
   const orderSummary = useMemo(() => {
     const contactSummary = contactSubmitted
-      ? `\nContact : ${contact.name}, ${contact.email}, ${contact.phone}, ${contact.city}, ${contact.country}`
+      ? `\nContact : ${contact.firstName} ${contact.lastName}, ${contact.email}, ${contact.phone}, ${contact.city}, ${contact.country}`
       : ''
     return `${summary}${contactSummary}`.slice(0, 1000)
   }, [contact, contactSubmitted, summary])
@@ -285,11 +300,10 @@ const OrientationQuestionnaire = ({
         window.location.assign(await AccountAPI.changePlan(productId))
         return
       }
-      const [firstName, ...rest] = contact.name.trim().split(/\s+/)
       const response = await api.submitRequest({
         client: {
-          firstName,
-          lastName: rest.join(' ') || firstName,
+          firstName: contact.firstName.trim(),
+          lastName: contact.lastName.trim(),
           email: contact.email.trim(),
           phoneNumber: contact.phone,
           country:
@@ -340,10 +354,24 @@ const OrientationQuestionnaire = ({
   return (
     <div className='orientation_agent'>
       <section
-        className={`orientation_card${paid ? '' : ' is_locked'}`}
+        className={
+          closed
+            ? 'orientation_card is_closed'
+            : `orientation_card${paid ? '' : ' is_locked'}`
+        }
         aria-live='polite'
       >
-        <fieldset className='orientation_locked_preview'>
+        {closed && (
+          <div className='orientation_closed_mark' role='status'>
+            <p>Fermé</p>
+            <strong>L’E-Orientation sera bientôt disponible.</strong>
+          </div>
+        )}
+        <fieldset
+          className='orientation_locked_preview'
+          disabled={closed}
+          aria-hidden={closed || undefined}
+        >
           <div className='orientation_consent'>
             <p className='orientation_reassurance'>
               <LuShieldCheck aria-hidden='true' />
@@ -479,12 +507,30 @@ const OrientationQuestionnaire = ({
                   </small>
                 </Message>
                 <form className='orientation_contact' onSubmit={submitContact}>
-                  <Field label='Nom complet' id='orientation-name'>
+                  <Field label='Prénom' id='orientation-first-name'>
                     <input
-                      id='orientation-name'
-                      value={contact.name}
+                      id='orientation-first-name'
+                      autoComplete='given-name'
+                      value={contact.firstName}
                       onChange={(event) =>
-                        setContact({ ...contact, name: event.target.value })
+                        setContact({
+                          ...contact,
+                          firstName: event.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </Field>
+                  <Field label='Nom de famille' id='orientation-last-name'>
+                    <input
+                      id='orientation-last-name'
+                      autoComplete='family-name'
+                      value={contact.lastName}
+                      onChange={(event) =>
+                        setContact({
+                          ...contact,
+                          lastName: event.target.value,
+                        })
                       }
                       required
                     />
@@ -569,13 +615,10 @@ const OrientationQuestionnaire = ({
                     </select>
                   </Field>
                   <Field label='Téléphone' id='orientation-phone'>
-                    <input
+                    <IndicatifPhone
                       id='orientation-phone'
-                      type='tel'
                       value={contact.phone}
-                      onChange={(event) =>
-                        setContact({ ...contact, phone: event.target.value })
-                      }
+                      onChange={(phone) => setContact({ ...contact, phone })}
                       required
                     />
                   </Field>
@@ -643,7 +686,7 @@ const OrientationQuestionnaire = ({
         </fieldset>
       </section>
 
-      {complete && !paid && (
+      {!closed && complete && !paid && (
         <div className='orientation_payment orientation_gate'>
           <span className='orientation_payment_badge'>
             <LuLock aria-hidden='true' /> Accès verrouillé

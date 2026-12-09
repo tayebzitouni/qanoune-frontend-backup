@@ -41,6 +41,8 @@ const payload = {
     accountType: 'CLIENT',
     firstName: 'Test',
     lastName: 'Client',
+    pendingConfirmation: false,
+    registrationPending: false,
   },
 }
 
@@ -156,7 +158,36 @@ describe('toSession', () => {
       accountType: 'CLIENT',
       firstName: 'A',
       lastName: 'B',
+      pendingConfirmation: false,
+      registrationPending: false,
     })
+  })
+
+  it('marks a sign-up whose e-mail address is not confirmed yet', () => {
+    expect(
+      toSession({
+        id: 'u-1',
+        email: 'new@example.dz',
+        pendingConfirmation: true,
+        account: { id: 'a-1', type: 'CLIENT', firstName: 'A', lastName: 'B' },
+      })?.pendingConfirmation,
+    ).toBe(true)
+  })
+
+  it('marks an account whose offer is not paid yet', () => {
+    expect(
+      toSession({
+        id: 'u-1',
+        email: 'new@example.dz',
+        account: {
+          id: 'a-1',
+          type: 'CLIENT',
+          firstName: 'A',
+          lastName: 'B',
+          registrationPending: true,
+        },
+      })?.registrationPending,
+    ).toBe(true)
   })
 
   it('refuses a user with no account', () => {

@@ -141,13 +141,17 @@ describe('E-Orientation payment gate', () => {
 
     await converse()
 
-    expect(await screen.findByLabelText('Nom complet')).toBeTruthy()
+    expect(await screen.findByLabelText('Prénom')).toBeTruthy()
+    expect(screen.getByLabelText('Nom de famille')).toBeTruthy()
     expect(screen.getByLabelText('Mot de passe')).toBeTruthy()
     expect(screen.getByLabelText('Confirmer le mot de passe')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull()
 
-    fireEvent.change(screen.getByLabelText('Nom complet'), {
-      target: { value: 'Nadia Haddad' },
+    fireEvent.change(screen.getByLabelText('Prénom'), {
+      target: { value: 'Nadia' },
+    })
+    fireEvent.change(screen.getByLabelText('Nom de famille'), {
+      target: { value: 'Haddad' },
     })
     fireEvent.change(screen.getByLabelText('E-mail'), {
       target: { value: 'nadia@example.com' },
@@ -164,11 +168,38 @@ describe('E-Orientation payment gate', () => {
     // The fields marked required are filled in by the test, but a weak password
     // is refused by the component itself, not left to the server.
     fireEvent.submit(
-      screen.getByLabelText('Nom complet').closest('form') as HTMLFormElement,
+      screen.getByLabelText('Prénom').closest('form') as HTMLFormElement,
     )
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /au moins 8 caractères/,
     )
+    expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull()
+  })
+
+  it('shows the chat closed until the service opens', () => {
+    stubSession(false)
+    const { container } = render(
+      <SessionProvider>
+        <OrientationQuestionnaire
+          questions={DEFAULT_ORIENTATION_QUESTIONS}
+          closed
+        />
+      </SessionProvider>,
+    )
+
+    const preview = container.querySelector(
+      '.orientation_locked_preview',
+    ) as HTMLFieldSetElement
+    const notice = screen.getByRole('status')
+
+    expect(preview.disabled).toBe(true)
+    expect(container.querySelector('.orientation_card.is_closed')).toBeTruthy()
+    expect(notice.textContent).toMatch(/Fermé/)
+    expect(notice.textContent).toMatch(/bientôt disponible/)
+    expect(container.textContent).toMatch(/Droit de la famille/)
+    expect(
+      screen.queryByRole('radio', { name: 'Droit de la famille' }),
+    ).toBeNull()
     expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull()
   })
 
@@ -185,9 +216,7 @@ describe('E-Orientation payment gate', () => {
     expect(
       await screen.findByRole('button', { name: /Payer 15 €/ }),
     ).toBeTruthy()
-    await waitFor(() =>
-      expect(screen.queryByLabelText('Nom complet')).toBeNull(),
-    )
+    await waitFor(() => expect(screen.queryByLabelText('Prénom')).toBeNull())
     expect(screen.queryByLabelText('Mot de passe')).toBeNull()
     expect(screen.getByText(/Merci Amel/)).toBeTruthy()
     expect(screen.queryByText('Yasmine Secret')).toBeNull()

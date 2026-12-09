@@ -82,7 +82,7 @@ const OnboardingForm = ({
   sectionClassName = 'w-full',
 }: Props) => {
   const router = useRouter()
-  const { session, loading: sessionLoading, signIn } = useSession()
+  const { session, loading: sessionLoading, signIn, refresh } = useSession()
 
   const orderedPlans = useMemo(
     () =>
@@ -309,11 +309,23 @@ const OnboardingForm = ({
   }, [router])
 
   // Past the code: nothing more for Access, a payment for Access Plus, the request
-  // itself for Suits.
-  const afterCode = useCallback(() => {
-    if (planSlug === ACCESS) toSpace()
-    else setStep('plan')
-  }, [planSlug, toSpace])
+  // itself for Suits. Payment APIs refuse an unconfirmed address, so Access Plus
+  // waits for a real (confirmed) session — never an endless « Un instant… ».
+  const afterCode = useCallback(async () => {
+    if (planSlug === ACCESS) {
+      toSpace()
+      return
+    }
+    const fresh = await refresh()
+    if (!fresh || fresh.accountType?.toUpperCase() !== 'PRO') {
+      setError(
+        'Confirmez votre adresse e-mail avec le code reçu pour passer au paiement.',
+      )
+      return
+    }
+    setError('')
+    setStep('plan')
+  }, [planSlug, toSpace, refresh])
 
   useEffect(() => {
     if (step !== 'code' || confirmed) return undefined
@@ -352,6 +364,8 @@ const OnboardingForm = ({
     try {
       await AccountAPI.verifyEmailCode(digits)
       setConfirmed(true)
+      // Cookie still said « pending » until /api/session/me runs again.
+      await refresh()
     } catch (caught) {
       setCodeError(
         caught instanceof AccountError
@@ -957,7 +971,11 @@ const OnboardingForm = ({
 
           {/* Access Plus: the step is the payment itself (a year or a month). */}
           {step === 'plan' && planSlug === ACCESS_PLUS && plan && (
-            <CheckoutBody plan={plan} embedded />
+            <CheckoutBody
+              plan={plan}
+              embedded
+              countryHint={compte.pays || null}
+            />
           )}
 
           {step === 'done' && (

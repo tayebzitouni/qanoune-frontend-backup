@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
 
 import AccountAPI, { AccountError } from '@/api/account.api'
+import { useSession } from '@/components/session/SessionProvider'
 
 type Props = {
   /** Called once the server has accepted the code. */
@@ -18,6 +19,7 @@ const CODE_LENGTH = 6
  * button, never twice for the same digits.
  */
 const EmailCodeForm = ({ onConfirmed }: Props) => {
+  const { refresh } = useSession()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -30,6 +32,8 @@ const EmailCodeForm = ({ onConfirmed }: Props) => {
     setError('')
     try {
       await AccountAPI.verifyEmailCode(value)
+      // The site now knows the address is confirmed: the account opens.
+      await refresh()
       onConfirmed()
     } catch (caught) {
       setError(

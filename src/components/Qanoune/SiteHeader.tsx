@@ -7,14 +7,25 @@ import {
   LuCalendarDays,
   LuChevronDown,
   LuFileSignature,
+  LuCalendarCheck,
+  LuLock,
   LuLogOut,
   LuMenu,
+  LuMessageSquare,
   LuPlayCircle,
+  LuSparkles,
   LuUser,
   LuX,
 } from 'react-icons/lu'
 
 import { Session } from '@/api/models/session'
+import SpaceAPI from '@/api/space.api'
+import {
+  clientMenuEntries,
+  clientSpaceHomeHref,
+  SpaceMenuKey,
+} from '@/components/Client/spaceMenu'
+import { whatTheAccountHas } from '@/components/Client/spaceSections'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import { t } from '@/i18n'
 
@@ -106,6 +117,26 @@ const isCurrent = (pathname: string, item: NavItem): boolean => {
  */
 const ACCOUNT_MENU = '__account'
 
+/*
+ * The account menu of a signed-in client: always messages, consultations and the
+ * subscription (closed, and leading to the offers, until one is paid). A visitor who
+ * is not signed in has no menu: the « Mon espace » button asks them to log in or
+ * create an account (with Google as an option on that page).
+ */
+const MENU_ICONS: Record<SpaceMenuKey, IconType> = {
+  messages: LuMessageSquare,
+  consultations: LuCalendarCheck,
+  subscription: LuSparkles,
+  space: LuMessageSquare,
+}
+
+const MENU_LABELS: Record<SpaceMenuKey, string> = {
+  messages: 'Mes messages',
+  consultations: 'Mes consultations',
+  subscription: 'Mon abonnement',
+  space: 'Messages & consultations',
+}
+
 /** Pages that make no sense once signed out, so signing out must leave them. */
 const SESSION_ONLY = ['/mes-rendez-vous', '/espace-pro', '/mon-espace']
 
@@ -122,10 +153,49 @@ const initials = (s: Session): string =>
 
 const SiteHeader = () => {
   const router = useRouter()
-  const { session, loading, signOut } = useSession()
+  const { session: signedIn, loading, signOut } = useSession()
+  // An account whose offer is not paid yet is not shown as open: no account chip
+  // and no menu until the payment has landed (the funnel itself keeps working).
+  const session = signedIn?.registrationPending ? null : signedIn
+  // What a signed-in client has (messages, consultations, a paid subscription).
+  // Loaded as soon as they are known, so the avatar never lands on a buy page.
+  const [have, setHave] = useState<ReturnType<typeof whatTheAccountHas> | null>(
+    null,
+  )
+  const isClient = session?.accountType?.toUpperCase() === 'CLIENT'
+  useEffect(() => {
+    if (!isClient) {
+      setHave(null)
+      return undefined
+    }
+    let cancelled = false
+    SpaceAPI.mine()
+      .then((space) => {
+        if (!cancelled) setHave(whatTheAccountHas(space))
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [isClient, session?.accountId])
+  const learnWhatTheClientHas = () => {
+    if (!isClient || have) return
+    SpaceAPI.mine()
+      .then((space) => setHave(whatTheAccountHas(space)))
+      .catch(() => undefined)
+  }
+  const entries = isClient ? clientMenuEntries(have) : []
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
+
+  // Avatar / name: dashboard if subscribed, else messages & consultations if
+  // both are open, else the one open feature — never the offer / buy pages.
+  const spaceHomeHref = !session
+    ? '/mon-espace'
+    : !isClient
+      ? accountSpaceHref(session)
+      : clientSpaceHomeHref(have)
 
   // A navigation should not leave the drawer or a submenu hanging open.
   useEffect(() => {
@@ -287,26 +357,37 @@ const SiteHeader = () => {
             >
               {session ? (
                 <div className='qa_hdr_menu'>
-                  <button
-                    type='button'
-                    className='qa_hdr_account'
-                    aria-label={t('nav_account_menu')}
-                    aria-haspopup='menu'
-                    aria-expanded={openMenu === ACCOUNT_MENU}
-                    onClick={() =>
-                      setOpenMenu(
-                        openMenu === ACCOUNT_MENU ? null : ACCOUNT_MENU,
-                      )
-                    }
-                  >
-                    <span className='qa_hdr_avatar' aria-hidden='true'>
-                      {initials(session)}
-                    </span>
-                    <span className='qa_hdr_account_name'>
-                      {session.firstName || session.email}
-                    </span>
-                    <LuChevronDown />
-                  </button>
+                  <div className='qa_hdr_account'>
+                    <Link href={spaceHomeHref}>
+                      <a
+                        className='qa_hdr_account_who'
+                        aria-label={t('nav_my_space')}
+                        onClick={() => setOpenMenu(null)}
+                      >
+                        <span className='qa_hdr_avatar' aria-hidden='true'>
+                          {initials(session)}
+                        </span>
+                        <span className='qa_hdr_account_name'>
+                          {session.firstName || session.email}
+                        </span>
+                      </a>
+                    </Link>
+                    <button
+                      type='button'
+                      className='qa_hdr_account_toggle'
+                      aria-label={t('nav_account_menu')}
+                      aria-haspopup='menu'
+                      aria-expanded={openMenu === ACCOUNT_MENU}
+                      onClick={() => {
+                        learnWhatTheClientHas()
+                        setOpenMenu(
+                          openMenu === ACCOUNT_MENU ? null : ACCOUNT_MENU,
+                        )
+                      }}
+                    >
+                      <LuChevronDown />
+                    </button>
+                  </div>
 
                   {openMenu === ACCOUNT_MENU && (
                     <div className='qa_hdr_dropdown is_account' role='menu'>
@@ -314,11 +395,38 @@ const SiteHeader = () => {
                         {t('nav_signed_in_as')}
                         <strong>{session.email}</strong>
                       </p>
-                      <Link href={accountSpaceHref(session)}>
-                        <a role='menuitem' onClick={() => setOpenMenu(null)}>
-                          <LuUser /> {t('nav_my_space')}
-                        </a>
-                      </Link>
+                      {isClient ? (
+                        entries.map((entry) => {
+                          const Icon = MENU_ICONS[entry.key]
+                          return (
+                            <Link href={entry.href} key={entry.key}>
+                              <a
+                                role='menuitem'
+                                className={entry.locked ? 'is_locked' : ''}
+                                onClick={() => setOpenMenu(null)}
+                              >
+                                <Icon aria-hidden='true' />{' '}
+                                {MENU_LABELS[entry.key]}
+                                {entry.locked && (
+                                  <span
+                                    className='qa_hdr_lock'
+                                    data-tip={entry.hint}
+                                    aria-label={entry.hint}
+                                  >
+                                    <LuLock aria-hidden='true' />
+                                  </span>
+                                )}
+                              </a>
+                            </Link>
+                          )
+                        })
+                      ) : (
+                        <Link href={accountSpaceHref(session)}>
+                          <a role='menuitem' onClick={() => setOpenMenu(null)}>
+                            <LuUser /> {t('nav_my_space')}
+                          </a>
+                        </Link>
+                      )}
                       <button
                         type='button'
                         role='menuitem'
@@ -350,7 +458,10 @@ const SiteHeader = () => {
               className='qa_hdr_burger'
               aria-label='Ouvrir le menu'
               aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => {
+                learnWhatTheClientHas()
+                setDrawerOpen(true)
+              }}
             >
               <LuMenu />
             </button>
@@ -383,18 +494,23 @@ const SiteHeader = () => {
               </button>
             </div>
 
-            {/* Who is signed in — the drawer is the only place to see it
+            {/* Session is signed in — the drawer is the only place to see it
                 below 640px, where the account chip is hidden. */}
             {!loading && session && (
-              <div className='qa_hdr_drawer_user'>
-                <span className='qa_hdr_avatar' aria-hidden='true'>
-                  {initials(session)}
-                </span>
-                <span className='qa_hdr_drawer_user_id'>
-                  <strong>{fullName(session)}</strong>
-                  <small>{session.email}</small>
-                </span>
-              </div>
+              <Link href={spaceHomeHref}>
+                <a
+                  className='qa_hdr_drawer_user'
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <span className='qa_hdr_avatar' aria-hidden='true'>
+                    {initials(session)}
+                  </span>
+                  <span className='qa_hdr_drawer_user_id'>
+                    <strong>{fullName(session)}</strong>
+                    <small>{session.email}</small>
+                  </span>
+                </a>
+              </Link>
             )}
 
             <nav className='qa_hdr_drawer_nav'>
@@ -406,11 +522,35 @@ const SiteHeader = () => {
               ))}
               {loading ? null : session ? (
                 <>
-                  <Link href={accountSpaceHref(session)}>
-                    <a onClick={() => setDrawerOpen(false)}>
-                      {t('nav_my_space')}
-                    </a>
-                  </Link>
+                  {isClient ? (
+                    entries.map((entry) => (
+                      <Link href={entry.href} key={entry.key}>
+                        <a
+                          className={entry.locked ? 'is_locked' : ''}
+                          onClick={() => setDrawerOpen(false)}
+                        >
+                          {MENU_LABELS[entry.key]}
+                          {entry.locked && (
+                            <LuLock
+                              className='qa_hdr_lock_inline'
+                              aria-hidden='true'
+                            />
+                          )}
+                          {entry.hint && (
+                            <small className='qa_hdr_drawer_hint'>
+                              {entry.hint}
+                            </small>
+                          )}
+                        </a>
+                      </Link>
+                    ))
+                  ) : (
+                    <Link href={accountSpaceHref(session)}>
+                      <a onClick={() => setDrawerOpen(false)}>
+                        {t('nav_my_space')}
+                      </a>
+                    </Link>
+                  )}
                   <button
                     type='button'
                     className='qa_btn is_outline is_full'

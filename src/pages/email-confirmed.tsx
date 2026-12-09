@@ -6,6 +6,7 @@ import { FaSpinner } from 'react-icons/fa'
 import { LuCheck, LuX } from 'react-icons/lu'
 
 import AccountAPI, { AccountError } from '@/api/account.api'
+import { homeAfterAuth, spaceOf } from '@/components/session/audience'
 import { signInHref, useSession } from '@/components/session/SessionProvider'
 import Layout from '@/Layouts/Layout'
 
@@ -54,8 +55,10 @@ const Page = () => {
     }
   }, [router.isReady, token])
 
-  // A client's address leads to their own space, a cabinet's to the cabinet space.
-  const spacePath = accountType === 'CLIENT' ? '/mon-espace' : '/espace-pro'
+  // Paid → space; unpaid offer → payment resume. Unsigned → login toward that.
+  const spacePath = session
+    ? homeAfterAuth(session)
+    : spaceOf(accountType ?? 'CLIENT')
   const goTo = session ? spacePath : signInHref(spacePath)
 
   // Signed in here already: no need to ask them to click.
@@ -63,7 +66,7 @@ const Page = () => {
     if (state !== 'done' || loading || !session) return undefined
     const timer = window.setTimeout(() => router.push(spacePath), 1500)
     return () => window.clearTimeout(timer)
-  }, [state, loading, session, router])
+  }, [state, loading, session, router, spacePath])
 
   return (
     <>

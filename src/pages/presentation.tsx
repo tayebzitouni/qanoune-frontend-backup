@@ -289,7 +289,7 @@ const Page = ({ professionals }: Props) => {
                 <a className='qa_btn is_gold is_lg'>Référencer mon cabinet</a>
               </Link>
               <Link href='/orientation'>
-                <a className='qa_btn is_lg pn_ghost'>Être orienté</a>
+                <a className='qa_btn is_lg pn_ghost'>Bientôt disponible</a>
               </Link>
             </div>
           </div>

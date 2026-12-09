@@ -11,6 +11,7 @@ import {
   toUpdatePayload,
 } from '@/components/EspacePro/profileMapping'
 import { Button, Fact, INPUT, Notice } from '@/components/Lv/ui'
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
 
 /*
  * A client edits their own details: name, phone, where they live. The e-mail is
@@ -153,7 +154,7 @@ const ClientProfileEditor = ({ onSaved }: Props) => {
             </label>
             <label className='block text-sm'>
               <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
-                Nom
+                Nom de famille
               </span>
               <input
                 required
@@ -180,10 +181,10 @@ const ClientProfileEditor = ({ onSaved }: Props) => {
               <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
                 Téléphone
               </span>
-              <input
-                className={INPUT}
+              <IndicatifPhone
+                inputClassName={INPUT}
                 value={form.phone}
-                onChange={(event) => set('phone', event.target.value)}
+                onChange={(phone) => set('phone', phone)}
               />
             </label>
             <label className='block text-sm'>
@@ -219,7 +220,7 @@ const ClientProfileEditor = ({ onSaved }: Props) => {
             </label>
             <label className='block text-sm'>
               <span className='mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
-                Ville
+                Ville / commune
               </span>
               {citiesForCountry.length ? (
                 <select
@@ -259,9 +260,8 @@ const ClientProfileEditor = ({ onSaved }: Props) => {
         </form>
       ) : (
         <dl className='mt-4 grid gap-4 sm:grid-cols-2'>
-          <Fact label='Nom'>
-            {`${form.firstName} ${form.lastName}`.trim() || '—'}
-          </Fact>
+          <Fact label='Prénom'>{form.firstName || '—'}</Fact>
+          <Fact label='Nom de famille'>{form.lastName || '—'}</Fact>
           <Fact label='Genre'>
             {form.sex === 'homme'
               ? 'Homme'

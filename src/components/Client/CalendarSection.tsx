@@ -41,6 +41,8 @@ type Props = {
   cancelling: string
   onOpen: (appointmentId: string) => void
   onCancel: (appointment: SpaceAppointment) => void
+  /** Where "Réserver une consultation" leads (inside the space when covered). */
+  bookHref?: string
 }
 
 const dayTitle = (key: string): string => {
@@ -67,6 +69,7 @@ const CalendarSection = ({
   cancelling,
   onOpen,
   onCancel,
+  bookHref = '/reservation?offer=subscription',
 }: Props) => {
   const today = new Date()
   const [view, setView] = useState({
@@ -101,9 +104,7 @@ const CalendarSection = ({
       <EmptyState icon={<LuCalendar />} title='Votre calendrier est vide'>
         Vos rendez-vous apparaîtront ici dès votre première réservation.
         <div className='mt-4'>
-          <ButtonLink href='/reservation?offer=subscription'>
-            Réserver une consultation
-          </ButtonLink>
+          <ButtonLink href={bookHref}>Réserver une consultation</ButtonLink>
         </div>
       </EmptyState>
     )

@@ -71,7 +71,7 @@ type Props = {
 }
 
 const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
-  dashboard: ['Tableau de bord', 'Votre cabinet en un coup d’œil.'],
+  dashboard: ['Synthèse des services', 'Votre cabinet en un coup d’œil.'],
   notifications: [
     'Notifications',
     'Réservations, messages, décisions de l’équipe : tout ce qui s’est passé sur votre cabinet.',
@@ -81,7 +81,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
     'Les prises de contact reçues depuis votre fiche Annuaire — répondez ici, dans Qanoune.',
   ],
   agenda: [
-    'Rendez-vous',
+    'Agenda pour gérer les prises de rdv avec le public',
     'Consultations clients et rendez-vous Suits : lien Meet, notes et compte rendu au même endroit.',
   ],
   events: [
@@ -89,7 +89,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
     'Les webinaires et workshops auxquels vous êtes inscrit, avec leur lien Google Meet.',
   ],
   clients: [
-    'Mes clients',
+    'CRM (gestion des données clients et rdv)',
     'Les personnes que vous avez consultées, avec leurs coordonnées et leur historique.',
   ],
   documents: [
@@ -113,7 +113,7 @@ const TITLES: Record<Exclude<ProSection, 'home'>, [string, string]> = {
     'Comparez les plans Qanoune et voyez celui dont vous bénéficiez.',
   ],
   certifications: [
-    'Validation',
+    'Statut vérifié',
     'État de vérification de votre identité et de votre activité.',
   ],
   site: [
@@ -391,7 +391,7 @@ const DashboardSection = ({
               <Card title='Raccourcis'>
                 <div className='flex flex-wrap gap-2'>
                   <ButtonLink href={hrefFor('clients')} variant='outline'>
-                    Mes clients
+                    CRM (gestion des données clients et rdv)
                   </ButtonLink>
                   <ButtonLink href={hrefFor('articles')} variant='outline'>
                     Écrire un article

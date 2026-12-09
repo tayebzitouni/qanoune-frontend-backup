@@ -4,7 +4,6 @@ import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { FaSpinner } from 'react-icons/fa'
 import { LuArrowLeft, LuArrowRight, LuCheck, LuRocket } from 'react-icons/lu'
-import PhoneInput from 'react-phone-input-2'
 
 import api from '@/api'
 import Countries from '@/api/enums/country.enum'
@@ -21,6 +20,7 @@ import {
 } from '@/api/planPricing'
 import PlanCard from '@/components/Adhesion/PlanCard'
 import { PLAN_CONTENT, planName, sortPlans } from '@/components/Adhesion/plans'
+import IndicatifPhone from '@/components/Phone/IndicatifPhone'
 import SelectField from '@/components/SelectField'
 import { useSession } from '@/components/session/SessionProvider'
 
@@ -272,11 +272,12 @@ const SignupForm = ({
                     {err('firstName')}
                   </div>
                   <div className='ob_field'>
-                    <span className='ob_label'>Nom</span>
+                    <span className='ob_label'>Nom de famille</span>
                     <input
                       className='ob_input'
                       name='lastName'
-                      placeholder='Nom'
+                      autoComplete='family-name'
+                      placeholder='Nom de famille'
                       value={values.lastName}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -338,12 +339,14 @@ const SignupForm = ({
                   </div>
                   <div className='ob_field'>
                     <span className='ob_label'>Téléphone</span>
-                    <PhoneInput
-                      inputProps={{ name: 'phoneNumber' }}
-                      preferredCountries={['dz', 'fr', 'be', 'tn', 'ma']}
+                    <IndicatifPhone
+                      id='phoneNumber'
+                      name='phoneNumber'
+                      inputClassName='ob_input'
+                      selectClassName='ob_select'
+                      value={values.phoneNumber}
                       onChange={(phone) => setFieldValue('phoneNumber', phone)}
                       onBlur={handleBlur}
-                      value={values.phoneNumber}
                     />
                     {err('phoneNumber')}
                   </div>

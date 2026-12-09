@@ -1,16 +1,18 @@
 /*
  * Who has the Qanoune messaging.
  *
- * It is a benefit of the paid plans: a cabinet on Access Plus or Suits can be
- * written to; an Access cabinet cannot, and no button offers it. The back end
- * refuses a message to an Access cabinet whatever this says, so hiding the button
- * is a courtesy and never the only lock.
+ * Access (the free trial), Access Plus and Suits can all be written to, so the
+ * card shows the button. A cabinet the directory does not label has none.
  *
  * The annuaire speaks 'access' | 'plus' | 'suits'; the reservation cards (the
  * Lovable model) speak 'standard' | 'acces-plus' | 'suits'.
  */
 export const canMessage = (plan?: string | null): boolean =>
-  plan === 'plus' || plan === 'suits' || plan === 'acces-plus'
+  plan === 'access' ||
+  plan === 'standard' ||
+  plan === 'plus' ||
+  plan === 'suits' ||
+  plan === 'acces-plus'
 
 /** Where the message page is, for a cabinet. */
 export const messageHref = (professionalId: string): string =>

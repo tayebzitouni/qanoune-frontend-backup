@@ -18,6 +18,10 @@ export const validateClientInfo = (isSubscription = false) =>
       password: isSubscription
         ? Yup.string()
             .min(8, '8 caractères minimum')
+            // Same rule as the server (features/accounts/signupRules): a password
+            // it would refuse must be refused here, on this page, not on the next.
+            .matches(/[a-zA-Z]/, 'Ajoutez au moins une lettre')
+            .matches(/[0-9]/, 'Ajoutez au moins un chiffre')
             .required('Créez un mot de passe pour Mon espace')
         : Yup.string().optional(),
       confirmPassword: isSubscription
