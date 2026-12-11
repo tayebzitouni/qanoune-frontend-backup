@@ -77,6 +77,9 @@ const Page = () => {
               <p className='mt-1 text-sm text-muted-foreground'>
                 Accès réservé à l’équipe Qanoune.
               </p>
+              <p className='mt-1 text-sm text-muted-foreground'>
+                Votre session expire 8 heures après la connexion.
+              </p>
 
               {error && (
                 <div className='mt-4'>

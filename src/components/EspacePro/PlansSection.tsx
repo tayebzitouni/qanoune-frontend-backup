@@ -4,17 +4,15 @@ import { LuCheck } from 'react-icons/lu'
 import api from '@/api'
 import AccountType from '@/api/enums/account.type.enum'
 import { Product } from '@/api/models/product'
-import { planPriceDisplay } from '@/api/planPricing'
+import { professionalCardPrice } from '@/api/planPricing'
 import SuitsAPI, { SuitsApplication } from '@/api/suits.api'
-import { planName } from '@/components/Adhesion/plans'
+import { PLAN_CONTENT, planName } from '@/components/Adhesion/plans'
 import { meetingText } from '@/components/Admin/suitsView'
 import SuitsBookingDialog from '@/components/EspacePro/SuitsBookingDialog'
-import { Skeletons, cx } from '@/components/Lv/ui'
+import { Skeletons } from '@/components/Lv/ui'
 
 /*
- * The three membership plans, as drawn in the Figma design: an indigo panel with
- * the plan's name and price on the left, what it includes on the right, and an
- * orange ribbon in the corner.
+ * The three membership plans shown in the cabinet space.
  *
  * Names, prices and what each plan includes come from the catalogue (the same
  * products the signup page sells), not from the design's sample copy — a price
@@ -22,12 +20,6 @@ import { Skeletons, cx } from '@/components/Lv/ui'
  */
 
 const ORDER = ['plan-marhaba', 'plan-oustad', 'plan-suits']
-
-const RIBBON: Record<string, string> = {
-  'plan-marhaba': 'Offert',
-  'plan-oustad': 'Populaire',
-  'plan-suits': 'Exclusif',
-}
 
 /** Where a cabinet's Suits request stands, in words, and what it can do about it. */
 const suitsStanding = (
@@ -139,7 +131,7 @@ const PlanCard = ({
   rank: number
   currentRank: number
 }) => {
-  const price = planPriceDisplay(plan)
+  const price = professionalCardPrice(plan)
   const copy = COPY[plan.slug]
   // A plan the design words itself (all three) lists only what the design lists:
   // the catalogue's own feature lines are for plans the design does not know.
@@ -148,28 +140,22 @@ const PlanCard = ({
     : (plan.features ?? []).map((feature) => ({ text: feature.displayName }))
 
   return (
-    <article className='relative flex min-h-[240px] flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_8px_30px_-12px_rgba(44,23,153,0.3)] md:flex-row'>
-      {/*
-        The indigo panel: its right edge is half an ellipse as tall as the card
-        (Figma: 270 x 392, curve starting 160 px along the top edge).
-      */}
-      <div className='relative flex shrink-0 flex-col items-center justify-center gap-3 rounded-b-[2rem] bg-[#2a0ac3] px-4 py-6 text-center text-white md:w-[32%] md:rounded-b-none md:[border-bottom-right-radius:40%_50%] md:[border-top-right-radius:40%_50%]'>
-        <h3 className='text-[1.4rem] font-bold uppercase leading-tight'>
+    <article className='relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-card'>
+      <div className='h-36 rounded-b-[50%_24%] bg-primary px-3 pt-8 text-center text-white'>
+        <p className='text-xs font-bold uppercase tracking-[0.18em] text-gold'>
+          {PLAN_CONTENT[plan.slug]?.niveau}
+        </p>
+        <h3 className='text-2xl font-bold uppercase leading-tight'>
           {planName(plan.slug, plan.displayName)}
         </h3>
-        <div className='grid min-h-[64px] min-w-[64px] place-items-center rounded-full bg-[#e82499] px-4 py-2.5 text-center text-base font-semibold leading-tight'>
-          <span>
-            <span className='block'>{price.main}</span>
-            {price.sub && (
-              <span className='block text-[0.7rem] font-medium opacity-85'>
-                {price.sub}
-              </span>
-            )}
-          </span>
-        </div>
+      </div>
+      <div className='relative -mt-14 mx-auto flex size-[120px] flex-col items-center justify-center gap-0.5 rounded-full bg-magenta text-center leading-tight text-white'>
+        <span className='text-lg font-bold'>{price.main}</span>
+        {price.sub && <span className='text-sm'>{price.sub}</span>}
+        {price.period && <span className='text-sm'>{price.period}</span>}
       </div>
 
-      <div className='flex min-w-0 flex-1 flex-col justify-center gap-3 px-6 py-6 pr-20 md:pl-10'>
+      <div className='flex min-w-0 flex-1 flex-col items-start gap-4 px-6 py-6'>
         {copy?.intro && (
           <p className='text-[0.95rem] leading-snug text-[#0f0a3c]'>
             {copy.intro}
@@ -242,13 +228,6 @@ const PlanCard = ({
           </button>
         )}
       </div>
-
-      <span
-        aria-hidden='true'
-        className='absolute -right-12 bottom-6 w-44 rotate-[-45deg] bg-[#f29100] py-1 text-center text-sm font-bold text-white'
-      >
-        {RIBBON[plan.slug] ?? ''}
-      </span>
     </article>
   )
 }
@@ -344,7 +323,7 @@ const PlansSection = ({
         </p>
       )}
       {plans && (
-        <div className={cx('space-y-6')}>
+        <div className='grid gap-6 lg:grid-cols-3'>
           {plans.map((plan) => (
             <PlanCard
               key={plan.id}

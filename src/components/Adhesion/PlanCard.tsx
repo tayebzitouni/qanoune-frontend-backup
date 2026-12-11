@@ -2,7 +2,7 @@ import React from 'react'
 import { LuCheck, LuChevronDown } from 'react-icons/lu'
 
 import { Product } from '@/api/models/product'
-import { planPriceDisplay } from '@/api/planPricing'
+import { professionalCardPrice } from '@/api/planPricing'
 
 import { PLAN_CONTENT } from './plans'
 
@@ -30,7 +30,7 @@ const PlanCard = ({ plan, expanded, onToggle, action, selected }: Props) => {
   const content = PLAN_CONTENT[plan.slug]
   if (!content) return null
 
-  const price = planPriceDisplay(plan)
+  const price = professionalCardPrice(plan)
   const extra = content.avantages.slice(VISIBLE_BENEFITS)
 
   return (
@@ -41,11 +41,16 @@ const PlanCard = ({ plan, expanded, onToggle, action, selected }: Props) => {
       }`}
     >
       <div className='pl_card_head'>
+        <p className='pl_card_level'>{content.niveau}</p>
         <h2>{content.nom}</h2>
       </div>
       <div className='pl_bubble_wrap'>
         <div className='pl_bubble'>
           <span className='pl_bubble_main'>{price.main}</span>
+          {price.sub && <span className='pl_bubble_sub'>{price.sub}</span>}
+          {price.period && (
+            <span className='pl_bubble_sub'>{price.period}</span>
+          )}
         </div>
       </div>
 
@@ -116,10 +121,6 @@ const PlanCard = ({ plan, expanded, onToggle, action, selected }: Props) => {
           {action}
         </div>
       </div>
-
-      <span className='pl_ribbon' aria-hidden='true'>
-        {content.ruban}
-      </span>
     </article>
   )
 }

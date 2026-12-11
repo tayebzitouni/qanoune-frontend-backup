@@ -139,7 +139,8 @@
 
 /* The hero band of the public pages: the banner gradient over the home picture. */
 @utility bg-qanoune-banner {
-  background-image: var(--gradient-qanoune-banner), url(/img/home-background.png);
+  background-image: var(--gradient-qanoune-banner),
+    url(/img/home-background.png);
   background-color: var(--qanoune-banner);
   background-position: center;
   background-size: cover;
@@ -332,4 +333,13 @@
 .pro-skin .bg-form-field:focus-visible {
   border-color: #2a0ac3;
   outline: 2px solid rgba(42, 10, 195, 0.25);
+}
+/* Give the payment step the full registration width for its summary column. */
+.adhesion-registration:has([data-embedded-checkout]) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 68rem;
+}
+
+.adhesion-registration:has([data-embedded-checkout]) > .adhesion-welcome {
+  display: none;
 }

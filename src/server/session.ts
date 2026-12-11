@@ -25,6 +25,7 @@ export const SESSION_COOKIE = 'qanoune_session'
 
 /** Matches the backend's own JWT lifetime; the cookie should not outlive it. */
 const MAX_AGE_SECONDS = 60 * 60 * 24
+const ADMIN_MAX_AGE_SECONDS = 60 * 60 * 8
 
 export interface SessionCookie {
   token: string
@@ -73,9 +74,11 @@ export const setSessionCookie = (
   res: ServerResponse,
   payload: SessionCookie,
 ): void => {
+  const privileged = ['ADMIN', 'TEAM'].includes(payload.session.accountType)
+  const maxAge = privileged ? ADMIN_MAX_AGE_SECONDS : MAX_AGE_SECONDS
   res.setHeader(
     'Set-Cookie',
-    serialize(encode(payload), MAX_AGE_SECONDS, isSecureRequest(req)),
+    serialize(encode(payload), maxAge, isSecureRequest(req)),
   )
 }
 

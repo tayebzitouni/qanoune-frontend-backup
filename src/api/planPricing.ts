@@ -187,4 +187,21 @@ export const termInWords = (termDays: number): string => {
   return `${termDays} jours`
 }
 
+export const professionalCardPrice = (plan: Product) => {
+  if (plan.slug === 'plan-marhaba') {
+    return { main: 'Gratuit', sub: '3 mois', period: null, detail: null }
+  }
+  if (plan.slug === 'plan-oustad' && plan.annualPrice) {
+    return {
+      main: `${groupThousands(plan.annualPrice)} €`,
+      sub: plan.annualPriceDzd
+        ? `${groupThousands(plan.annualPriceDzd)} DZD`
+        : null,
+      period: 'par an',
+      detail: plan.annualPriceDzd ? null : planPriceDisplay(plan).detail,
+    }
+  }
+  return { ...planPriceDisplay(plan), period: null }
+}
+
 export default planPriceLabel

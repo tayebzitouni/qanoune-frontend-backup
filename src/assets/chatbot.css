@@ -20,6 +20,10 @@
 }
 
 @media (max-width: 600px) {
+  .qc_root.qc_checkout_closed {
+    display: none;
+  }
+
   .qc_root.has_banner {
     bottom: 104px;
   }

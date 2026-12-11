@@ -82,7 +82,13 @@ const OnboardingForm = ({
   sectionClassName = 'w-full',
 }: Props) => {
   const router = useRouter()
-  const { session, loading: sessionLoading, signIn, refresh } = useSession()
+  const {
+    session,
+    pending,
+    loading: sessionLoading,
+    signIn,
+    refresh,
+  } = useSession()
 
   const orderedPlans = useMemo(
     () =>
@@ -98,6 +104,10 @@ const OnboardingForm = ({
       : ACCESS,
   )
   const [step, setStep] = useState<Step>('account')
+  const [registration, setRegistration] = useState<{
+    email: string
+    planSlug: string
+  } | null>(null)
 
   // A plan button elsewhere on the page chooses the plan here, until the account
   // exists (after that the plan is the one the account was made for).
@@ -207,9 +217,26 @@ const OnboardingForm = ({
   // Someone already signed in as a cabinet who comes back for the next step of
   // the plan they chose (paying, or the Suits request) is taken to it.
   useEffect(() => {
-    if (sessionLoading || !session) return
-    if (session.accountType?.toUpperCase() !== 'PRO') return
-    if (step !== 'account') return
+    if (sessionLoading || step !== 'account') return
+    if (pending?.accountType?.toUpperCase() === 'PRO') {
+      const pendingPlan = pending.registrationPending ? ACCESS_PLUS : ACCESS
+      setPlanSlug(pendingPlan)
+      setRegistration({
+        email: pending.email.trim().toLowerCase(),
+        planSlug: pendingPlan,
+      })
+      setCompte((current) => ({ ...current, email: pending.email }))
+      setStep('code')
+      return
+    }
+    if (session?.accountType?.toUpperCase() !== 'PRO') return
+    if (session.registrationPending) {
+      setPlanSlug(ACCESS_PLUS)
+      setCompte((current) => ({ ...current, email: session.email }))
+      setConfirmed(true)
+      setStep('plan')
+      return
+    }
     if (planSlug === ACCESS_PLUS && planInitial === ACCESS_PLUS) {
       setCompte((current) => ({ ...current, email: session.email ?? '' }))
       setStep('plan')
@@ -227,7 +254,7 @@ const OnboardingForm = ({
     // Read once, when the session is known: moving between steps must not read
     // it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionLoading, session])
+  }, [sessionLoading, session, pending])
 
   const countryCities = useMemo(
     () => cities.filter((city) => city.country === compte.pays),
@@ -402,13 +429,14 @@ const OnboardingForm = ({
       setStep('rdv')
       return
     }
+    const email = compte.email.trim()
     setSaving(true)
     try {
       await api.registerCabinet({
         firstName: compte.prenom.trim(),
         lastName: compte.nom.trim(),
         cabinetName: compte.cabinet.trim() || undefined,
-        email: compte.email.trim(),
+        email,
         password: compte.password,
         profession: compte.profession,
         phoneNumber: phoneForServer(compte.indicatif, compte.telephone),
@@ -432,7 +460,7 @@ const OnboardingForm = ({
     }
 
     try {
-      await signIn(compte.email.trim(), compte.password)
+      await signIn(email, compte.password)
     } catch {
       setError(
         'Votre compte est créé, mais la connexion automatique a échoué. Connectez-vous avec votre e-mail et votre mot de passe.',
@@ -441,6 +469,10 @@ const OnboardingForm = ({
       return
     }
     setSaving(false)
+    setRegistration({ email: email.toLowerCase(), planSlug })
+    setConfirmed(false)
+    setCode('')
+    setCodeError('')
     setResendIn(RESEND_SECONDS)
     setStep(avecRdv ? 'rdv' : 'code')
   }
@@ -499,6 +531,7 @@ const OnboardingForm = ({
 
   const goBack = () => {
     setError('')
+    if (step === 'code') setStep('account')
     if (step === 'plan') setStep('code')
     if (step === 'rdv') setStep('account')
   }
@@ -509,7 +542,7 @@ const OnboardingForm = ({
     step === 'account' ||
     (step === 'rdv' && Boolean(session)) ||
     step === 'done' ||
-    (step === 'code' && !avecRdv)
+    (step === 'code' && (!registration || confirmed || codeBusy))
 
   // Account step: button stays clickable; invalid click shows field errors.
   const primaryDisabled =
@@ -519,6 +552,11 @@ const OnboardingForm = ({
 
   const primaryAction = () => {
     if (step === 'account') {
+      if (registration?.email === compte.email.trim().toLowerCase()) {
+        setPlanSlug(registration.planSlug)
+        setStep('code')
+        return
+      }
       setAttempted(true)
       if (!compteValide) return
       createAccount()
@@ -952,13 +990,6 @@ const OnboardingForm = ({
                       {resendIn > 0
                         ? `Renvoyer le code (${resendIn} s)`
                         : 'Renvoyer le code'}
-                    </button>
-                    <button
-                      type='button'
-                      className='text-xs font-medium text-primary underline underline-offset-4'
-                      onClick={afterCode}
-                    >
-                      Passer cette étape
                     </button>
                   </div>
                   {resendNote && (

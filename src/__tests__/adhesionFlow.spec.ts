@@ -108,6 +108,21 @@ describe('how an Access Plus cabinet can pay', () => {
     expect(options[1]).toMatchObject({ amount: 55000, period: 'annual' })
   })
 
+  it('shows an annual total while quoting only the first dinar instalment', () => {
+    const options = payOptions(
+      plusPlan({ priceDzd: 42000, annualPriceDzd: 84000 }),
+      'dzd',
+    )
+    expect(options).toHaveLength(1)
+    expect(options[0]).toMatchObject({
+      period: 'annual',
+      amount: 42000,
+      annualTotal: 84000,
+      termDays: 183,
+      autoRenews: false,
+    })
+  })
+
   it('shows only the month while the plan has no annual price', () => {
     const options = payOptions(
       plusPlan({ annualPrice: null, annualPriceDzd: null }),

@@ -16,7 +16,7 @@ import {
 } from '@/api/models/common'
 import { Partner } from '@/api/models/partner'
 import { Product } from '@/api/models/product'
-import { planPriceDisplay } from '@/api/planPricing'
+import { professionalCardPrice } from '@/api/planPricing'
 import { PLAN_CONTENT, PLAN_ORDER } from '@/components/Adhesion/plans'
 import LvRoot from '@/components/Lv/LvRoot'
 import { cx } from '@/components/Lv/ui'
@@ -105,8 +105,8 @@ const AdhesionBody = ({
   return (
     <div ref={page} className='pb-20'>
       <section className='relative isolate overflow-hidden bg-qanoune-banner text-primary-foreground'>
-        <div className='mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:py-16'>
-          <div className='text-center lg:text-left'>
+        <div className='adhesion-registration mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14 lg:py-16'>
+          <div className='adhesion-welcome text-center lg:text-left'>
             <p className='text-xl font-semibold leading-snug text-yellow'>
               Bienvenue !
             </p>
@@ -165,38 +165,45 @@ const AdhesionBody = ({
         id='plans'
         className='mx-auto max-w-7xl scroll-mt-24 px-4 py-14 md:px-6'
       >
-        <div className='grid items-stretch gap-x-5 gap-y-6 md:grid-cols-3 md:gap-y-0'>
+        <div className='grid items-stretch gap-x-7 gap-y-6 md:grid-cols-3 md:gap-y-0'>
           {ordered.map((plan) => {
             const content = PLAN_CONTENT[plan.slug]
             if (!content) return null
-            const price = planPriceDisplay(plan)
+            const price = professionalCardPrice(plan)
             const open = expanded.includes(plan.slug)
             return (
               <div
                 key={plan.slug}
                 id={`plan-${plan.slug}`}
-                className='relative flex min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card md:row-span-6 md:grid md:grid-rows-subgrid'
+                className='relative flex min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card md:row-span-6 md:grid md:grid-rows-subgrid'
               >
-                <div className='h-24 rounded-b-[50%_24%] bg-primary px-3 pb-10 pt-5 text-center text-primary-foreground'>
-                  <p className='text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-gold'>
+                <div className='h-32 rounded-b-[50%_24%] bg-primary px-3 pb-10 pt-6 lg:h-36 lg:pt-8 text-center text-primary-foreground'>
+                  <p className='text-xs font-bold uppercase lg:text-sm tracking-[0.18em] text-gold'>
                     {content.niveau}
                   </p>
-                  <h2 className='plan-title'>{content.nom}</h2>
+                  <h2 className='plan-title !text-2xl lg:!text-3xl'>
+                    {content.nom}
+                  </h2>
                 </div>
-                <div className='relative -mt-9 flex justify-center'>
-                  <span className='flex size-20 flex-col items-center justify-center gap-0.5 rounded-full bg-magenta px-2 text-center leading-tight text-magenta-foreground'>
-                    <span className='text-xs font-semibold'>{price.main}</span>
+                <div className='relative -mt-12 flex justify-center lg:-mt-14'>
+                  <span className='flex size-24 flex-col lg:size-[120px] items-center justify-center gap-0.5 rounded-full bg-magenta px-2 text-center leading-tight text-magenta-foreground'>
+                    <span className='text-sm font-bold lg:text-lg'>
+                      {price.main}
+                    </span>
                     {price.sub && (
-                      <span className='text-[0.6rem] font-medium opacity-85'>
+                      <span className='text-xs font-medium lg:text-sm'>
                         {price.sub}
                       </span>
+                    )}
+                    {price.period && (
+                      <span className='text-xs lg:text-sm'>{price.period}</span>
                     )}
                   </span>
                 </div>
 
-                <div className='flex flex-1 flex-col px-4 pb-12 pt-4 md:row-span-4 md:grid md:grid-rows-subgrid lg:px-6'>
+                <div className='flex flex-1 flex-col px-4 pb-6 pt-6 md:row-span-4 md:grid md:grid-rows-subgrid lg:px-6'>
                   <div className='text-center'>
-                    <p className='text-sm leading-relaxed text-primary-deep'>
+                    <p className='text-base leading-relaxed text-primary-deep lg:text-xl'>
                       {content.accroche}
                     </p>
                     {plan.slug === 'plan-marhaba' && (
@@ -209,13 +216,18 @@ const AdhesionBody = ({
                         {price.detail}
                       </p>
                     )}
+                    {price.period && (
+                      <p className='mx-auto mt-4 w-fit rounded-full bg-muted px-4 py-1 text-sm font-semibold text-primary-deep'>
+                        Engagement annuel
+                      </p>
+                    )}
                     {content.intro && (
-                      <p className='mt-2 text-sm font-medium leading-relaxed text-primary-deep'>
+                      <p className='mt-4 text-base font-medium leading-relaxed text-primary-deep lg:text-xl'>
                         {content.intro}
                       </p>
                     )}
                   </div>
-                  <ul className='mt-3 space-y-2.5 text-xs leading-relaxed text-foreground'>
+                  <ul className='mt-5 space-y-3 text-sm leading-relaxed lg:text-base text-foreground'>
                     {content.avantages.slice(0, 4).map((line) => (
                       <li key={line} className='flex gap-2'>
                         <LuCheck className='mt-0.5 size-3.5 shrink-0 rounded-full bg-primary p-0.5 text-primary-foreground' />
@@ -291,10 +303,6 @@ const AdhesionBody = ({
                     </Button>
                   </div>
                 </div>
-
-                <span className='pointer-events-none absolute -right-9 bottom-5 w-36 -rotate-45 bg-magenta py-1 text-center text-xs font-semibold text-magenta-foreground'>
-                  {content.ruban}
-                </span>
               </div>
             )
           })}

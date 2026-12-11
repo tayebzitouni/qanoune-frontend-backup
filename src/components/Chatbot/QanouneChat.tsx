@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import React, { useEffect, useRef, useState } from 'react'
 import { LuHelpCircle, LuRotateCcw, LuX } from 'react-icons/lu'
 
@@ -20,6 +21,11 @@ type Turn = ChatQuestion
  * gets the stored answer and a link to a real page.
  */
 const QanouneChat = () => {
+  const { pathname } = useRouter()
+  const checkoutRoute =
+    /^\/(reservation|paiement|inscription|adhesion|mon-espace)(\/|$)/.test(
+      pathname,
+    )
   const [open, setOpen] = useState(false)
   const [topicId, setTopicId] = useState(CHAT_TOPICS[0].id)
   const [turns, setTurns] = useState<Turn[]>([])
@@ -64,7 +70,9 @@ const QanouneChat = () => {
 
   return (
     <div
-      className={`qc_root${bannerShown ? ' has_banner' : ''}`}
+      className={`qc_root${bannerShown ? ' has_banner' : ''}${
+        checkoutRoute && !open ? ' qc_checkout_closed' : ''
+      }`}
       data-testid='qanoune-chat'
     >
       {open && (

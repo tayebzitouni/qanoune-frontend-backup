@@ -139,8 +139,8 @@
 }
 
 .pl_card_head {
-  height: 96px;
-  padding: 20px 12px 40px;
+  height: 144px;
+  padding: 26px 12px 40px;
   border-radius: 0 0 50% 50% / 0 0 24% 24%;
   background: var(--qa-primary, #2a19e0);
   color: #fff;
@@ -162,7 +162,7 @@
   position: relative;
   display: flex;
   justify-content: center;
-  margin-top: -36px;
+  margin-top: -54px;
 }
 
 .pl_bubble {
@@ -171,8 +171,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 80px;
-  height: 80px;
+  width: 120px;
+  height: 120px;
   padding: 6px;
   border-radius: 50%;
   background: var(--main-color-pink, #ed1e79);
@@ -181,14 +181,22 @@
   line-height: 1.15;
 }
 
+.pl_card_level {
+  margin: 0 0 4px;
+  color: #ffb55c;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
 .pl_bubble_main {
-  font-size: 12px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 /* The dinar equivalent under the price: smaller, as the design's PrixDzd. */
 .pl_bubble_sub {
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 600;
   opacity: 0.95;
 }

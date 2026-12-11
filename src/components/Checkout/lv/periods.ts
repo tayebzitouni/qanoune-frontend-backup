@@ -30,6 +30,7 @@ export type PayOption = {
   other: string | null
   /** Why this way of paying cannot be chosen for this cabinet, when it cannot. */
   unavailable?: string
+  annualTotal?: number
 }
 
 /** A term in words for a sentence: "1 an", "1 mois", "6 mois", "45 jours". */
@@ -50,6 +51,29 @@ export const money = (amount: number, currency: 'EUR' | 'DZD'): string =>
 /** The ways this plan can be paid for a cabinet on this rail, the likeliest first. */
 export const payOptions = (plan: Product, rail: PaymentRail): PayOption[] => {
   const options: PayOption[] = []
+
+  if (
+    rail === 'dzd' &&
+    plan.slug === 'plan-oustad' &&
+    plan.priceDzd &&
+    plan.termDaysDzd === 183 &&
+    plan.annualPriceDzd === plan.priceDzd * 2
+  ) {
+    return [
+      {
+        key: 'annual',
+        period: 'annual',
+        title: 'Annuel',
+        amount: plan.priceDzd,
+        annualTotal: plan.annualPriceDzd,
+        currency: 'DZD',
+        per: '/ an',
+        termDays: plan.termDaysDzd,
+        autoRenews: false,
+        other: null,
+      },
+    ]
+  }
 
   if (rail === 'eur') {
     if (plan.annualPrice) {
@@ -119,6 +143,12 @@ export const payOptions = (plan: Product, rail: PaymentRail): PayOption[] => {
 /** The lines under "Conditions de paiement" for the chosen option. */
 export const termsFor = (option: PayOption): string[] => {
   const total = money(option.amount, option.currency)
+  if (option.annualTotal) {
+    return [
+      `Engagement annuel de ${money(option.annualTotal, option.currency)}, en deux tranches de ${total}.`,
+      'La première tranche couvre six mois. La seconde est à régler à leur échéance.',
+    ]
+  }
   const lines: string[] = []
   if (option.autoRenews) {
     lines.push(
